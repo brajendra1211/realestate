@@ -72,7 +72,7 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
             }
             final progress = snapshot.data!;
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Row(
                   children: [
@@ -205,7 +205,7 @@ class _TargetRow extends StatelessWidget {
               Text('$achieved / $target', style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: LinearProgressIndicator(

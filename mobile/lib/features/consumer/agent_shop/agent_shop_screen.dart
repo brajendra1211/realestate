@@ -14,6 +14,7 @@ import '../../../models/public_listing.dart';
 import '../../../services/agent_shop_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_spacing.dart';
 
 class AgentShopScreen extends StatefulWidget {
   const AgentShopScreen({super.key, required this.agentCode});
@@ -72,14 +73,14 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                 : snapshot.error.toString();
             return Center(
               child: Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 48),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: AppSpacing.s12),
                     Text(message, textAlign: TextAlign.center),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md),
                     ElevatedButton(onPressed: _reload, child: const Text('Retry')),
                   ],
                 ),
@@ -102,7 +103,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
               // --- SECTION 1 (TOP): AGENT DETAILS CARD ---
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
                   child: _AgentHeaderCard(agent: agent, isUnlocked: data.isUnlocked),
                 ),
               ),
@@ -111,18 +112,18 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
               if (!data.isUnlocked)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                     child: Container(
-                      padding: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.warning.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         border: Border.all(color: AppColors.warning),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.lock_rounded, color: AppColors.warning, size: 30),
-                          const SizedBox(width: 12),
+                          const Icon(Icons.lock_rounded, color: AppColors.warning, size: 24),
+                          const SizedBox(width: AppSpacing.s12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,7 +156,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
               // --- SECTION 3: FILTER TABS & COUNT ---
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.s12, AppSpacing.md, AppSpacing.sm),
                   child: Row(
                     children: [
                       Text(
@@ -168,13 +169,13 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                         selected: _filterType == 'ALL',
                         onSelected: () => setState(() { _filterType = 'ALL'; }),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       _FilterChip(
                         label: 'Rent',
                         selected: _filterType == 'RENT',
                         onSelected: () => setState(() { _filterType = 'RENT'; }),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       _FilterChip(
                         label: 'Sale',
                         selected: _filterType == 'SALE',
@@ -189,7 +190,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
               if (filtered.isEmpty)
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.all(40),
+                    padding: const EdgeInsets.all(AppSpacing.xxl),
                     child: Center(
                       child: Text(
                         'No properties available under this filter.',
@@ -200,7 +201,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                 )
               else
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xl),
                   sliver: SliverList(
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
@@ -233,10 +234,10 @@ class _AgentHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(AppSpacing.s20),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
@@ -258,12 +259,12 @@ class _AgentHeaderCard extends StatelessWidget {
                 height: 60,
                 decoration: BoxDecoration(
                   color: AppColors.textPrimary,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 alignment: Alignment.center,
                 child: agent.logoUrl != null
                     ? ClipRRect(
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
                         child: CachedNetworkImage(
                           imageUrl: agent.logoUrl!,
                           fit: BoxFit.cover,
@@ -276,7 +277,7 @@ class _AgentHeaderCard extends StatelessWidget {
                         style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
                       ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +285,7 @@ class _AgentHeaderCard extends StatelessWidget {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                           decoration: BoxDecoration(
                             color: AppColors.success.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(6),
@@ -295,14 +296,14 @@ class _AgentHeaderCard extends StatelessWidget {
                             style: AppTextStyles.small.copyWith(fontWeight: FontWeight.bold, color: AppColors.successDark),
                           ),
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: AppSpacing.sm),
                         Text(
                           agent.agentCode,
                           style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       agent.shopName ?? agent.name,
                       style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
@@ -312,7 +313,7 @@ class _AgentHeaderCard extends StatelessWidget {
                         'Managed by ${agent.name}',
                         style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                       ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
                         const Icon(Icons.star_rounded, color: AppColors.warning, size: 16),
@@ -322,7 +323,7 @@ class _AgentHeaderCard extends StatelessWidget {
                           style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                         ),
                         if (agent.yearsExperience != null) ...[
-                          const SizedBox(width: 10),
+                          const SizedBox(width: AppSpacing.s12),
                           Text(
                             '•  ${agent.yearsExperience}+ yrs exp',
                             style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
@@ -336,12 +337,12 @@ class _AgentHeaderCard extends StatelessWidget {
             ],
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           if (agent.shopAddress != null || agent.city != null) ...[
             Row(
               children: [
-                Icon(Icons.location_on_outlined, size: 15, color: AppColors.textSecondary),
-                const SizedBox(width: 4),
+                Icon(Icons.location_on_outlined, size: 16, color: AppColors.textSecondary),
+                const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     agent.shopAddress ?? agent.city ?? 'NCR',
@@ -352,7 +353,7 @@ class _AgentHeaderCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: AppSpacing.md),
           ],
 
           // Direct Call & WhatsApp Contact Buttons
@@ -376,12 +377,12 @@ class _AgentHeaderCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.textPrimary,
                     foregroundColor: AppColors.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: AppSpacing.s12),
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: isUnlocked
@@ -400,8 +401,8 @@ class _AgentHeaderCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
                     foregroundColor: AppColors.surface,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
                   ),
                 ),
               ),
@@ -436,10 +437,10 @@ class _AgentPropertyCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.only(bottom: 14),
+        margin: const EdgeInsets.only(bottom: AppSpacing.md),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
           border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
@@ -454,7 +455,7 @@ class _AgentPropertyCard extends StatelessWidget {
           children: [
             // Image with tag & price
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
               child: Stack(
                 children: [
                   AspectRatio(
@@ -469,10 +470,10 @@ class _AgentPropertyCard extends StatelessWidget {
                     top: 10,
                     left: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.xs),
                       decoration: BoxDecoration(
                         color: isRent ? AppColors.primaryDark : AppColors.primary,
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadius.xl),
                       ),
                       child: Text(
                         isRent ? 'For Rent' : 'For Sale',
@@ -484,10 +485,10 @@ class _AgentPropertyCard extends StatelessWidget {
                     bottom: 10,
                     right: 10,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 5),
                       decoration: BoxDecoration(
                         color: AppColors.textPrimary.withValues(alpha: 0.75),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                       child: Text(
                         Formatters.price(listing.price, perMonth: isRent),
@@ -501,7 +502,7 @@ class _AgentPropertyCard extends StatelessWidget {
 
             // Specs and Address
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -511,11 +512,11 @@ class _AgentPropertyCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   Row(
                     children: [
-                      Icon(Icons.location_on_outlined, size: 14, color: AppColors.textSecondary),
-                      const SizedBox(width: 4),
+                      Icon(Icons.location_on_outlined, size: 16, color: AppColors.textSecondary),
+                      const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
                           isUnlocked
@@ -528,16 +529,16 @@ class _AgentPropertyCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: AppSpacing.s12),
                   Row(
                     children: [
                       if (listing.bedrooms != null) ...[
                         _SpecTag(icon: Icons.bed_outlined, text: '${listing.bedrooms} BHK'),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                       ],
                       if (listing.bathrooms != null) ...[
                         _SpecTag(icon: Icons.shower_outlined, text: '${listing.bathrooms} Bath'),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: AppSpacing.sm),
                       ],
                       if (listing.areaSqft != null) ...[
                         _SpecTag(icon: Icons.square_foot_rounded, text: '${listing.areaSqft} sqft'),
@@ -575,10 +576,10 @@ class _FilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onSelected,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 5),
         decoration: BoxDecoration(
           color: selected ? AppColors.textPrimary : AppColors.border,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Text(
           label,
@@ -601,13 +602,13 @@ class _SpecTag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: AppColors.textSecondary),
+          Icon(icon, size: 16, color: AppColors.textSecondary),
           const SizedBox(width: 3),
           Text(
             text,

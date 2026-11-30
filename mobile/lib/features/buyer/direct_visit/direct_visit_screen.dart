@@ -128,7 +128,7 @@ class _DirectVisitScreenState extends State<DirectVisitScreen> {
       appBar: BackAppBar(title: const Text('Verify site visit')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             AuthHeader(
               title: _step == 2 ? 'Anti-bypass agreement' : "I'm at the property",

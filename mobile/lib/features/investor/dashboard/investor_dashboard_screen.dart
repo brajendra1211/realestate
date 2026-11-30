@@ -80,7 +80,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
 
             final profile = profileSnapshot.data!;
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Text(
                   profile.investorCode != null

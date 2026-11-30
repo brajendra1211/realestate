@@ -113,7 +113,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           itemCount: broadcasts.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
@@ -201,7 +201,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           itemCount: broadcasts.length,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {

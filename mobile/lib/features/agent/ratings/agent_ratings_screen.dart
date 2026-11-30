@@ -61,7 +61,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
               : data.ratings.map((r) => r.stars).reduce((a, b) => a + b) / data.ratings.length;
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
@@ -87,7 +87,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             (i) => Icon(
                               i < average.round() ? Icons.star_rounded : Icons.star_outline_rounded,
                               color: AppColors.primaryLight,
-                              size: 18,
+                              size: 20,
                             ),
                           ),
                         ),

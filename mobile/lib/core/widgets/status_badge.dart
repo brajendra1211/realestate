@@ -38,7 +38,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final featured = kind == BadgeKind.featured;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: featured ? null : _background,
         gradient: featured ? AppColors.gradientPrimary : null,

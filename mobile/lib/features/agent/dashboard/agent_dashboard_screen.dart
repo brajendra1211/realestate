@@ -71,7 +71,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
             final profile = snapshot.data!;
 
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 AppCard(
                   child: Column(
@@ -91,7 +91,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         profile.agentCode ?? 'Channel Partner code pending approval',
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -133,7 +133,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                 // --- AGENT SHOP QR CODE HERO CARD ---
                 InkWell(
                   onTap: () => context.push(RoutePaths.agentShopQr),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
@@ -142,15 +142,15 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(AppSpacing.s12),
                           decoration: BoxDecoration(
                             color: AppColors.surface.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: const Icon(
                             Icons.qr_code_2_rounded,
@@ -181,7 +181,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                         const Icon(
                           Icons.arrow_forward_ios_rounded,
                           color: AppColors.surface,
-                          size: 15,
+                          size: 16,
                         ),
                       ],
                     ),
@@ -203,7 +203,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           'Complete your setup',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           profile.status != 'APPROVED'
                               ? 'Upload your documents and choose a plan. Pay to get approved instantly, or wait for admin approval (24-48 hours).'
@@ -352,7 +352,7 @@ class _QuickLink extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: color.withValues(alpha: 0.35)),
@@ -366,10 +366,10 @@ class _QuickLink extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: color.withValues(alpha: 0.4)),
                   ),
-                  child: Icon(icon, color: color, size: 22),
+                  child: Icon(icon, color: color, size: 24),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(

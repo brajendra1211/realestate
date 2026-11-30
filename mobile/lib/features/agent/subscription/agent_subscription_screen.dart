@@ -104,7 +104,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
         color: AppColors.primary,
         onRefresh: () async => setState(_reload),
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             FutureBuilder<AgentSubscriptionStatus>(
               future: _statusFuture,
@@ -321,7 +321,7 @@ class _PlanCard extends StatelessWidget {
                 '₹${plan.price}',
                 style: AppTextStyles.h3.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: AppSpacing.sm),
               ElevatedButton(onPressed: busy ? null : onBuy, child: const Text('Buy')),
             ],
           ),

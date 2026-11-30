@@ -52,7 +52,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
 
           final profile = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,

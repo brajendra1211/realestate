@@ -183,7 +183,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
                 child: Row(
                   children: [
                     Expanded(child: Text(_message!, style: const TextStyle(color: AppColors.surface, fontWeight: FontWeight.w600))),
-                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: AppColors.surface, size: 18)),
+                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: AppColors.surface, size: 20)),
                   ],
                 ),
               ),
@@ -223,7 +223,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => launchUrl(Uri.parse(o.mapUrl!), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.map_outlined, size: 18),
+                icon: const Icon(Icons.map_outlined, size: 20),
                 label: const Text('View on map'),
               ),
             ),

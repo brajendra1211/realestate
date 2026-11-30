@@ -15,7 +15,7 @@ class AgentMoreScreen extends StatelessWidget {
     return Scaffold(
       appBar: BackAppBar(title: const Text('More')),
       body: GridView.count(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.screenH),
         crossAxisCount: 2,
         mainAxisSpacing: AppSpacing.sm,
         crossAxisSpacing: AppSpacing.sm,

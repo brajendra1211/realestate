@@ -9,6 +9,7 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../buzzer/buzz_request_sheet.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_spacing.dart';
 
 /// Shown full-screen (even over the lock screen, via MainActivity's window
 /// flags + the triggering notification's fullScreenIntent) when a buyer
@@ -144,7 +145,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
                         decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.success.withValues(alpha: 0.18)),
                         child: const Icon(Icons.notifications_active_rounded, color: AppColors.success, size: 44),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         'NEW BUYER REQUEST',
                         style: AppTextStyles.caption.copyWith(color: AppColors.primaryLight, fontWeight: FontWeight.w700, letterSpacing: 3),

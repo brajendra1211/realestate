@@ -232,12 +232,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(listing.title, style: Theme.of(context).textTheme.headlineMedium),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: [
                               const Icon(Icons.place_outlined,
                                   size: 16, color: AppColors.textSecondary),
-                              const SizedBox(width: 4),
+                              const SizedBox(width: AppSpacing.xs),
                               Text(
                                 listing.locality != null
                                     ? '${listing.locality}, ${listing.city}'
@@ -284,7 +284,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               children: listing.amenityList
                                   .map((a) => Container(
                                         padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 6),
+                                            horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
                                         decoration: BoxDecoration(
                                           color: AppColors.primaryLight,
                                           borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -346,7 +346,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             Row(
                               children: [
                                 const Icon(Icons.verified, size: 20, color: AppColors.success),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text('Unlocked', style: AppTextStyles.bodyBold),
                               ],
                             ),
@@ -481,7 +481,7 @@ class _Meta extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 20, color: AppColors.primary),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
@@ -511,7 +511,7 @@ class _VideoToursCard extends StatelessWidget {
         title: Row(
           children: [
             const Icon(Icons.play_circle_fill, color: AppColors.error),
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
             Text('Video Tour #${index + 1}', style: AppTextStyles.h3),
           ],
         ),
@@ -521,7 +521,7 @@ class _VideoToursCard extends StatelessWidget {
           children: [
             if (ytId != null) ...[
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.md),
                 child: AspectRatio(
                   aspectRatio: 16 / 9,
                   child: CachedNetworkImage(
@@ -530,13 +530,13 @@ class _VideoToursCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s12),
             ],
             SelectableText(
               url,
               style: AppTextStyles.caption.copyWith(color: AppColors.primary),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'Copy link or open video in your browser/app.',
               style: AppTextStyles.caption,
@@ -567,8 +567,8 @@ class _VideoToursCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.video_library_rounded, color: AppColors.primary, size: 22),
-                  const SizedBox(width: 8),
+                  const Icon(Icons.video_library_rounded, color: AppColors.primary, size: 24),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(
                     'Videos & Virtual Tours',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -578,7 +578,7 @@ class _VideoToursCard extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -640,7 +640,7 @@ class _VideoToursCard extends StatelessWidget {
                                 ),
                               Center(
                                 child: Container(
-                                  padding: const EdgeInsets.all(6),
+                                  padding: const EdgeInsets.all(AppSpacing.sm),
                                   decoration: BoxDecoration(
                                     color: AppColors.textPrimary.withValues(alpha: 0.55),
                                     shape: BoxShape.circle,
@@ -659,7 +659,7 @@ class _VideoToursCard extends StatelessWidget {
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm, horizontal: AppSpacing.xs),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -677,7 +677,7 @@ class _VideoToursCard extends StatelessWidget {
                                         style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700),
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
+                                    const SizedBox(width: AppSpacing.sm),
                                   ],
                                   Expanded(
                                     child: Text(
@@ -688,7 +688,7 @@ class _VideoToursCard extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 4),
+                              const SizedBox(height: AppSpacing.xs),
                               Text(
                                 url,
                                 maxLines: 1,
@@ -705,8 +705,8 @@ class _VideoToursCard extends StatelessWidget {
                         ),
                       ),
                       const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: Icon(Icons.arrow_forward_ios, size: 14, color: AppColors.textSecondary),
+                        padding: EdgeInsets.only(right: AppSpacing.sm),
+                        child: Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.textSecondary),
                       ),
                     ],
                   ),

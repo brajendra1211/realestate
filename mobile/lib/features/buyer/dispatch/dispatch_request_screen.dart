@@ -102,7 +102,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
       appBar: BackAppBar(title: const Text('Find a channel partner now')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Center(child: _buildBody()),
         ),
       ),

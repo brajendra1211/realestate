@@ -58,7 +58,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
 
           final data = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
@@ -75,7 +75,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                       'Total earned',
                       style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       Formatters.price(data.grandTotal),
                       style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
@@ -91,7 +91,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                     .where((e) => e.value > 0)
                     .map((e) => Container(
                           padding:
-                              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.pill),

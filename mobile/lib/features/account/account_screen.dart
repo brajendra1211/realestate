@@ -289,7 +289,7 @@ class _AccountOption extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         if (signedIn) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           Container(
                             width: 6,
                             height: 6,

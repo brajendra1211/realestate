@@ -97,7 +97,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               if (data.agentsOfWeek.isNotEmpty) ...[
                 Text('Channel Partners of the Week', style: Theme.of(context).textTheme.headlineMedium),

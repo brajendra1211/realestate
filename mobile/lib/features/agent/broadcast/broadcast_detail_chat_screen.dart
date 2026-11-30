@@ -173,7 +173,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: const EdgeInsets.all(AppSpacing.screenH),
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
                       final message = _messages[index];
@@ -184,7 +184,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                           constraints: BoxConstraints(
                             maxWidth: MediaQuery.sizeOf(context).width * 0.75,
                           ),
-                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                           padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
@@ -236,7 +236,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                       customBorder: const CircleBorder(),
                       onTap: _sending ? null : _send,
                       child: const Padding(
-                        padding: EdgeInsets.all(10),
+                        padding: EdgeInsets.all(AppSpacing.s12),
                         child: Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
                       ),
                     ),

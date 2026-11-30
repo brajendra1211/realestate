@@ -27,7 +27,7 @@ class AppChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 6)],
+              if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: AppSpacing.sm)],
               Text(label, style: AppTextStyles.caption.copyWith(color: fg, fontWeight: selected ? FontWeight.w600 : FontWeight.w500)),
             ],
           ),

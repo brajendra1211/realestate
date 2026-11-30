@@ -85,7 +85,7 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView.separated(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.screenH),
         itemCount: _reqs.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (_, i) {
@@ -115,7 +115,7 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
       return const EmptyState(message: 'No customer has sent you a cart yet.', icon: Icons.shopping_cart_outlined);
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenH),
       itemCount: _carts.length,
       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (_, i) {

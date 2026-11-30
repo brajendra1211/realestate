@@ -6,6 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../buzzer/agent_buzzer_overlay.dart';
 import 'agent_drawer.dart';
+import '../../../core/theme/app_spacing.dart';
 
 /// Shell for the authenticated partner section: a sidebar (drawer) lists every module,
 /// opened with the menu button on each top-level screen. The buzzer is mounted here so it
@@ -47,11 +48,11 @@ class AgentShell extends StatelessWidget {
                   color: AppColors.surface,
                   elevation: 1,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
                   ),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     onTap: () => goOneStepBack(context),
                     child: const SizedBox(
                       width: 42,
@@ -70,11 +71,11 @@ class AgentShell extends StatelessWidget {
                     color: AppColors.surface,
                     elevation: 1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
                     ),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                       onTap: () => Scaffold.of(ctx).openDrawer(),
                       child: const SizedBox(
                         width: 42,

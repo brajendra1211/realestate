@@ -229,7 +229,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
         _WelcomeHero(
           user: me.user,
@@ -337,10 +337,10 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     if ((e.message ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(e.message!, style: Theme.of(context).textTheme.bodySmall),
                     ],
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${e.createdAt.toLocal()}'.split(' ').first,
                       style: Theme.of(context).textTheme.bodySmall,
@@ -828,7 +828,7 @@ class _SavedPropertyCard extends StatelessWidget {
                       color: AppColors.textPrimary.withValues(alpha: 0.55),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.favorite, size: 14, color: AppColors.primaryLight),
+                    child: const Icon(Icons.favorite, size: 16, color: AppColors.primaryLight),
                   ),
                 ),
               ),
@@ -857,7 +857,7 @@ class _SavedPropertyCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 if (property.canRing) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   _RingButton(
                     remaining: property.ringsRemainingToday,
                     onRing: onRing,
@@ -888,7 +888,7 @@ class _RingButton extends StatelessWidget {
       onTap: canRing ? onRing : null,
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 5),
         decoration: BoxDecoration(
           color: canRing ? AppColors.primary.withValues(alpha: 0.12) : AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -898,10 +898,10 @@ class _RingButton extends StatelessWidget {
           children: [
             Icon(
               Icons.notifications_active_outlined,
-              size: 14,
+              size: 16,
               color: canRing ? AppColors.primary : AppColors.textSecondary,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               canRing ? 'Ring partner ($remaining left)' : 'Ring used for today',
               style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w600, color: canRing ? AppColors.primary : AppColors.textSecondary),

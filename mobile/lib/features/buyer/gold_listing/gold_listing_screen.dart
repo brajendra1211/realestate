@@ -193,7 +193,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
       appBar: BackAppBar(title: const Text('List your property — Gold')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             if (_errorMessage != null) ...[
               FormErrorBanner(message: _errorMessage!),

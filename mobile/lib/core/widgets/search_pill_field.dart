@@ -46,7 +46,7 @@ class SearchPillField extends StatelessWidget {
           suffixIcon: onFilterTap == null
               ? null
               : Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(AppSpacing.sm),
                   child: Material(
                     color: AppColors.primary,
                     shape: const CircleBorder(),

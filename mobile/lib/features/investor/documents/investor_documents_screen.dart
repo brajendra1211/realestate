@@ -59,7 +59,7 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               if (data.documents.isNotEmpty) ...[
                 Text('Documents', style: Theme.of(context).textTheme.titleMedium),

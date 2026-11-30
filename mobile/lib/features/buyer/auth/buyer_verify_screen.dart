@@ -170,7 +170,7 @@ class _BuyerVerifyScreenState extends State<BuyerVerifyScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Form(
             key: _formKey,
             child: LayoutBuilder(

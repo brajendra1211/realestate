@@ -126,7 +126,7 @@ class ListingCard extends StatelessWidget {
                       children: [
                         Text(Formatters.price(listing.price, perMonth: isRent), style: AppTextStyles.price),
                         if (showPricePerSqft && !isRent && listing.areaSqft != null && listing.areaSqft! > 0) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: AppSpacing.sm),
                           Flexible(
                             child: Text(
                               '· ₹${(listing.price / listing.areaSqft!).round()}/sqft',
@@ -140,11 +140,11 @@ class ListingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.h3),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Row(
                       children: [
                         const Icon(Icons.place_outlined, size: 16, color: AppColors.textMuted),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: AppSpacing.xs),
                         Expanded(
                           child: Text(listing.locationLabel, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption),
                         ),
@@ -166,7 +166,7 @@ class ListingCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: AppSpacing.xs),
                           Flexible(
                             child: Text(
                               'Listed by verified channel partner',
@@ -205,7 +205,7 @@ class _UrgencyTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
       decoration: BoxDecoration(
         color: hot ? AppColors.error : AppColors.warning,
         borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -213,7 +213,7 @@ class _UrgencyTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded, size: 13, color: hot ? AppColors.surface : AppColors.textPrimary),
+          Icon(hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded, size: 16, color: hot ? AppColors.surface : AppColors.textPrimary),
           const SizedBox(width: 3),
           Text(
             hot ? 'Hot Deal' : 'Priority',
@@ -236,8 +236,8 @@ class _Spec extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: AppColors.primary),
-        const SizedBox(width: 4),
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: AppSpacing.xs),
         Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
       ],
     );

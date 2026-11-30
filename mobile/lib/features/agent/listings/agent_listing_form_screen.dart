@@ -225,7 +225,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
 
           return SafeArea(
             child: ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 if (_errorMessage != null) ...[
                   FormErrorBanner(message: _errorMessage!),

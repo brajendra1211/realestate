@@ -100,7 +100,7 @@ class _AgentSettingsScreenState extends State<AgentSettingsScreen> {
                   ),
                 )
               : ListView(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacing.screenH),
                   children: [
                     SwitchListTile(
                       secondary: const Icon(Icons.notifications_active_outlined),

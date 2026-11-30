@@ -73,7 +73,7 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
       appBar: BackAppBar(title: const Text('New B2B Requirement')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Form(
             key: _formKey,
             child: ListView(

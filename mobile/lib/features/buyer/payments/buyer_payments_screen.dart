@@ -79,7 +79,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                       Text('Total paid', style: t.bodySmall?.copyWith(color: AppColors.surface)),
                       Text(Formatters.price(total), style: t.headlineSmall?.copyWith(color: AppColors.surface, fontWeight: FontWeight.w800)),
                       if (total > 0) ...[
-                        const SizedBox(height: 6),
+                        const SizedBox(height: AppSpacing.sm),
                         Text(
                           'You have full access: open any listing and see all its details, no extra payment.',
                           style: AppTextStyles.caption.copyWith(color: AppColors.border),
@@ -156,7 +156,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
               _line(Icons.event_outlined, 'Paid on ${_date(p['createdAt'] as String?)}', t),
               if (slug != null)
                 Padding(
-                  padding: EdgeInsets.only(top: 6),
+                  padding: EdgeInsets.only(top: AppSpacing.sm),
                   child: Text('Tap to open full details →', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
                 ),
             ],
@@ -167,12 +167,12 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
   }
 
   Widget _line(IconData icon, String text, TextTheme t) => Padding(
-        padding: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 15, color: AppColors.textMuted),
-            const SizedBox(width: 6),
+            Icon(icon, size: 16, color: AppColors.textMuted),
+            const SizedBox(width: AppSpacing.sm),
             Expanded(child: Text(text, style: t.bodySmall)),
           ],
         ),

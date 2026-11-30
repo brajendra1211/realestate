@@ -60,7 +60,7 @@ class BuzzRequestSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final frac = (secondsLeft / kBuzzSeconds).clamp(0.0, 1.0);
-    const topRadius = BorderRadius.vertical(top: Radius.circular(28));
+    const topRadius = BorderRadius.vertical(top: Radius.circular(AppRadius.xl));
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -78,7 +78,7 @@ class BuzzRequestSheet extends StatelessWidget {
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.s20, AppSpacing.md, AppSpacing.s20, AppSpacing.s12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -86,7 +86,7 @@ class BuzzRequestSheet extends StatelessWidget {
                       children: [
                         Flexible(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 5),
                             decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(AppRadius.pill)),
                             child: Text(badge, style: t.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.textPrimary)),
                           ),
@@ -106,23 +106,23 @@ class BuzzRequestSheet extends StatelessWidget {
                       ],
                     ),
                     if (bigValue != null) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: AppSpacing.s12),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(bigValue!, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
                           if (bigLabel != null) ...[
-                            const SizedBox(width: 6),
-                            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(bigLabel!, style: t.bodySmall)),
+                            const SizedBox(width: AppSpacing.sm),
+                            Padding(padding: const EdgeInsets.only(bottom: AppSpacing.xs), child: Text(bigLabel!, style: t.bodySmall)),
                           ],
                         ],
                       ),
                     ],
-                    const SizedBox(height: 6),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(title, style: t.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                     if (subtitle != null && subtitle!.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: t.bodyMedium)),
                     if (imageUrl != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s12),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(AppRadius.md),
                         child: Image.network(
@@ -134,22 +134,22 @@ class BuzzRequestSheet extends StatelessWidget {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 10),
+                    const SizedBox(height: AppSpacing.s12),
                     for (final r in rows)
                       Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(r.icon, size: 19, color: accent),
-                            const SizedBox(width: 10),
+                            Icon(r.icon, size: 20, color: accent),
+                            const SizedBox(width: AppSpacing.s12),
                             Expanded(child: Text(r.text, style: t.bodyMedium?.copyWith(fontWeight: r.bold ? FontWeight.w800 : FontWeight.w500))),
                           ],
                         ),
                       ),
                     ?extra,
                     if (footnote != null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(footnote!, style: AppTextStyles.small),
                     ],
                   ],
@@ -157,7 +157,7 @@ class BuzzRequestSheet extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s20, AppSpacing.xs, AppSpacing.s20, AppSpacing.md),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -171,7 +171,7 @@ class BuzzRequestSheet extends StatelessWidget {
                           child: Text(skipLabel),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: AppSpacing.s12),
                       Expanded(
                         flex: 3,
                         child: FilledButton(
@@ -190,7 +190,7 @@ class BuzzRequestSheet extends StatelessWidget {
                   ),
                   if (moreWaiting > 0)
                     Padding(
-                      padding: const EdgeInsets.only(top: 8),
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
                       child: Text('+$moreWaiting more waiting', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
                     ),
                 ],

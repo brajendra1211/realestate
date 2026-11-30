@@ -55,7 +55,7 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
           final d = snap.data!;
           final history = (d['history'] as List).cast<Map<String, dynamic>>();
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
@@ -68,12 +68,12 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Last office visit', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       d['lastVisitAt'] == null ? 'No visit yet' : _fmt(d['lastVisitAt']),
                       style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text('${d['totalVisits']} total visits', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
                   ],
                 ),

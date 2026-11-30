@@ -297,8 +297,8 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                   )),
                   if (!_account && _verified)
                     const Row(children: [
-                      Icon(Icons.verified, color: AppColors.success, size: 18),
-                      SizedBox(width: 6),
+                      Icon(Icons.verified, color: AppColors.success, size: 20),
+                      SizedBox(width: AppSpacing.sm),
                       Text('Mobile number verified', style: TextStyle(color: AppColors.success, fontWeight: FontWeight.w700)),
                     ]),
                   if (!_account && !_verified) ...[
@@ -377,7 +377,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.verified_user_outlined, size: 18, color: AppColors.success),
+                    const Icon(Icons.verified_user_outlined, size: 20, color: AppColors.success),
                     const SizedBox(width: AppSpacing.sm),
                     Expanded(
                       child: Text(
@@ -452,7 +452,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                 const Spacer(),
                 if (pro)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                     decoration: BoxDecoration(color: AppColors.warning, borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Text('BEST VALUE', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
                   ),
@@ -464,12 +464,12 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
             const SizedBox(height: AppSpacing.sm),
             for (final f in _planFeatures[p.id] ?? const <String>[])
               Padding(
-                padding: const EdgeInsets.only(bottom: 4),
+                padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.check, size: 15, color: AppColors.success),
-                    const SizedBox(width: 6),
+                    const Icon(Icons.check, size: 16, color: AppColors.success),
+                    const SizedBox(width: AppSpacing.sm),
                     Expanded(child: Text(f, style: Theme.of(context).textTheme.bodySmall)),
                   ],
                 ),

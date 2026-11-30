@@ -112,7 +112,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (_error != null)
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
+                  Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
                 TextField(
                   controller: _property,
                   decoration: const InputDecoration(labelText: 'Property link or code', hintText: 'Paste a listing link'),

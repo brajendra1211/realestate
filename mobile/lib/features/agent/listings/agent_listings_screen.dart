@@ -96,7 +96,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: listings.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -143,14 +143,14 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Row(
                               children: [
                                 StatusBadge(
                                   label: listing.approvalStatus,
                                   kind: _statusKind(listing.approvalStatus),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text(
                                   '${listing.unlockCount} unlocks · tap for all details',
                                   style: Theme.of(context).textTheme.bodySmall,
@@ -158,7 +158,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                               ],
                             ),
                             if (listing.needsRenewal) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpacing.sm),
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: OutlinedButton(

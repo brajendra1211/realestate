@@ -77,7 +77,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
           title: const Column(
             children: [
               Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
-              SizedBox(height: 12),
+              SizedBox(height: AppSpacing.s12),
               Text('Review submitted', textAlign: TextAlign.center),
             ],
           ),
@@ -103,7 +103,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
       appBar: BackAppBar(title: Text('Rate ${widget.agentCode}')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Form(
             key: _formKey,
             child: ListView(

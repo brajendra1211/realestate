@@ -258,7 +258,7 @@ class _HomeScreenState extends State<HomeScreen> {
               width: 48,
               height: 48,
               decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: const Icon(Icons.qr_code_scanner_rounded, color: AppColors.primary, size: 26),
+              child: const Icon(Icons.qr_code_scanner_rounded, color: AppColors.primary, size: 24),
             ),
             const SizedBox(width: AppSpacing.s12),
             Expanded(
@@ -270,9 +270,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Flexible(
                         child: Text('Scan Channel Partner QR', style: AppTextStyles.bodyBold, overflow: TextOverflow.ellipsis),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: AppSpacing.sm),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                         decoration: BoxDecoration(gradient: AppColors.gradientPrimary, borderRadius: BorderRadius.circular(AppRadius.pill)),
                         child: Text('₹50 Unlock', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700)),
                       ),
@@ -332,7 +332,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 onTap: () => context.push(RoutePaths.qrScanner),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
                   decoration: BoxDecoration(
                     color: AppColors.textOnPrimary.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -340,8 +340,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.qr_code_scanner_rounded, color: AppColors.textOnPrimary, size: 18),
-                      const SizedBox(width: 4),
+                      const Icon(Icons.qr_code_scanner_rounded, color: AppColors.textOnPrimary, size: 20),
+                      const SizedBox(width: AppSpacing.xs),
                       Text('Scan QR', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700)),
                     ],
                   ),
@@ -405,7 +405,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             children: [
               Icon(icon, size: 16, color: active ? AppColors.primary : AppColors.textMuted),
-              const SizedBox(width: 4),
+              const SizedBox(width: AppSpacing.xs),
               Expanded(
                 child: Text(
                   label,
@@ -417,7 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              const Icon(Icons.arrow_drop_down, size: 18, color: AppColors.textMuted),
+              const Icon(Icons.arrow_drop_down, size: 20, color: AppColors.textMuted),
             ],
           ),
         ),
@@ -472,7 +472,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12 + 2, vertical: AppSpacing.xs),
             child: Row(
               children: [
-                const Icon(Icons.location_on_outlined, size: 22, color: AppColors.primary),
+                const Icon(Icons.location_on_outlined, size: 24, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.s12 - 2),
                 Expanded(
                   child: TextField(
@@ -559,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: AppSpacing.s12 - 2),
             Text('Are you a Property Owner?', style: AppTextStyles.h2.copyWith(color: AppColors.textOnPrimary)),
-            const SizedBox(height: 4),
+            const SizedBox(height: AppSpacing.xs),
             Text(
               'List your property from ₹299. A verified partner checks it on site and your listing goes live with a Verified badge.',
               style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.92)),
@@ -625,7 +625,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: 40,
                       height: 40,
                       decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-                      child: Icon(cat['icon'] as IconData, size: 22, color: AppColors.primary),
+                      child: Icon(cat['icon'] as IconData, size: 24, color: AppColors.primary),
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
@@ -793,7 +793,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
                               decoration: BoxDecoration(
                                 color: AppColors.success.withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -937,7 +937,7 @@ class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
   Widget _legend(Color c, String text) => Row(
         children: [
           Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 4),
+          const SizedBox(width: AppSpacing.xs),
           Text(text, style: AppTextStyles.small.copyWith(color: AppColors.textSecondary)),
         ],
       );
@@ -979,7 +979,7 @@ class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-                  child: const Icon(Icons.calculate_outlined, color: AppColors.primary, size: 22),
+                  child: const Icon(Icons.calculate_outlined, color: AppColors.primary, size: 24),
                 ),
               ],
             ),
@@ -994,7 +994,7 @@ class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Monthly EMI', style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.9))),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(Formatters.price(emi.round()), style: AppTextStyles.h1.copyWith(color: AppColors.textOnPrimary)),
                     ],
                   ),

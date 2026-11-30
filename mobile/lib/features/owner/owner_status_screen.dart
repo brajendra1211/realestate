@@ -122,7 +122,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             if (snap.hasError) {
               return ListView(children: [
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacing.screenH),
                   child: Text(ownerErrorMessage(snap.error!), textAlign: TextAlign.center),
                 ),
               ]);
@@ -169,7 +169,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 child: Text('${sell ? 'Sell' : 'Rent'} · ${r.planName} ₹${r.amount}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
               ),
@@ -191,9 +191,9 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               Row(
                 children: [
                   const Icon(Icons.visibility_outlined, size: 20, color: AppColors.primary),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.sm),
                   Text('${r.views}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(r.views == 1 ? 'person has viewed this property' : 'people have viewed this property', style: t.bodySmall),
                 ],
               ),
@@ -210,8 +210,8 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Row(
                 children: [
-                  const Icon(Icons.hourglass_top, size: 18, color: AppColors.warning),
-                  const SizedBox(width: 8),
+                  const Icon(Icons.hourglass_top, size: 20, color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       r.status == 'ACCEPTED' && r.partnerName != null
@@ -235,7 +235,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             ),
             if (r.buzzCount > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text('Buzzed ${r.buzzCount} time${r.buzzCount == 1 ? '' : 's'} so far. Free until a partner accepts.', style: t.bodySmall),
               ),
           ],
@@ -255,7 +255,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(_steps[i], textAlign: TextAlign.center, style: AppTextStyles.small),
                       ],
                     ),

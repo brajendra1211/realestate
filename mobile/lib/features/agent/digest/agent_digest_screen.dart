@@ -51,7 +51,7 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
           }
           final digest = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
@@ -67,7 +67,7 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
                       'New listings in last 24h',
                       style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${digest.totalCount}',
                       style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),

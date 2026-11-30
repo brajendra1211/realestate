@@ -93,7 +93,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
     return Scaffold(
       appBar: BackAppBar(title: Text(deal.propertyTitle ?? 'Deal')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.screenH),
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
@@ -189,7 +189,7 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
           color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),

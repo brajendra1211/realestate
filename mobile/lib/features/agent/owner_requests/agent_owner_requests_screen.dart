@@ -138,7 +138,7 @@ class _RequestCardState extends State<_RequestCard> {
             children: [
               Expanded(child: Text(r.ownerName, style: t.titleMedium)),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(
                   color: (r.verified ? AppColors.success : AppColors.warning).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -191,11 +191,11 @@ class _RequestCardState extends State<_RequestCard> {
                     '${d['securityDeposit'] != null ? ' · deposit ₹${d['securityDeposit']}' : ''}',
                     style: t.bodySmall,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: AppSpacing.xs),
                   if (d['bathrooms'] != null) Text('Bathrooms: ${d['bathrooms']}', style: t.bodySmall),
                   Text('Address: ${d['exactAddress']}', style: t.bodySmall),
                   if ((d['description'] as String?)?.isNotEmpty ?? false) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text('${d['description']}', style: t.bodySmall),
                   ],
                   Text('Owner: ${r.ownerName} · ${r.ownerPhone}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
@@ -207,11 +207,11 @@ class _RequestCardState extends State<_RequestCard> {
                       children: [
                         for (final img in (d['images'] as List).cast<String>())
                           Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: AppSpacing.sm),
                             child: GestureDetector(
                               onTap: () => showDialog(context: context, builder: (_) => Dialog(child: InteractiveViewer(child: Image.network(_abs(img))))),
                               child: ClipRRect(
-                                borderRadius: BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(AppRadius.sm),
                                 child: Image.network(_abs(img), width: 96, height: 70, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 96, height: 70)),
                               ),
                             ),
@@ -250,7 +250,7 @@ class _RequestCardState extends State<_RequestCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Verify on site', style: t.titleMedium),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           Text('Check everything at the property, then ask the owner for the OTP sent to their WhatsApp.', style: t.bodySmall),
           for (var i = 0; i < labels.length; i++)
             CheckboxListTile(
@@ -261,7 +261,7 @@ class _RequestCardState extends State<_RequestCard> {
               onChanged: (v) => setState(() => _checks[i] = v ?? false),
               title: Text(labels[i], style: t.bodyMedium),
             ),
-          if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
           if (!_otpSent)
             AppButton(label: 'Send OTP to owner', icon: Icons.sms_outlined, loading: _busy, expand: true, onPressed: allChecked && !_busy ? _sendOtp : null)
           else ...[

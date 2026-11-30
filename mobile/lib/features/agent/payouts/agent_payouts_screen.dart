@@ -62,7 +62,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
               'Available balance: ${Formatters.price(maxBalance)}',
               style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s12),
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
@@ -73,7 +73,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 prefixText: '₹ ',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'TDS will be deducted automatically before admin transfer.',
               style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
@@ -219,10 +219,10 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
 
   Widget _buildWalletSummaryCard(AgentPaymentHistory data) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.s20),
       decoration: BoxDecoration(
         gradient: AppColors.gradientPrimary,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
             color: AppColors.primaryDark.withValues(alpha: 0.35),
@@ -242,7 +242,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
@@ -254,14 +254,14 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             Formatters.price(data.walletBalance),
             style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: AppSpacing.s20),
           const Divider(color: AppColors.textSecondary, height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -320,11 +320,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         return Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(color: AppColors.border),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -333,7 +333,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   height: 40,
                   decoration: BoxDecoration(
                     color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Center(
                     child: Text(
@@ -342,7 +342,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -360,7 +360,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}',
                         style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
@@ -384,17 +384,17 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
     if (payouts.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.account_balance_outlined, size: 48, color: AppColors.textMuted),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.s12),
               Text(
                 'No withdrawal requests yet.',
                 style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 'Wallet balance: ${Formatters.price(walletBalance)}',
                 style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
@@ -414,11 +414,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         return Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             side: BorderSide(color: AppColors.border),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
                 Expanded(
@@ -431,7 +431,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                             Formatters.price(payout.netAmount),
                             style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           StatusBadge(
                             label: payout.status,
                             kind: _statusKind(payout.status),

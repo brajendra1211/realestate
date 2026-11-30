@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { submitRating, RatingServiceError } from "@/lib/rating";
 
@@ -12,10 +13,20 @@ export async function POST(request: Request, context: { params: Promise<{ agentC
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
+  // A signed-in person is already identified, so no phone number is asked: use the one on their account.
+  let customerPhone = String(body.customerPhone ?? "").trim();
+  const session = await auth();
+  if (session?.user) {
+    const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { phone: true, email: true } });
+    customerPhone = me?.phone || me?.email || `user:${session.user.id}`;
+  } else if (customerPhone.replace(/\D/g, "").length < 10) {
+    return NextResponse.json({ error: "Enter your 10-digit phone number." }, { status: 400 });
+  }
+
   try {
     const updated = await submitRating({
       agentId: agent.id,
-      customerPhone: String(body.customerPhone ?? ""),
+      customerPhone,
       stars: Number(body.stars),
       review: body.review ? String(body.review) : null,
     });

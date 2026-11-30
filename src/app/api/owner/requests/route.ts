@@ -13,7 +13,7 @@ export async function GET() {
   const rows = await prisma.listingRequest.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
-    include: { agentListing: { select: { slug: true, title: true } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
+    include: { agentListing: { select: { slug: true, title: true, viewCount: true } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
   });
   return NextResponse.json({
     requests: rows.map((r) => ({
@@ -37,6 +37,7 @@ export async function GET() {
       partnerName: r.acceptedAgent?.user.name ?? null,
       listingSlug: r.agentListing?.slug ?? null,
       listingTitle: r.agentListing?.title ?? null,
+      views: r.agentListing?.viewCount ?? 0,
     })),
   });
 }

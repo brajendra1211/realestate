@@ -10,11 +10,13 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../services/agent_work_service.dart';
+import 'buzz_request_sheet.dart';
 
 /// The in-app buzzer: while the partner app is open it checks every 5 seconds for
-/// owner listing requests and buyer leads, rings, and shows cards with the property
-/// photo, rent, distance and a map link, so the partner can decide before accepting.
-/// The first partner to accept gets the contact; the card vanishes for the rest.
+/// owner listing requests and buyer leads, rings, and slides up a ride-request style card
+/// (Rapido / Uber) with the property, distance and a 45-second countdown, so the partner
+/// can decide before accepting. The first partner to accept gets the contact; the card
+/// vanishes for the rest.
 class AgentBuzzerOverlay extends StatefulWidget {
   const AgentBuzzerOverlay({super.key, required this.child});
   final Widget child;
@@ -27,11 +29,12 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
   late final AgentWorkService _service = AgentWorkService(ApiClient.instance.dio);
   final _player = AudioPlayer();
   Timer? _timer;
+  Timer? _tick;
   List<OwnerBuzz> _owners = [];
   List<BuyerBuzz> _buyers = [];
   Set<String>? _seen;
-  // Pop-ups are real-time: ones already waiting when the app opened, ones the partner closed and ones older than
-  // 45 s stay out of the way (everything is still listed in Owner requests / Buyer leads).
+  // Pop-ups are real-time: ones already waiting when the app opened, ones the partner skipped and ones older than
+  // [kBuzzSeconds] stay out of the way (everything is still listed in Owner requests / Buyer leads).
   final Set<String> _hidden = {};
   final Map<String, DateTime> _shownAt = {};
   String? _busyId;
@@ -42,11 +45,16 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
     super.initState();
     _poll();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
+    // Drives the countdown ring; only repaints while a request is actually on screen.
+    _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (mounted && (_owners.isNotEmpty || _buyers.isNotEmpty)) setState(() {});
+    });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _tick?.cancel();
     _player.dispose();
     super.dispose();
   }
@@ -126,55 +134,56 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
     }
   }
 
-  bool _visible(String key) {
-    if (_hidden.contains(key)) return false;
+  int _secondsLeft(String key) {
     final at = _shownAt[key];
-    return at == null || DateTime.now().difference(at) < const Duration(seconds: 45);
+    if (at == null) return kBuzzSeconds;
+    final left = kBuzzSeconds - DateTime.now().difference(at).inSeconds;
+    return left.clamp(0, kBuzzSeconds);
   }
 
-  Widget _closeButton(String key) => InkWell(
-        onTap: () => setState(() { _hidden.add(key); }),
-        borderRadius: BorderRadius.circular(20),
-        child: const Padding(
-          padding: EdgeInsets.all(4),
-          child: Icon(Icons.close, size: 20, color: AppColors.textMuted),
-        ),
-      );
+  bool _visible(String key) => !_hidden.contains(key) && _secondsLeft(key) > 0;
 
   @override
   Widget build(BuildContext context) {
     final owners = _owners.where((o) => _visible(o.key)).toList();
     final buyers = _buyers.where((b) => _visible(b.key)).toList();
-    final hasCards = owners.isNotEmpty || buyers.isNotEmpty || _message != null;
+    final total = owners.length + buyers.length;
+    Widget? sheet;
+    if (buyers.isNotEmpty) {
+      sheet = _buyerSheet(buyers.first, total - 1);
+    } else if (owners.isNotEmpty) {
+      sheet = _ownerSheet(owners.first, total - 1);
+    }
     return Stack(
       children: [
         widget.child,
-        if (hasCards)
+        if (sheet != null)
+          Positioned.fill(
+            child: Material(
+              color: Colors.black54,
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
+                  child: sheet,
+                ),
+              ),
+            ),
+          ),
+        if (_message != null)
           Positioned(
             left: 12,
             right: 12,
             top: MediaQuery.of(context).padding.top + 8,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.8),
-              child: Material(
-                type: MaterialType.transparency,
-                child: ListView(
-                  shrinkWrap: true,
+            child: Material(
+              color: Colors.transparent,
+              child: Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(color: AppColors.primaryNavy, borderRadius: BorderRadius.circular(AppRadius.md)),
+                child: Row(
                   children: [
-                    if (_message != null)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(color: AppColors.primaryNavy, borderRadius: BorderRadius.circular(AppRadius.md)),
-                        child: Row(
-                          children: [
-                            Expanded(child: Text(_message!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-                            InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: Colors.white, size: 18)),
-                          ],
-                        ),
-                      ),
-                    for (final b in buyers) _buyerCard(b),
-                    for (final o in owners) _ownerCard(o),
+                    Expanded(child: Text(_message!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
+                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: Colors.white, size: 18)),
                   ],
                 ),
               ),
@@ -184,149 +193,69 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
     );
   }
 
-  BoxDecoration _cardDecoration(Color border) => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: border, width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 16, offset: Offset(0, 6))],
-      );
-
-  Widget _ownerCard(OwnerBuzz o) {
-    final t = Theme.of(context).textTheme;
+  Widget _ownerSheet(OwnerBuzz o, int more) {
     final p = o.property;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: _cardDecoration(AppColors.accentGold),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const CircleAvatar(radius: 18, backgroundColor: AppColors.accentGold, child: Icon(Icons.notifications_active, size: 18, color: AppColors.primaryNavy)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('New owner wants to list a property', style: t.titleMedium),
-                    Text(
-                      '${[o.locality, o.city].where((e) => e != null && e.isNotEmpty).join(', ')} · ${o.planName} plan · paid',
-                      style: t.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              _closeButton(o.key),
-            ],
-          ),
-          if (p != null) ...[
-            const SizedBox(height: AppSpacing.sm),
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.sm)),
-              child: Row(
-                children: [
-                  if (p['photo'] != null)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(_abs(p['photo'] as String), width: 76, height: 60, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 76, height: 60)),
-                    ),
-                  if (p['photo'] != null) const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('${p['title']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800)),
-                        Text(
-                          '${(p['type'] as String).replaceAll('_', ' ')}'
-                          '${p['bedrooms'] != null ? ' · ${p['bedrooms']} BHK' : ''}'
-                          '${p['areaSqft'] != null ? ' · ${p['areaSqft']} sqft' : ''}',
-                          style: t.bodySmall,
-                        ),
-                        Text('Rent ₹${p['rent']} · ${p['photos']} photos', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-                      ],
-                    ),
-                  ),
-                ],
+    final place = [o.locality, o.city].where((e) => e != null && e.isNotEmpty).join(', ');
+    final rows = <BuzzRow>[
+      BuzzRow(Icons.place, place.isEmpty ? o.city : place + (o.distanceKm != null ? ' · ${o.distanceKm} km from you' : ''), bold: true),
+      if (p != null)
+        BuzzRow(
+          Icons.apartment,
+          '${(p['type'] as String).replaceAll('_', ' ')}'
+          '${p['bedrooms'] != null ? ' · ${p['bedrooms']} BHK' : ''}'
+          '${p['areaSqft'] != null ? ' · ${p['areaSqft']} sqft' : ''}',
+        ),
+      if (p != null) BuzzRow(Icons.photo_library_outlined, '${p['photos']} photos added'),
+      BuzzRow(Icons.workspace_premium_outlined, '${o.planName} plan · owner has paid'),
+    ];
+    return BuzzRequestSheet(
+      accent: AppColors.accentGold,
+      badge: 'NEW OWNER REQUEST',
+      bigValue: p != null && p['rent'] != null ? '₹${p['rent']}' : null,
+      bigLabel: p != null && p['rent'] != null ? 'rent / month' : null,
+      title: p != null ? '${p['title']}' : 'Owner wants to list a property',
+      subtitle: p == null ? 'Details are added after you accept' : null,
+      imageUrl: p != null && p['photo'] != null ? _abs(p['photo'] as String) : null,
+      rows: rows,
+      extra: o.mapUrl == null
+          ? null
+          : Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => launchUrl(Uri.parse(o.mapUrl!), mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.map_outlined, size: 18),
+                label: const Text('View on map'),
               ),
             ),
-          ],
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              if (o.distanceKm != null) ...[
-                const Icon(Icons.place, size: 15, color: AppColors.danger),
-                const SizedBox(width: 3),
-                Text('${o.distanceKm} km from you', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(width: 12),
-              ],
-              if (o.mapUrl != null)
-                InkWell(
-                  onTap: () => launchUrl(Uri.parse(o.mapUrl!), mode: LaunchMode.externalApplication),
-                  child: Text('View on map', style: t.bodySmall?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w800, decoration: TextDecoration.underline)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text('Accept, visit the property, check details and photos, then verify with the owner\'s OTP.', style: t.bodySmall?.copyWith(fontSize: 11)),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _busyId == o.id ? null : () => _acceptOwner(o),
-              child: Text(_busyId == o.id ? 'Accepting…' : 'Accept & get the owner\'s number'),
-            ),
-          ),
-        ],
-      ),
+      footnote: 'Accept, visit the property, check details and photos, then verify with the owner\'s OTP.',
+      secondsLeft: _secondsLeft(o.key),
+      acceptLabel: 'Accept request',
+      busy: _busyId == o.id,
+      moreWaiting: more,
+      onAccept: () => _acceptOwner(o),
+      onSkip: () => setState(() { _hidden.add(o.key); }),
     );
   }
 
-  Widget _buyerCard(BuyerBuzz b) {
-    final t = Theme.of(context).textTheme;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: _cardDecoration(AppColors.success),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const CircleAvatar(radius: 18, backgroundColor: AppColors.success, child: Icon(Icons.person_search, size: 18, color: Colors.white)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  b.primary ? 'A buyer paid to see your listing' : 'A buyer near you wants a property',
-                  style: t.titleMedium,
-                ),
-              ),
-              _closeButton(b.key),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(b.title.isNotEmpty ? b.title : b.summary, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800)),
-          if (b.kind.isNotEmpty) Text(b.kind, style: t.bodySmall),
-          if (b.where.isNotEmpty)
-            Row(children: [
-              const Icon(Icons.place, size: 14, color: AppColors.danger),
-              const SizedBox(width: 3),
-              Expanded(child: Text(b.where + (b.distanceKm != null ? ' · ${b.distanceKm} km from you' : ''), style: t.bodySmall)),
-            ]),
-          if (b.price != null) Text('₹${b.price}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
-          if (b.listedByLabel.isNotEmpty) Text(b.listedByLabel, style: t.bodySmall?.copyWith(color: AppColors.gold, fontWeight: FontWeight.w700)),
-          if (b.stage.isNotEmpty) Text('Buzz stage: ${b.stage}', style: t.bodySmall?.copyWith(fontSize: 11)),
-          const SizedBox(height: AppSpacing.sm),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: _busyId == b.id ? null : () => _acceptBuyer(b),
-              child: Text(_busyId == b.id ? 'Accepting…' : 'Accept & get the buyer\'s number'),
-            ),
-          ),
-        ],
-      ),
+  Widget _buyerSheet(BuyerBuzz b, int more) {
+    return BuzzRequestSheet(
+      accent: AppColors.success,
+      badge: b.primary ? 'BUYER PAID FOR YOUR LISTING' : 'BUYER NEAR YOU',
+      bigValue: b.price != null ? '₹${b.price}' : null,
+      title: b.title.isNotEmpty ? b.title : b.summary,
+      subtitle: b.kind.isNotEmpty ? b.kind : null,
+      rows: [
+        if (b.where.isNotEmpty) BuzzRow(Icons.place, b.where + (b.distanceKm != null ? ' · ${b.distanceKm} km from you' : ''), bold: true),
+        if (b.listedByLabel.isNotEmpty) BuzzRow(Icons.badge_outlined, b.listedByLabel),
+        if (b.stage.isNotEmpty) BuzzRow(Icons.radar, 'Buzz stage: ${b.stage}'),
+      ],
+      footnote: 'Accept to get the buyer\'s number. The first partner to accept gets the lead.',
+      secondsLeft: _secondsLeft(b.key),
+      acceptLabel: 'Accept lead',
+      busy: _busyId == b.id,
+      moreWaiting: more,
+      onAccept: () => _acceptBuyer(b),
+      onSkip: () => setState(() { _hidden.add(b.key); }),
     );
   }
 

@@ -8,6 +8,7 @@ import { getAgreementUrgency } from "@/lib/listingDelist";
 import { getUnlockForBuyer } from "@/lib/unlock";
 import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
+import { recordListingView } from "@/lib/listingViews";
 import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { UnlockButton } from "@/components/UnlockButton";
@@ -47,6 +48,8 @@ export default async function ListingDetailPage({
       ? getAgentListingRingsRemainingToday(session!.user.id, listing.id)
       : 0,
   ]);
+  // A buyer waiting on a partner makes this page auto-refresh, so only count first-time looks (no unlock yet).
+  if (!unlock) await recordListingView(listing.id, session?.user?.id);
   const isUnlocked = Boolean(unlock) || (await canSeeFullListing(session?.user, listing.id));
   const interest = unlock
     ? await prisma.buyerInterest.findUnique({

@@ -73,7 +73,14 @@ class AccountScreen extends StatelessWidget {
       }
     }
 
-    Future<void> openLink(String path) => launchUrl(Uri.parse('${ApiClient.baseUrl}$path'), mode: LaunchMode.externalApplication);
+    // Opens inside the app (Chrome Custom Tab / Safari view) with a Close button, so the person never leaves Pronesto.
+    Future<void> openLink(String path) async {
+      final uri = Uri.parse('${ApiClient.baseUrl}$path');
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) return;
+      } catch (_) {}
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
 
     return Scaffold(
       appBar: BackAppBar(title: const Text('Account')),

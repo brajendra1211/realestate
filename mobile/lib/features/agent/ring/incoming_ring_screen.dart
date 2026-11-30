@@ -8,16 +8,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
-
-// Real calls don't ring forever — auto-decline so a missed ring doesn't
-// leave the screen (and the loop) stuck on indefinitely if the agent
-// genuinely can't get to the phone.
-const _autoDismiss = Duration(seconds: 45);
+import '../buzzer/buzz_request_sheet.dart';
 
 /// Shown full-screen (even over the lock screen, via MainActivity's window
 /// flags + the triggering notification's fullScreenIntent) when a buyer
-/// rings a channel partner's listing — an actual-call-style takeover rather
-/// than just a notification banner.
+/// rings a channel partner's listing. It looks like a ride request (Rapido /
+/// Uber): the buyer and property details with a 45-second countdown and
+/// Accept / Decline, not a phone-call screen. Unanswered it auto-declines
+/// after [kBuzzSeconds] so a missed request doesn't leave the screen stuck.
 class IncomingRingScreen extends StatefulWidget {
   const IncomingRingScreen({
     super.key,
@@ -44,14 +42,21 @@ class IncomingRingScreen extends StatefulWidget {
 
 class _IncomingRingScreenState extends State<IncomingRingScreen> {
   final _player = AudioPlayer();
+  final _startedAt = DateTime.now();
   Timer? _autoDismissTimer;
+  Timer? _tick;
   bool _resolved = false;
+
+  int get _secondsLeft => (kBuzzSeconds - DateTime.now().difference(_startedAt).inSeconds).clamp(0, kBuzzSeconds);
 
   @override
   void initState() {
     super.initState();
     _startRinging();
-    _autoDismissTimer = Timer(_autoDismiss, _decline);
+    _autoDismissTimer = Timer(const Duration(seconds: kBuzzSeconds), _decline);
+    _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   Future<void> _startRinging() async {
@@ -59,9 +64,9 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
       await _player.setReleaseMode(ReleaseMode.loop);
       await _player.play(AssetSource('sounds/ring_alert.wav'));
     } catch (_) {
-      // The buyer/agent still see the full-screen Answer/Decline UI even if
-      // playback fails for some reason (e.g. silenced media session) — the
-      // takeover itself is the main signal, sound is the enhancement.
+      // The partner still sees the full-screen Accept/Decline card even if
+      // playback fails (e.g. silenced media session): the takeover itself is
+      // the main signal, sound is the enhancement.
     }
   }
 
@@ -69,7 +74,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
     try {
       await _player.stop();
     } catch (_) {
-      // Already stopped/disposed — fine to ignore.
+      // Already stopped/disposed: fine to ignore.
     }
   }
 
@@ -77,6 +82,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
     if (_resolved) return;
     _resolved = true;
     _autoDismissTimer?.cancel();
+    _tick?.cancel();
     _stopRinging();
     if (mounted) {
       if (context.canPop()) {
@@ -87,20 +93,20 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
     }
   }
 
-  Future<void> _answer() async {
+  Future<void> _accept() async {
     if (_resolved) return;
     _resolved = true;
     _autoDismissTimer?.cancel();
+    _tick?.cancel();
     await _stopRinging();
     if (!mounted) return;
 
+    // Accepting opens the dialer on the buyer's number, then lands on the dashboard.
     if (widget.buyerPhone.isNotEmpty) {
-      final uri = Uri(scheme: 'tel', path: widget.buyerPhone);
       try {
-        await launchUrl(uri);
+        await launchUrl(Uri(scheme: 'tel', path: widget.buyerPhone));
       } catch (_) {
-        // No dialer available or launch failed — still take them to the
-        // dashboard below rather than leaving them stuck on this screen.
+        // No dialer available: still take them to the dashboard rather than leaving them stuck.
       }
     }
     if (mounted) context.go(RoutePaths.agentDashboard);
@@ -109,12 +115,14 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
   @override
   void dispose() {
     _autoDismissTimer?.cancel();
+    _tick?.cancel();
     _player.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final who = widget.buyerName.isNotEmpty ? widget.buyerName : 'A buyer';
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -122,138 +130,51 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.primaryNavy,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
-            child: Column(
-              children: [
-                const Spacer(flex: 2),
-                Text(
-                  'INCOMING RING',
-                  style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.goldLight,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 3,
-                  ),
-                ),
-                const SizedBox(height: 24),
-                CircleAvatar(
-                  radius: 54,
-                  backgroundColor: AppColors.navyLight,
-                  child: Text(
-                    widget.buyerName.isNotEmpty ? widget.buyerName[0].toUpperCase() : '?',
-                    style: GoogleFonts.fraunces(
-                      color: AppColors.goldLight,
-                      fontSize: 42,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  widget.buyerName.isNotEmpty ? widget.buyerName : 'A buyer',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.fraunces(
-                    color: Colors.white,
-                    fontSize: 26,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  widget.propertyTitle.isNotEmpty
-                      ? 'wants to talk about "${widget.propertyTitle}"'
-                      : 'wants to talk to you',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.plusJakartaSans(
-                    color: AppColors.goldLight.withValues(alpha: 0.85),
-                    fontSize: 15,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                for (final line in [
-                  widget.propertyKind,
-                  widget.propertyWhere,
-                  if (widget.propertyPrice.isNotEmpty) '₹${widget.propertyPrice}',
-                  widget.listedBy,
-                ])
-                  if (line.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 3),
-                      child: Text(
-                        line,
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(color: Colors.white70, fontSize: 13),
+        body: Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.success.withValues(alpha: 0.18)),
+                        child: const Icon(Icons.notifications_active_rounded, color: AppColors.success, size: 44),
                       ),
-                    ),
-                const Spacer(flex: 3),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    _RingButton(
-                      icon: Icons.call_end_rounded,
-                      label: 'Decline',
-                      color: AppColors.danger,
-                      onPressed: _decline,
-                    ),
-                    _RingButton(
-                      icon: Icons.call_rounded,
-                      label: 'Answer',
-                      color: AppColors.success,
-                      onPressed: _answer,
-                    ),
-                  ],
+                      const SizedBox(height: 16),
+                      Text(
+                        'NEW BUYER REQUEST',
+                        style: GoogleFonts.plusJakartaSans(color: AppColors.goldLight, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 12),
-              ],
+              ),
             ),
-          ),
+            BuzzRequestSheet(
+              accent: AppColors.success,
+              badge: 'BUYER WANTS TO TALK',
+              bigValue: widget.propertyPrice.isNotEmpty ? '₹${widget.propertyPrice}' : null,
+              title: who,
+              subtitle: widget.propertyTitle.isNotEmpty ? 'is interested in "${widget.propertyTitle}"' : 'wants to talk to you',
+              rows: [
+                if (widget.propertyKind.isNotEmpty) BuzzRow(Icons.apartment, widget.propertyKind),
+                if (widget.propertyWhere.isNotEmpty) BuzzRow(Icons.place, widget.propertyWhere, bold: true),
+                if (widget.listedBy.isNotEmpty) BuzzRow(Icons.badge_outlined, widget.listedBy),
+              ],
+              footnote: 'Accept to call the buyer now.',
+              secondsLeft: _secondsLeft,
+              acceptLabel: 'Accept & call buyer',
+              skipLabel: 'Decline',
+              onAccept: _accept,
+              onSkip: _decline,
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-class _RingButton extends StatelessWidget {
-  const _RingButton({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Material(
-          color: color,
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Icon(icon, color: Colors.white, size: 32),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          label,
-          style: GoogleFonts.plusJakartaSans(
-            color: Colors.white,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
     );
   }
 }

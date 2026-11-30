@@ -10,7 +10,7 @@ class RatingService {
 
   Future<void> submitRating({
     required String agentCode,
-    required String customerPhone,
+    String customerPhone = '', // not needed when signed in: the server uses the account's own number
     required int stars,
     String? review,
   }) async {
@@ -18,7 +18,7 @@ class RatingService {
       await _dio.post(
         Endpoints.rateAgent(agentCode),
         data: {
-          'customerPhone': customerPhone,
+          if (customerPhone.isNotEmpty) 'customerPhone': customerPhone,
           'stars': stars,
           if (review != null && review.isNotEmpty) 'review': review,
         },

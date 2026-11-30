@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../../../providers/agent_auth_provider.dart';
+import '../../../providers/customer_auth_provider.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -50,20 +53,40 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
     super.dispose();
   }
 
+  // A signed-in person is already identified, so no phone number is asked and the review goes straight through.
+  bool get _signedIn =>
+      context.read<CustomerAuthProvider>().status == CustomerAuthStatus.loggedIn ||
+      context.read<AgentAuthProvider>().isLoggedIn;
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() { _submitting = true; });
     try {
       await _service.submitRating(
         agentCode: widget.agentCode,
-        customerPhone: _phoneController.text.trim(),
+        customerPhone: _signedIn ? '' : _phoneController.text.trim(),
         stars: _stars,
         review: _reviewController.text.trim(),
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thanks for your rating!')),
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
+          title: const Column(
+            children: [
+              Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
+              SizedBox(height: 12),
+              Text('Review submitted', textAlign: TextAlign.center),
+            ],
+          ),
+          content: const Text('Thank you! Your rating has been saved.', textAlign: TextAlign.center),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [FilledButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Done'))],
+        ),
       );
+      if (!mounted) return;
       Navigator.of(context).maybePop();
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -126,16 +149,17 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
                 FormSection(
                   title: 'A few details',
                   children: [
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      inputFormatters: phoneFormatters,
-                      decoration: const InputDecoration(
-                        labelText: 'Your phone number',
-                        prefixIcon: Icon(Icons.call_outlined),
+                    if (!_signedIn)
+                      TextFormField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: phoneFormatters,
+                        decoration: const InputDecoration(
+                          labelText: 'Your phone number',
+                          prefixIcon: Icon(Icons.call_outlined),
+                        ),
+                        validator: Validators.phone,
                       ),
-                      validator: Validators.phone,
-                    ),
                     TextFormField(
                       controller: _reviewController,
                       maxLines: 4,

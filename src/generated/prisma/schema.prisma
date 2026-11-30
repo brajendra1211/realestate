@@ -571,13 +571,6 @@ model AgentProfile {
   shopAddress                   String?            @db.Text
   shopLatitude                  Float?
   shopLongitude                 Float?
-  // Most recent GPS ping from the agent app (src/app/api/agent/location) —
-  // powers the admin live map. Written via raw SQL, not prisma.update, so a
-  // ping every couple minutes doesn't trip liveVersion's refresh-everyone
-  // signal (see that route for why).
-  lastLatitude                  Float?
-  lastLongitude                 Float?
-  lastLocationAt                DateTime?
   alternatePhone                String?
   yearsExperience               Int?
   staffCount                    Int?
@@ -807,6 +800,9 @@ model AgentListing {
   agreementExpiryDate   DateTime?
   hotDealAlert30dSentAt DateTime?
   hotDealAlert15dSentAt DateTime?
+
+  // How many times someone other than the owner / listing partner opened this listing (shown to the owner as an eye count).
+  viewCount Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -187,6 +187,16 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             const Text('Your property is verified and live.'),
             if (r.listingSlug != null) ...[
               const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  const Icon(Icons.visibility_outlined, size: 20, color: AppColors.gold),
+                  const SizedBox(width: 6),
+                  Text('${r.views}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                  const SizedBox(width: 6),
+                  Text(r.views == 1 ? 'person has viewed this property' : 'people have viewed this property', style: t.bodySmall),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
               AppButton(
                 label: 'View my listing',
                 variant: AppButtonVariant.secondary,

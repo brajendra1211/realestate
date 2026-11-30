@@ -44,7 +44,8 @@ class OwnerRequest {
         lastBuzzAt = j['lastBuzzAt'] == null ? null : DateTime.tryParse(j['lastBuzzAt'] as String),
         partnerName = j['partnerName'] as String?,
         listingSlug = j['listingSlug'] as String?,
-        listingTitle = j['listingTitle'] as String?;
+        listingTitle = j['listingTitle'] as String?,
+        views = (j['views'] as num?)?.toInt() ?? 0;
 
   final String id;
   final String status;
@@ -62,6 +63,7 @@ class OwnerRequest {
   final String? partnerName;
   final String? listingSlug;
   final String? listingTitle;
+  final int views;
 
   String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }

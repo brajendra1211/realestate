@@ -4,6 +4,7 @@ import { getListingBySlug } from "@/lib/listing";
 import { getWebsiteListingDetail } from "@/lib/websiteListings";
 import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
+import { recordListingView } from "@/lib/listingViews";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -15,6 +16,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   }
 
   const session = await auth();
+  await recordListingView(listing.id, session?.user?.id);
   // Paid buyers see every listing in full; an owner sees their own listing without paying again.
   const isUnlocked = await canSeeFullListing(session?.user, listing.id);
 

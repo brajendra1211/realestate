@@ -453,9 +453,6 @@ exports.Prisma.AgentProfileScalarFieldEnum = {
   shopAddress: 'shopAddress',
   shopLatitude: 'shopLatitude',
   shopLongitude: 'shopLongitude',
-  lastLatitude: 'lastLatitude',
-  lastLongitude: 'lastLongitude',
-  lastLocationAt: 'lastLocationAt',
   alternatePhone: 'alternatePhone',
   yearsExperience: 'yearsExperience',
   staffCount: 'staffCount',
@@ -591,6 +588,7 @@ exports.Prisma.AgentListingScalarFieldEnum = {
   agreementExpiryDate: 'agreementExpiryDate',
   hotDealAlert30dSentAt: 'hotDealAlert30dSentAt',
   hotDealAlert15dSentAt: 'hotDealAlert15dSentAt',
+  viewCount: 'viewCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

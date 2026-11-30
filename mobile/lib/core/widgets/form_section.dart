@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../theme/app_text_styles.dart';
 
-/// Groups related form fields into a white, elevated card with a Fraunces
-/// section title (and an optional numbered step badge for multi-step
-/// flows) — the "premium" form structure shared across the app, replacing
-/// a flat unstructured field list.
+/// Groups related form fields into a white card with a section title
+/// (and an optional numbered step badge for multi-step flows).
 class FormSection extends StatelessWidget {
   const FormSection({
     super.key,
@@ -33,16 +31,10 @@ class FormSection extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.neonLine),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.neonBlue.withValues(alpha: 0.14),
-            blurRadius: 26,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,32 +47,15 @@ class FormSection extends StatelessWidget {
                   width: 26,
                   height: 26,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [AppColors.gold, AppColors.neonCyan]),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    '$stepNumber',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                  decoration: const BoxDecoration(gradient: AppColors.gradientPrimary, shape: BoxShape.circle),
+                  child: Text('$stepNumber', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700)),
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.only(top: stepNumber != null ? 3 : 0),
-                  child: Text(
-                    title,
-                    style: GoogleFonts.fraunces(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
+                  padding: EdgeInsets.only(top: stepNumber != null ? 2 : 0),
+                  child: Text(title, style: AppTextStyles.h3),
                 ),
               ),
             ],

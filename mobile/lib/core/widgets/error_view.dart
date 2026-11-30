@@ -20,23 +20,14 @@ class ErrorView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 76,
-              height: 76,
+              width: 80,
+              height: 80,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.danger.withValues(alpha: 0.08),
-                border: Border.all(color: AppColors.danger.withValues(alpha: 0.4), width: 1.5),
-                boxShadow: [BoxShadow(color: AppColors.danger.withValues(alpha: 0.2), blurRadius: 18)],
-              ),
-              child: const Icon(Icons.error_outline, color: AppColors.danger, size: 34),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.error.withValues(alpha: 0.10)),
+              child: const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 36),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
             if (onRetry != null) ...[
               const SizedBox(height: AppSpacing.md),
               AppButton(label: 'Retry', onPressed: onRetry),

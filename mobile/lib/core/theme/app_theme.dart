@@ -183,6 +183,19 @@ class AppTheme {
         color: AppColors.primary,
         linearTrackColor: AppColors.primaryLight,
       ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? AppColors.primaryLight : AppColors.surface,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
+          ),
+          side: const WidgetStatePropertyAll(BorderSide(color: AppColors.border)),
+          textStyle: WidgetStatePropertyAll(text.labelMedium?.copyWith(fontSize: 13)),
+          shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md))),
+        ),
+      ),
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
     );
   }

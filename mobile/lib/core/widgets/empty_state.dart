@@ -23,23 +23,14 @@ class EmptyState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 76,
-              height: 76,
+              width: 80,
+              height: 80,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.neonCyan.withValues(alpha: 0.10),
-                border: Border.all(color: AppColors.neonCyan.withValues(alpha: 0.45), width: 1.5),
-                boxShadow: [BoxShadow(color: AppColors.neonCyan.withValues(alpha: 0.30), blurRadius: 18)],
-              ),
-              child: Icon(icon, color: AppColors.gold, size: 34),
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.primaryLight),
+              child: Icon(icon, color: AppColors.primary, size: 36),
             ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
+            Text(message, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),

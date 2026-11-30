@@ -45,7 +45,7 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snap.hasError) {
             final msg = snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : 'Something went wrong.';
@@ -59,8 +59,8 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(

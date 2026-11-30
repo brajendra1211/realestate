@@ -146,10 +146,10 @@ class _MoreTile extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primaryNavy,
+              color: AppColors.textPrimary,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(icon, color: AppColors.goldLight, size: 20),
+            child: Icon(icon, color: AppColors.primaryLight, size: 20),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

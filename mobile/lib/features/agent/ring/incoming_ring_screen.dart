@@ -129,7 +129,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
         if (!didPop) _decline();
       },
       child: Scaffold(
-        backgroundColor: AppColors.primaryNavy,
+        backgroundColor: AppColors.textPrimary,
         body: Column(
           children: [
             Expanded(
@@ -147,7 +147,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'NEW BUYER REQUEST',
-                        style: GoogleFonts.plusJakartaSans(color: AppColors.goldLight, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3),
+                        style: GoogleFonts.plusJakartaSans(color: AppColors.primaryLight, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3),
                       ),
                     ],
                   ),

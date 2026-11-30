@@ -197,7 +197,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         future: _profileFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             return ErrorView(
@@ -491,9 +491,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child:
                           const Icon(Icons.add_a_photo_outlined, color: AppColors.textSecondary),

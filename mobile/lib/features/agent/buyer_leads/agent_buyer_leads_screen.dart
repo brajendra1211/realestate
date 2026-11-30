@@ -125,7 +125,7 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                   for (final b in d.accepted)
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.person, color: AppColors.gold),
+                        leading: const Icon(Icons.person, color: AppColors.primary),
                         title: Text(b.buyerName),
                         isThreeLine: b.propertyTitle.isNotEmpty,
                         subtitle: Text([

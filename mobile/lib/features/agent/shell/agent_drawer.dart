@@ -92,9 +92,9 @@ class AgentDrawer extends StatelessWidget {
                     height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [AppColors.gold, AppColors.goldSoft]),
+                      gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primary]),
                       borderRadius: BorderRadius.circular(13),
-                      boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 14)],
+                      boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 14)],
                     ),
                     child: const Text('p', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
                   ),
@@ -102,12 +102,12 @@ class AgentDrawer extends StatelessWidget {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('pronesto.', style: t.headlineMedium?.copyWith(color: AppColors.goldDark, fontWeight: FontWeight.w700)),
+                      Text('pronesto.', style: t.headlineMedium?.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                       Row(
                         children: [
                           Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF00E676), shape: BoxShape.circle)),
                           const SizedBox(width: 5),
-                          Text('CHANNEL PARTNER', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.goldSoft)),
+                          Text('CHANNEL PARTNER', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primary)),
                         ],
                       ),
                     ],
@@ -140,9 +140,9 @@ class AgentDrawer extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
+                  color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.2)),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
@@ -215,7 +215,7 @@ class AgentDrawer extends StatelessWidget {
                 : null,
             child: Row(
               children: [
-                Icon(item.icon, size: 20, color: active ? AppColors.gold : AppColors.textMuted),
+                Icon(item.icon, size: 20, color: active ? AppColors.primary : AppColors.textMuted),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -223,7 +223,7 @@ class AgentDrawer extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: active ? AppColors.goldDark : AppColors.textSecondary,
+                      color: active ? AppColors.primaryDark : AppColors.textSecondary,
                     ),
                   ),
                 ),

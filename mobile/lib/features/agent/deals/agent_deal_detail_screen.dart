@@ -99,7 +99,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +107,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
                 Text(
                   Formatters.price(deal.dealValue),
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.gold),
+                      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
@@ -191,7 +191,7 @@ class _InfoChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
+          color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Column(

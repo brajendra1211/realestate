@@ -37,8 +37,8 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Referral Partners')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final added = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const AgentInvestorFormScreen()),
@@ -55,7 +55,7 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -86,10 +86,10 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryNavy,
+                        color: AppColors.textPrimary,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
-                      child: const Icon(Icons.groups_outlined, color: AppColors.goldLight, size: 20),
+                      child: const Icon(Icons.groups_outlined, color: AppColors.primaryLight, size: 20),
                     ),
                     title: Text(
                       investor.investorCode ?? 'Pending referral partner code',

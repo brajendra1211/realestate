@@ -37,7 +37,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -57,8 +57,8 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
@@ -149,7 +149,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +157,7 @@ class _ProfileCard extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.divider),
+            if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.border),
             rows[i],
           ],
         ],

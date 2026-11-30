@@ -420,9 +420,9 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child:
                           const Icon(Icons.add_a_photo_outlined, color: AppColors.textSecondary),

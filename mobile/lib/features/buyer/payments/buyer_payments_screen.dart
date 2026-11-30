@@ -47,13 +47,13 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
     return Scaffold(
       appBar: const BackAppBar(title: Text('My payments')),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(() { _future = _load(); }),
         child: FutureBuilder<Map<String, dynamic>>(
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snap.hasError) {
               final e = snap.error;
@@ -71,7 +71,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(color: AppColors.primaryNavy, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                  decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(AppRadius.lg)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -101,7 +101,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                   for (final s in shops)
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.storefront_outlined, color: AppColors.gold),
+                        leading: const Icon(Icons.storefront_outlined, color: AppColors.primary),
                         title: Text('${s['partnerName'] ?? 'Channel partner'}'),
                         isThreeLine: s['paymentId'] != null,
                         subtitle: Text([
@@ -156,7 +156,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
               if (slug != null)
                 const Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('Tap to open full details →', style: TextStyle(color: AppColors.gold, fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: Text('Tap to open full details →', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
                 ),
             ],
           ),

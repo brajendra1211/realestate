@@ -63,7 +63,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
 
           if (snapshot.hasError) {
@@ -148,7 +148,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                           TextButton(
                             onPressed: () => context.push(RoutePaths.qrScanner),
                             style: TextButton.styleFrom(
-                              backgroundColor: AppColors.primaryNavy,
+                              backgroundColor: AppColors.textPrimary,
                               foregroundColor: Colors.white,
                             ),
                             child: const Text('Pay ₹50'),
@@ -170,7 +170,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                         style: GoogleFonts.fraunces(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryNavy,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const Spacer(),
@@ -268,7 +268,7 @@ class _AgentHeaderCard extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryNavy,
+                  color: AppColors.textPrimary,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,
@@ -331,7 +331,7 @@ class _AgentHeaderCard extends StatelessWidget {
                       style: GoogleFonts.inter(
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primaryNavy,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     if (agent.shopName != null)
@@ -401,7 +401,7 @@ class _AgentHeaderCard extends StatelessWidget {
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryNavy,
+                    backgroundColor: AppColors.textPrimary,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -545,7 +545,7 @@ class _AgentPropertyCard extends StatelessWidget {
                     style: GoogleFonts.inter(
                       fontSize: 14.5,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryNavy,
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -591,7 +591,7 @@ class _AgentPropertyCard extends StatelessWidget {
                         style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: AppColors.goldDark,
+                          color: AppColors.primaryDark,
                         ),
                       ),
                     ],
@@ -624,7 +624,7 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primaryNavy : Colors.grey.shade200,
+          color: selected ? AppColors.textPrimary : Colors.grey.shade200,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(

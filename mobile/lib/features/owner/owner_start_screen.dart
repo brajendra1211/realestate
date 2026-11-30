@@ -372,7 +372,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
               const SizedBox(height: AppSpacing.md),
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.md)),
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -413,9 +413,9 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: active ? AppColors.surfaceAlt : Colors.white,
+          color: active ? AppColors.primaryLight : Colors.white,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: active ? AppColors.gold : AppColors.divider, width: active ? 2 : 1),
+          border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 2 : 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -438,9 +438,9 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: active ? AppColors.surfaceAlt : Colors.white,
+          color: active ? AppColors.primaryLight : Colors.white,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: active ? AppColors.gold : AppColors.divider, width: active ? 2 : 1),
+          border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 2 : 1),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,7 +453,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(color: AppColors.accentGold, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: const Text('BEST VALUE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.primaryNavy)),
+                    child: const Text('BEST VALUE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
                   ),
               ],
             ),

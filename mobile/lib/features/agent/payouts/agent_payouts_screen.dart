@@ -90,8 +90,8 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.textOnGold,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
             ),
             onPressed: () => Navigator.of(context).pop(amountController.text.trim()),
             child: const Text('Submit Request'),
@@ -142,13 +142,13 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         elevation: 0,
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(() { _future = _service.getPaymentHistory(); }),
         child: FutureBuilder<AgentPaymentHistory>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -175,9 +175,9 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   delegate: _TabBarHeaderDelegate(
                     TabBar(
                       controller: _tabController,
-                      labelColor: AppColors.primaryNavy,
+                      labelColor: AppColors.textPrimary,
                       unselectedLabelColor: Colors.grey.shade500,
-                      indicatorColor: AppColors.gold,
+                      indicatorColor: AppColors.primary,
                       indicatorWeight: 3,
                       labelStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13),
                       tabs: [
@@ -204,8 +204,8 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         builder: (context, snapshot) {
           final balance = snapshot.data?.walletBalance ?? 0;
           return FloatingActionButton.extended(
-            backgroundColor: AppColors.gold,
-            foregroundColor: AppColors.textOnGold,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.textOnPrimary,
             onPressed: (_requesting || balance < 100)
                 ? null
                 : () => _requestPayout(balance),
@@ -224,7 +224,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
+        gradient: AppColors.gradientPrimary,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -252,7 +252,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.gold.withValues(alpha: 0.2),
+                  color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -260,7 +260,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.goldLight,
+                    color: AppColors.primaryLight,
                   ),
                 ),
               ),
@@ -294,7 +294,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.goldLight,
+                        color: AppColors.primaryLight,
                       ),
                     ),
                   ],
@@ -380,7 +380,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                         style: GoogleFonts.plusJakartaSans(
                           fontWeight: FontWeight.w700,
                           fontSize: 13.5,
-                          color: AppColors.charcoal,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       if (item.note != null && item.note!.isNotEmpty) ...[
@@ -474,7 +474,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                             style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w800,
                               fontSize: 16,
-                              color: AppColors.charcoal,
+                              color: AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(width: 8),

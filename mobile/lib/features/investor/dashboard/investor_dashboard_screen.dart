@@ -63,13 +63,13 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(_reload),
         child: FutureBuilder<InvestorMe>(
           future: _profileFuture,
           builder: (context, profileSnapshot) {
             if (profileSnapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (profileSnapshot.hasError) {
               final message = profileSnapshot.error is ApiException
@@ -121,7 +121,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
                     if (ledgerSnapshot.connectionState != ConnectionState.done) {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                        child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
                       );
                     }
                     if (ledgerSnapshot.hasError) {
@@ -204,7 +204,7 @@ class _SummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primaryNavy,
+        color: AppColors.textPrimary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Row(
@@ -258,12 +258,12 @@ class _CardList extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.divider),
+            if (i > 0) const Divider(height: 1, color: AppColors.border),
             children[i],
           ],
         ],
@@ -333,7 +333,7 @@ class _DistributionRow extends StatelessWidget {
           ),
           Text(
             Formatters.price(distribution.investorShare),
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.gold),
+            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
           ),
         ],
       ),

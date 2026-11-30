@@ -72,7 +72,7 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
           bottom: const TabBar(tabs: [Tab(text: 'Open requirements'), Tab(text: 'Carts received')]),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
             : TabBarView(children: [_reqTab(), _cartTab()]),
       ),
     );

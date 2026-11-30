@@ -235,7 +235,7 @@ class _BuyerVerifyScreenState extends State<BuyerVerifyScreen> {
                                     width: 16,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: AppColors.gold,
+                                      color: AppColors.primary,
                                     ),
                                   ),
                                 )
@@ -247,7 +247,7 @@ class _BuyerVerifyScreenState extends State<BuyerVerifyScreen> {
                                         : 'Resend code in ${_secondsLeft}s',
                                     style: TextStyle(
                                       color: canResend
-                                          ? AppColors.gold
+                                          ? AppColors.primary
                                           : AppColors.textMuted,
                                     ),
                                   ),

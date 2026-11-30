@@ -37,7 +37,7 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -56,8 +56,8 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
@@ -98,10 +98,10 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceAlt,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
-                            child: const Icon(Icons.location_city, color: AppColors.gold, size: 20),
+                            child: const Icon(Icons.location_city, color: AppColors.primary, size: 20),
                           ),
                           title: Text(g.locality, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text(g.bedrooms != null ? '${g.bedrooms}BHK' : 'Mixed configs'),

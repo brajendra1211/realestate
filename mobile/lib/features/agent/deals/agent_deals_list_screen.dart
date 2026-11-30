@@ -45,13 +45,13 @@ class _AgentDealsListScreenState extends State<AgentDealsListScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('B2B Deals')),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => _reload(),
         child: FutureBuilder<List<Deal>>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException

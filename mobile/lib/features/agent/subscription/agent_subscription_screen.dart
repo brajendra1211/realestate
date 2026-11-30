@@ -101,7 +101,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Subscription')),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(_reload),
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
@@ -112,7 +112,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                    child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
                   );
                 }
                 if (snapshot.hasError) {
@@ -138,7 +138,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
               future: _plansFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+                  return const Center(child: CircularProgressIndicator(color: AppColors.primary));
                 }
                 if (snapshot.hasError) return const SizedBox.shrink();
                 final plans = snapshot.data ?? [];
@@ -191,8 +191,8 @@ class _StatusCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
-        boxShadow: AppColors.heroGlow,
+        gradient: AppColors.gradientPrimary,
+        boxShadow: AppColors.neonGlow,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
@@ -242,7 +242,7 @@ class _StatusCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: AppColors.danger.withValues(alpha: 0.15),
+                color: AppColors.error.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: const Text(
@@ -277,7 +277,7 @@ class _StatTile extends StatelessWidget {
       children: [
         Text(value,
             style: const TextStyle(
-                color: AppColors.goldLight, fontSize: 20, fontWeight: FontWeight.w700)),
+                color: AppColors.primaryLight, fontSize: 20, fontWeight: FontWeight.w700)),
         Text(label, style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 12)),
       ],
     );
@@ -298,7 +298,7 @@ class _PlanCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -325,7 +325,7 @@ class _PlanCard extends StatelessWidget {
               Text(
                 '₹${plan.price}',
                 style: const TextStyle(
-                    color: AppColors.gold, fontWeight: FontWeight.w700, fontSize: 18),
+                    color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 18),
               ),
               const SizedBox(height: 6),
               ElevatedButton(onPressed: busy ? null : onBuy, child: const Text('Buy')),

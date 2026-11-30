@@ -87,7 +87,7 @@ class BuzzRequestSheet extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(color: accent.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(AppRadius.pill)),
-                            child: Text(badge, style: t.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.primaryNavy)),
+                            child: Text(badge, style: t.labelSmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.8, color: AppColors.textPrimary)),
                           ),
                         ),
                         const Spacer(),
@@ -109,7 +109,7 @@ class BuzzRequestSheet extends StatelessWidget {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Text(bigValue!, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w900, color: AppColors.primaryNavy)),
+                          Text(bigValue!, style: t.headlineMedium?.copyWith(fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
                           if (bigLabel != null) ...[
                             const SizedBox(width: 6),
                             Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(bigLabel!, style: t.bodySmall)),
@@ -140,7 +140,7 @@ class BuzzRequestSheet extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(r.icon, size: 19, color: accent == AppColors.accentGold ? AppColors.gold : accent),
+                            Icon(r.icon, size: 19, color: accent == AppColors.accentGold ? AppColors.primary : accent),
                             const SizedBox(width: 10),
                             Expanded(child: Text(r.text, style: t.bodyMedium?.copyWith(fontWeight: r.bold ? FontWeight.w800 : FontWeight.w500))),
                           ],
@@ -178,7 +178,7 @@ class BuzzRequestSheet extends StatelessWidget {
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(54),
                             backgroundColor: accent,
-                            foregroundColor: accent == AppColors.accentGold ? AppColors.primaryNavy : Colors.white,
+                            foregroundColor: accent == AppColors.accentGold ? AppColors.textPrimary : Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                             textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                           ),

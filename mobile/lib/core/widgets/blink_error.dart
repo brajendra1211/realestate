@@ -50,7 +50,7 @@ class _BlinkErrorState extends State<BlinkError> with SingleTickerProviderStateM
         return Container(
           foregroundDecoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.radius),
-            border: Border.all(color: AppColors.danger.withValues(alpha: v), width: 2.5),
+            border: Border.all(color: AppColors.error.withValues(alpha: v), width: 2.5),
           ),
           child: child,
         );

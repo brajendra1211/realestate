@@ -48,7 +48,7 @@ class AgentShell extends StatelessWidget {
                   elevation: 1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)),
+                    side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(14),
@@ -56,7 +56,7 @@ class AgentShell extends StatelessWidget {
                     child: const SizedBox(
                       width: 42,
                       height: 42,
-                      child: Icon(Icons.arrow_back_rounded, color: AppColors.gold, semanticLabel: 'Back'),
+                      child: Icon(Icons.arrow_back_rounded, color: AppColors.primary, semanticLabel: 'Back'),
                     ),
                   ),
                 ),
@@ -71,7 +71,7 @@ class AgentShell extends StatelessWidget {
                     elevation: 1,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
-                      side: BorderSide(color: AppColors.gold.withValues(alpha: 0.35)),
+                      side: BorderSide(color: AppColors.primary.withValues(alpha: 0.35)),
                     ),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(14),
@@ -79,7 +79,7 @@ class AgentShell extends StatelessWidget {
                       child: const SizedBox(
                         width: 42,
                         height: 42,
-                        child: Icon(Icons.menu_rounded, color: AppColors.gold, semanticLabel: 'Open menu'),
+                        child: Icon(Icons.menu_rounded, color: AppColors.primary, semanticLabel: 'Open menu'),
                       ),
                     ),
                   ),

@@ -31,12 +31,12 @@ class _RankBadge extends StatelessWidget {
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: medal ?? AppColors.surfaceAlt,
+        color: medal ?? AppColors.primaryLight,
         shape: BoxShape.circle,
-        border: medal == null ? Border.all(color: AppColors.divider) : null,
+        border: medal == null ? Border.all(color: AppColors.border) : null,
       ),
       child: medal != null
-          ? const Icon(Icons.emoji_events, color: AppColors.primaryNavy, size: 20)
+          ? const Icon(Icons.emoji_events, color: AppColors.textPrimary, size: 20)
           : Text(
               '$rank',
               style: const TextStyle(
@@ -75,7 +75,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -140,10 +140,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceAlt,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
-                            child: const Icon(Icons.flag_rounded, color: AppColors.gold),
+                            child: const Icon(Icons.flag_rounded, color: AppColors.primary),
                           ),
                           title: Text('${area.agentName} — King of ${area.area}'),
                           subtitle: Text('${area.listingCount} active listings'),
@@ -159,15 +159,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     children: [
                       for (var i = 0; i < data.ticker.length; i++) ...[
-                        if (i > 0) const Divider(height: 1, color: AppColors.divider),
+                        if (i > 0) const Divider(height: 1, color: AppColors.border),
                         ListTile(
                           dense: true,
-                          leading: const Icon(Icons.bolt_rounded, color: AppColors.gold),
+                          leading: const Icon(Icons.bolt_rounded, color: AppColors.primary),
                           title: Text('${data.ticker[i].agentCode} ${data.ticker[i].label}'),
                         ),
                       ],

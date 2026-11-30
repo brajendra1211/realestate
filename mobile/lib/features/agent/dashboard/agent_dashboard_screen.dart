@@ -55,7 +55,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -99,7 +99,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceAlt,
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Row(
@@ -137,7 +137,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppColors.primaryNavy, AppColors.navyLight],
+                        colors: [AppColors.textPrimary, AppColors.primaryDark],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -153,7 +153,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           ),
                           child: const Icon(
                             Icons.qr_code_2_rounded,
-                            color: AppColors.goldLight,
+                            color: AppColors.primaryLight,
                             size: 32,
                           ),
                         ),
@@ -195,7 +195,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: AppColors.goldLight.withValues(alpha: 0.35),
+                      color: AppColors.primaryLight.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Column(
@@ -305,7 +305,7 @@ class _StatTile extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, size: 16, color: AppColors.gold),
+          Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(height: 2),
           Text(value, style: Theme.of(context).textTheme.titleMedium),
           Text(label, style: Theme.of(context).textTheme.bodySmall),
@@ -322,7 +322,7 @@ class _StatDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SizedBox(
       height: 36,
-      child: VerticalDivider(color: AppColors.divider, width: 1),
+      child: VerticalDivider(color: AppColors.border, width: 1),
     );
   }
 }

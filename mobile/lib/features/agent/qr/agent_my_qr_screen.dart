@@ -74,7 +74,7 @@ Scan QR or click below to view all my available verified properties:
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -98,7 +98,7 @@ Scan QR or click below to view all my available verified properties:
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.qr_code_2_rounded, size: 64, color: AppColors.goldLight),
+                    const Icon(Icons.qr_code_2_rounded, size: 64, color: AppColors.primaryLight),
                     const SizedBox(height: 16),
                     Text(
                       'Channel Partner Code Pending',
@@ -213,7 +213,7 @@ Scan QR or click below to view all my available verified properties:
                         child: CachedNetworkImage(
                           imageUrl: qrImageUrl,
                           placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(color: AppColors.primaryNavy),
+                            child: CircularProgressIndicator(color: AppColors.textPrimary),
                           ),
                           errorWidget: (context, url, error) => Center(
                             child: Column(
@@ -306,7 +306,7 @@ Scan QR or click below to view all my available verified properties:
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
+                      backgroundColor: AppColors.primary,
                       foregroundColor: const Color(0xFF0F172A),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

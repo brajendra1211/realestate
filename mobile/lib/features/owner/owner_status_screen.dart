@@ -154,7 +154,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,13 +169,13 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 child: Text('${sell ? 'Sell' : 'Rent'} · ${r.planName} ₹${r.amount}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.gold)),
+          Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: AppSpacing.sm),
           if (r.status == 'DETAILS_PENDING') ...[
             const Text('Payment received. Add your property details so a partner can verify it.'),
@@ -189,7 +189,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  const Icon(Icons.visibility_outlined, size: 20, color: AppColors.gold),
+                  const Icon(Icons.visibility_outlined, size: 20, color: AppColors.primary),
                   const SizedBox(width: 6),
                   Text('${r.views}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
                   const SizedBox(width: 6),
@@ -250,7 +250,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                           height: 6,
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(
-                            color: i <= idx ? AppColors.gold : AppColors.divider,
+                            color: i <= idx ? AppColors.primary : AppColors.border,
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),

@@ -70,8 +70,8 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final created = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const BroadcastCreateScreen()),
@@ -97,7 +97,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
       future: _ownFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
         }
         if (snapshot.hasError) {
           final message = snapshot.error is ApiException
@@ -177,7 +177,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
       future: _nearbyFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
         }
         if (snapshot.hasError) {
           // The backend returns a generic "Unauthorized" here for a

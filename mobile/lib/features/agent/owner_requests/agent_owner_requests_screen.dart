@@ -129,7 +129,7 @@ class _RequestCardState extends State<_RequestCard> {
     final area = [r.locality, r.city].where((e) => e != null && e.isNotEmpty).join(', ');
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.divider)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -179,7 +179,7 @@ class _RequestCardState extends State<_RequestCard> {
             const SizedBox(height: AppSpacing.md),
             Container(
               padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.md)),
+              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -244,7 +244,7 @@ class _RequestCardState extends State<_RequestCard> {
     return Container(
       margin: const EdgeInsets.only(top: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(AppRadius.md)),
+      decoration: BoxDecoration(border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)), borderRadius: BorderRadius.circular(AppRadius.md)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -260,7 +260,7 @@ class _RequestCardState extends State<_RequestCard> {
               onChanged: (v) => setState(() => _checks[i] = v ?? false),
               title: Text(labels[i], style: t.bodyMedium),
             ),
-          if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600))),
+          if (_error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
           if (!_otpSent)
             AppButton(label: 'Send OTP to owner', icon: Icons.sms_outlined, loading: _busy, expand: true, onPressed: allChecked && !_busy ? _sendOtp : null)
           else ...[

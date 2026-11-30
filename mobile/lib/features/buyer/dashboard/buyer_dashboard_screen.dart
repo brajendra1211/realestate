@@ -192,7 +192,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: _load,
         child: _buildBody(),
       ),
@@ -208,7 +208,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
           children: const [
             SizedBox(
               height: 400,
-              child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
             ),
           ],
         );
@@ -253,7 +253,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
         const SizedBox(height: AppSpacing.xl),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.gold),
+            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
             title: const Text('My payments'),
             subtitle: const Text('What you paid for, which property, and when'),
             trailing: const Icon(Icons.chevron_right),
@@ -327,7 +327,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: AppColors.divider),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,7 +368,7 @@ class _DispatchCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -377,10 +377,10 @@ class _DispatchCard extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.primaryNavy,
+                color: AppColors.textPrimary,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: const Icon(Icons.travel_explore, color: AppColors.goldLight, size: 20),
+              child: const Icon(Icons.travel_explore, color: AppColors.primaryLight, size: 20),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -427,7 +427,7 @@ class _WelcomeHero extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryNavy, AppColors.navyLight],
+          colors: [AppColors.textPrimary, AppColors.primaryDark],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -442,13 +442,13 @@ class _WelcomeHero extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                 child: Text(
                   _initial,
                   style: GoogleFonts.fraunces(
                     fontSize: 20,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textOnGold,
+                    color: AppColors.textOnPrimary,
                   ),
                 ),
               ),
@@ -462,7 +462,7 @@ class _WelcomeHero extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
-                          ?.copyWith(color: AppColors.goldLight),
+                          ?.copyWith(color: AppColors.primaryLight),
                     ),
                     Text(
                       _firstName,
@@ -514,7 +514,7 @@ class _HeroStat extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.goldLight),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.primaryLight),
         ),
       ],
     );
@@ -579,7 +579,7 @@ class _ProfileCardState extends State<_ProfileCard> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -634,7 +634,7 @@ class _CurrentAgentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -646,10 +646,10 @@ class _CurrentAgentCard extends StatelessWidget {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryNavy,
+                  color: AppColors.textPrimary,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.badge_outlined, color: AppColors.goldLight, size: 20),
+                child: const Icon(Icons.badge_outlined, color: AppColors.primaryLight, size: 20),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -762,7 +762,7 @@ class _AppointmentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -810,7 +810,7 @@ class _SavedPropertyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,12 +823,12 @@ class _SavedPropertyCard extends StatelessWidget {
                     ? CachedNetworkImage(
                         imageUrl: resolveMediaUrl(property.coverImageUrl),
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
+                        placeholder: (context, url) => Container(color: AppColors.primaryLight),
                         errorWidget: (context, url, error) =>
-                            Container(color: AppColors.surfaceAlt),
+                            Container(color: AppColors.primaryLight),
                       )
                     : Container(
-                        color: AppColors.surfaceAlt,
+                        color: AppColors.primaryLight,
                         child: const Icon(Icons.home_outlined, color: AppColors.textSecondary),
                       ),
               ),
@@ -841,10 +841,10 @@ class _SavedPropertyCard extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryNavy.withValues(alpha: 0.55),
+                      color: AppColors.textPrimary.withValues(alpha: 0.55),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.favorite, size: 14, color: AppColors.goldLight),
+                    child: const Icon(Icons.favorite, size: 14, color: AppColors.primaryLight),
                   ),
                 ),
               ),
@@ -857,7 +857,7 @@ class _SavedPropertyCard extends StatelessWidget {
               children: [
                 Text(
                   Formatters.price(property.price, perMonth: isRent),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.gold),
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -906,7 +906,7 @@ class _RingButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
-          color: canRing ? AppColors.gold.withValues(alpha: 0.12) : AppColors.surfaceAlt,
+          color: canRing ? AppColors.primary.withValues(alpha: 0.12) : AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
@@ -915,7 +915,7 @@ class _RingButton extends StatelessWidget {
             Icon(
               Icons.notifications_active_outlined,
               size: 14,
-              color: canRing ? AppColors.gold : AppColors.textSecondary,
+              color: canRing ? AppColors.primary : AppColors.textSecondary,
             ),
             const SizedBox(width: 4),
             Text(
@@ -923,7 +923,7 @@ class _RingButton extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: canRing ? AppColors.gold : AppColors.textSecondary,
+                color: canRing ? AppColors.primary : AppColors.textSecondary,
               ),
             ),
           ],

@@ -184,12 +184,12 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: AppColors.goldLight.withValues(alpha: 0.15),
+                        color: AppColors.primaryLight.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.lock_open_rounded,
-                        color: AppColors.goldDark,
+                        color: AppColors.primaryDark,
                         size: 36,
                       ),
                     ),
@@ -199,7 +199,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                       style: GoogleFonts.fraunces(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryNavy,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -240,7 +240,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                                 style: GoogleFonts.inter(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryNavy,
+                                  color: AppColors.textPrimary,
                                 ),
                               ),
                             ],
@@ -250,7 +250,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                             style: GoogleFonts.fraunces(
                               fontSize: 26,
                               fontWeight: FontWeight.bold,
-                              color: AppColors.goldDark,
+                              color: AppColors.primaryDark,
                             ),
                           ),
                         ],
@@ -343,10 +343,10 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryNavy,
+      backgroundColor: AppColors.textPrimary,
       appBar: BackAppBar(
         title: const Text('Scan Channel Partner QR Code'),
-        backgroundColor: AppColors.primaryNavy,
+        backgroundColor: AppColors.textPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -380,12 +380,12 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                           color: Colors.black.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: AppColors.goldLight,
+                            color: AppColors.primaryLight,
                             width: 3,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.gold.withValues(alpha: 0.25 * _pulseController.value),
+                              color: AppColors.primary.withValues(alpha: 0.25 * _pulseController.value),
                               blurRadius: 20,
                               spreadRadius: 4,
                             ),
@@ -429,7 +429,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                               right: 20,
                               child: Container(
                                 height: 2,
-                                color: AppColors.gold,
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -505,7 +505,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: AppColors.goldLight),
+                          borderSide: const BorderSide(color: AppColors.primaryLight),
                         ),
                         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
@@ -517,8 +517,8 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                         ? null
                         : () => _handleCodeScanned(_manualCodeController.text),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
-                      foregroundColor: AppColors.primaryNavy,
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.textPrimary,
                       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),

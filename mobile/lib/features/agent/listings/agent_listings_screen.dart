@@ -61,8 +61,8 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('My Listings')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final created = await context.push<bool>(RoutePaths.agentListingNew);
           if (created == true) {
@@ -77,7 +77,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -115,10 +115,10 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                                   imageUrl: resolveMediaUrl(listing.coverImageUrl),
                                   fit: BoxFit.cover,
                                   errorWidget: (context, url, error) =>
-                                      Container(color: AppColors.surfaceAlt),
+                                      Container(color: AppColors.primaryLight),
                                 )
                               : Container(
-                                  color: AppColors.surfaceAlt,
+                                  color: AppColors.primaryLight,
                                   child: const Icon(Icons.home_outlined,
                                       color: AppColors.textSecondary),
                                 ),
@@ -139,7 +139,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                             Text(
                               Formatters.price(listing.price, perMonth: listing.listingType == 'RENT'),
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.gold,
+                                    color: AppColors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),

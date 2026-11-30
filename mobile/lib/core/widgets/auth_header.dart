@@ -24,7 +24,7 @@ class AuthHeader extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.primaryNavy,
+            color: AppColors.textPrimary,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Text(
@@ -32,7 +32,7 @@ class AuthHeader extends StatelessWidget {
             style: GoogleFonts.fraunces(
               fontSize: 26,
               fontWeight: FontWeight.w600,
-              color: AppColors.goldLight,
+              color: AppColors.primaryLight,
             ),
           ),
         ),

@@ -58,7 +58,7 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -89,11 +89,11 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryNavy,
+                        color: AppColors.textPrimary,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: const Icon(Icons.event_outlined,
-                          color: AppColors.goldLight, size: 20),
+                          color: AppColors.primaryLight, size: 20),
                     ),
                     title: Text(appt.buyerName ?? appt.bookingCode),
                     subtitle: Text(

@@ -179,7 +179,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
               color: Colors.transparent,
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.primaryNavy, borderRadius: BorderRadius.circular(AppRadius.md)),
+                decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(
                   children: [
                     Expanded(child: Text(_message!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),

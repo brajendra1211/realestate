@@ -37,7 +37,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -66,8 +66,8 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Row(
@@ -89,7 +89,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             5,
                             (i) => Icon(
                               i < average.round() ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.goldLight,
+                              color: AppColors.primaryLight,
                               size: 18,
                             ),
                           ),
@@ -114,7 +114,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             5,
                             (i) => Icon(
                               i < r.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.gold,
+                              color: AppColors.primary,
                               size: 16,
                             ),
                           ),

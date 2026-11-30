@@ -43,7 +43,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -63,8 +63,8 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
@@ -98,7 +98,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
-                            border: Border.all(color: AppColors.divider),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: Text(
                             '${_typeLabel(e.key)}: ${Formatters.price(e.value)}',

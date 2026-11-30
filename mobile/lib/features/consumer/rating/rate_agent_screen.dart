@@ -119,7 +119,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     children: [
@@ -131,7 +131,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
                             onPressed: () => setState(() { _stars = starValue; }),
                             icon: Icon(
                               starValue <= _stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.gold,
+                              color: AppColors.primary,
                               size: 34,
                             ),
                           );

@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Colour tokens — "Light Blue / Neon Blue" design system.
 ///
-/// Use the new names (primary, primaryNeon, surface, border, text*…) in all new UI.
-/// The legacy names at the bottom (gold*, primaryNavy, divider, …) are kept as
-/// aliases so older screens keep compiling while they are migrated; they all
-/// resolve to the new palette and are removed in the CP-6 sweep.
+/// Every colour in the UI comes from here — no hex values or `Colors.*` in screens.
 class AppColors {
   AppColors._();
 
@@ -58,29 +55,8 @@ class AppColors {
     BoxShadow(color: Color(0x141E88FF), blurRadius: 12, offset: Offset(0, 4)),
   ];
 
-  // ── Legacy aliases (to be removed in CP-6) ──────────────────────────────
-  static const Color primaryNavy = textPrimary;
-  static const Color navyLight = primaryDark;
-  static const Color charcoal = textPrimary;
-  static const Color gold = primary;
-  static const Color goldLight = primaryLight;
-  static const Color goldSoft = primary;
-  static const Color goldDark = primaryDark;
-  static const Color surfaceAlt = primaryLight;
-  static const Color divider = border;
-  static const Color textOnGold = textOnPrimary;
-  static const Color danger = error;
-  static const Color neonCyan = primaryNeon;
-  static const Color neonBlue = primary;
-  static const Color neonLine = Color(0x3300C2FF);
-  static const LinearGradient heroGradient = gradientPrimary;
-  static const List<BoxShadow> heroGlow = neonGlow;
-  static const Color saleTag = primary;
-  static const Color rentTag = primaryDark;
-
-  /// Still used for BEST VALUE / Pro badges until those are re-skinned.
-  static const Color accentGold = Color(0xFFEFBD48);
-  static const Color neonGreen = Color(0xFF00C46A);
-  static const Color neonViolet = Color(0xFF8B5CFF);
-  static const Color neonMagenta = Color(0xFFFF2BD6);
+  // ── Overlays & shadows ───────────────────────────────────────────────────
+  static const Color shadowBlue = Color(0x141E88FF);
+  static const Color scrimDark = Color(0x550B1B33);
+  static const Color glassWhite = Color(0x33FFFFFF);
 }

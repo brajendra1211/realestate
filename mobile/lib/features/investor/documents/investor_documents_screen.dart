@@ -99,11 +99,11 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.textPrimary,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: const Icon(Icons.description_outlined,
-                                color: AppColors.primaryLight, size: 20),
+                                color: AppColors.primary, size: 20),
                           ),
                           title: Text(a.customerName,
                               style: const TextStyle(fontWeight: FontWeight.w600)),

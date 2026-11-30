@@ -13,6 +13,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
+import '../../core/theme/app_text_styles.dart';
 
 /// "My property": the owner's requests and where each one stands.
 class OwnerStatusScreen extends StatefulWidget {
@@ -152,7 +153,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
@@ -255,7 +256,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(_steps[i], textAlign: TextAlign.center, style: t.bodySmall?.copyWith(fontSize: 10)),
+                        Text(_steps[i], textAlign: TextAlign.center, style: AppTextStyles.small),
                       ],
                     ),
                   ),

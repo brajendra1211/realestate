@@ -109,7 +109,7 @@ Future<GeoOption?> showSingleLevelPicker(
   return showModalBottomSheet<GeoOption>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),

@@ -20,6 +20,7 @@ import '../../../services/agent_listings_service.dart';
 import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentListingFormScreen extends StatefulWidget {
   const AgentListingFormScreen({super.key});
@@ -423,9 +424,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Video Tour URLs (YouTube, Reels, Vimeo)',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
                   ),
                   TextButton.icon(
                     onPressed: () {
@@ -434,7 +435,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                       });
                     },
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add Link', style: TextStyle(fontSize: 12)),
+                    label: Text('Add Link', style: AppTextStyles.caption),
                   ),
                 ],
               ),
@@ -456,7 +457,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                       ),
                       if (_videoControllers.length > 1)
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red, size: 20),
+                          icon: const Icon(Icons.remove_circle_outline, color: AppColors.error, size: 20),
                           onPressed: () {
                             setState(() {
                               final c = _videoControllers.removeAt(index);

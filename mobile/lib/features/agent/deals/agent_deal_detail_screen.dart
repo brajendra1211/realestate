@@ -11,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/deal.dart';
 import '../../../services/agent_deals_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDealDetailScreen extends StatefulWidget {
   const AgentDealDetailScreen({super.key, required this.dealId, required this.initial});
@@ -97,7 +98,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: AppColors.border),
             ),
@@ -106,8 +107,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
               children: [
                 Text(
                   Formatters.price(deal.dealValue),
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(

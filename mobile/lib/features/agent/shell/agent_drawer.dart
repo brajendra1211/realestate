@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../providers/agent_auth_provider.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class _Item {
   const _Item(this.icon, this.label, this.path, {this.push = false});
@@ -77,7 +78,7 @@ class AgentDrawer extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       width: 304,
       child: SafeArea(
@@ -96,7 +97,7 @@ class AgentDrawer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(13),
                       boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 14)],
                     ),
-                    child: const Text('p', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                    child: Text('p', style: AppTextStyles.h1.copyWith(color: AppColors.surface, fontWeight: FontWeight.w700)),
                   ),
                   const SizedBox(width: 12),
                   Column(
@@ -105,9 +106,9 @@ class AgentDrawer extends StatelessWidget {
                       Text('pronesto.', style: t.headlineMedium?.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                       Row(
                         children: [
-                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF00E676), shape: BoxShape.circle)),
+                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
                           const SizedBox(width: 5),
-                          Text('CHANNEL PARTNER', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primary)),
+                          Text('CHANNEL PARTNER', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primary)),
                         ],
                       ),
                     ],
@@ -126,7 +127,7 @@ class AgentDrawer extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
                         child: Text(
                           g.title!.toUpperCase(),
-                          style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textMuted),
+                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textMuted),
                         ),
                       ),
                     for (final i in g.items) _tile(context, i),
@@ -151,10 +152,10 @@ class AgentDrawer extends StatelessWidget {
                       height: 38,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFFFFE14D), Color(0xFFFFB300)]),
+                        gradient: const LinearGradient(colors: [AppColors.warning, AppColors.warning]),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF04050D))),
+                      child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -162,7 +163,7 @@ class AgentDrawer extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                          Text('● Channel Partner', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.success)),
+                          Text('● Channel Partner', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.success)),
                         ],
                       ),
                     ),
@@ -173,7 +174,7 @@ class AgentDrawer extends StatelessWidget {
                         await auth.logout();
                         router.go(RoutePaths.home);
                       },
-                      child: const Text('Log out', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFFD81B9A))),
+                      child: Text('Log out', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w800, color: AppColors.error)),
                     ),
                   ],
                 ),
@@ -207,10 +208,10 @@ class AgentDrawer extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: active
                 ? BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFFE0F2FF), Color(0xFFEEF4FF), Color(0xFFEDE7FF)]),
+                    gradient: const LinearGradient(colors: [AppColors.primaryLight, AppColors.primaryLight, AppColors.primaryLight]),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.7)),
-                    boxShadow: [BoxShadow(color: const Color(0xFF0099FF).withValues(alpha: 0.25), blurRadius: 14)],
+                    border: Border.all(color: AppColors.primaryNeon.withValues(alpha: 0.7)),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 14)],
                   )
                 : null,
             child: Row(
@@ -220,11 +221,7 @@ class AgentDrawer extends StatelessWidget {
                 Expanded(
                   child: Text(
                     item.label,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: active ? AppColors.primaryDark : AppColors.textSecondary,
-                    ),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: active ? AppColors.primaryDark : AppColors.textSecondary),
                   ),
                 ),
               ],

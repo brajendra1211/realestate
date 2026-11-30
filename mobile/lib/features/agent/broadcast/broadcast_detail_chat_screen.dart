@@ -188,7 +188,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
-                            color: isMine ? AppColors.textPrimary : Colors.white,
+                            color: isMine ? AppColors.textPrimary : AppColors.surface,
                             border: isMine ? null : Border.all(color: AppColors.border),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(AppRadius.md),
@@ -212,7 +212,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: const BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(
@@ -230,14 +230,14 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Material(
-                    color: AppColors.textPrimary,
+                    color: AppColors.primaryLight,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: _sending ? null : _send,
                       child: const Padding(
                         padding: EdgeInsets.all(10),
-                        child: Icon(Icons.send_rounded, color: AppColors.primaryLight, size: 20),
+                        child: Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
                       ),
                     ),
                   ),

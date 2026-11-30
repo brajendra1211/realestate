@@ -19,6 +19,7 @@ import '../../services/owner_service.dart';
 import '../../core/utils/input_formats.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/blink_error.dart';
+import '../../core/theme/app_text_styles.dart';
 
 const _fallbackPlans = [
   OwnerPlan(id: 'BASIC', name: 'Basic', price: 299, months: 1),
@@ -413,7 +414,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryLight : Colors.white,
+          color: active ? AppColors.primaryLight : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 2 : 1),
         ),
@@ -438,7 +439,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: active ? AppColors.primaryLight : Colors.white,
+          color: active ? AppColors.primaryLight : AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(color: active ? AppColors.primary : AppColors.border, width: active ? 2 : 1),
         ),
@@ -447,13 +448,13 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
           children: [
             Row(
               children: [
-                Text(p.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.textPrimary)),
+                Text(p.name, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                 const Spacer(),
                 if (pro)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(color: AppColors.accentGold, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: const Text('BEST VALUE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+                    decoration: BoxDecoration(color: AppColors.warning, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: Text('BEST VALUE', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
                   ),
               ],
             ),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
@@ -17,6 +16,7 @@ import '../../../models/investor_me.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../../../services/investor_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class InvestorDashboardScreen extends StatefulWidget {
   const InvestorDashboardScreen({super.key});
@@ -108,7 +108,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
                     child: Text(
                       'Registration valid until '
                       '${profile.expiresAt!.toLocal()}'.split(' ').first,
-                      style: const TextStyle(color: AppColors.warning, fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ],
@@ -183,11 +183,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.fraunces(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
+      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 }
@@ -204,8 +200,9 @@ class _SummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.textPrimary,
+        gradient: AppColors.gradientPrimary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppColors.neonGlow,
       ),
       child: Row(
         children: [
@@ -235,13 +232,13 @@ class _Stat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 11)),
+        Text(label, style: AppTextStyles.small.copyWith(color: AppColors.border)),
         const SizedBox(height: 2),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+          style: AppTextStyles.body.copyWith(color: AppColors.surface, fontWeight: FontWeight.w700),
         ),
       ],
     );
@@ -256,7 +253,7 @@ class _CardList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),

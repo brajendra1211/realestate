@@ -11,6 +11,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/commission_entry.dart';
 import '../../../services/agent_commissions_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentCommissionsScreen extends StatefulWidget {
   const AgentCommissionsScreen({super.key});
@@ -70,18 +71,14 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Total earned',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       Formatters.price(data.grandTotal),
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                   ],
                 ),
@@ -96,17 +93,13 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                           padding:
                               const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
                             border: Border.all(color: AppColors.border),
                           ),
                           child: Text(
                             '${_typeLabel(e.key)}: ${Formatters.price(e.value)}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            ),
+                            style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                           ),
                         ))
                     .toList(),

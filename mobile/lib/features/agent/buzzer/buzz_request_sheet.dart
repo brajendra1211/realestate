@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 /// How long a request stays on screen before it goes to the next partner (ride-hailing style).
 const kBuzzSeconds = 45;
@@ -62,9 +63,9 @@ class BuzzRequestSheet extends StatelessWidget {
     const topRadius = BorderRadius.vertical(top: Radius.circular(28));
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: topRadius,
-        boxShadow: [BoxShadow(color: Color(0x55000000), blurRadius: 28, offset: Offset(0, -6))],
+        boxShadow: [BoxShadow(color: AppColors.scrimDark, blurRadius: 28, offset: Offset(0, -6))],
       ),
       child: SafeArea(
         top: false,
@@ -140,7 +141,7 @@ class BuzzRequestSheet extends StatelessWidget {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(r.icon, size: 19, color: accent == AppColors.accentGold ? AppColors.primary : accent),
+                            Icon(r.icon, size: 19, color: accent),
                             const SizedBox(width: 10),
                             Expanded(child: Text(r.text, style: t.bodyMedium?.copyWith(fontWeight: r.bold ? FontWeight.w800 : FontWeight.w500))),
                           ],
@@ -149,7 +150,7 @@ class BuzzRequestSheet extends StatelessWidget {
                     ?extra,
                     if (footnote != null) ...[
                       const SizedBox(height: 6),
-                      Text(footnote!, style: t.bodySmall?.copyWith(fontSize: 11.5)),
+                      Text(footnote!, style: AppTextStyles.small),
                     ],
                   ],
                 ),
@@ -178,9 +179,9 @@ class BuzzRequestSheet extends StatelessWidget {
                           style: FilledButton.styleFrom(
                             minimumSize: const Size.fromHeight(54),
                             backgroundColor: accent,
-                            foregroundColor: accent == AppColors.accentGold ? AppColors.textPrimary : Colors.white,
+                            foregroundColor: AppColors.textOnPrimary,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                            textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                            textStyle: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800),
                           ),
                           child: Text(busy ? 'Accepting…' : acceptLabel),
                         ),

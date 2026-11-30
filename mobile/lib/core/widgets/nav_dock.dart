@@ -30,7 +30,7 @@ class NavDock extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
-        boxShadow: [BoxShadow(color: Color(0x141E88FF), blurRadius: 16, offset: Offset(0, -4))],
+        boxShadow: [BoxShadow(color: AppColors.shadowBlue, blurRadius: 16, offset: Offset(0, -4))],
       ),
       child: SafeArea(
         top: false,

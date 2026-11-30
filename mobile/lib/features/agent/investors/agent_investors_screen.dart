@@ -86,10 +86,10 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.textPrimary,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
-                      child: const Icon(Icons.groups_outlined, color: AppColors.primaryLight, size: 20),
+                      child: const Icon(Icons.groups_outlined, color: AppColors.primary, size: 20),
                     ),
                     title: Text(
                       investor.investorCode ?? 'Pending referral partner code',

@@ -12,6 +12,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 /// Everything the buyer has paid for: which property, where, the price, who the partner is and when.
 /// One payment opens every listing, so this also tells the buyer they have full access.
@@ -75,13 +76,13 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Total paid', style: t.bodySmall?.copyWith(color: Colors.white70)),
-                      Text(Formatters.price(total), style: t.headlineSmall?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                      Text('Total paid', style: t.bodySmall?.copyWith(color: AppColors.surface)),
+                      Text(Formatters.price(total), style: t.headlineSmall?.copyWith(color: AppColors.surface, fontWeight: FontWeight.w800)),
                       if (total > 0) ...[
                         const SizedBox(height: 6),
-                        const Text(
+                        Text(
                           'You have full access: open any listing and see all its details, no extra payment.',
-                          style: TextStyle(color: Color(0xFFBDD2FF), fontSize: 12),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.border),
                         ),
                       ],
                     ],
@@ -154,9 +155,9 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                 _line(Icons.badge_outlined, 'Partner: ${p['assignedAgentName']}${p['assignedAgentPhone'] != null ? ' · ${p['assignedAgentPhone']}' : ''}', t),
               _line(Icons.event_outlined, 'Paid on ${_date(p['createdAt'] as String?)}', t),
               if (slug != null)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 6),
-                  child: Text('Tap to open full details →', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+                  child: Text('Tap to open full details →', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
                 ),
             ],
           ),

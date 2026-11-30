@@ -10,6 +10,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_digest.dart';
 import '../../../services/agent_digest_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDigestScreen extends StatefulWidget {
   const AgentDigestScreen({super.key});
@@ -62,22 +63,18 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
                 ),
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'New listings in last 24h',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '${digest.totalCount}',
-                      style: const TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
-                    const Text(
+                    Text(
                       'within 10km of your shop',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 12),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
                   ],
                 ),

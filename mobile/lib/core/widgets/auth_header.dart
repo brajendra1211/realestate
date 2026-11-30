@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../config/app_brand.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../../core/theme/app_text_styles.dart';
 
 /// Brand mark + heading shown atop the agent auth screens (login,
 /// register) — gives onboarding the same navy/brass identity as the
@@ -24,27 +24,18 @@ class AuthHeader extends StatelessWidget {
           height: 52,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.textPrimary,
+            color: AppColors.primaryLight,
             borderRadius: BorderRadius.circular(AppRadius.md),
           ),
           child: Text(
             AppBrand.name.substring(0, 1).toUpperCase(),
-            style: GoogleFonts.fraunces(
-              fontSize: 26,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primaryLight,
-            ),
+            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),
         Text(
           title,
-          style: GoogleFonts.fraunces(
-            fontSize: 28,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-            letterSpacing: -0.2,
-          ),
+          style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary, letterSpacing: -0.2),
         ),
         const SizedBox(height: AppSpacing.xs),
         Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),

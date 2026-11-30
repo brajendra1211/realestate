@@ -89,11 +89,11 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.textPrimary,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: const Icon(Icons.event_outlined,
-                          color: AppColors.primaryLight, size: 20),
+                          color: AppColors.primary, size: 20),
                     ),
                     title: Text(appt.buyerName ?? appt.bookingCode),
                     subtitle: Text(

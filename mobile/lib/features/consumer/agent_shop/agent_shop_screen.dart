@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -14,6 +13,7 @@ import '../../../models/agent_shop.dart';
 import '../../../models/public_listing.dart';
 import '../../../services/agent_shop_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentShopScreen extends StatefulWidget {
   const AgentShopScreen({super.key, required this.agentCode});
@@ -49,7 +49,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
       appBar: BackAppBar(
         title: Text(
           'Channel Partner Shop (${widget.agentCode})',
-          style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
         ),
         actions: [
           IconButton(
@@ -76,7 +76,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.error_outline_rounded, color: Colors.red, size: 48),
+                    const Icon(Icons.error_outline_rounded, color: AppColors.error, size: 48),
                     const SizedBox(height: 12),
                     Text(message, textAlign: TextAlign.center),
                     const SizedBox(height: 16),
@@ -115,13 +115,13 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
+                        color: AppColors.warning.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.amber.shade300),
+                        border: Border.all(color: AppColors.warning),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.lock_rounded, color: Colors.amber, size: 30),
+                          const Icon(Icons.lock_rounded, color: AppColors.warning, size: 30),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
@@ -129,18 +129,11 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                               children: [
                                 Text(
                                   'Access Locked (₹50 Required)',
-                                  style: GoogleFonts.inter(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    color: Colors.amber.shade900,
-                                  ),
+                                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.warningDark),
                                 ),
                                 Text(
                                   'Complete ₹50 payment to view channel partner phone & direct addresses.',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 12,
-                                    color: Colors.amber.shade800,
-                                  ),
+                                  style: AppTextStyles.caption.copyWith(color: AppColors.warningDark),
                                 ),
                               ],
                             ),
@@ -149,7 +142,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                             onPressed: () => context.push(RoutePaths.qrScanner),
                             style: TextButton.styleFrom(
                               backgroundColor: AppColors.textPrimary,
-                              foregroundColor: Colors.white,
+                              foregroundColor: AppColors.surface,
                             ),
                             child: const Text('Pay ₹50'),
                           ),
@@ -167,11 +160,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                     children: [
                       Text(
                         'Properties (${filtered.length})',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimary,
-                        ),
+                        style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
                       const Spacer(),
                       _FilterChip(
@@ -204,7 +193,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                     child: Center(
                       child: Text(
                         'No properties available under this filter.',
-                        style: GoogleFonts.inter(color: Colors.grey.shade600),
+                        style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
                       ),
                     ),
                   ),
@@ -246,12 +235,12 @@ class _AgentHeaderCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: AppColors.textPrimary.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -284,11 +273,7 @@ class _AgentHeaderCard extends StatelessWidget {
                       )
                     : Text(
                         agent.name.isNotEmpty ? agent.name[0].toUpperCase() : 'A',
-                        style: GoogleFonts.fraunces(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
+                        style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
                       ),
               ),
               const SizedBox(width: 14),
@@ -301,58 +286,46 @@ class _AgentHeaderCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.green.shade50,
+                            color: AppColors.success.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: Colors.green.shade300),
+                            border: Border.all(color: AppColors.success),
                           ),
                           child: Text(
                             'Verified Partner',
-                            style: GoogleFonts.inter(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.green.shade800,
-                            ),
+                            style: AppTextStyles.small.copyWith(fontWeight: FontWeight.bold, color: AppColors.successDark),
                           ),
                         ),
                         const SizedBox(width: 6),
                         Text(
                           agent.agentCode,
-                          style: GoogleFonts.inter(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.grey.shade600,
-                          ),
+                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.textSecondary),
                         ),
                       ],
                     ),
                     const SizedBox(height: 4),
                     Text(
                       agent.shopName ?? agent.name,
-                      style: GoogleFonts.inter(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textPrimary,
-                      ),
+                      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                     ),
                     if (agent.shopName != null)
                       Text(
                         'Managed by ${agent.name}',
-                        style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade600),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                       ),
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.star_rounded, color: Colors.amber, size: 16),
+                        const Icon(Icons.star_rounded, color: AppColors.warning, size: 16),
                         const SizedBox(width: 2),
                         Text(
                           agent.ratingAvg?.toStringAsFixed(1) ?? '5.0',
-                          style: GoogleFonts.inter(fontSize: 12, fontWeight: FontWeight.bold),
+                          style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                         ),
                         if (agent.yearsExperience != null) ...[
                           const SizedBox(width: 10),
                           Text(
                             '•  ${agent.yearsExperience}+ yrs exp',
-                            style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade600),
+                            style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                           ),
                         ],
                       ],
@@ -367,12 +340,12 @@ class _AgentHeaderCard extends StatelessWidget {
           if (agent.shopAddress != null || agent.city != null) ...[
             Row(
               children: [
-                Icon(Icons.location_on_outlined, size: 15, color: Colors.grey.shade600),
+                Icon(Icons.location_on_outlined, size: 15, color: AppColors.textSecondary),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     agent.shopAddress ?? agent.city ?? 'NCR',
-                    style: GoogleFonts.inter(fontSize: 12, color: Colors.grey.shade700),
+                    style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -398,11 +371,11 @@ class _AgentHeaderCard extends StatelessWidget {
                   icon: const Icon(Icons.call_rounded, size: 16),
                   label: Text(
                     isUnlocked ? 'Call ${agent.phone}' : 'Call (Locked)',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.textPrimary,
-                    foregroundColor: Colors.white,
+                    foregroundColor: AppColors.surface,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -422,11 +395,11 @@ class _AgentHeaderCard extends StatelessWidget {
                   icon: const Icon(Icons.chat_rounded, size: 16),
                   label: Text(
                     isUnlocked ? 'WhatsApp' : 'WhatsApp (Locked)',
-                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade600,
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.success,
+                    foregroundColor: AppColors.surface,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
@@ -465,12 +438,12 @@ class _AgentPropertyCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppColors.border),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
+              color: AppColors.textPrimary.withValues(alpha: 0.03),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
@@ -489,7 +462,7 @@ class _AgentPropertyCard extends StatelessWidget {
                     child: CachedNetworkImage(
                       imageUrl: photo,
                       fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => Container(color: Colors.grey.shade200),
+                      errorWidget: (_, _, _) => Container(color: AppColors.border),
                     ),
                   ),
                   Positioned(
@@ -498,16 +471,12 @@ class _AgentPropertyCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: isRent ? Colors.indigo.shade600 : Colors.teal.shade600,
+                        color: isRent ? AppColors.primaryDark : AppColors.primary,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         isRent ? 'For Rent' : 'For Sale',
-                        style: GoogleFonts.inter(
-                          color: Colors.white,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.small.copyWith(color: AppColors.surface, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -517,16 +486,12 @@ class _AgentPropertyCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.75),
+                        color: AppColors.textPrimary.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         Formatters.price(listing.price, perMonth: isRent),
-                        style: GoogleFonts.fraunces(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: AppTextStyles.body.copyWith(color: AppColors.surface, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -542,29 +507,21 @@ class _AgentPropertyCard extends StatelessWidget {
                 children: [
                   Text(
                     listing.title,
-                    style: GoogleFonts.inter(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
+                    style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.location_on_outlined, size: 14, color: Colors.grey.shade600),
+                      Icon(Icons.location_on_outlined, size: 14, color: AppColors.textSecondary),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           isUnlocked
                               ? '${listing.locality ?? ''}, ${listing.city}'
                               : '${listing.locality ?? 'Verified Sector'}, ${listing.city} (Exact Address Locked)',
-                          style: GoogleFonts.inter(
-                            fontSize: 12,
-                            color: isUnlocked ? Colors.grey.shade700 : Colors.amber.shade900,
-                            fontWeight: isUnlocked ? FontWeight.normal : FontWeight.w600,
-                          ),
+                          style: AppTextStyles.caption.copyWith(color: isUnlocked ? AppColors.textSecondary : AppColors.warningDark, fontWeight: isUnlocked ? FontWeight.normal : FontWeight.w600),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -588,11 +545,7 @@ class _AgentPropertyCard extends StatelessWidget {
                       const Spacer(),
                       Text(
                         'View Details →',
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primaryDark,
-                        ),
+                        style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                       ),
                     ],
                   ),
@@ -624,16 +577,12 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: selected ? AppColors.textPrimary : Colors.grey.shade200,
+          color: selected ? AppColors.textPrimary : AppColors.border,
           borderRadius: BorderRadius.circular(10),
         ),
         child: Text(
           label,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.bold,
-            color: selected ? Colors.white : Colors.grey.shade800,
-          ),
+          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.bold, color: selected ? AppColors.surface : AppColors.textPrimary),
         ),
       ),
     );
@@ -653,16 +602,16 @@ class _SpecTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: Colors.grey.shade700),
+          Icon(icon, size: 12, color: AppColors.textSecondary),
           const SizedBox(width: 3),
           Text(
             text,
-            style: GoogleFonts.inter(fontSize: 11, color: Colors.grey.shade800),
+            style: AppTextStyles.small.copyWith(color: AppColors.textPrimary),
           ),
         ],
       ),

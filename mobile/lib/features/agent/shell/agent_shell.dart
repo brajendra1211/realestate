@@ -44,7 +44,7 @@ class AgentShell extends StatelessWidget {
                 left: 58,
                 top: MediaQuery.of(context).padding.top + 6,
                 child: Material(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   elevation: 1,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -67,7 +67,7 @@ class AgentShell extends StatelessWidget {
                 top: MediaQuery.of(context).padding.top + 6,
                 child: Builder(
                   builder: (ctx) => Material(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     elevation: 1,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),

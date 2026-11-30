@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../buzzer/buzz_request_sheet.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 /// Shown full-screen (even over the lock screen, via MainActivity's window
 /// flags + the triggering notification's fullScreenIntent) when a buyer
@@ -129,7 +129,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
         if (!didPop) _decline();
       },
       child: Scaffold(
-        backgroundColor: AppColors.textPrimary,
+        backgroundColor: AppColors.primaryDark,
         body: Column(
           children: [
             Expanded(
@@ -147,7 +147,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
                       const SizedBox(height: 16),
                       Text(
                         'NEW BUYER REQUEST',
-                        style: GoogleFonts.plusJakartaSans(color: AppColors.primaryLight, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.primaryLight, fontWeight: FontWeight.w700, letterSpacing: 3),
                       ),
                     ],
                   ),

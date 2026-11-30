@@ -11,11 +11,12 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/leaderboard_entry.dart';
 import '../../../services/leaderboard_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 const _rankColors = {
-  1: Color(0xFFE3CAA0),
-  2: Color(0xFFD3D6DC),
-  3: Color(0xFFCBA277),
+  1: AppColors.border,
+  2: AppColors.border,
+  3: AppColors.textMuted,
 };
 
 class _RankBadge extends StatelessWidget {
@@ -39,11 +40,7 @@ class _RankBadge extends StatelessWidget {
           ? const Icon(Icons.emoji_events, color: AppColors.textPrimary, size: 20)
           : Text(
               '$rank',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
+              style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700),
             ),
     );
   }
@@ -157,7 +154,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                     border: Border.all(color: AppColors.border),
                   ),

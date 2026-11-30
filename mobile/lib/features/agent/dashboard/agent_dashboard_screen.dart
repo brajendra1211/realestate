@@ -16,6 +16,7 @@ import '../../../models/agent_profile.dart';
 import '../../../providers/agent_auth_provider.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDashboardScreen extends StatefulWidget {
   const AgentDashboardScreen({super.key});
@@ -137,7 +138,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppColors.textPrimary, AppColors.primaryDark],
+                        colors: [AppColors.primary, AppColors.primaryNeon],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -148,7 +149,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: AppColors.surface.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
@@ -165,24 +166,21 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                               Text(
                                 'My Shop QR Code',
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      color: Colors.white,
+                                      color: AppColors.surface,
                                       fontWeight: FontWeight.bold,
                                     ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Tap to view, copy link & download standee',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Colors.white70,
-                                      fontSize: 11.5,
-                                    ),
+                                style: AppTextStyles.small.copyWith(color: AppColors.surface),
                               ),
                             ],
                           ),
                         ),
                         const Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Colors.white70,
+                          color: AppColors.surface,
                           size: 15,
                         ),
                       ],
@@ -243,21 +241,21 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   icon: Icons.notifications_active_outlined,
                   label: 'Owner Requests',
                   hint: 'Verify properties and earn your share',
-                  color: const Color(0xFF00C8FF),
+                  color: AppColors.primaryNeon,
                   onTap: () => context.go(RoutePaths.agentOwnerRequests),
                 ),
                 _QuickLink(
                   icon: Icons.person_search_outlined,
                   label: 'Buyer Leads',
                   hint: 'Buyers who paid to see a property',
-                  color: const Color(0xFF00C46A),
+                  color: AppColors.success,
                   onTap: () => context.go(RoutePaths.agentBuyerLeads),
                 ),
                 _QuickLink(
                   icon: Icons.home_work_outlined,
                   label: 'My Listings',
                   hint: 'Properties live under your code',
-                  color: const Color(0xFF8B5CFF),
+                  color: AppColors.textMuted,
                   onTap: () => context.go(RoutePaths.agentListings),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -267,21 +265,21 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                   label: 'Commissions',
                   hint: 'Your wallet and earnings',
-                  color: const Color(0xFFFFB300),
+                  color: AppColors.warning,
                   onTap: () => context.go(RoutePaths.agentCommissions),
                 ),
                 _QuickLink(
                   icon: Icons.groups_outlined,
                   label: 'Referral Partners',
                   hint: 'People you brought in',
-                  color: const Color(0xFFFF2BD6),
+                  color: AppColors.error,
                   onTap: () => context.go(RoutePaths.agentInvestors),
                 ),
                 _QuickLink(
                   icon: Icons.qr_code_2_rounded,
                   label: 'Shop QR Code',
                   hint: 'Share your listings link',
-                  color: const Color(0xFF0A6CFF),
+                  color: AppColors.primary,
                   onTap: () => context.go(RoutePaths.agentShopQr),
                 ),
               ],
@@ -348,7 +346,7 @@ class _QuickLink extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),

@@ -213,11 +213,11 @@ class _UrgencyTag extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded, size: 13, color: hot ? Colors.white : AppColors.textPrimary),
+          Icon(hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded, size: 13, color: hot ? AppColors.surface : AppColors.textPrimary),
           const SizedBox(width: 3),
           Text(
             hot ? 'Hot Deal' : 'Priority',
-            style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: hot ? Colors.white : AppColors.textPrimary),
+            style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: hot ? AppColors.surface : AppColors.textPrimary),
           ),
         ],
       ),

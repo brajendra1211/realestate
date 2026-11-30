@@ -10,6 +10,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_rating.dart';
 import '../../../services/agent_ratings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentRatingsScreen extends StatefulWidget {
   const AgentRatingsScreen({super.key});
@@ -74,11 +75,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                   children: [
                     Text(
                       average.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Column(
@@ -96,7 +93,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                         ),
                         Text(
                           '${data.count} ${data.count == 1 ? 'rating' : 'ratings'}',
-                          style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.border),
                         ),
                       ],
                     ),

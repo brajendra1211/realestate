@@ -117,7 +117,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
                     border: Border.all(color: AppColors.border),
                   ),

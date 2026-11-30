@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
@@ -23,6 +22,7 @@ import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_service.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 const _switchReasons = ['Unresponsive', 'No-show', 'Unprofessional', 'Other'];
 
@@ -325,7 +325,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                 margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   border: Border.all(color: AppColors.border),
                 ),
@@ -366,7 +366,7 @@ class _DispatchCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.border),
         ),
@@ -377,10 +377,10 @@ class _DispatchCard extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.textPrimary,
+                color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: const Icon(Icons.travel_explore, color: AppColors.primaryLight, size: 20),
+              child: const Icon(Icons.travel_explore, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -427,7 +427,7 @@ class _WelcomeHero extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.textPrimary, AppColors.primaryDark],
+          colors: [AppColors.primary, AppColors.primaryNeon],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -445,11 +445,7 @@ class _WelcomeHero extends StatelessWidget {
                 decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                 child: Text(
                   _initial,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textOnPrimary,
-                  ),
+                  style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.textOnPrimary),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -466,11 +462,7 @@ class _WelcomeHero extends StatelessWidget {
                     ),
                     Text(
                       _firstName,
-                      style: GoogleFonts.fraunces(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -483,7 +475,7 @@ class _WelcomeHero extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _HeroStat(label: 'Saved', value: '$savedCount')),
-              Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.15)),
+              Container(width: 1, height: 28, color: AppColors.surface.withValues(alpha: 0.15)),
               Expanded(child: _HeroStat(label: 'Enquiries', value: '$enquiryCount')),
             ],
           ),
@@ -505,11 +497,7 @@ class _HeroStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: GoogleFonts.fraunces(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
+          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
         ),
         const SizedBox(height: 2),
         Text(
@@ -529,11 +517,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.fraunces(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
+      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 }
@@ -577,7 +561,7 @@ class _ProfileCardState extends State<_ProfileCard> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
@@ -632,7 +616,7 @@ class _CurrentAgentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.border),
       ),
@@ -646,10 +630,10 @@ class _CurrentAgentCard extends StatelessWidget {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.textPrimary,
+                  color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.badge_outlined, color: AppColors.primaryLight, size: 20),
+                child: const Icon(Icons.badge_outlined, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -705,7 +689,7 @@ class _SwitchAgentSheetState extends State<_SwitchAgentSheet> {
           AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
         ),
         child: Column(
@@ -728,9 +712,9 @@ class _SwitchAgentSheetState extends State<_SwitchAgentSheet> {
               onChanged: (v) => setState(() { _isComplaint = v ?? false; }),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'File this as a formal complaint',
-                style: TextStyle(fontSize: 13),
+                style: AppTextStyles.caption,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -760,7 +744,7 @@ class _AppointmentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
@@ -808,7 +792,7 @@ class _SavedPropertyCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: AppColors.border),
       ),
@@ -864,7 +848,7 @@ class _SavedPropertyCard extends StatelessWidget {
                   property.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   property.locationLabel,
@@ -920,11 +904,7 @@ class _RingButton extends StatelessWidget {
             const SizedBox(width: 4),
             Text(
               canRing ? 'Ring partner ($remaining left)' : 'Ring used for today',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: canRing ? AppColors.primary : AppColors.textSecondary,
-              ),
+              style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w600, color: canRing ? AppColors.primary : AppColors.textSecondary),
             ),
           ],
         ),

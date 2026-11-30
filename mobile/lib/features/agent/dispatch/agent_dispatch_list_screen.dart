@@ -93,11 +93,11 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
                           height: 44,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: AppColors.textPrimary,
+                            color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: const Icon(Icons.person_pin_circle_outlined,
-                              color: AppColors.primaryLight, size: 24),
+                              color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(

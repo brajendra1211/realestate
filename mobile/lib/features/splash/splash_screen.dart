@@ -129,7 +129,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           child: LinearProgressIndicator(
                             minHeight: 3,
                             color: AppColors.textOnPrimary,
-                            backgroundColor: Color(0x33FFFFFF),
+                            backgroundColor: AppColors.glassWhite,
                           ),
                         ),
                       ),

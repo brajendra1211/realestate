@@ -10,6 +10,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 /// Owners this partner accepted. The partner visits, checks the details and photos,
 /// asks the owner for the WhatsApp OTP and verifies, which publishes the listing
@@ -129,7 +130,7 @@ class _RequestCardState extends State<_RequestCard> {
     final area = [r.locality, r.city].where((e) => e != null && e.isNotEmpty).join(', ');
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -144,7 +145,7 @@ class _RequestCardState extends State<_RequestCard> {
                 ),
                 child: Text(
                   r.verified ? 'Verified' : 'To verify',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: r.verified ? AppColors.success : AppColors.warning),
+                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: r.verified ? AppColors.success : AppColors.warning),
                 ),
               ),
             ],

@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 String _fmt(dynamic iso) {
   final d = DateTime.tryParse('$iso')?.toLocal();
@@ -66,14 +67,14 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Last office visit', style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13)),
+                    Text('Last office visit', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
                     const SizedBox(height: 4),
                     Text(
                       d['lastVisitAt'] == null ? 'No visit yet' : _fmt(d['lastVisitAt']),
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                     const SizedBox(height: 4),
-                    Text('${d['totalVisits']} total visits', style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 12)),
+                    Text('${d['totalVisits']} total visits', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
                   ],
                 ),
               ),
@@ -89,7 +90,7 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
                       child: ListTile(
                         leading: Icon(
                           v['visited'] == true ? Icons.check_circle : Icons.cancel_outlined,
-                          color: v['visited'] == true ? Colors.green : Colors.grey,
+                          color: v['visited'] == true ? AppColors.success : AppColors.textMuted,
                         ),
                         title: Text(_fmt(v['visitedAt'])),
                         subtitle: Text([

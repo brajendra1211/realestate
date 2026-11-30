@@ -10,6 +10,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/form_error_banner.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
+import '../../core/theme/app_text_styles.dart';
 
 const _categories = {
   'COMMISSION_CONFLICT': 'Commission conflict',
@@ -115,7 +116,7 @@ class _SupportScreenState extends State<SupportScreen> {
                         isThreeLine: true,
                         trailing: Text(
                           '${k['status']}'.replaceAll('_', ' '),
-                          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 11, color: k['status'] == 'RESOLVED' ? AppColors.success : AppColors.warning),
+                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: k['status'] == 'RESOLVED' ? AppColors.success : AppColors.warning),
                         ),
                       ),
                     ),

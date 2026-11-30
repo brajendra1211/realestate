@@ -106,7 +106,7 @@ class AppTheme {
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryDark,
           backgroundColor: AppColors.surface,
           side: const BorderSide(color: AppColors.primary, width: 1.4),
           minimumSize: const Size(64, controlHeight),
@@ -117,7 +117,7 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: AppColors.primary,
+          foregroundColor: AppColors.primaryDark,
           textStyle: text.labelLarge,
         ),
       ),
@@ -133,8 +133,8 @@ class AppTheme {
         disabledBorder: _inputBorder(AppColors.border),
         hintStyle: text.bodyMedium?.copyWith(color: AppColors.textMuted),
         labelStyle: text.bodyMedium?.copyWith(color: AppColors.textSecondary),
-        floatingLabelStyle: text.bodySmall?.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
-        errorStyle: text.bodySmall?.copyWith(color: AppColors.error),
+        floatingLabelStyle: text.bodySmall?.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600),
+        errorStyle: text.bodySmall?.copyWith(color: AppColors.errorDark),
         prefixIconColor: AppColors.textMuted,
         suffixIconColor: AppColors.textMuted,
       ),

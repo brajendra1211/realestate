@@ -76,7 +76,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
             const SizedBox(height: AppSpacing.sm),
             Text(
               'TDS will be deducted automatically before admin transfer.',
-              style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+              style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -239,7 +239,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
             children: [
               Text(
                 'Available Wallet Balance',
-                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textMuted, letterSpacing: 0.5),
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.5),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
@@ -270,7 +270,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Lifetime Earned',
-                      style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -286,7 +286,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Total Withdrawn',
-                      style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -363,7 +363,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}',
-                        style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
@@ -397,7 +397,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
               const SizedBox(height: AppSpacing.xs),
               Text(
                 'Wallet balance: ${Formatters.price(walletBalance)}',
-                style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+                style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -446,7 +446,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                       const SizedBox(height: 2),
                       Text(
                         'Requested: ${payout.requestedAt.day}/${payout.requestedAt.month}/${payout.requestedAt.year}',
-                        style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ),

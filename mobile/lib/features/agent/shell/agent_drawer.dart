@@ -109,7 +109,7 @@ class AgentDrawer extends StatelessWidget {
                         children: [
                           Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
                           const SizedBox(width: 5),
-                          Text('CHANNEL PARTNER', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primary)),
+                          Text('CHANNEL PARTNER', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primaryDark)),
                         ],
                       ),
                     ],
@@ -128,7 +128,7 @@ class AgentDrawer extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.md, AppSpacing.s12, AppSpacing.sm),
                         child: Text(
                           g.title!.toUpperCase(),
-                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textMuted),
+                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textSecondary),
                         ),
                       ),
                     for (final i in g.items) _tile(context, i),

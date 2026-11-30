@@ -15,7 +15,7 @@ class AppChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = selected ? AppColors.primary : AppColors.textSecondary;
+    final fg = selected ? AppColors.primaryDark : AppColors.textSecondary;
     return Material(
       color: selected ? AppColors.primaryLight : AppColors.surface,
       shape: StadiumBorder(side: BorderSide(color: selected ? AppColors.primary : AppColors.border)),

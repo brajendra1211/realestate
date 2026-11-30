@@ -17,7 +17,7 @@ class AppTextStyles {
   static TextStyle get h3 => _inter(17, FontWeight.w600, 22, AppColors.textPrimary);
   static TextStyle get body => _inter(15, FontWeight.w400, 22, AppColors.textSecondary);
   static TextStyle get bodyBold => _inter(15, FontWeight.w600, 22, AppColors.textPrimary);
-  static TextStyle get caption => _inter(13, FontWeight.w400, 18, AppColors.textMuted);
+  static TextStyle get caption => _inter(13, FontWeight.w400, 18, AppColors.textSecondary);
   static TextStyle get small => _inter(11, FontWeight.w500, 14, AppColors.textSecondary);
   static TextStyle get price => _inter(20, FontWeight.w700, 26, AppColors.primaryDark);
   static TextStyle get button => _inter(16, FontWeight.w600, 20, AppColors.textOnPrimary);

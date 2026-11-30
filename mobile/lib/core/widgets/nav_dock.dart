@@ -41,6 +41,7 @@ class NavDock extends StatelessWidget {
               final item = items[i];
               final active = i == currentIndex;
               final color = active ? AppColors.primary : AppColors.textMuted;
+              final labelColor = active ? AppColors.primaryDark : AppColors.textSecondary;
               return Expanded(
                 child: InkWell(
                   onTap: () => onTap(i),
@@ -65,7 +66,7 @@ class NavDock extends StatelessWidget {
                         item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.small.copyWith(color: color, fontWeight: active ? FontWeight.w600 : FontWeight.w500),
+                        style: AppTextStyles.small.copyWith(color: labelColor, fontWeight: active ? FontWeight.w600 : FontWeight.w500),
                       ),
                     ],
                   ),

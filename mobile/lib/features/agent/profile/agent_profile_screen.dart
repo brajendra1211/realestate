@@ -90,7 +90,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Reason: ${profile.rejectionReason}',
-                        style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                     const SizedBox(height: 2),

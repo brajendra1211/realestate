@@ -34,7 +34,7 @@ class AppButton extends StatelessWidget {
     final active = _enabled || loading;
     final fg = variant == AppButtonVariant.primary
         ? (active ? AppColors.textOnPrimary : AppColors.textMuted)
-        : (active ? AppColors.primary : AppColors.textMuted);
+        : (active ? AppColors.primaryDark : AppColors.textMuted);
 
     final content = loading
         ? SizedBox(

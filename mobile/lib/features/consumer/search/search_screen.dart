@@ -53,7 +53,10 @@ class _SearchScreenState extends State<SearchScreen> {
   int? _maxPrice;
 
   bool get _hasExtraFilters =>
-      _propertyType != null || _minBedrooms != null || _minPrice != null || _maxPrice != null;
+      _propertyType != null ||
+      _minBedrooms != null ||
+      _minPrice != null ||
+      _maxPrice != null;
 
   @override
   void initState() {
@@ -98,14 +101,21 @@ class _SearchScreenState extends State<SearchScreen> {
   void _search() {
     setState(() {
       _future = _service
-          .getListings(city: _cityController.text.trim(), listingType: _listingType)
+          .getListings(
+            city: _cityController.text.trim(),
+            listingType: _listingType,
+          )
           .then((listings) => listings.where(_matchesExtraFilters).toList());
     });
   }
 
   bool _matchesExtraFilters(PublicListingSummary listing) {
-    if (_propertyType != null && listing.propertyType != _propertyType) return false;
-    if (_minBedrooms != null && (listing.bedrooms ?? 0) < _minBedrooms!) return false;
+    if (_propertyType != null && listing.propertyType != _propertyType) {
+      return false;
+    }
+    if (_minBedrooms != null && (listing.bedrooms ?? 0) < _minBedrooms!) {
+      return false;
+    }
     if (_minPrice != null && listing.price < _minPrice!) return false;
     if (_maxPrice != null && listing.price > _maxPrice!) return false;
     return true;
@@ -157,7 +167,10 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenH, AppSpacing.sm, AppSpacing.screenH, AppSpacing.md,
+          AppSpacing.screenH,
+          AppSpacing.sm,
+          AppSpacing.screenH,
+          AppSpacing.md,
         ),
         child: Column(
           children: [
@@ -221,15 +234,17 @@ class _SearchScreenState extends State<SearchScreen> {
                   }
                   final listings = snapshot.data ?? [];
                   if (listings.isEmpty) {
-                    return const EmptyState(message: 'No listings match your search.');
+                    return const EmptyState(
+                      message: 'No listings match your search.',
+                    );
                   }
                   return GridView.builder(
                     itemCount: listings.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: AppSpacing.sm,
                       crossAxisSpacing: AppSpacing.sm,
-                      childAspectRatio: 0.62,
+                      mainAxisExtent: listingGridExtent(context),
                     ),
                     itemBuilder: (context, index) {
                       final listing = listings[index];
@@ -252,7 +267,12 @@ class _SearchScreenState extends State<SearchScreen> {
 }
 
 class _ExtraFilters {
-  const _ExtraFilters({this.propertyType, this.minBedrooms, this.minPrice, this.maxPrice});
+  const _ExtraFilters({
+    this.propertyType,
+    this.minBedrooms,
+    this.minPrice,
+    this.maxPrice,
+  });
 
   final String? propertyType;
   final int? minBedrooms;
@@ -272,10 +292,12 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   late String? _propertyType = widget.initial.propertyType;
   late int? _minBedrooms = widget.initial.minBedrooms;
-  late final _minPriceController =
-      TextEditingController(text: widget.initial.minPrice?.toString() ?? '');
-  late final _maxPriceController =
-      TextEditingController(text: widget.initial.maxPrice?.toString() ?? '');
+  late final _minPriceController = TextEditingController(
+    text: widget.initial.minPrice?.toString() ?? '',
+  );
+  late final _maxPriceController = TextEditingController(
+    text: widget.initial.maxPrice?.toString() ?? '',
+  );
 
   @override
   void dispose() {
@@ -296,7 +318,9 @@ class _FilterSheetState extends State<_FilterSheet> {
         ),
         decoration: const BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -310,10 +334,15 @@ class _FilterSheetState extends State<_FilterSheet> {
               items: [
                 const DropdownMenuItem(value: null, child: Text('Any')),
                 ..._propertyTypes.map(
-                  (t) => DropdownMenuItem(value: t, child: Text(EnumLabels.propertyType(t))),
+                  (t) => DropdownMenuItem(
+                    value: t,
+                    child: Text(EnumLabels.propertyType(t)),
+                  ),
                 ),
               ],
-              onChanged: (v) => setState(() { _propertyType = v; }),
+              onChanged: (v) => setState(() {
+                _propertyType = v;
+              }),
             ),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<int?>(
@@ -326,7 +355,9 @@ class _FilterSheetState extends State<_FilterSheet> {
                 DropdownMenuItem(value: 3, child: Text('3+')),
                 DropdownMenuItem(value: 4, child: Text('4+')),
               ],
-              onChanged: (v) => setState(() { _minBedrooms = v; }),
+              onChanged: (v) => setState(() {
+                _minBedrooms = v;
+              }),
             ),
             const SizedBox(height: AppSpacing.sm),
             Row(
@@ -356,7 +387,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                     label: 'Clear',
                     variant: AppButtonVariant.secondary,
                     expand: true,
-                    onPressed: () => Navigator.of(context).pop(const _ExtraFilters()),
+                    onPressed: () =>
+                        Navigator.of(context).pop(const _ExtraFilters()),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
@@ -384,12 +416,17 @@ class _FilterSheetState extends State<_FilterSheet> {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => AppChip(label: label, selected: selected, onTap: onTap);
+  Widget build(BuildContext context) =>
+      AppChip(label: label, selected: selected, onTap: onTap);
 }

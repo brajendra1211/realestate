@@ -154,7 +154,7 @@ class _LogoMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final letter = AppBrand.name.isEmpty ? 'p' : AppBrand.name.substring(0, 1).toLowerCase();
-    final style = AppTextStyles.display.copyWith(fontSize: 56, height: 1, fontWeight: FontWeight.w800, color: AppColors.primary);
+    final style = AppTextStyles.display.copyWith(fontSize: 56, height: 1, fontWeight: FontWeight.w800, color: AppColors.primaryDark);
     return Stack(
       alignment: Alignment.center,
       children: [

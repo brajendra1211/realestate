@@ -598,7 +598,7 @@ class _HomeScreenState extends State<HomeScreen> {
               _sectionTitle('Explore Property Types'),
               InkWell(
                 onTap: () => _goSearch(),
-                child: Text('All Types', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                child: Text('All Types', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -638,7 +638,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 2),
                     Text(
                       cat['subtitle'] as String,
-                      style: AppTextStyles.small.copyWith(color: AppColors.textMuted),
+                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       textAlign: TextAlign.center,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -684,7 +684,7 @@ class _HomeScreenState extends State<HomeScreen> {
           Text('Featured listings', style: AppTextStyles.h2),
           InkWell(
             onTap: () => _goSearch(),
-            child: Text('View all', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600)),
+            child: Text('View all', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -803,7 +803,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                         Text(t['rate']!, style: AppTextStyles.price),
-                        Text('per sq.ft • Explore', style: AppTextStyles.small.copyWith(color: AppColors.primary)),
+                        Text('per sq.ft • Explore', style: AppTextStyles.small.copyWith(color: AppColors.primaryDark)),
                       ],
                     ),
                   ),
@@ -901,7 +901,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 2),
-                      Text(b['desc'] as String, style: AppTextStyles.small.copyWith(color: AppColors.textMuted), maxLines: 3, overflow: TextOverflow.ellipsis),
+                      Text(b['desc'] as String, style: AppTextStyles.small.copyWith(color: AppColors.textSecondary), maxLines: 3, overflow: TextOverflow.ellipsis),
                     ],
                   ),
                 );

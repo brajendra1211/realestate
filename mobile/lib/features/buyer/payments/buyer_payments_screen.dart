@@ -157,7 +157,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
               if (slug != null)
                 Padding(
                   padding: EdgeInsets.only(top: AppSpacing.sm),
-                  child: Text('Tap to open full details →', style: AppTextStyles.caption.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                  child: Text('Tap to open full details →', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                 ),
             ],
           ),

@@ -29,7 +29,7 @@ class AuthHeader extends StatelessWidget {
           ),
           child: Text(
             AppBrand.name.substring(0, 1).toUpperCase(),
-            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w600, color: AppColors.primary),
+            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w600, color: AppColors.primaryDark),
           ),
         ),
         const SizedBox(height: AppSpacing.lg),

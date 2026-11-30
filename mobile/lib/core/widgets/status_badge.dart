@@ -19,8 +19,8 @@ class StatusBadge extends StatelessWidget {
         BadgeKind.success => AppColors.success.withValues(alpha: 0.14),
         BadgeKind.warning => AppColors.warning.withValues(alpha: 0.18),
         BadgeKind.danger => AppColors.error.withValues(alpha: 0.12),
-        BadgeKind.sale => AppColors.primary,
-        BadgeKind.rent => AppColors.primaryDark,
+        BadgeKind.sale => AppColors.primaryDark,
+        BadgeKind.rent => AppColors.textSecondary,
         BadgeKind.featured => AppColors.primary,
         BadgeKind.neutral => AppColors.primaryLight,
       };
@@ -30,7 +30,8 @@ class StatusBadge extends StatelessWidget {
         BadgeKind.success => AppColors.successDark,
         BadgeKind.warning => AppColors.warningDark,
         BadgeKind.danger => AppColors.errorDark,
-        BadgeKind.sale || BadgeKind.rent || BadgeKind.featured => AppColors.textOnPrimary,
+        BadgeKind.sale || BadgeKind.rent => AppColors.textOnPrimary,
+        BadgeKind.featured => AppColors.textPrimary,
         BadgeKind.neutral => AppColors.primaryDark,
       };
 

@@ -534,7 +534,7 @@ class _VideoToursCard extends StatelessWidget {
             ],
             SelectableText(
               url,
-              style: AppTextStyles.caption.copyWith(color: AppColors.primary),
+              style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -698,7 +698,7 @@ class _VideoToursCard extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 'Tap to view video',
-                                style: AppTextStyles.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                                style: AppTextStyles.small.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),

@@ -319,7 +319,7 @@ class _PlanCard extends StatelessWidget {
             children: [
               Text(
                 '₹${plan.price}',
-                style: AppTextStyles.h3.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700),
+                style: AppTextStyles.h3.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: AppSpacing.sm),
               ElevatedButton(onPressed: busy ? null : onBuy, child: const Text('Buy')),

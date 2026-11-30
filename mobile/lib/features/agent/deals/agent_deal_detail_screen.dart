@@ -107,7 +107,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
               children: [
                 Text(
                   Formatters.price(deal.dealValue),
-                  style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.primary),
+                  style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(

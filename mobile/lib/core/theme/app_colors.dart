@@ -1,54 +1,81 @@
 import 'package:flutter/material.dart';
 
-/// Color tokens for the BayaEstate app: navy and brass on a warm ivory
-/// ground — an editorial, "curated real estate" identity established by
-/// the splash and home screens and shared by every screen in the app.
+/// Colour tokens — "Light Blue / Neon Blue" design system.
+///
+/// Use the new names (primary, primaryNeon, surface, border, text*…) in all new UI.
+/// The legacy names at the bottom (gold*, primaryNavy, divider, …) are kept as
+/// aliases so older screens keep compiling while they are migrated; they all
+/// resolve to the new palette and are removed in the CP-6 sweep.
 class AppColors {
   AppColors._();
 
-  static const Color primaryNavy = Color(0xFF0A1230);
-  static const Color navyLight = Color(0xFF17338A);
-  static const Color charcoal = Color(0xFF1B2447);
-  static const Color gold = Color(0xFF1A4AD8);
-  static const Color goldLight = Color(0xFFBDD2FF);
-  static const Color goldSoft = Color(0xFF2F66F5);
-  static const Color goldDark = Color(0xFF1639AD);
+  // ── Brand ────────────────────────────────────────────────────────────────
+  static const Color primary = Color(0xFF1E88FF); // buttons, active tabs, links
+  static const Color primaryNeon = Color(0xFF00C2FF); // highlights, glows, indicators
+  static const Color primaryDark = Color(0xFF0A5BD6); // pressed, price, headers
+  static const Color primaryLight = Color(0xFFE6F4FF); // chips, selected, focus bg
 
-  static const Color background = Color(0xFFF6F8FE);
-  static const Color surface = Colors.white;
-  static const Color surfaceAlt = Color(0xFFEAF0FF);
-  static const Color divider = Color(0xFFDDE5F6);
+  // ── Surfaces ─────────────────────────────────────────────────────────────
+  static const Color background = Color(0xFFF5FAFF);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color border = Color(0xFFD6E8FA);
 
-  static const Color textPrimary = primaryNavy;
-  static const Color textSecondary = Color(0xFF4A5578);
-  static const Color textMuted = Color(0xFF8590AD);
-  static const Color textOnGold = Colors.white;
+  // ── Text ─────────────────────────────────────────────────────────────────
+  static const Color textPrimary = Color(0xFF0B1B33);
+  static const Color textSecondary = Color(0xFF4A5D78);
+  static const Color textMuted = Color(0xFF8A9BB4);
+  static const Color textOnPrimary = Color(0xFFFFFFFF);
 
-  static const Color success = Color(0xFF2E7D32);
-  static const Color warning = Color(0xFFC2660B);
-  static const Color danger = Color(0xFFC0392B);
+  // ── Status ───────────────────────────────────────────────────────────────
+  static const Color success = Color(0xFF16C79A);
+  static const Color warning = Color(0xFFFFB020); // small badges only
+  static const Color error = Color(0xFFFF4D6A);
 
-  /// Website accent (real gold) for badges such as BEST VALUE / Pro.
-  static const Color accentGold = Color(0xFFEFBD48);
-
-  /// Neon accents (same family as the admin console).
-  static const Color neonCyan = Color(0xFF00C8FF);
-  static const Color neonBlue = Color(0xFF0A6CFF);
-  static const Color neonGreen = Color(0xFF00C46A);
-  static const Color neonViolet = Color(0xFF8B5CFF);
-  static const Color neonMagenta = Color(0xFFFF2BD6);
-  static const Color neonLine = Color(0x3300A2FF);
-
-  /// Bright blue-to-cyan gradient for the big "hero" number cards (wallet, totals).
-  static const LinearGradient heroGradient = LinearGradient(
-    colors: [Color(0xFF1A4AD8), Color(0xFF2F66F5), Color(0xFF00A8FF)],
+  // ── Gradients & glow ─────────────────────────────────────────────────────
+  static const LinearGradient gradientPrimary = LinearGradient(
+    colors: [primary, primaryNeon],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-  static const List<BoxShadow> heroGlow = [
-    BoxShadow(color: Color(0x551A4AD8), blurRadius: 24, offset: Offset(0, 10)),
+  static const LinearGradient gradientSoft = LinearGradient(
+    colors: [primaryLight, background],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+
+  /// Neon glow: use sparingly (primary CTA, active tab, featured badge).
+  static const List<BoxShadow> neonGlow = [
+    BoxShadow(color: Color(0x5900C2FF), blurRadius: 16, offset: Offset(0, 6)),
   ];
 
-  static const Color saleTag = primaryNavy;
-  static const Color rentTag = navyLight;
+  /// Soft card shadow (#1E88FF at 8%, blur 12).
+  static const List<BoxShadow> cardShadow = [
+    BoxShadow(color: Color(0x141E88FF), blurRadius: 12, offset: Offset(0, 4)),
+  ];
+
+  // ── Legacy aliases (to be removed in CP-6) ──────────────────────────────
+  static const Color primaryNavy = textPrimary;
+  static const Color navyLight = primaryDark;
+  static const Color charcoal = textPrimary;
+  static const Color gold = primary;
+  static const Color goldLight = primaryLight;
+  static const Color goldSoft = primary;
+  static const Color goldDark = primaryDark;
+  static const Color surfaceAlt = primaryLight;
+  static const Color divider = border;
+  static const Color textOnGold = textOnPrimary;
+  static const Color danger = error;
+  static const Color neonCyan = primaryNeon;
+  static const Color neonBlue = primary;
+  static const Color neonLine = Color(0x3300C2FF);
+  static const LinearGradient heroGradient = gradientPrimary;
+  static const List<BoxShadow> heroGlow = neonGlow;
+  static const Color saleTag = primary;
+  static const Color rentTag = primaryDark;
+
+  /// Still used for BEST VALUE / Pro badges until those are re-skinned.
+  static const Color accentGold = Color(0xFFEFBD48);
+  static const Color neonGreen = Color(0xFF00C46A);
+  static const Color neonViolet = Color(0xFF8B5CFF);
+  static const Color neonMagenta = Color(0xFFFF2BD6);
 }

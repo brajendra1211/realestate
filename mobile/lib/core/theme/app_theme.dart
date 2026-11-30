@@ -196,6 +196,12 @@ class AppTheme {
           shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md))),
         ),
       ),
+      sliderTheme: const SliderThemeData(
+        activeTrackColor: AppColors.primary,
+        inactiveTrackColor: AppColors.border,
+        thumbColor: AppColors.primary,
+        overlayColor: Color(0x1F1E88FF),
+      ),
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
     );
   }

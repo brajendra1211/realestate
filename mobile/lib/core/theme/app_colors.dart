@@ -31,6 +31,11 @@ class AppColors {
   static const Color warning = Color(0xFFFFB020); // small badges only
   static const Color error = Color(0xFFFF4D6A);
 
+  /// Darker text shades for use on the tinted status backgrounds (keeps WCAG AA contrast).
+  static const Color successDark = Color(0xFF0B7A5E);
+  static const Color warningDark = Color(0xFF8A5A00);
+  static const Color errorDark = Color(0xFFC21F3E);
+
   // ── Gradients & glow ─────────────────────────────────────────────────────
   static const LinearGradient gradientPrimary = LinearGradient(
     colors: [primary, primaryNeon],

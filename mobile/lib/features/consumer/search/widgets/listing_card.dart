@@ -14,7 +14,15 @@ import '../../../../models/public_listing.dart';
 /// Property card: 16:10 image with the listing-type badge (top-left) and an optional
 /// favourite heart (top-right), then price, title, location and a beds / baths / area row.
 class ListingCard extends StatelessWidget {
-  const ListingCard({super.key, required this.listing, this.onTap, this.isFavorite = false, this.onFavorite});
+  const ListingCard({
+    super.key,
+    required this.listing,
+    this.onTap,
+    this.isFavorite = false,
+    this.onFavorite,
+    this.showPricePerSqft = false,
+    this.showVerified = false,
+  });
 
   final PublicListingSummary listing;
   final VoidCallback? onTap;
@@ -22,6 +30,10 @@ class ListingCard extends StatelessWidget {
   /// The heart is only drawn when [onFavorite] is provided.
   final bool isFavorite;
   final VoidCallback? onFavorite;
+
+  /// Home-feed extras: ₹/sqft next to the price (sale only) and the verified-partner line.
+  final bool showPricePerSqft;
+  final bool showVerified;
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +120,24 @@ class ListingCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(Formatters.price(listing.price, perMonth: isRent), style: AppTextStyles.price),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(Formatters.price(listing.price, perMonth: isRent), style: AppTextStyles.price),
+                        if (showPricePerSqft && !isRent && listing.areaSqft != null && listing.areaSqft! > 0) ...[
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              '· ₹${(listing.price / listing.areaSqft!).round()}/sqft',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                     const SizedBox(height: 2),
                     Text(listing.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.h3),
                     const SizedBox(height: 4),
@@ -131,6 +160,22 @@ class ListingCard extends StatelessWidget {
                         if (listing.areaSqft != null) _Spec(icon: Icons.square_foot, label: '${listing.areaSqft} sqft'),
                       ],
                     ),
+                    if (showVerified && listing.agentVerified) ...[
+                      const SizedBox(height: AppSpacing.s12),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.verified_rounded, size: 16, color: AppColors.primary),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'Listed by verified channel partner',
+                              style: AppTextStyles.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),

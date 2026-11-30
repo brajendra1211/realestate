@@ -27,9 +27,9 @@ class StatusBadge extends StatelessWidget {
 
   // Text colours are chosen to stay readable (WCAG AA) on their own tinted background.
   Color get _foreground => switch (kind) {
-        BadgeKind.success => const Color(0xFF0B7A5E),
-        BadgeKind.warning => const Color(0xFF8A5A00),
-        BadgeKind.danger => const Color(0xFFC21F3E),
+        BadgeKind.success => AppColors.successDark,
+        BadgeKind.warning => AppColors.warningDark,
+        BadgeKind.danger => AppColors.errorDark,
         BadgeKind.sale || BadgeKind.rent || BadgeKind.featured => AppColors.textOnPrimary,
         BadgeKind.neutral => AppColors.primaryDark,
       };

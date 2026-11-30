@@ -275,7 +275,9 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                   BlinkError(trigger: _phoneTick, child: TextFormField(
   forceErrorText: _phoneError,
                     controller: _phone,
-                    readOnly: _account || _verified,
+                    // A signed-in owner's number is locked only when we actually have it. The login session carries no
+                    // phone, so for a second property the box would otherwise be empty AND read-only.
+                    readOnly: _verified || (_account && _phone.text.trim().isNotEmpty),
                     keyboardType: TextInputType.number,
                     inputFormatters: phoneFormatters,
                     onChanged: (_) {

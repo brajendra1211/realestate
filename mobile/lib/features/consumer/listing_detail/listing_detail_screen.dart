@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/theme/app_text_styles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -132,7 +133,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -165,13 +166,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                       imageUrl: resolveMediaUrl(img.url),
                                       fit: BoxFit.cover,
                                       errorWidget: (context, url, error) => Container(
-                                        color: AppColors.surfaceAlt,
+                                        color: AppColors.primaryLight,
                                       ),
                                     ))
                                 .toList(),
                           )
                         : Container(
-                            color: AppColors.surfaceAlt,
+                            color: AppColors.primaryLight,
                             child: const Center(
                               child: Icon(Icons.home_outlined,
                                   size: 48, color: AppColors.textSecondary),
@@ -192,8 +193,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             height: 6,
                             decoration: BoxDecoration(
                               color: active
-                                  ? AppColors.goldLight
-                                  : Colors.white.withValues(alpha: 0.6),
+                                  ? AppColors.primaryNeon
+                                  : AppColors.surface.withValues(alpha: 0.7),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           );
@@ -203,7 +204,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+                padding: const EdgeInsets.all(AppSpacing.screenH),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -227,10 +228,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                           const SizedBox(height: AppSpacing.md),
                           Text(
                             Formatters.price(listing.price, perMonth: isRent),
-                            style: Theme.of(context).textTheme.displayLarge?.copyWith(
-                                  fontSize: 26,
-                                  color: AppColors.gold,
-                                ),
+                            style: AppTextStyles.h1.copyWith(color: AppColors.primaryDark),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(listing.title, style: Theme.of(context).textTheme.headlineMedium),
@@ -288,11 +286,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 12, vertical: 6),
                                         decoration: BoxDecoration(
-                                          color: AppColors.surfaceAlt,
+                                          color: AppColors.primaryLight,
                                           borderRadius: BorderRadius.circular(AppRadius.pill),
                                         ),
                                         child: Text(a,
-                                            style: Theme.of(context).textTheme.bodySmall),
+                                            style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w500)),
                                       ))
                                   .toList(),
                             ),
@@ -309,21 +307,22 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryNavy,
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(AppRadius.lg),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.lock_outline, color: AppColors.goldLight),
+                                const Icon(Icons.lock_outline, color: AppColors.primary),
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
                                     'Full address and channel partner contact unlock after a ₹100 payment.',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: const Color(0xFFC6CEDB),
+                                          color: AppColors.textSecondary,
                                         ),
                                   ),
                                 ),
@@ -344,11 +343,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
-                                Icon(Icons.verified, size: 18, color: AppColors.success),
-                                SizedBox(width: 6),
-                                Text('Unlocked', style: TextStyle(fontWeight: FontWeight.w700)),
+                                const Icon(Icons.verified, size: 20, color: AppColors.success),
+                                const SizedBox(width: 6),
+                                Text('Unlocked', style: AppTextStyles.bodyBold),
                               ],
                             ),
                             const SizedBox(height: AppSpacing.md),
@@ -421,18 +420,12 @@ class _DetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryNavy.withValues(alpha: 0.06),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: child,
     );
@@ -453,7 +446,7 @@ class _ContactRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.textSecondary),
+          Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
@@ -487,7 +480,7 @@ class _Meta extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 18, color: AppColors.textSecondary),
+          Icon(icon, size: 20, color: AppColors.primary),
           const SizedBox(width: 4),
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ],
@@ -517,9 +510,9 @@ class _VideoToursCard extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            const Icon(Icons.play_circle_fill, color: Colors.red),
+            const Icon(Icons.play_circle_fill, color: AppColors.error),
             const SizedBox(width: 8),
-            Text('Video Tour #${index + 1}', style: const TextStyle(fontSize: 16)),
+            Text('Video Tour #${index + 1}', style: AppTextStyles.h3),
           ],
         ),
         content: Column(
@@ -541,12 +534,12 @@ class _VideoToursCard extends StatelessWidget {
             ],
             SelectableText(
               url,
-              style: const TextStyle(fontSize: 12, color: Colors.blue),
+              style: AppTextStyles.caption.copyWith(color: AppColors.primary),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Copy link or open video in your browser/app.',
-              style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+              style: AppTextStyles.caption,
             ),
           ],
         ),
@@ -574,7 +567,7 @@ class _VideoToursCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.video_library_rounded, color: Colors.red, size: 20),
+                  const Icon(Icons.video_library_rounded, color: AppColors.primary, size: 22),
                   const SizedBox(width: 8),
                   Text(
                     'Videos & Virtual Tours',
@@ -587,16 +580,12 @@ class _VideoToursCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
                   '${videos.length} ${videos.length == 1 ? "Video" : "Videos"}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.red.shade700,
-                  ),
+                  style: AppTextStyles.small.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
@@ -619,9 +608,9 @@ class _VideoToursCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceAlt,
+                    color: AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
@@ -640,25 +629,25 @@ class _VideoToursCard extends StatelessWidget {
                                   imageUrl: 'https://img.youtube.com/vi/$ytId/hqdefault.jpg',
                                   fit: BoxFit.cover,
                                   errorWidget: (_, _, _) => Container(
-                                    color: Colors.black87,
-                                    child: const Icon(Icons.play_circle_fill, color: Colors.red),
+                                    color: AppColors.textPrimary,
+                                    child: const Icon(Icons.play_circle_fill, color: AppColors.error),
                                   ),
                                 )
                               else
                                 Container(
-                                  color: Colors.black87,
-                                  child: const Icon(Icons.videocam_rounded, color: Colors.white70),
+                                  color: AppColors.textPrimary,
+                                  child: Icon(Icons.videocam_rounded, color: AppColors.surface.withValues(alpha: 0.7)),
                                 ),
                               Center(
                                 child: Container(
                                   padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: Colors.black54,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.textPrimary.withValues(alpha: 0.55),
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
                                     Icons.play_arrow_rounded,
-                                    color: Colors.white,
+                                    color: AppColors.textOnPrimary,
                                     size: 20,
                                   ),
                                 ),
@@ -680,16 +669,12 @@ class _VideoToursCard extends StatelessWidget {
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                                       decoration: BoxDecoration(
-                                        color: Colors.red,
+                                        color: AppColors.error,
                                         borderRadius: BorderRadius.circular(4),
                                       ),
-                                      child: const Text(
+                                      child: Text(
                                         'YouTube',
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 9,
-                                          fontWeight: FontWeight.bold,
-                                        ),
+                                        style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700),
                                       ),
                                     ),
                                     const SizedBox(width: 6),
@@ -697,10 +682,7 @@ class _VideoToursCard extends StatelessWidget {
                                   Expanded(
                                     child: Text(
                                       'Video Tour #${idx + 1}',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 13,
-                                      ),
+                                      style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
@@ -711,16 +693,12 @@ class _VideoToursCard extends StatelessWidget {
                                 url,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                                style: AppTextStyles.small,
                               ),
                               const SizedBox(height: 2),
-                              const Text(
+                              Text(
                                 'Tap to view video',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.gold,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTextStyles.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),

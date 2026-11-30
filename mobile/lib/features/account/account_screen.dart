@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -49,7 +48,7 @@ class AccountScreen extends StatelessWidget {
             TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
             TextButton(
               onPressed: () => Navigator.of(ctx).pop(true),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              style: TextButton.styleFrom(foregroundColor: AppColors.error),
               child: const Text('Delete my account'),
             ),
           ],
@@ -86,11 +85,11 @@ class AccountScreen extends StatelessWidget {
       appBar: BackAppBar(title: const Text('Account')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             Text(
               signedIn ? 'Your ${AppBrand.name} account' : 'Welcome to ${AppBrand.name}',
-              style: GoogleFonts.fraunces(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+              style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
@@ -216,7 +215,7 @@ class AccountScreen extends StatelessWidget {
               const SizedBox(height: AppSpacing.sm),
               TextButton.icon(
                 onPressed: deleteAccount,
-                style: TextButton.styleFrom(foregroundColor: Colors.red),
+                style: TextButton.styleFrom(foregroundColor: AppColors.error),
                 icon: const Icon(Icons.delete_outline),
                 label: const Text('Delete my account'),
               ),
@@ -254,16 +253,17 @@ class _AccountOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppRadius.lg),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.divider),
+            border: Border.all(color: AppColors.border),
+            boxShadow: AppColors.cardShadow,
           ),
           child: Row(
             children: [
@@ -272,10 +272,10 @@ class _AccountOption extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryNavy,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: Icon(icon, color: AppColors.goldLight, size: 22),
+                child: Icon(icon, color: AppColors.primary, size: 24),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

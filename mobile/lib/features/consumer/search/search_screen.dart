@@ -9,6 +9,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/enum_labels.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_chip.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/search_pill_field.dart';
@@ -147,7 +149,7 @@ class _SearchScreenState extends State<SearchScreen> {
         actions: [
           IconButton(
             icon: Icon(_hasExtraFilters ? Icons.tune : Icons.tune_outlined),
-            color: _hasExtraFilters ? AppColors.gold : null,
+            color: _hasExtraFilters ? AppColors.primary : null,
             tooltip: 'Filters',
             onPressed: _openFilterSheet,
           ),
@@ -155,7 +157,7 @@ class _SearchScreenState extends State<SearchScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.lg,
+          AppSpacing.screenH, AppSpacing.sm, AppSpacing.screenH, AppSpacing.md,
         ),
         child: Column(
           children: [
@@ -163,6 +165,7 @@ class _SearchScreenState extends State<SearchScreen> {
               controller: _cityController,
               hintText: 'City (e.g. Mumbai)',
               onSubmitted: (_) => _search(),
+              onFilterTap: _openFilterSheet,
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
@@ -201,8 +204,13 @@ class _SearchScreenState extends State<SearchScreen> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.gold),
+                    return ListView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: const [
+                        ListingCardSkeleton(),
+                        SizedBox(height: AppSpacing.md),
+                        ListingCardSkeleton(),
+                      ],
                     );
                   }
                   if (snapshot.hasError) {
@@ -287,8 +295,8 @@ class _FilterSheetState extends State<_FilterSheet> {
           AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -383,28 +391,5 @@ class _FilterChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.primaryNavy : Colors.white,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(
-            color: selected ? AppColors.primaryNavy : AppColors.divider,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? AppColors.goldLight : AppColors.textSecondary,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppChip(label: label, selected: selected, onTap: onTap);
 }

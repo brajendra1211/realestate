@@ -121,7 +121,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
           bottom: const TabBar(tabs: [Tab(text: 'Cart'), Tab(text: 'My requirements')]),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+            ? const Center(child: CircularProgressIndicator())
             : TabBarView(children: [_cartTab(), _reqTab()]),
       ),
     );
@@ -135,7 +135,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
       children: [
         Expanded(
           child: ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             itemCount: _cart.length,
             separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (_, i) {
@@ -155,7 +155,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
         ),
         SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             child: Row(
               children: [
                 Expanded(
@@ -189,7 +189,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenH),
       itemCount: _reqs.length,
       separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (_, i) {
@@ -207,7 +207,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
             isThreeLine: true,
             trailing: status == 'ACTIVE'
                 ? IconButton(icon: const Icon(Icons.close), onPressed: () => _cancelReq(r['id'] as String))
-                : const Icon(Icons.check_circle, color: Colors.green),
+                : const Icon(Icons.check_circle, color: AppColors.success),
           ),
         );
       },

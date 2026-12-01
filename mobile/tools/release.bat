@@ -13,7 +13,7 @@ echo.
 set /p OK="Release banana hai? (y/n): "
 if /i not "%OK%"=="y" exit /b 1
 
-call shorebird release android --flutter-version=3.47.6 --flavor pronesto --target lib/main.dart --android-skip-build-dependency-validation --dart-define=APP_BRAND_NAME=Pronesto --dart-define=APP_BRAND_SPLIT=3 --dart-define=APP_SPLASH_SPLIT1=3 --dart-define=APP_SPLASH_SPLIT2=7 --artifact apk
+call shorebird release android --flutter-version=3.47.6 --flavor pronesto --target lib/main.dart --android-skip-build-dependency-validation --dart-define=APP_BRAND_NAME=Pronesto --dart-define=APP_BRAND_SPLIT=3 --dart-define=APP_SPLASH_SPLIT1=3 --dart-define=APP_SPLASH_SPLIT2=7 --artifact apk -- --no-tree-shake-icons
 
 echo.
 echo APK yahan hai: %CD%\build\app\outputs\flutter-apk\app-pronesto-release.apk

@@ -22,6 +22,11 @@ class AgentMoreScreen extends StatelessWidget {
         childAspectRatio: 1.6,
         children: [
           _MoreTile(
+            icon: Icons.home_outlined,
+            label: 'Public Home',
+            onTap: () => context.go(RoutePaths.home),
+          ),
+          _MoreTile(
             icon: Icons.support_agent_rounded,
             label: 'Help & Support',
             onTap: () => context.push(RoutePaths.support),

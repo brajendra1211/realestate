@@ -4,6 +4,18 @@ import 'package:go_router/go_router.dart';
 import '../router/back_dispatcher.dart';
 import '../router/tab_roots.dart';
 
+/// A "back" arrow. The released app's icon font has no back arrow glyph, so this mirrors the forward arrow.
+class BackArrowIcon extends StatelessWidget {
+  const BackArrowIcon({super.key, this.size, this.color});
+
+  final double? size;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) =>
+      Transform.flip(flipX: true, child: Icon(Icons.arrow_forward_rounded, size: size, color: color, semanticLabel: 'Back'));
+}
+
 /// Goes back to the previous screen, like the phone's back button (see [AppBackDispatcher]).
 void goOneStepBack(BuildContext context) {
   final dispatcher = AppBackDispatcher.instance;
@@ -57,7 +69,7 @@ class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
       final canGoBack = !isTabRoot && (Navigator.of(context).canPop() || AppBackDispatcher.parentOf(path) != null);
       if (canGoBack) {
         lead = IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
+          icon: const BackArrowIcon(),
           tooltip: 'Back',
           onPressed: () => goOneStepBack(context),
         );

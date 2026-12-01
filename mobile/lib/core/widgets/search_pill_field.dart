@@ -53,7 +53,7 @@ class SearchPillField extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: onFilterTap,
-                      child: const Icon(Icons.tune_rounded, color: AppColors.textOnPrimary, size: 20),
+                      child: const Icon(Icons.tune, color: AppColors.textOnPrimary, size: 20),
                     ),
                   ),
                 ),

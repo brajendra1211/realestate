@@ -152,7 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               title: Text(b['label'] as String, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
               trailing: (_selectedBudgetLabel == b['label'] || (_selectedBudgetLabel == null && b['label'] == 'Any Budget'))
-                  ? const Icon(Icons.check_rounded, color: AppColors.primary)
+                  ? const Icon(Icons.check, color: AppColors.primary)
                   : null,
               onTap: () => Navigator.of(ctx).pop(b),
             ),
@@ -193,7 +193,7 @@ class _HomeScreenState extends State<HomeScreen> {
           for (final b in bhks)
             ListTile(
               title: Text(b['label'] as String, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
-              trailing: _selectedBhk == b['value'] ? const Icon(Icons.check_rounded, color: AppColors.primary) : null,
+              trailing: _selectedBhk == b['value'] ? const Icon(Icons.check, color: AppColors.primary) : null,
               onTap: () => Navigator.of(ctx).pop(b),
             ),
         ],
@@ -517,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Text('ZERO BROKERAGE', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w800)),
                 ),
                 const Spacer(),
-                const Icon(Icons.verified_rounded, size: 20, color: AppColors.textOnPrimary),
+                const Icon(Icons.verified, size: 20, color: AppColors.textOnPrimary),
               ],
             ),
             const SizedBox(height: AppSpacing.s12 - 2),

@@ -191,7 +191,7 @@ class AccountScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             _AccountOption(
-              icon: Icons.privacy_tip_outlined,
+              icon: Icons.verified_user_outlined,
               title: 'Privacy policy',
               subtitle: 'How we use your information.',
               signedIn: false,

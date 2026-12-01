@@ -200,12 +200,12 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
       BuzzRow(Icons.place, place.isEmpty ? o.city : place + (o.distanceKm != null ? ' · ${o.distanceKm} km from you' : ''), bold: true),
       if (p != null)
         BuzzRow(
-          Icons.apartment,
+          Icons.apartment_rounded,
           '${(p['type'] as String).replaceAll('_', ' ')}'
           '${p['bedrooms'] != null ? ' · ${p['bedrooms']} BHK' : ''}'
           '${p['areaSqft'] != null ? ' · ${p['areaSqft']} sqft' : ''}',
         ),
-      if (p != null) BuzzRow(Icons.photo_library_outlined, '${p['photos']} photos added'),
+      if (p != null) BuzzRow(Icons.add_a_photo_outlined, '${p['photos']} photos added'),
       BuzzRow(Icons.workspace_premium_outlined, '${o.planName} plan · owner has paid'),
     ];
     return BuzzRequestSheet(

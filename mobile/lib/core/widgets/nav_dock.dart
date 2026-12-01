@@ -4,9 +4,12 @@ import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
 class NavDockItem {
-  const NavDockItem({required this.icon, required this.label});
+  const NavDockItem({required this.icon, required this.label, IconData? activeIcon}) : activeIcon = activeIcon ?? icon;
 
   final IconData icon;
+
+  /// Shown instead of [icon] when this tab is selected (usually the filled version).
+  final IconData activeIcon;
   final String label;
 }
 
@@ -60,7 +63,7 @@ class NavDock extends StatelessWidget {
                           
                         ),
                       ),
-                      Icon(item.icon, size: 24, color: color),
+                      Icon(active ? item.activeIcon : item.icon, size: 24, color: color),
                       const SizedBox(height: 2),
                       Text(
                         item.label,

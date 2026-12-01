@@ -76,7 +76,7 @@ class _RateAgentScreenState extends State<RateAgentScreen> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
           title: const Column(
             children: [
-              Icon(Icons.check_circle_rounded, color: AppColors.success, size: 56),
+              Icon(Icons.check_circle, color: AppColors.success, size: 56),
               SizedBox(height: AppSpacing.s12),
               Text('Review submitted', textAlign: TextAlign.center),
             ],

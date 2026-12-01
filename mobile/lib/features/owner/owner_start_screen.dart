@@ -333,7 +333,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                       alignment: Alignment.centerLeft,
                       child: AppButton(
                         label: 'Verify OTP',
-                        icon: Icons.check_circle_outline,
+                        icon: Icons.check_circle,
                         loading: _verifying,
                         onPressed: (!_otpSent || _verifying) ? null : _verifyOtp,
                       ),

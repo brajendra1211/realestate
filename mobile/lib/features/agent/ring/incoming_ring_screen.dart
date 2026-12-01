@@ -162,7 +162,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
               title: who,
               subtitle: widget.propertyTitle.isNotEmpty ? 'is interested in "${widget.propertyTitle}"' : 'wants to talk to you',
               rows: [
-                if (widget.propertyKind.isNotEmpty) BuzzRow(Icons.apartment, widget.propertyKind),
+                if (widget.propertyKind.isNotEmpty) BuzzRow(Icons.apartment_rounded, widget.propertyKind),
                 if (widget.propertyWhere.isNotEmpty) BuzzRow(Icons.place, widget.propertyWhere, bold: true),
                 if (widget.listedBy.isNotEmpty) BuzzRow(Icons.badge_outlined, widget.listedBy),
               ],

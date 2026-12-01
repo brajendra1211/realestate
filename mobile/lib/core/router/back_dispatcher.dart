@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'route_paths.dart';
+import 'tab_roots.dart';
 
 /// Back works like "previous window" on a laptop: it returns to the screen you were on before.
 ///
 /// Most screens are opened with `context.go`, which replaces the whole stack, so the plain back
 /// button used to have nothing to pop. This keeps its own history of visited screens. Order of handling:
 ///   1. Anything that can be popped (dialog, bottom sheet, pushed screen) is popped first.
-///   2. Otherwise go back to the previous screen in the history (sign-in / splash steps are skipped).
-///   3. With no history left, fall back to the screen "above" this one (see [parentOf]).
-///   4. On the home screen, back asks to press again within 2 seconds before leaving the app.
+///   2. A bottom tab goes to its panel's first tab, then to the public Home (never straight out of the app).
+///   3. Any other screen goes back to the previous screen in the history (sign-in / splash steps are skipped).
+///   4. With no history left, fall back to the screen "above" this one (see [parentOf]).
+///   5. On the home screen, back asks to press again within 2 seconds before leaving the app.
 class AppBackDispatcher extends RootBackButtonDispatcher {
   AppBackDispatcher(this.router, this.messengerKey) {
     instance = this;
@@ -57,6 +59,21 @@ class AppBackDispatcher extends RootBackButtonDispatcher {
 
   /// Steps back once. Returns false when there is nothing left to go back to (the caller may exit the app).
   bool goBackOnce() {
+    // A bottom tab: back goes to the first tab of its bar, from there out of the panel to the public Home,
+    // and only from Home does it offer to leave the app. (Other screens use the history below.)
+    final path = Uri.parse(_current).path;
+    final tabs = PanelTabs.groupOf(path);
+    if (tabs != null) {
+      final first = tabs.first.path;
+      final target = path != first ? first : (path != RoutePaths.home ? RoutePaths.home : null);
+      if (target == null) return false;
+      _history.clear();
+      _markGoingBack();
+      router.go(target);
+      _current = target;
+      return true;
+    }
+
     // Drop the entries that point at where we already are.
     while (_history.isNotEmpty && (_history.last == _current || _isTransient(_history.last))) {
       _history.removeLast();

@@ -112,8 +112,8 @@ class ListingCard extends StatelessWidget {
                                 padding: const EdgeInsets.all(7),
                                 child: Icon(
                                   isFavorite
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
                                   size: 20,
                                   color: isFavorite
                                       ? AppColors.error
@@ -230,7 +230,7 @@ class ListingCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Icon(
-                            Icons.verified_rounded,
+                            Icons.verified,
                             size: 16,
                             color: AppColors.primary,
                           ),
@@ -288,7 +288,7 @@ class _UrgencyTag extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded,
+            hot ? Icons.local_offer_outlined : Icons.bolt_rounded,
             size: 16,
             color: hot ? AppColors.surface : AppColors.textPrimary,
           ),

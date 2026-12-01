@@ -30,7 +30,7 @@ class BottomTabShell extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       body: wrap == null ? child : wrap!(child),
       bottomNavigationBar: NavDock(
-        items: [for (final t in tabs) NavDockItem(icon: t.icon, label: t.label)],
+        items: [for (final t in tabs) NavDockItem(icon: t.icon, activeIcon: t.activeIcon, label: t.label)],
         currentIndex: index,
         onTap: (i) {
           if (path != tabs[i].path) context.go(tabs[i].path);

@@ -92,7 +92,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                 Text('Properties unlocked (${props.length})', style: t.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 if (props.isEmpty)
-                  const EmptyState(icon: Icons.lock_open_outlined, message: 'No payments yet. Unlock a property to see its address and contact.')
+                  const EmptyState(icon: Icons.lock_open_rounded, message: 'No payments yet. Unlock a property to see its address and contact.')
                 else
                   for (final p in props) _propertyCard(p, t),
                 if (shops.isNotEmpty) ...[

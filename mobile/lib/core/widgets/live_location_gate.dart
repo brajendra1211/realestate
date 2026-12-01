@@ -100,7 +100,7 @@ class _LiveLocationGateState extends State<LiveLocationGate> with WidgetsBinding
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 64, color: AppColors.primaryDark),
+                      const Icon(Icons.location_on, size: 64, color: AppColors.primaryDark),
                       const SizedBox(height: AppSpacing.md),
                       Text('Turn on your location', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
                       const SizedBox(height: AppSpacing.sm),

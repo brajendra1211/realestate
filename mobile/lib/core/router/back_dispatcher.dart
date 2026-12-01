@@ -3,30 +3,99 @@ import 'package:go_router/go_router.dart';
 
 import 'route_paths.dart';
 
-/// Android back button, step by step.
+/// Back works like "previous window" on a laptop: it returns to the screen you were on before.
 ///
 /// Most screens are opened with `context.go`, which replaces the whole stack, so the plain back
-/// button had nothing to pop and closed the app. Order of handling:
+/// button used to have nothing to pop. This keeps its own history of visited screens. Order of handling:
 ///   1. Anything that can be popped (dialog, bottom sheet, pushed screen) is popped first.
-///   2. Otherwise go to the screen "above" this one (see [parentOf]).
-///   3. On the home screen, back asks to press again within 2 seconds before leaving the app.
+///   2. Otherwise go back to the previous screen in the history (sign-in / splash steps are skipped).
+///   3. With no history left, fall back to the screen "above" this one (see [parentOf]).
+///   4. On the home screen, back asks to press again within 2 seconds before leaving the app.
 class AppBackDispatcher extends RootBackButtonDispatcher {
-  AppBackDispatcher(this.router, this.messengerKey);
+  AppBackDispatcher(this.router, this.messengerKey) {
+    instance = this;
+    _current = _location();
+    router.routerDelegate.addListener(_onRouteChanged);
+  }
+
+  /// The one dispatcher of the running app, so in-screen back arrows share the same history.
+  static AppBackDispatcher? instance;
 
   final GoRouter router;
   final GlobalKey<ScaffoldMessengerState> messengerKey;
+  final List<String> _history = [];
+  String _current = '';
+  DateTime? _ignoreUntil;
   DateTime? _lastBack;
+
+  static const _maxHistory = 40;
+
+  String _location() => router.routerDelegate.currentConfiguration.uri.toString();
+
+  static bool _isTransient(String location) {
+    final path = Uri.parse(location).path;
+    return path == RoutePaths.splash ||
+        path.endsWith('/login') ||
+        path.endsWith('/verify') ||
+        path.endsWith('/register') ||
+        path.endsWith('/forgot-password') ||
+        path == RoutePaths.incomingRing;
+  }
+
+  void _onRouteChanged() {
+    final loc = _location();
+    if (loc == _current) return;
+    final ignoring = _ignoreUntil != null && DateTime.now().isBefore(_ignoreUntil!);
+    if (!ignoring && _current.isNotEmpty && !_isTransient(_current) && (_history.isEmpty || _history.last != _current)) {
+      _history.add(_current);
+      if (_history.length > _maxHistory) _history.removeAt(0);
+    }
+    _current = loc;
+  }
+
+  void _markGoingBack() => _ignoreUntil = DateTime.now().add(const Duration(milliseconds: 600));
+
+  /// Steps back once. Returns false when there is nothing left to go back to (the caller may exit the app).
+  bool goBackOnce() {
+    // Drop the entries that point at where we already are.
+    while (_history.isNotEmpty && (_history.last == _current || _isTransient(_history.last))) {
+      _history.removeLast();
+    }
+    if (_history.isNotEmpty) {
+      final target = _history.removeLast();
+      _markGoingBack();
+      router.go(target);
+      _current = target;
+      return true;
+    }
+    final parent = parentOf(Uri.parse(_current).path);
+    if (parent != null) {
+      _markGoingBack();
+      router.go(parent);
+      _current = parent;
+      return true;
+    }
+    return false;
+  }
+
+  /// Back arrow inside a screen: same behaviour as the phone's back button (minus the exit prompt).
+  void goBackFromArrow(BuildContext context) {
+    final nav = Navigator.of(context);
+    if (nav.canPop()) {
+      _markGoingBack();
+      nav.pop();
+      return;
+    }
+    goBackOnce();
+  }
 
   @override
   Future<bool> didPopRoute() async {
+    _markGoingBack();
     if (await super.didPopRoute()) return true;
+    _ignoreUntil = null;
 
-    final path = router.routerDelegate.currentConfiguration.uri.path;
-    final parent = parentOf(path);
-    if (parent != null) {
-      router.go(parent);
-      return true;
-    }
+    if (goBackOnce()) return true;
 
     final now = DateTime.now();
     final last = _lastBack;
@@ -38,7 +107,7 @@ class AppBackDispatcher extends RootBackButtonDispatcher {
     return true;
   }
 
-  /// The screen to show when back is pressed on [path]; null means "this is the top: exit".
+  /// The screen to show when back is pressed on [path] with no history; null means "this is the top: exit".
   static String? parentOf(String path) {
     if (path == RoutePaths.home || path == RoutePaths.splash || path.isEmpty) return null;
 

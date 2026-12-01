@@ -55,9 +55,9 @@ class NavDock extends StatelessWidget {
                         height: 3,
                         margin: const EdgeInsets.only(bottom: 5),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryNeon,
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(3),
-                          boxShadow: active ? AppColors.neonGlow : null,
+                          
                         ),
                       ),
                       Icon(item.icon, size: 24, color: color),

@@ -1,51 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
-import '../../../core/router/route_paths.dart';
-import '../../../core/widgets/nav_dock.dart';
+import '../../../core/router/tab_roots.dart';
+import '../../../core/widgets/bottom_tab_shell.dart';
 
-const _items = [
-  NavDockItem(icon: Icons.home_rounded, label: 'Home'),
-  NavDockItem(icon: Icons.search_rounded, label: 'Explore'),
-  NavDockItem(icon: Icons.bar_chart_rounded, label: 'Ranking'),
-];
-
-/// Bottom-nav shell for the public/consumer section: Home, Explore
-/// (search), a role-aware "Agent" entry point (gated by login state, not
-/// a persistent tab of its own), and a placeholder Account tab.
+/// Bottom-tab shell for the public section: Home, Explore, Ranking and Account.
 class ConsumerShell extends StatelessWidget {
   const ConsumerShell({super.key, required this.child});
 
   final Widget child;
 
-  int _indexForLocation(String location) {
-    if (location.startsWith(RoutePaths.search)) return 1;
-    if (location.startsWith(RoutePaths.leaderboard)) return 2;
-    return 0;
-  }
-
-  void _onTap(BuildContext context, int index) {
-    switch (index) {
-      case 0:
-        context.go(RoutePaths.home);
-      case 1:
-        context.go(RoutePaths.search);
-      case 2:
-        context.go(RoutePaths.leaderboard);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final location = GoRouterState.of(context).uri.toString();
-
-    return Scaffold(
-      body: child,
-      bottomNavigationBar: NavDock(
-        items: _items,
-        currentIndex: _indexForLocation(location),
-        onTap: (index) => _onTap(context, index),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => BottomTabShell(tabs: PanelTabs.consumer, child: child);
 }

@@ -325,43 +325,6 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Spacer(),
-              InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                onTap: () => context.push(RoutePaths.qrScanner),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.textOnPrimary.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.qr_code_scanner_rounded, color: AppColors.textOnPrimary, size: 20),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text('Scan QR', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w700)),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              InkWell(
-                customBorder: const CircleBorder(),
-                onTap: () => context.push(RoutePaths.account),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: AppColors.textOnPrimary.withValues(alpha: 0.2), shape: BoxShape.circle),
-                  child: const Icon(Icons.person_outline_rounded, color: AppColors.textOnPrimary, size: 20),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
           _RiseIn(
             delay: const Duration(milliseconds: 100),
             child: Text.rich(
@@ -1045,7 +1008,7 @@ class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
                 child: Row(
                   children: [
                     Expanded(flex: (principalRatio * 100).toInt(), child: Container(color: AppColors.primary)),
-                    Expanded(flex: ((1 - principalRatio) * 100).toInt(), child: Container(color: AppColors.primaryNeon)),
+                    Expanded(flex: ((1 - principalRatio) * 100).toInt(), child: Container(color: AppColors.primaryLight)),
                   ],
                 ),
               ),
@@ -1055,7 +1018,7 @@ class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _legend(AppColors.primary, 'Principal (${(principalRatio * 100).toStringAsFixed(0)}%)'),
-                _legend(AppColors.primaryNeon, 'Interest (${((1 - principalRatio) * 100).toStringAsFixed(0)}%)'),
+                _legend(AppColors.primaryLight, 'Interest (${((1 - principalRatio) * 100).toStringAsFixed(0)}%)'),
               ],
             ),
           ],

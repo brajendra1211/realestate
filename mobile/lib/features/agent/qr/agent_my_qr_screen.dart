@@ -265,7 +265,7 @@ Scan QR or click below to view all my available verified properties:
                             Expanded(
                               child: Text(
                                 'Customers scan this QR code with any mobile camera or the ${AppBrand.name} app, pay ₹50 via Razorpay, and immediately see your verified contact & all properties.',
-                                style: AppTextStyles.small.copyWith(color: AppColors.warningDark, height: 1.4),
+                                style: AppTextStyles.small.copyWith(color: AppColors.textSecondary, height: 1.4),
                               ),
                             ),
                           ],

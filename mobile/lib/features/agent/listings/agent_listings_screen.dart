@@ -151,9 +151,13 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                                   kind: _statusKind(listing.approvalStatus),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
-                                Text(
-                                  '${listing.unlockCount} unlocks · tap for all details',
-                                  style: Theme.of(context).textTheme.bodySmall,
+                                Expanded(
+                                  child: Text(
+                                    '${listing.unlockCount} unlocks · tap for all details',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
                                 ),
                               ],
                             ),

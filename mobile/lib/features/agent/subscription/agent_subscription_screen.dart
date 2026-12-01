@@ -224,12 +224,12 @@ class _StatusCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.15),
+                color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
               child: Text(
                 'Renewing soon — top up your wallet to avoid losing visibility.',
-                style: AppTextStyles.caption.copyWith(color: AppColors.surface),
+                style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark),
               ),
             ),
           ],

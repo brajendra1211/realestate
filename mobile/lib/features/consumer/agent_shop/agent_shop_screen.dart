@@ -116,13 +116,13 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                     child: Container(
                       padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: AppColors.warning.withValues(alpha: 0.15),
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.lg),
-                        border: Border.all(color: AppColors.warning),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.lock_rounded, color: AppColors.warning, size: 24),
+                          const Icon(Icons.lock_rounded, color: AppColors.primary, size: 24),
                           const SizedBox(width: AppSpacing.s12),
                           Expanded(
                             child: Column(
@@ -130,11 +130,11 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                               children: [
                                 Text(
                                   'Access Locked (₹50 Required)',
-                                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.warningDark),
+                                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                                 ),
                                 Text(
                                   'Complete ₹50 payment to view channel partner phone & direct addresses.',
-                                  style: AppTextStyles.caption.copyWith(color: AppColors.warningDark),
+                                  style: AppTextStyles.caption,
                                 ),
                               ],
                             ),
@@ -522,7 +522,7 @@ class _AgentPropertyCard extends StatelessWidget {
                           isUnlocked
                               ? '${listing.locality ?? ''}, ${listing.city}'
                               : '${listing.locality ?? 'Verified Sector'}, ${listing.city} (Exact Address Locked)',
-                          style: AppTextStyles.caption.copyWith(color: isUnlocked ? AppColors.textSecondary : AppColors.warningDark, fontWeight: isUnlocked ? FontWeight.normal : FontWeight.w600),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, fontWeight: isUnlocked ? FontWeight.normal : FontWeight.w600),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -530,20 +530,15 @@ class _AgentPropertyCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSpacing.s12),
-                  Row(
+                  // Wrap (not Row) so the tags and "View Details" flow onto a second line on narrow phones.
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      if (listing.bedrooms != null) ...[
-                        _SpecTag(icon: Icons.bed_outlined, text: '${listing.bedrooms} BHK'),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                      if (listing.bathrooms != null) ...[
-                        _SpecTag(icon: Icons.shower_outlined, text: '${listing.bathrooms} Bath'),
-                        const SizedBox(width: AppSpacing.sm),
-                      ],
-                      if (listing.areaSqft != null) ...[
-                        _SpecTag(icon: Icons.square_foot_rounded, text: '${listing.areaSqft} sqft'),
-                      ],
-                      const Spacer(),
+                      if (listing.bedrooms != null) _SpecTag(icon: Icons.bed_outlined, text: '${listing.bedrooms} BHK'),
+                      if (listing.bathrooms != null) _SpecTag(icon: Icons.shower_outlined, text: '${listing.bathrooms} Bath'),
+                      if (listing.areaSqft != null) _SpecTag(icon: Icons.square_foot_rounded, text: '${listing.areaSqft} sqft'),
                       Text(
                         'View Details →',
                         style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryDark),

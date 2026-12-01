@@ -35,6 +35,12 @@ class AppColors {
 
   // ── Gradients & glow ─────────────────────────────────────────────────────
   static const LinearGradient gradientPrimary = LinearGradient(
+    colors: [primary, primaryDark],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+  /// The only place the cyan neon end is used: the launch animation.
+  static const LinearGradient gradientSplash = LinearGradient(
     colors: [primary, primaryNeon],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -47,7 +53,7 @@ class AppColors {
 
   /// Neon glow: use sparingly (primary CTA, active tab, featured badge).
   static const List<BoxShadow> neonGlow = [
-    BoxShadow(color: Color(0x5900C2FF), blurRadius: 16, offset: Offset(0, 6)),
+    BoxShadow(color: Color(0x331E88FF), blurRadius: 14, offset: Offset(0, 5)),
   ];
 
   /// Soft card shadow (#1E88FF at 8%, blur 12).

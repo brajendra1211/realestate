@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../features/agent/shell/agent_drawer.dart';
 import '../router/back_dispatcher.dart';
+import '../router/tab_roots.dart';
 
-/// Goes one step back: pops the screen if it was pushed, otherwise opens the screen "above" it.
+/// Goes back to the previous screen, like the phone's back button (see [AppBackDispatcher]).
 void goOneStepBack(BuildContext context) {
-  final nav = Navigator.of(context);
-  if (nav.canPop()) {
-    nav.pop();
+  final dispatcher = AppBackDispatcher.instance;
+  if (dispatcher != null) {
+    dispatcher.goBackFromArrow(context);
     return;
   }
-  final path = GoRouterState.of(context).uri.path;
-  final parent = AppBackDispatcher.parentOf(path);
-  if (parent != null) context.go(parent);
+  final nav = Navigator.of(context);
+  if (nav.canPop()) nav.pop();
 }
 
 /// App bar with a back arrow on every screen (except the very first one).
@@ -53,9 +52,9 @@ class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
       try {
         path = GoRouterState.of(context).uri.path;
       } catch (_) {}
-      // Partner sidebar screens get their back arrow from the partner shell (next to the menu button).
-      final shellHasIt = agentSidebarPaths.contains(path);
-      final canGoBack = !shellHasIt && (Navigator.of(context).canPop() || AppBackDispatcher.parentOf(path) != null);
+      // The screens that are a bottom tab have no back arrow; every other screen has one.
+      final isTabRoot = PanelTabs.rootPaths.contains(path);
+      final canGoBack = !isTabRoot && (Navigator.of(context).canPop() || AppBackDispatcher.parentOf(path) != null);
       if (canGoBack) {
         lead = IconButton(
           icon: const Icon(Icons.arrow_back_rounded),

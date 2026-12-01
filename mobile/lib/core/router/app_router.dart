@@ -22,6 +22,7 @@ import '../../features/agent/gold_listings/agent_gold_listings_screen.dart';
 import '../../features/agent/investors/agent_investors_screen.dart';
 import '../../features/agent/listings/agent_listing_form_screen.dart';
 import '../../features/agent/listings/agent_listings_screen.dart';
+import '../../features/agent/more/agent_more_screen.dart';
 import '../../features/agent/payouts/agent_payouts_screen.dart';
 import '../../features/agent/profile/agent_profile_screen.dart';
 import '../../features/agent/qr/agent_my_qr_screen.dart';
@@ -61,7 +62,9 @@ import '../../features/owner/owner_status_screen.dart';
 import '../../features/splash/splash_screen.dart';
 import '../../providers/agent_auth_provider.dart';
 import '../../providers/customer_auth_provider.dart';
+import '../widgets/bottom_tab_shell.dart';
 import 'route_paths.dart';
+import 'tab_roots.dart';
 
 /// Routes needing an authenticated agent session. Anything under
 /// `/agent/*` except login/register is gated here.
@@ -140,10 +143,6 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
-        path: RoutePaths.account,
-        builder: (context, state) => const AccountScreen(),
-      ),
-      GoRoute(
         path: RoutePaths.buyerLogin,
         builder: (context, state) => const BuyerLoginScreen(),
       ),
@@ -156,41 +155,8 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           panel: state.uri.queryParameters['panel'] ?? 'buyer',
         ),
       ),
-      GoRoute(
-        path: RoutePaths.buyerCart,
-        builder: (context, state) => const BuyerCartScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.buyerPayments,
-        builder: (context, state) => const BuyerPaymentsScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.buyerDashboard,
-        builder: (context, state) => const BuyerDashboardScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.buyerDirectVisit,
-        builder: (context, state) => DirectVisitScreen(
-          agentListingId: state.uri.queryParameters['agentListingId'] ?? '',
-          propertyTitle: state.uri.queryParameters['title'],
-        ),
-      ),
       GoRoute(path: RoutePaths.support, builder: (context, state) => const SupportScreen()),
-      GoRoute(path: RoutePaths.ownerStart, builder: (context, state) => const OwnerStartScreen()),
       GoRoute(path: RoutePaths.ownerLogin, builder: (context, state) => const OwnerLoginScreen()),
-      GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),
-      GoRoute(
-        path: RoutePaths.ownerDetails,
-        builder: (context, state) => OwnerDetailsScreen(token: state.pathParameters['token'] ?? ''),
-      ),
-      GoRoute(
-        path: RoutePaths.buyerGoldListing,
-        builder: (context, state) => const GoldListingScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.buyerDispatch,
-        builder: (context, state) => const DispatchRequestScreen(),
-      ),
       GoRoute(
         path: RoutePaths.investorLogin,
         builder: (context, state) => const InvestorLoginScreen(),
@@ -201,14 +167,6 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           identifier: state.uri.queryParameters['identifier'] ?? '',
           channel: state.uri.queryParameters['channel'] ?? 'EMAIL',
         ),
-      ),
-      GoRoute(
-        path: RoutePaths.investorDashboard,
-        builder: (context, state) => const InvestorDashboardScreen(),
-      ),
-      GoRoute(
-        path: RoutePaths.investorDocuments,
-        builder: (context, state) => const InvestorDocumentsScreen(),
       ),
       GoRoute(
         path: RoutePaths.agentLogin,
@@ -283,6 +241,48 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             path: RoutePaths.leaderboard,
             builder: (context, state) => const LeaderboardScreen(),
           ),
+          GoRoute(
+            path: RoutePaths.account,
+            builder: (context, state) => const AccountScreen(),
+          ),
+        ],
+      ),
+      // Buyer panel: bottom tabs, no buttons at the top.
+      ShellRoute(
+        builder: (context, state, child) => BottomTabShell(tabs: PanelTabs.buyer, child: child),
+        routes: [
+          GoRoute(path: RoutePaths.buyerDashboard, builder: (context, state) => const BuyerDashboardScreen()),
+          GoRoute(path: RoutePaths.buyerCart, builder: (context, state) => const BuyerCartScreen()),
+          GoRoute(path: RoutePaths.buyerPayments, builder: (context, state) => const BuyerPaymentsScreen()),
+          GoRoute(
+            path: RoutePaths.buyerDirectVisit,
+            builder: (context, state) => DirectVisitScreen(
+              agentListingId: state.uri.queryParameters['agentListingId'] ?? '',
+              propertyTitle: state.uri.queryParameters['title'],
+            ),
+          ),
+          GoRoute(path: RoutePaths.buyerGoldListing, builder: (context, state) => const GoldListingScreen()),
+          GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => const DispatchRequestScreen()),
+        ],
+      ),
+      // Investor panel.
+      ShellRoute(
+        builder: (context, state, child) => BottomTabShell(tabs: PanelTabs.investor, child: child),
+        routes: [
+          GoRoute(path: RoutePaths.investorDashboard, builder: (context, state) => const InvestorDashboardScreen()),
+          GoRoute(path: RoutePaths.investorDocuments, builder: (context, state) => const InvestorDocumentsScreen()),
+        ],
+      ),
+      // Property owner panel.
+      ShellRoute(
+        builder: (context, state, child) => BottomTabShell(tabs: PanelTabs.owner, child: child),
+        routes: [
+          GoRoute(path: RoutePaths.ownerStart, builder: (context, state) => const OwnerStartScreen()),
+          GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),
+          GoRoute(
+            path: RoutePaths.ownerDetails,
+            builder: (context, state) => OwnerDetailsScreen(token: state.pathParameters['token'] ?? ''),
+          ),
         ],
       ),
       ShellRoute(
@@ -292,6 +292,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             path: RoutePaths.agentDashboard,
             builder: (context, state) => const AgentDashboardScreen(),
           ),
+          GoRoute(path: RoutePaths.agentMore, builder: (context, state) => const AgentMoreScreen()),
           GoRoute(path: RoutePaths.agentOwnerRequests, builder: (context, state) => const AgentOwnerRequestsScreen()),
           GoRoute(path: RoutePaths.agentBuyerLeads, builder: (context, state) => const AgentBuyerLeadsScreen()),
           GoRoute(path: RoutePaths.agentBrochures, builder: (context, state) => const AgentBrochuresScreen()),

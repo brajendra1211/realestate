@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../providers/agent_auth_provider.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_spacing.dart';
 
 class _Item {
   const _Item(this.icon, this.label, this.path, {this.push = false});
@@ -77,14 +79,14 @@ class AgentDrawer extends StatelessWidget {
     final t = Theme.of(context).textTheme;
 
     return Drawer(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       width: 304,
       child: SafeArea(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 14),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s20, AppSpacing.s20, AppSpacing.s20, AppSpacing.md),
               child: Row(
                 children: [
                   Container(
@@ -92,22 +94,22 @@ class AgentDrawer extends StatelessWidget {
                     height: 42,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [AppColors.gold, AppColors.goldSoft]),
-                      borderRadius: BorderRadius.circular(13),
-                      boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 14)],
+                      gradient: const LinearGradient(colors: [AppColors.primary, AppColors.primary]),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 14)],
                     ),
-                    child: const Text('p', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+                    child: Text('p', style: AppTextStyles.h1.copyWith(color: AppColors.surface, fontWeight: FontWeight.w700)),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpacing.s12),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('pronesto.', style: t.headlineMedium?.copyWith(color: AppColors.goldDark, fontWeight: FontWeight.w700)),
+                      Text('pronesto.', style: t.headlineMedium?.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                       Row(
                         children: [
-                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF00E676), shape: BoxShape.circle)),
+                          Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.success, shape: BoxShape.circle)),
                           const SizedBox(width: 5),
-                          Text('CHANNEL PARTNER', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.goldSoft)),
+                          Text('CHANNEL PARTNER', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.4, color: AppColors.primaryDark)),
                         ],
                       ),
                     ],
@@ -118,15 +120,15 @@ class AgentDrawer extends StatelessWidget {
             const Divider(height: 1),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.s12, AppSpacing.s12, AppSpacing.s12),
                 children: [
                   for (final g in _groups) ...[
                     if (g.title != null)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 16, 12, 6),
+                        padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.md, AppSpacing.s12, AppSpacing.sm),
                         child: Text(
                           g.title!.toUpperCase(),
-                          style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textMuted),
+                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.6, color: AppColors.textSecondary),
                         ),
                       ),
                     for (final i in g.items) _tile(context, i),
@@ -136,13 +138,13 @@ class AgentDrawer extends StatelessWidget {
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.s12),
               child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 10, 6, 10),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.s12, AppSpacing.sm, AppSpacing.s12),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceAlt,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.gold.withValues(alpha: 0.2)),
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
@@ -151,18 +153,18 @@ class AgentDrawer extends StatelessWidget {
                       height: 38,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFFFFE14D), Color(0xFFFFB300)]),
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: const LinearGradient(colors: [AppColors.warning, AppColors.warning]),
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF04050D))),
+                      child: Text(name.characters.first.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
-                          Text('● Channel Partner', style: t.bodySmall?.copyWith(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.success)),
+                          Text('● Channel Partner', style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w700, color: AppColors.success)),
                         ],
                       ),
                     ),
@@ -173,7 +175,7 @@ class AgentDrawer extends StatelessWidget {
                         await auth.logout();
                         router.go(RoutePaths.home);
                       },
-                      child: const Text('Log out', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFFD81B9A))),
+                      child: Text('Log out', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w800, color: AppColors.error)),
                     ),
                   ],
                 ),
@@ -193,7 +195,7 @@ class AgentDrawer extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: () {
             final router = GoRouter.of(context);
             Navigator.of(context).pop();
@@ -204,27 +206,23 @@ class AgentDrawer extends StatelessWidget {
             }
           },
           child: Ink(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: 11),
             decoration: active
                 ? BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFFE0F2FF), Color(0xFFEEF4FF), Color(0xFFEDE7FF)]),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF38BDF8).withValues(alpha: 0.7)),
-                    boxShadow: [BoxShadow(color: const Color(0xFF0099FF).withValues(alpha: 0.25), blurRadius: 14)],
+                    gradient: const LinearGradient(colors: [AppColors.primaryLight, AppColors.primaryLight, AppColors.primaryLight]),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.primaryNeon.withValues(alpha: 0.7)),
+                    boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.25), blurRadius: 14)],
                   )
                 : null,
             child: Row(
               children: [
-                Icon(item.icon, size: 20, color: active ? AppColors.gold : AppColors.textMuted),
-                const SizedBox(width: 12),
+                Icon(item.icon, size: 20, color: active ? AppColors.primary : AppColors.textMuted),
+                const SizedBox(width: AppSpacing.s12),
                 Expanded(
                   child: Text(
                     item.label,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      color: active ? AppColors.goldDark : AppColors.textSecondary,
-                    ),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: active ? AppColors.primaryDark : AppColors.textSecondary),
                   ),
                 ),
               ],

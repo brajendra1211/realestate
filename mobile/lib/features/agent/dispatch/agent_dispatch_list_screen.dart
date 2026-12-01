@@ -59,7 +59,7 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -78,7 +78,7 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: dispatches.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -93,11 +93,11 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
                           height: 44,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: AppColors.primaryNavy,
+                            color: AppColors.primaryLight,
                             borderRadius: BorderRadius.circular(AppRadius.sm),
                           ),
                           child: const Icon(Icons.person_pin_circle_outlined,
-                              color: AppColors.goldLight, size: 24),
+                              color: AppColors.primary, size: 24),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(

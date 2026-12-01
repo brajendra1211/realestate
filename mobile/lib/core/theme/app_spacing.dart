@@ -1,22 +1,29 @@
-/// Shared spacing scale used across the app.
+/// Spacing scale: 4, 8, 12, 16, 20, 24, 32, 40.
 class AppSpacing {
   AppSpacing._();
 
   static const double xs = 4;
   static const double sm = 8;
+  static const double s12 = 12;
   static const double md = 16;
+  static const double s20 = 20;
   static const double lg = 24;
   static const double xl = 32;
-  static const double xxl = 48;
+  static const double xxl = 40;
+
+  /// Horizontal screen padding: 16 on phones, 24 on tablet/web widths.
+  static const double screenH = 16;
+  static const double screenHWide = 24;
+  static double screenPadding(double width) => width >= 600 ? screenHWide : screenH;
 }
 
-/// Shared corner-radius scale. `pill` is used for CTA buttons and the
-/// search bar; regular form fields use `sm`.
+/// Corner radii: sm 8, md 12, lg 16, xl 24, pill 999.
 class AppRadius {
   AppRadius._();
 
   static const double sm = 8;
-  static const double md = 16;
-  static const double lg = 24;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
   static const double pill = 999;
 }

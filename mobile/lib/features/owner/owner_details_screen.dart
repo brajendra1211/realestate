@@ -303,7 +303,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                               top: 0,
                               child: InkWell(
                                 onTap: () => setState(() => _photos.remove(url)),
-                                child: const CircleAvatar(radius: 10, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 12, color: Colors.white)),
+                                child: const CircleAvatar(radius: 10, backgroundColor: AppColors.textSecondary, child: Icon(Icons.close, size: 16, color: AppColors.surface)),
                               ),
                             ),
                           ],

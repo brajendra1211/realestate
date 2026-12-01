@@ -160,7 +160,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
         if (sheet != null)
           Positioned.fill(
             child: Material(
-              color: Colors.black54,
+              color: AppColors.textSecondary,
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: ConstrainedBox(
@@ -179,11 +179,11 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
               color: Colors.transparent,
               child: Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(color: AppColors.primaryNavy, borderRadius: BorderRadius.circular(AppRadius.md)),
+                decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: Row(
                   children: [
-                    Expanded(child: Text(_message!, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600))),
-                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: Colors.white, size: 18)),
+                    Expanded(child: Text(_message!, style: const TextStyle(color: AppColors.surface, fontWeight: FontWeight.w600))),
+                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: AppColors.surface, size: 20)),
                   ],
                 ),
               ),
@@ -209,7 +209,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
       BuzzRow(Icons.workspace_premium_outlined, '${o.planName} plan · owner has paid'),
     ];
     return BuzzRequestSheet(
-      accent: AppColors.accentGold,
+      accent: AppColors.primary,
       badge: 'NEW OWNER REQUEST',
       bigValue: p != null && p['rent'] != null ? '₹${p['rent']}' : null,
       bigLabel: p != null && p['rent'] != null ? 'rent / month' : null,
@@ -223,7 +223,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
               alignment: Alignment.centerLeft,
               child: TextButton.icon(
                 onPressed: () => launchUrl(Uri.parse(o.mapUrl!), mode: LaunchMode.externalApplication),
-                icon: const Icon(Icons.map_outlined, size: 18),
+                icon: const Icon(Icons.map_outlined, size: 20),
                 label: const Text('View on map'),
               ),
             ),

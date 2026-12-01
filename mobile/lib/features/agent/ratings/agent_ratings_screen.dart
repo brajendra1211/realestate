@@ -10,6 +10,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_rating.dart';
 import '../../../services/agent_ratings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentRatingsScreen extends StatefulWidget {
   const AgentRatingsScreen({super.key});
@@ -37,7 +38,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -60,25 +61,21 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
               : data.ratings.map((r) => r.stars).reduce((a, b) => a + b) / data.ratings.length;
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Row(
                   children: [
                     Text(
                       average.toStringAsFixed(1),
-                      style: const TextStyle(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Column(
@@ -89,14 +86,14 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             5,
                             (i) => Icon(
                               i < average.round() ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.goldLight,
-                              size: 18,
+                              color: AppColors.primaryLight,
+                              size: 20,
                             ),
                           ),
                         ),
                         Text(
                           '${data.count} ${data.count == 1 ? 'rating' : 'ratings'}',
-                          style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.border),
                         ),
                       ],
                     ),
@@ -114,7 +111,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             5,
                             (i) => Icon(
                               i < r.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.gold,
+                              color: AppColors.primary,
                               size: 16,
                             ),
                           ),

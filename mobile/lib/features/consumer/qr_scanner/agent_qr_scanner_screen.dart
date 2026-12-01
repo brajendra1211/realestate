@@ -3,7 +3,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/network/api_client.dart';
@@ -15,6 +14,8 @@ import '../../../core/utils/location_helper.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../services/agent_shop_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_spacing.dart';
 
 class AgentQrScannerScreen extends StatefulWidget {
   const AgentQrScannerScreen({super.key});
@@ -163,10 +164,10 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
         return StatefulBuilder(
           builder: (context, setSheetState) {
             return Container(
-              padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.s20, AppSpacing.lg, AppSpacing.xl),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: AppColors.surface,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
               ),
               child: SafeArea(
                 child: Column(
@@ -176,51 +177,43 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(10),
+                        color: AppColors.border,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.s20),
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(AppSpacing.md),
                       decoration: BoxDecoration(
-                        color: AppColors.goldLight.withValues(alpha: 0.15),
+                        color: AppColors.primaryLight.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.lock_open_rounded,
-                        color: AppColors.goldDark,
+                        color: AppColors.primaryDark,
                         size: 36,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       'Unlock Channel Partner & Properties',
-                      style: GoogleFonts.fraunces(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryNavy,
-                      ),
+                      style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     Text(
                       'Scan confirmed for ${shopName ?? agentName} ($agentCode). Pay ₹50 access fee to view direct contact details and all available properties.',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.inter(
-                        fontSize: 13,
-                        color: Colors.grey.shade700,
-                        height: 1.45,
-                      ),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, height: 1.45),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: AppSpacing.s20),
 
                     // Price Card
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20, vertical: AppSpacing.md),
                       decoration: BoxDecoration(
                         color: AppColors.surface,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey.shade200),
+                        borderRadius: BorderRadius.circular(AppRadius.lg),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -230,46 +223,31 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                             children: [
                               Text(
                                 'Access Fee',
-                                style: GoogleFonts.inter(
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
-                                ),
+                                style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                               ),
                               Text(
                                 'Channel Partner Shop & Inventory',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primaryNavy,
-                                ),
+                                style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                               ),
                             ],
                           ),
                           Text(
                             '₹50',
-                            style: GoogleFonts.fraunces(
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.goldDark,
-                            ),
+                            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                           ),
                         ],
                       ),
                     ),
 
                     if (sheetError != null) ...[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: AppSpacing.s12),
                       Text(
                         sheetError!,
-                        style: GoogleFonts.inter(
-                          fontSize: 12,
-                          color: Colors.red.shade700,
-                          fontWeight: FontWeight.w600,
-                        ),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.errorDark, fontWeight: FontWeight.w600),
                       ),
                     ],
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: AppSpacing.lg),
                     AppButton(
                       label: paying ? 'Processing Payment...' : 'Pay ₹50 with Razorpay',
                       icon: Icons.payment_rounded,
@@ -343,27 +321,24 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryNavy,
+      backgroundColor: AppColors.primaryDark,
       appBar: BackAppBar(
         title: const Text('Scan Channel Partner QR Code'),
-        backgroundColor: AppColors.primaryNavy,
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primaryDark,
+        foregroundColor: AppColors.surface,
         elevation: 0,
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
                 'Point camera at the Channel Partner\'s QR Code',
-                style: GoogleFonts.inter(
-                  fontSize: 14,
-                  color: Colors.white70,
-                ),
+                style: AppTextStyles.body.copyWith(color: AppColors.surface),
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: AppSpacing.xl),
 
               // Animated Scanner Viewfinder
               Center(
@@ -377,15 +352,15 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                         width: 260,
                         height: 260,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(28),
+                          color: AppColors.textPrimary.withValues(alpha: 0.3),
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
                           border: Border.all(
-                            color: AppColors.goldLight,
+                            color: AppColors.primaryLight,
                             width: 3,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.gold.withValues(alpha: 0.25 * _pulseController.value),
+                              color: AppColors.primary.withValues(alpha: 0.25 * _pulseController.value),
                               blurRadius: 20,
                               spreadRadius: 4,
                             ),
@@ -395,7 +370,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                           alignment: Alignment.center,
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(25),
+                              borderRadius: BorderRadius.circular(AppRadius.xl),
                               child: SizedBox(
                                 width: 254,
                                 height: 254,
@@ -403,19 +378,19 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                                   controller: _scannerController,
                                   onDetect: _onDetect,
                                   errorBuilder: (context, error, child) => Container(
-                                    color: Colors.black87,
+                                    color: AppColors.textPrimary,
                                     alignment: Alignment.center,
-                                    padding: const EdgeInsets.all(20),
+                                    padding: const EdgeInsets.all(AppSpacing.s20),
                                     child: Column(
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         const Icon(Icons.no_photography_outlined,
-                                            color: Colors.white70, size: 40),
-                                        const SizedBox(height: 12),
+                                            color: AppColors.surface, size: 40),
+                                        const SizedBox(height: AppSpacing.s12),
                                         Text(
                                           'Camera access is needed to scan a QR code. Enable it in your phone\'s app settings, or enter the code below.',
                                           textAlign: TextAlign.center,
-                                          style: GoogleFonts.inter(color: Colors.white70, fontSize: 12),
+                                          style: AppTextStyles.caption.copyWith(color: AppColors.surface),
                                         ),
                                       ],
                                     ),
@@ -429,7 +404,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                               right: 20,
                               child: Container(
                                 height: 2,
-                                color: AppColors.gold,
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -440,74 +415,67 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                 ),
               ),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.lg),
               Text(
                 'Instant ₹50 Razorpay Gateway unlock for verified inventory.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.inter(
-                  fontSize: 12,
-                  color: Colors.white60,
-                ),
+                style: AppTextStyles.caption.copyWith(color: AppColors.surface.withValues(alpha: 0.6)),
               ),
 
               if (_errorMessage != null) ...[
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpacing.md),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpacing.s12),
                   decoration: BoxDecoration(
-                    color: Colors.red.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.red.shade400),
+                    color: AppColors.error.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    border: Border.all(color: AppColors.error),
                   ),
                   child: Text(
                     _errorMessage!,
-                    style: GoogleFonts.inter(color: Colors.red.shade200, fontSize: 13),
+                    style: AppTextStyles.caption.copyWith(color: AppColors.error.withValues(alpha: 0.5)),
                     textAlign: TextAlign.center,
                   ),
                 ),
               ],
 
-              const SizedBox(height: 32),
-              Divider(color: Colors.white.withValues(alpha: 0.15)),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpacing.xl),
+              Divider(color: AppColors.surface.withValues(alpha: 0.15)),
+              const SizedBox(height: AppSpacing.lg),
 
               // Manual Code / URL Entry Option
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Or enter Channel Partner Code / URL manually:',
-                  style: GoogleFonts.inter(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
+                  style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppSpacing.s12),
               Row(
                 children: [
                   Expanded(
                     child: TextField(
                       controller: _manualCodeController,
-                      style: GoogleFonts.inter(color: Colors.white, fontSize: 14),
+                      style: AppTextStyles.body.copyWith(color: AppColors.surface),
                       decoration: InputDecoration(
                         hintText: 'e.g. AGT-BLR-1000',
-                        hintStyle: GoogleFonts.inter(color: Colors.white38),
+                        hintStyle: AppTextStyles.body.copyWith(color: AppColors.surface.withValues(alpha: 0.38)),
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.08),
+                        fillColor: AppColors.surface.withValues(alpha: 0.08),
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: BorderSide(color: AppColors.surface.withValues(alpha: 0.2)),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.2)),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: BorderSide(color: AppColors.surface.withValues(alpha: 0.2)),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: AppColors.goldLight),
+                          borderRadius: BorderRadius.circular(AppRadius.lg),
+                          borderSide: const BorderSide(color: AppColors.primaryLight),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
                       ),
                     ),
                   ),
@@ -517,10 +485,10 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                         ? null
                         : () => _handleCodeScanned(_manualCodeController.text),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
-                      foregroundColor: AppColors.primaryNavy,
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.textPrimary,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20, vertical: 15),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
                     ),
                     child: _isProcessing
                         ? const SizedBox(

@@ -141,8 +141,8 @@ class _AgentVisitsScreenState extends State<AgentVisitsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Visit Log')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: _openLogVisitFlow,
         child: const Icon(Icons.add),
       ),
@@ -152,7 +152,7 @@ class _AgentVisitsScreenState extends State<AgentVisitsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -172,7 +172,7 @@ class _AgentVisitsScreenState extends State<AgentVisitsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: visits.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {

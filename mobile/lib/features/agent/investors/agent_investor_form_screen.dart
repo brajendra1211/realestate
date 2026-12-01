@@ -66,7 +66,7 @@ class _AgentInvestorFormScreenState extends State<AgentInvestorFormScreen> {
       appBar: BackAppBar(title: const Text('Add Referral Partner')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Form(
             key: _formKey,
             child: ListView(

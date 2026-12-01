@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
-
-const _dockInactive = Color(0xFF9AA6BA);
+import '../theme/app_text_styles.dart';
 
 class NavDockItem {
   const NavDockItem({required this.icon, required this.label});
@@ -11,8 +10,8 @@ class NavDockItem {
   final String label;
 }
 
-/// Floating navy pill with a sliding brass-gradient highlight — the app's
-/// shared bottom-nav chrome, first established on the consumer shell.
+/// Bottom tab bar: white surface, active icon + label in primary with a small
+/// neon pill indicator above it, inactive items in muted text colour.
 class NavDock extends StatelessWidget {
   const NavDock({
     super.key,
@@ -27,83 +26,53 @@ class NavDock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: Container(
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+        boxShadow: [BoxShadow(color: AppColors.shadowBlue, blurRadius: 16, offset: Offset(0, -4))],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
           height: 64,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.primaryNavy,
-            borderRadius: BorderRadius.circular(24),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primaryNavy.withValues(alpha: 0.45),
-                blurRadius: 30,
-                offset: const Offset(0, 16),
-              ),
-            ],
-          ),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final segment = constraints.maxWidth / items.length;
-              return Stack(
-                children: [
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 380),
-                    curve: Curves.easeOutCubic,
-                    left: segment * currentIndex,
-                    top: 0,
-                    bottom: 0,
-                    width: segment,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: DecoratedBox(
+          child: Row(
+            children: List.generate(items.length, (i) {
+              final item = items[i];
+              final active = i == currentIndex;
+              final color = active ? AppColors.primary : AppColors.textMuted;
+              final labelColor = active ? AppColors.primaryDark : AppColors.textSecondary;
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOutCubic,
+                        width: active ? 20 : 0,
+                        height: 3,
+                        margin: const EdgeInsets.only(bottom: 5),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [AppColors.goldSoft, AppColors.gold],
-                          ),
-                          borderRadius: BorderRadius.circular(18),
+                          color: AppColors.primaryNeon,
+                          borderRadius: BorderRadius.circular(3),
+                          boxShadow: active ? AppColors.neonGlow : null,
                         ),
                       ),
-                    ),
+                      Icon(item.icon, size: 24, color: color),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.small.copyWith(color: labelColor, fontWeight: active ? FontWeight.w600 : FontWeight.w500),
+                      ),
+                    ],
                   ),
-                  Row(
-                    children: List.generate(items.length, (i) {
-                      final item = items[i];
-                      final active = i == currentIndex;
-                      return Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: () => onTap(i),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(
-                                item.icon,
-                                size: 20,
-                                color: active ? AppColors.primaryNavy : _dockInactive,
-                              ),
-                              const SizedBox(height: 3),
-                              Text(
-                                item.label,
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: active ? AppColors.primaryNavy : _dockInactive,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
+                ),
               );
-            },
+            }),
           ),
         ),
       ),

@@ -109,7 +109,7 @@ Future<GeoOption?> showSingleLevelPicker(
   return showModalBottomSheet<GeoOption>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
     ),
@@ -124,7 +124,7 @@ Future<List<GeoOption>?> _fetchWithLoadingDialog(
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator(color: AppColors.gold)),
+    builder: (_) => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
   );
   try {
     final result = await future;
@@ -227,7 +227,7 @@ class _GeoListSheetState extends State<_GeoListSheet> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: AppColors.divider,
+                  color: AppColors.border,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -249,7 +249,7 @@ class _GeoListSheetState extends State<_GeoListSheet> {
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Center(
-                      child: CircularProgressIndicator(color: AppColors.gold),
+                      child: CircularProgressIndicator(color: AppColors.primary),
                     );
                   }
                   if (snapshot.hasError) {
@@ -271,7 +271,7 @@ class _GeoListSheetState extends State<_GeoListSheet> {
                     controller: scrollController,
                     itemCount: options.length,
                     separatorBuilder: (_, _) =>
-                        const Divider(height: 1, color: AppColors.divider),
+                        const Divider(height: 1, color: AppColors.border),
                     itemBuilder: (context, index) {
                       final option = options[index];
                       return ListTile(

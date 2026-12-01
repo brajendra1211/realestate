@@ -11,6 +11,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/commission_entry.dart';
 import '../../../services/agent_commissions_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentCommissionsScreen extends StatefulWidget {
   const AgentCommissionsScreen({super.key});
@@ -43,7 +44,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -57,31 +58,27 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
 
           final data = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Total earned',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       Formatters.price(data.grandTotal),
-                      style: const TextStyle(
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                   ],
                 ),
@@ -94,19 +91,15 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                     .where((e) => e.value > 0)
                     .map((e) => Container(
                           padding:
-                              const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
-                            border: Border.all(color: AppColors.divider),
+                            border: Border.all(color: AppColors.border),
                           ),
                           child: Text(
                             '${_typeLabel(e.key)}: ${Formatters.price(e.value)}',
-                            style: const TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textSecondary,
-                            ),
+                            style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                           ),
                         ))
                     .toList(),

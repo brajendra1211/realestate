@@ -16,6 +16,7 @@ import '../../../models/agent_profile.dart';
 import '../../../providers/agent_auth_provider.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDashboardScreen extends StatefulWidget {
   const AgentDashboardScreen({super.key});
@@ -55,7 +56,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -70,7 +71,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
             final profile = snapshot.data!;
 
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 AppCard(
                   child: Column(
@@ -90,7 +91,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         profile.agentCode ?? 'Channel Partner code pending approval',
                         style: Theme.of(context).textTheme.bodyMedium,
@@ -99,7 +100,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceAlt,
+                          color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
                         child: Row(
@@ -132,28 +133,28 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                 // --- AGENT SHOP QR CODE HERO CARD ---
                 InkWell(
                   onTap: () => context.push(RoutePaths.agentShopQr),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
                   child: Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [AppColors.primaryNavy, AppColors.navyLight],
+                        colors: [AppColors.primary, AppColors.primaryNeon],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.lg),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(10),
+                          padding: const EdgeInsets.all(AppSpacing.s12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(12),
+                            color: AppColors.surface.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(AppRadius.md),
                           ),
                           child: const Icon(
                             Icons.qr_code_2_rounded,
-                            color: AppColors.goldLight,
+                            color: AppColors.primaryLight,
                             size: 32,
                           ),
                         ),
@@ -165,25 +166,22 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                               Text(
                                 'My Shop QR Code',
                                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                      color: Colors.white,
+                                      color: AppColors.surface,
                                       fontWeight: FontWeight.bold,
                                     ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Tap to view, copy link & download standee',
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Colors.white70,
-                                      fontSize: 11.5,
-                                    ),
+                                style: AppTextStyles.small.copyWith(color: AppColors.surface),
                               ),
                             ],
                           ),
                         ),
                         const Icon(
                           Icons.arrow_forward_ios_rounded,
-                          color: Colors.white70,
-                          size: 15,
+                          color: AppColors.surface,
+                          size: 16,
                         ),
                       ],
                     ),
@@ -195,7 +193,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: AppColors.goldLight.withValues(alpha: 0.35),
+                      color: AppColors.primaryLight.withValues(alpha: 0.35),
                       borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Column(
@@ -205,7 +203,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                           'Complete your setup',
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: AppSpacing.xs),
                         Text(
                           profile.status != 'APPROVED'
                               ? 'Upload your documents and choose a plan. Pay to get approved instantly, or wait for admin approval (24-48 hours).'
@@ -243,21 +241,21 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   icon: Icons.notifications_active_outlined,
                   label: 'Owner Requests',
                   hint: 'Verify properties and earn your share',
-                  color: const Color(0xFF00C8FF),
+                  color: AppColors.primaryNeon,
                   onTap: () => context.go(RoutePaths.agentOwnerRequests),
                 ),
                 _QuickLink(
                   icon: Icons.person_search_outlined,
                   label: 'Buyer Leads',
                   hint: 'Buyers who paid to see a property',
-                  color: const Color(0xFF00C46A),
+                  color: AppColors.success,
                   onTap: () => context.go(RoutePaths.agentBuyerLeads),
                 ),
                 _QuickLink(
                   icon: Icons.home_work_outlined,
                   label: 'My Listings',
                   hint: 'Properties live under your code',
-                  color: const Color(0xFF8B5CFF),
+                  color: AppColors.textMuted,
                   onTap: () => context.go(RoutePaths.agentListings),
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -267,21 +265,21 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                   label: 'Commissions',
                   hint: 'Your wallet and earnings',
-                  color: const Color(0xFFFFB300),
+                  color: AppColors.warning,
                   onTap: () => context.go(RoutePaths.agentCommissions),
                 ),
                 _QuickLink(
                   icon: Icons.groups_outlined,
                   label: 'Referral Partners',
                   hint: 'People you brought in',
-                  color: const Color(0xFFFF2BD6),
+                  color: AppColors.error,
                   onTap: () => context.go(RoutePaths.agentInvestors),
                 ),
                 _QuickLink(
                   icon: Icons.qr_code_2_rounded,
                   label: 'Shop QR Code',
                   hint: 'Share your listings link',
-                  color: const Color(0xFF0A6CFF),
+                  color: AppColors.primary,
                   onTap: () => context.go(RoutePaths.agentShopQr),
                 ),
               ],
@@ -305,7 +303,7 @@ class _StatTile extends StatelessWidget {
     return Expanded(
       child: Column(
         children: [
-          Icon(icon, size: 16, color: AppColors.gold),
+          Icon(icon, size: 16, color: AppColors.primary),
           const SizedBox(height: 2),
           Text(value, style: Theme.of(context).textTheme.titleMedium),
           Text(label, style: Theme.of(context).textTheme.bodySmall),
@@ -322,7 +320,7 @@ class _StatDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return const SizedBox(
       height: 36,
-      child: VerticalDivider(color: AppColors.divider, width: 1),
+      child: VerticalDivider(color: AppColors.border, width: 1),
     );
   }
 }
@@ -348,13 +346,13 @@ class _QuickLink extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Material(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.md),
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.md),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.md),
               border: Border.all(color: color.withValues(alpha: 0.35)),
@@ -368,10 +366,10 @@ class _QuickLink extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: color.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(13),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     border: Border.all(color: color.withValues(alpha: 0.4)),
                   ),
-                  child: Icon(icon, color: color, size: 22),
+                  child: Icon(icon, color: color, size: 24),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/utils/agreement_urgency.dart';
 import '../../../../core/utils/enum_labels.dart';
 import '../../../../core/utils/formatters.dart';
@@ -10,145 +11,303 @@ import '../../../../core/utils/media.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../models/public_listing.dart';
 
-/// Property card matching the web app's own layout convention: image top
-/// with a listing-type badge overlay, price prominent under the image,
-/// then a bed/bath/area icon row.
+/// Height of a card in the 2-column Search grid: the 16:10 photo scales with the column width and the text
+/// block with the user's system text size, so nothing clips on small phones, tablets or large text.
+double listingGridExtent(BuildContext context) {
+  final width = MediaQuery.sizeOf(context).width;
+  final cardWidth = (width - 2 * AppSpacing.screenH - AppSpacing.sm) / 2;
+  final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+  final photo = (cardWidth - 2 * AppSpacing.sm) * 10 / 16;
+  return photo + 2 * AppSpacing.sm + 160 * textScale;
+}
+
+/// Property card: 16:10 image with the listing-type badge (top-left) and an optional
+/// favourite heart (top-right), then price, title, location and a beds / baths / area row.
 class ListingCard extends StatelessWidget {
-  const ListingCard({super.key, required this.listing, this.onTap});
+  const ListingCard({
+    super.key,
+    required this.listing,
+    this.onTap,
+    this.isFavorite = false,
+    this.onFavorite,
+    this.showPricePerSqft = false,
+    this.showVerified = false,
+  });
 
   final PublicListingSummary listing;
   final VoidCallback? onTap;
 
+  /// The heart is only drawn when [onFavorite] is provided.
+  final bool isFavorite;
+  final VoidCallback? onFavorite;
+
+  /// Home-feed extras: ₹/sqft next to the price (sale only) and the verified-partner line.
+  final bool showPricePerSqft;
+  final bool showVerified;
+
   @override
   Widget build(BuildContext context) {
     final isRent = listing.listingType == 'RENT';
+    final urgency = computeAgreementUrgency(listing.agreementExpiryDate);
+    final radius = BorderRadius.circular(AppRadius.lg);
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Stack(
-              children: [
-                AspectRatio(
-                  aspectRatio: 4 / 3,
-                  child: listing.coverImageUrl.isNotEmpty
-                      ? CachedNetworkImage(
-                          imageUrl: resolveMediaUrl(listing.coverImageUrl),
-                          fit: BoxFit.cover,
-                          placeholder: (context, url) => Container(
-                            color: AppColors.surfaceAlt,
-                          ),
-                          errorWidget: (context, url, error) => Container(
-                            color: AppColors.surfaceAlt,
-                            child: const Icon(Icons.home_outlined,
-                                color: AppColors.textSecondary, size: 32),
-                          ),
-                        )
-                      : Container(
-                          color: AppColors.surfaceAlt,
-                          child: const Icon(Icons.home_outlined,
-                              color: AppColors.textSecondary, size: 32),
-                        ),
-                ),
-                Positioned(
-                  top: AppSpacing.sm,
-                  left: AppSpacing.sm,
-                  child: StatusBadge(
-                    label: EnumLabels.listingType(listing.listingType),
-                    kind: isRent ? BadgeKind.rent : BadgeKind.sale,
-                  ),
-                ),
-                if (computeAgreementUrgency(listing.agreementExpiryDate) != null)
-                  Positioned(
-                    top: AppSpacing.sm,
-                    right: AppSpacing.sm,
-                    child: Builder(builder: (context) {
-                      final urgency = computeAgreementUrgency(listing.agreementExpiryDate)!;
-                      final isHot = urgency.tier == AgreementTier.hotDeal;
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: isHot ? const Color(0xFFDC2626) : const Color(0xFFD97706),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          isHot ? '🔥 Hot Deal' : '⚡ Priority',
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    Formatters.price(listing.price, perMonth: isRent),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: AppColors.gold,
-                        ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    listing.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                  ),
-                  const SizedBox(height: 2),
-                  Row(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: radius,
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                  child: Stack(
                     children: [
-                      const Icon(Icons.place_outlined,
-                          size: 14, color: AppColors.textSecondary),
-                      const SizedBox(width: 2),
-                      Expanded(
-                        child: Text(
-                          listing.locationLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                      AspectRatio(
+                        aspectRatio: 16 / 10,
+                        child: listing.coverImageUrl.isNotEmpty
+                            ? CachedNetworkImage(
+                                imageUrl: resolveMediaUrl(
+                                  listing.coverImageUrl,
+                                ),
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                placeholder: (context, url) =>
+                                    Container(color: AppColors.primaryLight),
+                                errorWidget: (context, url, error) =>
+                                    const _NoPhoto(),
+                              )
+                            : const _NoPhoto(),
+                      ),
+                      Positioned(
+                        top: AppSpacing.sm,
+                        left: AppSpacing.sm,
+                        child: StatusBadge(
+                          label: EnumLabels.listingType(listing.listingType),
+                          kind: isRent ? BadgeKind.rent : BadgeKind.sale,
                         ),
                       ),
+                      if (onFavorite != null)
+                        Positioned(
+                          top: AppSpacing.sm,
+                          right: AppSpacing.sm,
+                          child: Material(
+                            color: AppColors.surface,
+                            shape: const CircleBorder(),
+                            elevation: 1,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: onFavorite,
+                              child: Padding(
+                                padding: const EdgeInsets.all(7),
+                                child: Icon(
+                                  isFavorite
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 20,
+                                  color: isFavorite
+                                      ? AppColors.error
+                                      : AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+                      else if (urgency != null)
+                        Positioned(
+                          top: AppSpacing.sm,
+                          right: AppSpacing.sm,
+                          child: _UrgencyTag(
+                            hot: urgency.tier == AgreementTier.hotDeal,
+                          ),
+                        ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    runSpacing: 2,
-                    children: [
-                      if (listing.bedrooms != null)
-                        _MetaChip(icon: Icons.bed_outlined, label: '${listing.bedrooms}'),
-                      if (listing.bathrooms != null)
-                        _MetaChip(icon: Icons.bathtub_outlined, label: '${listing.bathrooms}'),
-                      if (listing.areaSqft != null)
-                        _MetaChip(icon: Icons.square_foot, label: '${listing.areaSqft} sqft'),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s12,
+                  0,
+                  AppSpacing.s12,
+                  AppSpacing.s12,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Flexible(
+                          // Shrinks the price to fit narrow cards instead of overflowing.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              Formatters.price(listing.price, perMonth: isRent),
+                              style: AppTextStyles.price,
+                            ),
+                          ),
+                        ),
+                        if (showPricePerSqft &&
+                            !isRent &&
+                            listing.areaSqft != null &&
+                            listing.areaSqft! > 0) ...[
+                          const SizedBox(width: AppSpacing.sm),
+                          Flexible(
+                            child: Text(
+                              '· ₹${(listing.price / listing.areaSqft!).round()}/sqft',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      listing.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.h3,
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.place_outlined,
+                          size: 16,
+                          color: AppColors.textMuted,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            listing.locationLabel,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.s12),
+                    Wrap(
+                      spacing: AppSpacing.md,
+                      runSpacing: 4,
+                      children: [
+                        if (listing.bedrooms != null)
+                          _Spec(
+                            icon: Icons.bed_outlined,
+                            label: '${listing.bedrooms}',
+                          ),
+                        if (listing.bathrooms != null)
+                          _Spec(
+                            icon: Icons.bathtub_outlined,
+                            label: '${listing.bathrooms}',
+                          ),
+                        if (listing.areaSqft != null)
+                          _Spec(
+                            icon: Icons.square_foot,
+                            label: '${listing.areaSqft} sqft',
+                          ),
+                      ],
+                    ),
+                    if (showVerified && listing.agentVerified) ...[
+                      const SizedBox(height: AppSpacing.s12),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Flexible(
+                            child: Text(
+                              'Listed by verified channel partner',
+                              style: AppTextStyles.small.copyWith(
+                                color: AppColors.primaryDark,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.icon, required this.label});
+class _NoPhoto extends StatelessWidget {
+  const _NoPhoto();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    color: AppColors.primaryLight,
+    alignment: Alignment.center,
+    child: const Icon(Icons.home_outlined, color: AppColors.primary, size: 36),
+  );
+}
+
+class _UrgencyTag extends StatelessWidget {
+  const _UrgencyTag({required this.hot});
+  final bool hot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: hot ? AppColors.error : AppColors.warning,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            hot ? Icons.local_fire_department_rounded : Icons.bolt_rounded,
+            size: 16,
+            color: hot ? AppColors.surface : AppColors.textPrimary,
+          ),
+          const SizedBox(width: 3),
+          Text(
+            hot ? 'Hot Deal' : 'Priority',
+            style: AppTextStyles.small.copyWith(
+              fontWeight: FontWeight.w700,
+              color: hot ? AppColors.surface : AppColors.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Spec extends StatelessWidget {
+  const _Spec({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -158,9 +317,12 @@ class _MetaChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
-        const SizedBox(width: 2),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Icon(icon, size: 20, color: AppColors.primary),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          label,
+          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+        ),
       ],
     );
   }

@@ -61,8 +61,8 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('My Listings')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final created = await context.push<bool>(RoutePaths.agentListingNew);
           if (created == true) {
@@ -77,7 +77,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -96,7 +96,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: listings.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -115,10 +115,10 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                                   imageUrl: resolveMediaUrl(listing.coverImageUrl),
                                   fit: BoxFit.cover,
                                   errorWidget: (context, url, error) =>
-                                      Container(color: AppColors.surfaceAlt),
+                                      Container(color: AppColors.primaryLight),
                                 )
                               : Container(
-                                  color: AppColors.surfaceAlt,
+                                  color: AppColors.primaryLight,
                                   child: const Icon(Icons.home_outlined,
                                       color: AppColors.textSecondary),
                                 ),
@@ -139,18 +139,18 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                             Text(
                               Formatters.price(listing.price, perMonth: listing.listingType == 'RENT'),
                               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: AppColors.gold,
+                                    color: AppColors.primary,
                                     fontWeight: FontWeight.w600,
                                   ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: AppSpacing.xs),
                             Row(
                               children: [
                                 StatusBadge(
                                   label: listing.approvalStatus,
                                   kind: _statusKind(listing.approvalStatus),
                                 ),
-                                const SizedBox(width: 6),
+                                const SizedBox(width: AppSpacing.sm),
                                 Text(
                                   '${listing.unlockCount} unlocks · tap for all details',
                                   style: Theme.of(context).textTheme.bodySmall,
@@ -158,7 +158,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                               ],
                             ),
                             if (listing.needsRenewal) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: AppSpacing.sm),
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: OutlinedButton(

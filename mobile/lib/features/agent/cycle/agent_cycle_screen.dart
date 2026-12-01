@@ -53,13 +53,13 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('60-Day Review Cycle')),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(() { _future = _service.getProgress(); }),
         child: FutureBuilder<AgentCycleProgress>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -72,7 +72,7 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
             }
             final progress = snapshot.data!;
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Row(
                   children: [
@@ -126,13 +126,13 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.emoji_events_outlined, color: AppColors.gold),
+                      const Icon(Icons.emoji_events_outlined, color: AppColors.primary),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
                         child: Text(
@@ -205,14 +205,14 @@ class _TargetRow extends StatelessWidget {
               Text('$achieved / $target', style: Theme.of(context).textTheme.bodySmall),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: AppSpacing.xs),
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.pill),
             child: LinearProgressIndicator(
               value: ratio,
               minHeight: 8,
-              backgroundColor: AppColors.surfaceAlt,
-              color: ratio >= 1 ? AppColors.success : AppColors.gold,
+              backgroundColor: AppColors.primaryLight,
+              color: ratio >= 1 ? AppColors.success : AppColors.primary,
             ),
           ),
         ],

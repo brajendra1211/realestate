@@ -18,6 +18,7 @@ import '../../../services/agent_service.dart';
 import '../../../services/otp_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/blink_error.dart';
+import '../../../core/theme/app_colors.dart';
 
 class AgentRegisterScreen extends StatefulWidget {
   const AgentRegisterScreen({super.key});
@@ -251,7 +252,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
         child: Form(
           key: _formKey,
           child: ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               const AuthHeader(
                 title: 'Join as a channel partner',
@@ -322,12 +323,12 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
                   if (_verified)
                     const Row(
                       children: [
-                        Icon(Icons.verified, color: Colors.green, size: 18),
-                        SizedBox(width: 6),
+                        Icon(Icons.verified, color: AppColors.success, size: 20),
+                        SizedBox(width: AppSpacing.sm),
                         Text(
                           'Mobile number verified',
                           style: TextStyle(
-                            color: Colors.green,
+                            color: AppColors.success,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

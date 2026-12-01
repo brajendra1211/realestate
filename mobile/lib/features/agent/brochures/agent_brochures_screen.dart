@@ -94,7 +94,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.divider)),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
                   child: Row(
                     children: [
                       Expanded(
@@ -112,7 +112,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 if (_error != null)
-                  Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_error!, style: const TextStyle(color: AppColors.danger, fontWeight: FontWeight.w600))),
+                  Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
                 TextField(
                   controller: _property,
                   decoration: const InputDecoration(labelText: 'Property link or code', hintText: 'Paste a listing link'),
@@ -128,7 +128,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                   for (final b in d.brochures)
                     Card(
                       child: ListTile(
-                        leading: const Icon(Icons.description, color: AppColors.gold),
+                        leading: const Icon(Icons.description, color: AppColors.primary),
                         title: Text(b.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                         subtitle: Text(b.createdAt.split('T').first),
                         trailing: Wrap(children: [

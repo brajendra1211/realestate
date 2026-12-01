@@ -9,6 +9,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 String _fmt(dynamic iso) {
   final d = DateTime.tryParse('$iso')?.toLocal();
@@ -45,7 +46,7 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snap.hasError) {
             final msg = snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : 'Something went wrong.';
@@ -54,26 +55,26 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
           final d = snap.data!;
           final history = (d['history'] as List).cast<Map<String, dynamic>>();
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Last office visit', style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13)),
-                    const SizedBox(height: 4),
+                    Text('Last office visit', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       d['lastVisitAt'] == null ? 'No visit yet' : _fmt(d['lastVisitAt']),
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white),
+                      style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
-                    const SizedBox(height: 4),
-                    Text('${d['totalVisits']} total visits', style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 12)),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text('${d['totalVisits']} total visits', style: AppTextStyles.caption.copyWith(color: AppColors.border)),
                   ],
                 ),
               ),
@@ -89,7 +90,7 @@ class _AgentOfficeVisitsScreenState extends State<AgentOfficeVisitsScreen> {
                       child: ListTile(
                         leading: Icon(
                           v['visited'] == true ? Icons.check_circle : Icons.cancel_outlined,
-                          color: v['visited'] == true ? Colors.green : Colors.grey,
+                          color: v['visited'] == true ? AppColors.success : AppColors.textMuted,
                         ),
                         title: Text(_fmt(v['visitedAt'])),
                         subtitle: Text([

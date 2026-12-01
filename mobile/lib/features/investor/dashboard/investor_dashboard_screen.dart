@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
@@ -17,6 +16,7 @@ import '../../../models/investor_me.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../../../services/investor_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class InvestorDashboardScreen extends StatefulWidget {
   const InvestorDashboardScreen({super.key});
@@ -63,13 +63,13 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(_reload),
         child: FutureBuilder<InvestorMe>(
           future: _profileFuture,
           builder: (context, profileSnapshot) {
             if (profileSnapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (profileSnapshot.hasError) {
               final message = profileSnapshot.error is ApiException
@@ -80,7 +80,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
 
             final profile = profileSnapshot.data!;
             return ListView(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Text(
                   profile.investorCode != null
@@ -108,7 +108,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
                     child: Text(
                       'Registration valid until '
                       '${profile.expiresAt!.toLocal()}'.split(' ').first,
-                      style: const TextStyle(color: AppColors.warning, fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.warning),
                     ),
                   ),
                 ],
@@ -121,7 +121,7 @@ class _InvestorDashboardScreenState extends State<InvestorDashboardScreen> {
                     if (ledgerSnapshot.connectionState != ConnectionState.done) {
                       return const Padding(
                         padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                        child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+                        child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
                       );
                     }
                     if (ledgerSnapshot.hasError) {
@@ -183,11 +183,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.fraunces(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
+      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 }
@@ -204,8 +200,9 @@ class _SummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: AppColors.primaryNavy,
+        gradient: AppColors.gradientPrimary,
         borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppColors.neonGlow,
       ),
       child: Row(
         children: [
@@ -235,13 +232,13 @@ class _Stat extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 11)),
+        Text(label, style: AppTextStyles.small.copyWith(color: AppColors.border)),
         const SizedBox(height: 2),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+          style: AppTextStyles.body.copyWith(color: AppColors.surface, fontWeight: FontWeight.w700),
         ),
       ],
     );
@@ -256,14 +253,14 @@ class _CardList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: AppColors.divider),
+            if (i > 0) const Divider(height: 1, color: AppColors.border),
             children[i],
           ],
         ],
@@ -333,7 +330,7 @@ class _DistributionRow extends StatelessWidget {
           ),
           Text(
             Formatters.price(distribution.investorShare),
-            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.gold),
+            style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
           ),
         ],
       ),

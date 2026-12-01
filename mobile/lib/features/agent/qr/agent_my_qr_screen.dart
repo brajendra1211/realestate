@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/config/app_brand.dart';
 import '../../../core/network/api_client.dart';
@@ -15,6 +14,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_profile.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentMyQrScreen extends StatefulWidget {
   const AgentMyQrScreen({super.key});
@@ -63,18 +63,18 @@ Scan QR or click below to view all my available verified properties:
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0F172A), // Dark navy
+      backgroundColor: AppColors.primaryDark, // Dark navy
       appBar: BackAppBar(
         title: const Text('My Shop QR Code'),
-        backgroundColor: const Color(0xFF0F172A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.primaryDark,
+        foregroundColor: AppColors.surface,
         elevation: 0,
       ),
       body: FutureBuilder<AgentProfile>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -98,21 +98,17 @@ Scan QR or click below to view all my available verified properties:
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.qr_code_2_rounded, size: 64, color: AppColors.goldLight),
-                    const SizedBox(height: 16),
+                    const Icon(Icons.qr_code_2_rounded, size: 64, color: AppColors.primaryLight),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
                       'Channel Partner Code Pending',
-                      style: GoogleFonts.fraunces(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: AppSpacing.sm),
                     const Text(
                       'Your profile is currently awaiting admin verification or Prime activation. Your unique Shop QR Code will appear here as soon as your Channel Partner Code is assigned.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white70, height: 1.5),
+                      style: TextStyle(color: AppColors.surface, height: 1.5),
                     ),
                   ],
                 ),
@@ -124,19 +120,19 @@ Scan QR or click below to view all my available verified properties:
           final publicShopUrl = '${ApiClient.baseUrl}/shop/$agentCode';
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s20, vertical: AppSpacing.md),
             child: Column(
               children: [
                 // Standee Card
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.35),
+                        color: AppColors.textPrimary.withValues(alpha: 0.35),
                         blurRadius: 20,
                         offset: const Offset(0, 10),
                       ),
@@ -146,65 +142,54 @@ Scan QR or click below to view all my available verified properties:
                     children: [
                       // Badge
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFBFDBFE)),
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.verified, color: Color(0xFF2563EB), size: 16),
-                            const SizedBox(width: 6),
+                            const Icon(Icons.verified, color: AppColors.primaryDark, size: 16),
+                            const SizedBox(width: AppSpacing.sm),
                             Text(
                               'Verified Partner Standee',
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1D4ED8),
-                              ),
+                              style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                             ),
                           ],
                         ),
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.md),
 
                       // Shop Name & Details
                       Text(
                         profile.shopName ?? 'Channel Partner Property Shop',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.fraunces(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F172A),
-                        ),
+                        style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         profile.shopAddress ?? profile.city ?? 'Authorized Real Estate Office',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
-                        ),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                       ),
 
-                      const SizedBox(height: 18),
+                      const SizedBox(height: AppSpacing.s20),
 
                       // Scannable QR Code Image container
                       Container(
                         width: 220,
                         height: 220,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(AppSpacing.s12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFF0F172A), width: 3),
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
+                          border: Border.all(color: AppColors.textPrimary, width: 3),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.grey.withValues(alpha: 0.15),
+                              color: AppColors.textMuted.withValues(alpha: 0.15),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -213,14 +198,14 @@ Scan QR or click below to view all my available verified properties:
                         child: CachedNetworkImage(
                           imageUrl: qrImageUrl,
                           placeholder: (context, url) => const Center(
-                            child: CircularProgressIndicator(color: AppColors.primaryNavy),
+                            child: CircularProgressIndicator(color: AppColors.textPrimary),
                           ),
                           errorWidget: (context, url, error) => Center(
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(Icons.qr_code_2, size: 48, color: Colors.grey),
-                                const SizedBox(height: 4),
+                                const Icon(Icons.qr_code_2, size: 48, color: AppColors.textMuted),
+                                const SizedBox(height: AppSpacing.xs),
                                 Text(
                                   agentCode,
                                   style: const TextStyle(fontWeight: FontWeight.bold),
@@ -232,64 +217,55 @@ Scan QR or click below to view all my available verified properties:
                         ),
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.md),
 
                       // Agent Code Pill
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               'Code: ',
-                              style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey.shade600),
+                              style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                             ),
                             Text(
                               agentCode,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 13,
-                                fontWeight: FontWeight.bold,
-                                color: const Color(0xFF1E3A8A),
-                                letterSpacing: 0.5,
-                              ),
+                              style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold, color: AppColors.textSecondary, letterSpacing: 0.5),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: AppSpacing.sm),
                             InkWell(
                               onTap: () => _copyToClipboard(agentCode, 'Channel Partner code'),
-                              child: const Icon(Icons.copy, size: 14, color: Color(0xFF2563EB)),
+                              child: const Icon(Icons.copy, size: 16, color: AppColors.primaryDark),
                             ),
                           ],
                         ),
                       ),
 
-                      const SizedBox(height: 14),
+                      const SizedBox(height: AppSpacing.md),
 
                       // Notice
                       Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(AppSpacing.s12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF3C7),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFFDE68A)),
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: AppColors.border),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text('💡', style: TextStyle(fontSize: 16)),
-                            const SizedBox(width: 8),
+                            Text('💡', style: AppTextStyles.h3),
+                            const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
                                 'Customers scan this QR code with any mobile camera or the ${AppBrand.name} app, pay ₹50 via Razorpay, and immediately see your verified contact & all properties.',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 11,
-                                  color: const Color(0xFF92400E),
-                                  height: 1.4,
-                                ),
+                                style: AppTextStyles.small.copyWith(color: AppColors.warningDark, height: 1.4),
                               ),
                             ),
                           ],
@@ -299,29 +275,29 @@ Scan QR or click below to view all my available verified properties:
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.s20),
 
                 // Action 1: View Public Shop Preview
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.gold,
-                      foregroundColor: const Color(0xFF0F172A),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.textPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
                       elevation: 0,
                     ),
                     icon: const Icon(Icons.storefront_rounded),
                     label: Text(
                       'Preview My Public Storefront',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
                     ),
                     onPressed: () => context.push(RoutePaths.agentShopPath(agentCode)),
                   ),
                 ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: AppSpacing.s12),
 
                 // Row of Action 2 & 3: Copy Link & Share WhatsApp
                 Row(
@@ -329,35 +305,35 @@ Scan QR or click below to view all my available verified properties:
                     Expanded(
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.white24),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          side: BorderSide(color: AppColors.surface.withValues(alpha: 0.24)),
+                          foregroundColor: AppColors.surface,
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                         ),
-                        icon: const Icon(Icons.link_rounded, size: 18),
-                        label: const Text('Copy Link', style: TextStyle(fontSize: 13)),
+                        icon: const Icon(Icons.link_rounded, size: 20),
+                        label: Text('Copy Link', style: AppTextStyles.caption),
                         onPressed: () => _copyToClipboard(publicShopUrl, 'Shop URL'),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: AppSpacing.s12),
                     Expanded(
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF25D366),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          backgroundColor: AppColors.success,
+                          foregroundColor: AppColors.surface,
+                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
                           elevation: 0,
                         ),
-                        icon: const Icon(Icons.share_rounded, size: 18),
-                        label: const Text('WhatsApp', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                        icon: const Icon(Icons.share_rounded, size: 20),
+                        label: Text('WhatsApp', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold)),
                         onPressed: () => _shareOnWhatsApp(profile),
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           );

@@ -15,7 +15,7 @@ class AgentMoreScreen extends StatelessWidget {
     return Scaffold(
       appBar: BackAppBar(title: const Text('More')),
       body: GridView.count(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.screenH),
         crossAxisCount: 2,
         mainAxisSpacing: AppSpacing.sm,
         crossAxisSpacing: AppSpacing.sm,
@@ -146,10 +146,10 @@ class _MoreTile extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: AppColors.primaryNavy,
+              color: AppColors.primaryLight,
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: Icon(icon, color: AppColors.goldLight, size: 20),
+            child: Icon(icon, color: AppColors.primary, size: 20),
           ),
           const SizedBox(height: AppSpacing.xs),
           Text(

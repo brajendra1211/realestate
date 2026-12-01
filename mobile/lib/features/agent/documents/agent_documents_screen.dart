@@ -115,8 +115,8 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Documents')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: _addDocument,
         child: const Icon(Icons.upload_file_outlined),
       ),
@@ -126,7 +126,7 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -145,7 +145,7 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: documents.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -157,11 +157,11 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.danger.withValues(alpha: 0.10),
+                        color: AppColors.error.withValues(alpha: 0.10),
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
                       child: const Icon(Icons.picture_as_pdf_outlined,
-                          color: AppColors.danger, size: 20),
+                          color: AppColors.error, size: 20),
                     ),
                     title: Text(doc.title, style: const TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: Text(doc.type),

@@ -10,6 +10,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_profile.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentProfileScreen extends StatefulWidget {
   const AgentProfileScreen({super.key});
@@ -37,7 +38,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -51,14 +52,14 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
 
           final profile = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
@@ -70,7 +71,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                           child: Text(
                             profile.agentCode ?? 'Pending Channel Partner Code',
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  color: Colors.white,
+                                  color: AppColors.surface,
                                 ),
                           ),
                         ),
@@ -89,13 +90,13 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Reason: ${profile.rejectionReason}',
-                        style: const TextStyle(color: Color(0xFFE5A9A0), fontSize: 13),
+                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                     const SizedBox(height: 2),
                     Text(
                       profile.primeStatus ? 'Prime member' : 'Standard member',
-                      style: const TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
                   ],
                 ),
@@ -147,9 +148,9 @@ class _ProfileCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +158,7 @@ class _ProfileCard extends StatelessWidget {
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
           for (var i = 0; i < rows.length; i++) ...[
-            if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.divider),
+            if (i > 0) const Divider(height: AppSpacing.lg, color: AppColors.border),
             rows[i],
           ],
         ],

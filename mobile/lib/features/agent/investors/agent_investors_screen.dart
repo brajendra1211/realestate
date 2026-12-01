@@ -37,8 +37,8 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Referral Partners')),
       floatingActionButton: FloatingActionButton(
-        backgroundColor: AppColors.gold,
-        foregroundColor: AppColors.textOnGold,
+        backgroundColor: AppColors.primary,
+        foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final added = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const AgentInvestorFormScreen()),
@@ -55,7 +55,7 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -74,7 +74,7 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: investors.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -86,10 +86,10 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
                       height: 40,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: AppColors.primaryNavy,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
                       ),
-                      child: const Icon(Icons.groups_outlined, color: AppColors.goldLight, size: 20),
+                      child: const Icon(Icons.groups_outlined, color: AppColors.primary, size: 20),
                     ),
                     title: Text(
                       investor.investorCode ?? 'Pending referral partner code',

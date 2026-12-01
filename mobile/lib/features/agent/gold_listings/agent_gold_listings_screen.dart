@@ -42,7 +42,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -62,7 +62,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.lg),
+              padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: listings.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
@@ -72,7 +72,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
                     leading: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: AppColors.border),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: SizedBox(
@@ -83,9 +83,9 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
                                 imageUrl: resolveMediaUrl(listing.coverImageUrl),
                                 fit: BoxFit.cover,
                                 errorWidget: (context, url, error) =>
-                                    Container(color: AppColors.surfaceAlt),
+                                    Container(color: AppColors.primaryLight),
                               )
-                            : Container(color: AppColors.surfaceAlt),
+                            : Container(color: AppColors.primaryLight),
                       ),
                     ),
                     title: Text(
@@ -96,7 +96,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
                     ),
                     subtitle: Text(
                       '${Formatters.price(listing.price)} · ${listing.distanceKm.toStringAsFixed(1)} km away',
-                      style: const TextStyle(color: AppColors.gold, fontWeight: FontWeight.w600),
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
                     ),
                   ),
                 );

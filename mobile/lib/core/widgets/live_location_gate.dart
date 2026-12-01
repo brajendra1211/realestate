@@ -6,6 +6,8 @@ import 'package:geolocator/geolocator.dart';
 import '../network/api_client.dart';
 import '../network/endpoints.dart';
 import '../utils/location_helper.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 
 /// Live location is mandatory for every signed-in person (buyer, owner, investor, partner).
 /// While [signedIn] is true this blocks the whole app until location is on, then keeps sending the
@@ -90,32 +92,32 @@ class _LiveLocationGateState extends State<LiveLocationGate> with WidgetsBinding
         widget.child,
         Positioned.fill(
           child: Material(
-            color: Colors.white,
+            color: AppColors.surface,
             child: SafeArea(
               child: Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.location_on_rounded, size: 64, color: Color(0xFF1D4ED8)),
-                      const SizedBox(height: 16),
+                      const Icon(Icons.location_on_rounded, size: 64, color: AppColors.primaryDark),
+                      const SizedBox(height: AppSpacing.md),
                       Text('Turn on your location', style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Pronesto needs your live location to match you with properties and nearby partners. Please allow location access to continue.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       if (_blocked) ...[
-                        const SizedBox(height: 12),
+                        const SizedBox(height: AppSpacing.s12),
                         const Text(
                           'Location is off or blocked. Tap the button, switch location on and allow it for this app.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+                          style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w600),
                         ),
                       ],
-                      const SizedBox(height: 20),
+                      const SizedBox(height: AppSpacing.s20),
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(

@@ -170,10 +170,10 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
         children: [
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.gold))
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
                 : ListView.builder(
                     controller: _scrollController,
-                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    padding: const EdgeInsets.all(AppSpacing.screenH),
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
                       final message = _messages[index];
@@ -184,12 +184,12 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                           constraints: BoxConstraints(
                             maxWidth: MediaQuery.sizeOf(context).width * 0.75,
                           ),
-                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          margin: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
                           padding: const EdgeInsets.symmetric(
                               horizontal: AppSpacing.md, vertical: AppSpacing.sm),
                           decoration: BoxDecoration(
-                            color: isMine ? AppColors.primaryNavy : Colors.white,
-                            border: isMine ? null : Border.all(color: AppColors.divider),
+                            color: isMine ? AppColors.textPrimary : AppColors.surface,
+                            border: isMine ? null : Border.all(color: AppColors.border),
                             borderRadius: BorderRadius.only(
                               topLeft: const Radius.circular(AppRadius.md),
                               topRight: const Radius.circular(AppRadius.md),
@@ -200,7 +200,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                           child: Text(
                             message.message,
                             style: TextStyle(
-                              color: isMine ? AppColors.goldLight : AppColors.textPrimary,
+                              color: isMine ? AppColors.primaryLight : AppColors.textPrimary,
                             ),
                           ),
                         ),
@@ -212,8 +212,8 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.sm),
               decoration: const BoxDecoration(
-                color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.divider)),
+                color: AppColors.surface,
+                border: Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(
                 children: [
@@ -223,21 +223,21 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                       decoration: const InputDecoration(
                         hintText: 'Message',
                         filled: true,
-                        fillColor: AppColors.surfaceAlt,
+                        fillColor: AppColors.primaryLight,
                       ),
                       onSubmitted: (_) => _send(),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Material(
-                    color: AppColors.primaryNavy,
+                    color: AppColors.primaryLight,
                     shape: const CircleBorder(),
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: _sending ? null : _send,
                       child: const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Icon(Icons.send_rounded, color: AppColors.goldLight, size: 20),
+                        padding: EdgeInsets.all(AppSpacing.s12),
+                        child: Icon(Icons.send_rounded, color: AppColors.primary, size: 20),
                       ),
                     ),
                   ),

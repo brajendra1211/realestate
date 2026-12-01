@@ -11,11 +11,12 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/leaderboard_entry.dart';
 import '../../../services/leaderboard_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 const _rankColors = {
-  1: Color(0xFFE3CAA0),
-  2: Color(0xFFD3D6DC),
-  3: Color(0xFFCBA277),
+  1: AppColors.border,
+  2: AppColors.border,
+  3: AppColors.textMuted,
 };
 
 class _RankBadge extends StatelessWidget {
@@ -31,19 +32,15 @@ class _RankBadge extends StatelessWidget {
       height: 40,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: medal ?? AppColors.surfaceAlt,
+        color: medal ?? AppColors.primaryLight,
         shape: BoxShape.circle,
-        border: medal == null ? Border.all(color: AppColors.divider) : null,
+        border: medal == null ? Border.all(color: AppColors.border) : null,
       ),
       child: medal != null
-          ? const Icon(Icons.emoji_events, color: AppColors.primaryNavy, size: 20)
+          ? const Icon(Icons.emoji_events, color: AppColors.textPrimary, size: 20)
           : Text(
               '$rank',
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
+              style: AppTextStyles.body.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w700),
             ),
     );
   }
@@ -75,7 +72,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -100,7 +97,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               if (data.agentsOfWeek.isNotEmpty) ...[
                 Text('Channel Partners of the Week', style: Theme.of(context).textTheme.headlineMedium),
@@ -140,10 +137,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceAlt,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
-                            child: const Icon(Icons.flag_rounded, color: AppColors.gold),
+                            child: const Icon(Icons.flag_rounded, color: AppColors.primary),
                           ),
                           title: Text('${area.agentName} — King of ${area.area}'),
                           subtitle: Text('${area.listingCount} active listings'),
@@ -157,17 +154,17 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 const SizedBox(height: AppSpacing.sm),
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(color: AppColors.divider),
+                    border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
                     children: [
                       for (var i = 0; i < data.ticker.length; i++) ...[
-                        if (i > 0) const Divider(height: 1, color: AppColors.divider),
+                        if (i > 0) const Divider(height: 1, color: AppColors.border),
                         ListTile(
                           dense: true,
-                          leading: const Icon(Icons.bolt_rounded, color: AppColors.gold),
+                          leading: const Icon(Icons.bolt_rounded, color: AppColors.primary),
                           title: Text('${data.ticker[i].agentCode} ${data.ticker[i].label}'),
                         ),
                       ],

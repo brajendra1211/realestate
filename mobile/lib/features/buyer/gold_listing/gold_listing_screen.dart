@@ -18,6 +18,7 @@ import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
 import '../../../services/gold_listing_submission_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 /// Customer self-service "Gold" listing: a buyer lists their own property
 /// (₹500 pass, 90-day validity, admin anti-fake moderation before it goes
@@ -192,7 +193,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
       appBar: BackAppBar(title: const Text('List your property — Gold')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
             if (_errorMessage != null) ...[
               FormErrorBanner(message: _errorMessage!),
@@ -341,9 +342,9 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Video Tour URLs (YouTube, Reels, Vimeo)',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
                   ),
                   TextButton.icon(
                     onPressed: () {
@@ -352,7 +353,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                       });
                     },
                     icon: const Icon(Icons.add, size: 16),
-                    label: const Text('Add Link', style: TextStyle(fontSize: 12)),
+                    label: Text('Add Link', style: AppTextStyles.caption),
                   ),
                 ],
               ),
@@ -374,7 +375,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                       ),
                       if (_videoControllers.length > 1)
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline, color: Colors.red, size: 20),
+                          icon: const Icon(Icons.remove_circle_outline, color: AppColors.error, size: 20),
                           onPressed: () {
                             setState(() {
                               final c = _videoControllers.removeAt(index);
@@ -420,9 +421,9 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceAlt,
+                        color: AppColors.primaryLight,
                         borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.divider),
+                        border: Border.all(color: AppColors.border),
                       ),
                       child:
                           const Icon(Icons.add_a_photo_outlined, color: AppColors.textSecondary),

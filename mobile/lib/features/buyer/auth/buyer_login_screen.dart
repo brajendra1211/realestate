@@ -14,6 +14,8 @@ import '../../../providers/customer_auth_provider.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/widgets/login_method_toggle.dart';
 import '../../../core/widgets/blink_error.dart';
+import '../../../core/theme/app_text_styles.dart';
+import '../../../core/theme/app_colors.dart';
 
 class BuyerLoginScreen extends StatefulWidget {
   const BuyerLoginScreen({super.key});
@@ -107,7 +109,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
     return Scaffold(
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Form(
             key: _formKey,
             child: LayoutBuilder(
@@ -196,14 +198,11 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
                           onPressed: _submit,
                         ),
                         const SizedBox(height: AppSpacing.md),
-                        const Center(
+                        Center(
                           child: Text(
                             'New here? Just enter your number — your account is created automatically after the code.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 13,
-                              color: Colors.black54,
-                            ),
+                            style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                           ),
                         ),
                       ],

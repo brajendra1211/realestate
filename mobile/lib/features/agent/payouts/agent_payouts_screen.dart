@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -13,6 +12,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_payment_history.dart';
 import '../../../services/agent_payouts_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentPayoutsScreen extends StatefulWidget {
   const AgentPayoutsScreen({super.key});
@@ -60,12 +60,9 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           children: [
             Text(
               'Available balance: ${Formatters.price(maxBalance)}',
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-              ),
+              style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpacing.s12),
             TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
@@ -76,10 +73,10 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 prefixText: '₹ ',
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               'TDS will be deducted automatically before admin transfer.',
-              style: GoogleFonts.plusJakartaSans(fontSize: 11, color: Colors.grey.shade500),
+              style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
             ),
           ],
         ),
@@ -90,8 +87,8 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.gold,
-              foregroundColor: AppColors.textOnGold,
+              backgroundColor: AppColors.primary,
+              foregroundColor: AppColors.textOnPrimary,
             ),
             onPressed: () => Navigator.of(context).pop(amountController.text.trim()),
             child: const Text('Submit Request'),
@@ -117,7 +114,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Withdrawal request submitted successfully!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.success,
         ),
       );
       setState(() { _future = _service.getPaymentHistory(); });
@@ -137,18 +134,18 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
       appBar: BackAppBar(
         title: Text(
           'Earnings & Payments',
-          style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
         ),
         elevation: 0,
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: () async => setState(() { _future = _service.getPaymentHistory(); }),
         child: FutureBuilder<AgentPaymentHistory>(
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -175,11 +172,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   delegate: _TabBarHeaderDelegate(
                     TabBar(
                       controller: _tabController,
-                      labelColor: AppColors.primaryNavy,
-                      unselectedLabelColor: Colors.grey.shade500,
-                      indicatorColor: AppColors.gold,
+                      labelColor: AppColors.textPrimary,
+                      unselectedLabelColor: AppColors.textMuted,
+                      indicatorColor: AppColors.primary,
                       indicatorWeight: 3,
-                      labelStyle: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold, fontSize: 13),
+                      labelStyle: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold),
                       tabs: [
                         Tab(text: 'Earnings (${data.earnings.length})'),
                         Tab(text: 'Withdrawals (${data.payouts.length})'),
@@ -204,15 +201,15 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         builder: (context, snapshot) {
           final balance = snapshot.data?.walletBalance ?? 0;
           return FloatingActionButton.extended(
-            backgroundColor: AppColors.gold,
-            foregroundColor: AppColors.textOnGold,
+            backgroundColor: AppColors.primary,
+            foregroundColor: AppColors.textOnPrimary,
             onPressed: (_requesting || balance < 100)
                 ? null
                 : () => _requestPayout(balance),
             icon: const Icon(Icons.account_balance_wallet_outlined, size: 20),
             label: Text(
               'Withdraw',
-              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.bold),
+              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
             ),
           );
         },
@@ -222,13 +219,13 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
 
   Widget _buildWalletSummaryCard(AgentPaymentHistory data) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppSpacing.s20),
       decoration: BoxDecoration(
-        gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppColors.gradientPrimary,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF1A4AD8).withValues(alpha: 0.35),
+            color: AppColors.primaryDark.withValues(alpha: 0.35),
             blurRadius: 24,
             offset: const Offset(0, 10),
           ),
@@ -242,42 +239,29 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
             children: [
               Text(
                 'Available Wallet Balance',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF94A3B8),
-                  letterSpacing: 0.5,
-                ),
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.5),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(
-                  color: AppColors.gold.withValues(alpha: 0.2),
+                  color: AppColors.primary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
                   'ACTIVE',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.goldLight,
-                  ),
+                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.primaryLight),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: AppSpacing.sm),
           Text(
             Formatters.price(data.walletBalance),
-            style: GoogleFonts.fraunces(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-            ),
+            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
           ),
-          const SizedBox(height: 18),
-          const Divider(color: Color(0xFF334155), height: 1),
-          const SizedBox(height: 14),
+          const SizedBox(height: AppSpacing.s20),
+          const Divider(color: AppColors.textSecondary, height: 1),
+          const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
@@ -286,16 +270,12 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Lifetime Earned',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 11, color: const Color(0xFF94A3B8)),
+                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       Formatters.price(data.totalEarned),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.goldLight,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryLight),
                     ),
                   ],
                 ),
@@ -306,16 +286,12 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Total Withdrawn',
-                      style: GoogleFonts.plusJakartaSans(fontSize: 11, color: const Color(0xFF94A3B8)),
+                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       Formatters.price(data.totalWithdrawn),
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
                   ],
                 ),
@@ -344,11 +320,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         return Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.grey.shade200),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            side: BorderSide(color: AppColors.border),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -356,63 +332,45 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.primaryLight,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Text(
                       '+₹',
-                      style: TextStyle(
-                        color: Color(0xFF16A34A),
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
+                      style: AppTextStyles.h3.copyWith(color: AppColors.successDark, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: AppSpacing.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         item.displayTitle,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13.5,
-                          color: AppColors.charcoal,
-                        ),
+                        style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
                       ),
                       if (item.note != null && item.note!.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
                           item.note!,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
-                            color: Colors.grey.shade600,
-                          ),
+                          style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
                         '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}',
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 10.5,
-                          color: Colors.grey.shade400,
-                        ),
+                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ),
                 ),
                 Text(
                   '+${Formatters.price(item.amount)}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                    color: const Color(0xFF16A34A),
-                  ),
+                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.successDark),
                 ),
               ],
             ),
@@ -426,20 +384,20 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
     if (payouts.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.account_balance_outlined, size: 48, color: Colors.grey.shade400),
-              const SizedBox(height: 12),
+              Icon(Icons.account_balance_outlined, size: 48, color: AppColors.textMuted),
+              const SizedBox(height: AppSpacing.s12),
               Text(
                 'No withdrawal requests yet.',
-                style: GoogleFonts.plusJakartaSans(fontSize: 14, color: Colors.grey.shade600),
+                style: AppTextStyles.body.copyWith(color: AppColors.textSecondary),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppSpacing.xs),
               Text(
                 'Wallet balance: ${Formatters.price(walletBalance)}',
-                style: GoogleFonts.plusJakartaSans(fontSize: 12, color: Colors.grey.shade500),
+                style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
               ),
             ],
           ),
@@ -456,11 +414,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
         return Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.grey.shade200),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            side: BorderSide(color: AppColors.border),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
               children: [
                 Expanded(
@@ -471,13 +429,9 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                         children: [
                           Text(
                             Formatters.price(payout.netAmount),
-                            style: GoogleFonts.plusJakartaSans(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16,
-                              color: AppColors.charcoal,
-                            ),
+                            style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: AppSpacing.sm),
                           StatusBadge(
                             label: payout.status,
                             kind: _statusKind(payout.status),
@@ -487,12 +441,12 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                       const SizedBox(height: 3),
                       Text(
                         'Gross ${Formatters.price(payout.grossAmount)} · TDS ${Formatters.price(payout.tdsAmount)}',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 11.5, color: Colors.grey.shade600),
+                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         'Requested: ${payout.requestedAt.day}/${payout.requestedAt.month}/${payout.requestedAt.year}',
-                        style: GoogleFonts.plusJakartaSans(fontSize: 10.5, color: Colors.grey.shade400),
+                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ),

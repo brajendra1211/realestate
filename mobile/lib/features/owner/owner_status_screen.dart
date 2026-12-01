@@ -13,6 +13,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
+import '../../core/theme/app_text_styles.dart';
 
 /// "My property": the owner's requests and where each one stands.
 class OwnerStatusScreen extends StatefulWidget {
@@ -121,7 +122,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             if (snap.hasError) {
               return ListView(children: [
                 Padding(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  padding: const EdgeInsets.all(AppSpacing.screenH),
                   child: Text(ownerErrorMessage(snap.error!), textAlign: TextAlign.center),
                 ),
               ]);
@@ -152,9 +153,9 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -168,14 +169,14 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: AppColors.surfaceAlt, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
+                decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.pill)),
                 child: Text('${sell ? 'Sell' : 'Rent'} · ${r.planName} ₹${r.amount}', style: t.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.gold)),
+          Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: AppSpacing.sm),
           if (r.status == 'DETAILS_PENDING') ...[
             const Text('Payment received. Add your property details so a partner can verify it.'),
@@ -189,10 +190,10 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
-                  const Icon(Icons.visibility_outlined, size: 20, color: AppColors.gold),
-                  const SizedBox(width: 6),
+                  const Icon(Icons.visibility_outlined, size: 20, color: AppColors.primary),
+                  const SizedBox(width: AppSpacing.sm),
                   Text('${r.views}', style: t.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: AppSpacing.sm),
                   Text(r.views == 1 ? 'person has viewed this property' : 'people have viewed this property', style: t.bodySmall),
                 ],
               ),
@@ -209,8 +210,8 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               decoration: BoxDecoration(color: AppColors.warning.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(AppRadius.sm)),
               child: Row(
                 children: [
-                  const Icon(Icons.hourglass_top, size: 18, color: AppColors.warning),
-                  const SizedBox(width: 8),
+                  const Icon(Icons.hourglass_top, size: 20, color: AppColors.warning),
+                  const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
                       r.status == 'ACCEPTED' && r.partnerName != null
@@ -234,7 +235,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             ),
             if (r.buzzCount > 0)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text('Buzzed ${r.buzzCount} time${r.buzzCount == 1 ? '' : 's'} so far. Free until a partner accepts.', style: t.bodySmall),
               ),
           ],
@@ -250,12 +251,12 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                           height: 6,
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(
-                            color: i <= idx ? AppColors.gold : AppColors.divider,
+                            color: i <= idx ? AppColors.primary : AppColors.border,
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(_steps[i], textAlign: TextAlign.center, style: t.bodySmall?.copyWith(fontSize: 10)),
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(_steps[i], textAlign: TextAlign.center, style: AppTextStyles.small),
                       ],
                     ),
                   ),

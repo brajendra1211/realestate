@@ -12,8 +12,8 @@ class LoginMethodToggle extends StatelessWidget {
     return SegmentedButton<bool>(
       showSelectedIcon: false,
       segments: const [
-        ButtonSegment(value: false, icon: Icon(Icons.chat_outlined, size: 18), label: Text('OTP')),
-        ButtonSegment(value: true, icon: Icon(Icons.lock_outline, size: 18), label: Text('ID & password')),
+        ButtonSegment(value: false, icon: Icon(Icons.chat_outlined, size: 20), label: Text('OTP')),
+        ButtonSegment(value: true, icon: Icon(Icons.lock_outline, size: 20), label: Text('ID & password')),
       ],
       selected: {usePassword},
       onSelectionChanged: (s) => onChanged(s.first),

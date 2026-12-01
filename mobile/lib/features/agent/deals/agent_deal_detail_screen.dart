@@ -11,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/deal.dart';
 import '../../../services/agent_deals_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDealDetailScreen extends StatefulWidget {
   const AgentDealDetailScreen({super.key, required this.dealId, required this.initial});
@@ -92,22 +93,21 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
     return Scaffold(
       appBar: BackAppBar(title: Text(deal.propertyTitle ?? 'Deal')),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.screenH),
         children: [
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.divider),
+              border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   Formatters.price(deal.dealValue),
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.gold),
+                  style: AppTextStyles.h1.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Row(
@@ -189,9 +189,9 @@ class _InfoChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
         decoration: BoxDecoration(
-          color: AppColors.surfaceAlt,
+          color: AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Column(

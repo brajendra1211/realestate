@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
@@ -23,6 +22,7 @@ import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_service.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 const _switchReasons = ['Unresponsive', 'No-show', 'Unprofessional', 'Other'];
 
@@ -192,7 +192,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
         ],
       ),
       body: RefreshIndicator(
-        color: AppColors.gold,
+        color: AppColors.primary,
         onRefresh: _load,
         child: _buildBody(),
       ),
@@ -208,7 +208,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
           children: const [
             SizedBox(
               height: 400,
-              child: Center(child: CircularProgressIndicator(color: AppColors.gold)),
+              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
             ),
           ],
         );
@@ -229,7 +229,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
         _WelcomeHero(
           user: me.user,
@@ -253,7 +253,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
         const SizedBox(height: AppSpacing.xl),
         Card(
           child: ListTile(
-            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.gold),
+            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
             title: const Text('My payments'),
             subtitle: const Text('What you paid for, which property, and when'),
             trailing: const Icon(Icons.chevron_right),
@@ -325,9 +325,9 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                 margin: const EdgeInsets.only(bottom: AppSpacing.sm),
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: AppColors.divider),
+                  border: Border.all(color: AppColors.border),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -337,10 +337,10 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w600),
                     ),
                     if ((e.message ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 4),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(e.message!, style: Theme.of(context).textTheme.bodySmall),
                     ],
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${e.createdAt.toLocal()}'.split(' ').first,
                       style: Theme.of(context).textTheme.bodySmall,
@@ -366,9 +366,9 @@ class _DispatchCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.lg),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.divider),
+          border: Border.all(color: AppColors.border),
         ),
         child: Row(
           children: [
@@ -377,10 +377,10 @@ class _DispatchCard extends StatelessWidget {
               height: 40,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.primaryNavy,
+                color: AppColors.primaryLight,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: const Icon(Icons.travel_explore, color: AppColors.goldLight, size: 20),
+              child: const Icon(Icons.travel_explore, color: AppColors.primary, size: 20),
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -427,7 +427,7 @@ class _WelcomeHero extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primaryNavy, AppColors.navyLight],
+          colors: [AppColors.primary, AppColors.primaryNeon],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -442,14 +442,10 @@ class _WelcomeHero extends StatelessWidget {
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.gold, shape: BoxShape.circle),
+                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
                 child: Text(
                   _initial,
-                  style: GoogleFonts.fraunces(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textOnGold,
-                  ),
+                  style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.textOnPrimary),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -462,15 +458,11 @@ class _WelcomeHero extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
-                          ?.copyWith(color: AppColors.goldLight),
+                          ?.copyWith(color: AppColors.primaryLight),
                     ),
                     Text(
                       _firstName,
-                      style: GoogleFonts.fraunces(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -483,7 +475,7 @@ class _WelcomeHero extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _HeroStat(label: 'Saved', value: '$savedCount')),
-              Container(width: 1, height: 28, color: Colors.white.withValues(alpha: 0.15)),
+              Container(width: 1, height: 28, color: AppColors.surface.withValues(alpha: 0.15)),
               Expanded(child: _HeroStat(label: 'Enquiries', value: '$enquiryCount')),
             ],
           ),
@@ -505,16 +497,12 @@ class _HeroStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: GoogleFonts.fraunces(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
-            color: Colors.white,
-          ),
+          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.goldLight),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.primaryLight),
         ),
       ],
     );
@@ -529,11 +517,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: GoogleFonts.fraunces(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
+      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
     );
   }
 }
@@ -577,9 +561,9 @@ class _ProfileCardState extends State<_ProfileCard> {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -632,9 +616,9 @@ class _CurrentAgentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -646,10 +630,10 @@ class _CurrentAgentCard extends StatelessWidget {
                 height: 40,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.primaryNavy,
+                  color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: const Icon(Icons.badge_outlined, color: AppColors.goldLight, size: 20),
+                child: const Icon(Icons.badge_outlined, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
@@ -705,7 +689,7 @@ class _SwitchAgentSheetState extends State<_SwitchAgentSheet> {
           AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.surface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
         ),
         child: Column(
@@ -728,9 +712,9 @@ class _SwitchAgentSheetState extends State<_SwitchAgentSheet> {
               onChanged: (v) => setState(() { _isComplaint = v ?? false; }),
               controlAffinity: ListTileControlAffinity.leading,
               contentPadding: EdgeInsets.zero,
-              title: const Text(
+              title: Text(
                 'File this as a formal complaint',
-                style: TextStyle(fontSize: 13),
+                style: AppTextStyles.caption,
               ),
             ),
             const SizedBox(height: AppSpacing.md),
@@ -760,9 +744,9 @@ class _AppointmentCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
         children: [
@@ -808,9 +792,9 @@ class _SavedPropertyCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.divider),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -823,12 +807,12 @@ class _SavedPropertyCard extends StatelessWidget {
                     ? CachedNetworkImage(
                         imageUrl: resolveMediaUrl(property.coverImageUrl),
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(color: AppColors.surfaceAlt),
+                        placeholder: (context, url) => Container(color: AppColors.primaryLight),
                         errorWidget: (context, url, error) =>
-                            Container(color: AppColors.surfaceAlt),
+                            Container(color: AppColors.primaryLight),
                       )
                     : Container(
-                        color: AppColors.surfaceAlt,
+                        color: AppColors.primaryLight,
                         child: const Icon(Icons.home_outlined, color: AppColors.textSecondary),
                       ),
               ),
@@ -841,10 +825,10 @@ class _SavedPropertyCard extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryNavy.withValues(alpha: 0.55),
+                      color: AppColors.textPrimary.withValues(alpha: 0.55),
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.favorite, size: 14, color: AppColors.goldLight),
+                    child: const Icon(Icons.favorite, size: 16, color: AppColors.primaryLight),
                   ),
                 ),
               ),
@@ -857,14 +841,14 @@ class _SavedPropertyCard extends StatelessWidget {
               children: [
                 Text(
                   Formatters.price(property.price, perMonth: isRent),
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.gold),
+                  style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   property.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                  style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600),
                 ),
                 Text(
                   property.locationLabel,
@@ -873,7 +857,7 @@ class _SavedPropertyCard extends StatelessWidget {
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 if (property.canRing) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpacing.sm),
                   _RingButton(
                     remaining: property.ringsRemainingToday,
                     onRing: onRing,
@@ -904,9 +888,9 @@ class _RingButton extends StatelessWidget {
       onTap: canRing ? onRing : null,
       borderRadius: BorderRadius.circular(AppRadius.sm),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 5),
         decoration: BoxDecoration(
-          color: canRing ? AppColors.gold.withValues(alpha: 0.12) : AppColors.surfaceAlt,
+          color: canRing ? AppColors.primary.withValues(alpha: 0.12) : AppColors.primaryLight,
           borderRadius: BorderRadius.circular(AppRadius.sm),
         ),
         child: Row(
@@ -914,17 +898,13 @@ class _RingButton extends StatelessWidget {
           children: [
             Icon(
               Icons.notifications_active_outlined,
-              size: 14,
-              color: canRing ? AppColors.gold : AppColors.textSecondary,
+              size: 16,
+              color: canRing ? AppColors.primary : AppColors.textSecondary,
             ),
-            const SizedBox(width: 4),
+            const SizedBox(width: AppSpacing.xs),
             Text(
               canRing ? 'Ring partner ($remaining left)' : 'Ring used for today',
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: canRing ? AppColors.gold : AppColors.textSecondary,
-              ),
+              style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w600, color: canRing ? AppColors.primary : AppColors.textSecondary),
             ),
           ],
         ),

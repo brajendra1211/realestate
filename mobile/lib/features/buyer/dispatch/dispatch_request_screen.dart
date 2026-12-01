@@ -102,7 +102,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
       appBar: BackAppBar(title: const Text('Find a channel partner now')),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: const EdgeInsets.all(AppSpacing.screenH),
           child: Center(child: _buildBody()),
         ),
       ),
@@ -115,7 +115,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.travel_explore, size: 64, color: AppColors.gold),
+          const Icon(Icons.travel_explore, size: 64, color: AppColors.primary),
           const SizedBox(height: AppSpacing.lg),
           Text(
             'We\'ll match you with the nearest available channel partner — first to '
@@ -128,7 +128,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
             Text(
               _errorMessage!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: const TextStyle(color: AppColors.error),
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
@@ -192,7 +192,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
         return Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(color: AppColors.gold),
+            const CircularProgressIndicator(color: AppColors.primary),
             const SizedBox(height: AppSpacing.lg),
             Text(
               'Searching within ${status.currentRadiusKm}km · batch ${status.currentBatch}...',

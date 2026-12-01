@@ -38,7 +38,7 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -59,7 +59,7 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
           }
 
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               if (data.documents.isNotEmpty) ...[
                 Text('Documents', style: Theme.of(context).textTheme.titleMedium),
@@ -73,11 +73,11 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.danger.withValues(alpha: 0.10),
+                              color: AppColors.error.withValues(alpha: 0.10),
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: const Icon(Icons.picture_as_pdf_outlined,
-                                color: AppColors.danger, size: 20),
+                                color: AppColors.error, size: 20),
                           ),
                           title: Text(doc.title,
                               style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -99,11 +99,11 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.primaryNavy,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: const Icon(Icons.description_outlined,
-                                color: AppColors.goldLight, size: 20),
+                                color: AppColors.primary, size: 20),
                           ),
                           title: Text(a.customerName,
                               style: const TextStyle(fontWeight: FontWeight.w600)),

@@ -10,6 +10,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_digest.dart';
 import '../../../services/agent_digest_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentDigestScreen extends StatefulWidget {
   const AgentDigestScreen({super.key});
@@ -37,7 +38,7 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.gold));
+            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -50,34 +51,30 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
           }
           final digest = snapshot.data!;
           return ListView(
-            padding: const EdgeInsets.all(AppSpacing.lg),
+            padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 decoration: BoxDecoration(
-                  gradient: AppColors.heroGradient,
-                  boxShadow: AppColors.heroGlow,
+                  gradient: AppColors.gradientPrimary,
+                  boxShadow: AppColors.neonGlow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Column(
                   children: [
-                    const Text(
+                    Text(
                       'New listings in last 24h',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 13),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppSpacing.xs),
                     Text(
                       '${digest.totalCount}',
-                      style: const TextStyle(
-                        fontSize: 36,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
                     ),
-                    const Text(
+                    Text(
                       'within 10km of your shop',
-                      style: TextStyle(color: Color(0xFFC6CEDB), fontSize: 12),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
                     ),
                   ],
                 ),
@@ -98,10 +95,10 @@ class _AgentDigestScreenState extends State<AgentDigestScreen> {
                             height: 40,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceAlt,
+                              color: AppColors.primaryLight,
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
-                            child: const Icon(Icons.location_city, color: AppColors.gold, size: 20),
+                            child: const Icon(Icons.location_city, color: AppColors.primary, size: 20),
                           ),
                           title: Text(g.locality, style: const TextStyle(fontWeight: FontWeight.w600)),
                           subtitle: Text(g.bedrooms != null ? '${g.bedrooms}BHK' : 'Mixed configs'),

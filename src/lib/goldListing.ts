@@ -1,3 +1,4 @@
+import { normalizeForType } from "@/lib/propertyTypeSpec";
 import { matchListingToWatches } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
@@ -41,6 +42,21 @@ export type CreateGoldListingInput = {
   bedrooms?: number | null;
   bathrooms?: number | null;
   areaSqft?: number | null;
+  carpetAreaSqft?: number | null;
+  floorNumber?: number | null;
+  totalFloors?: number | null;
+  furnishing?: string | null;
+  facingDirection?: string | null;
+  societyName?: string | null;
+  maintenanceCharges?: number | null;
+  securityDeposit?: number | null;
+  bachelorFriendly?: boolean;
+  pgGender?: string | null;
+  pgSharing?: string | null;
+  foodIncluded?: boolean;
+  commercialSubtype?: string | null;
+  /** Type-specific extras: see propertyTypeSpec.ts. */
+  typeDetails?: unknown;
   price: number;
   city: string;
   locality?: string | null;
@@ -107,7 +123,8 @@ export async function verifyAndCreateGoldListing(
 // commission is credited immediately on payment, independent of the
 // listing's moderation outcome (moderation only gates whether it goes
 // public/gets auto-injected, not whether the referral was earned).
-async function createGoldListingRecord(input: CreateGoldListingInput, razorpayOrderId: string | null) {
+async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpayOrderId: string | null) {
+  const input = normalizeForType(rawInput.propertyType, rawInput);
   let referringAgentId: string | null = null;
   const referredByAgentCode = input.referredByAgentCode?.trim();
   if (referredByAgentCode) {
@@ -145,6 +162,20 @@ async function createGoldListingRecord(input: CreateGoldListingInput, razorpayOr
       bedrooms: input.bedrooms ?? null,
       bathrooms: input.bathrooms ?? null,
       areaSqft: input.areaSqft ?? null,
+      carpetAreaSqft: input.carpetAreaSqft ?? null,
+      floorNumber: input.floorNumber ?? null,
+      totalFloors: input.totalFloors ?? null,
+      furnishing: input.furnishing ?? null,
+      facingDirection: input.facingDirection ?? null,
+      societyName: input.societyName ?? null,
+      maintenanceCharges: input.maintenanceCharges ?? null,
+      securityDeposit: input.securityDeposit ?? null,
+      bachelorFriendly: input.bachelorFriendly ?? true,
+      pgGender: input.pgGender ?? null,
+      pgSharing: input.pgSharing ?? null,
+      foodIncluded: input.foodIncluded ?? false,
+      commercialSubtype: input.commercialSubtype ?? null,
+      typeDetails: input.typeDetails ?? undefined,
       price: input.price,
       exactAddress: input.exactAddress.trim(),
       amenities: input.amenities?.trim() || null,

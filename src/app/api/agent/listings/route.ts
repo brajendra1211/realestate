@@ -7,6 +7,7 @@ import {
   ListingServiceError,
   type CreateAgentListingInput,
 } from "@/lib/listing";
+import { stdFieldsFromJson } from "@/lib/propertyTypeSpec";
 
 async function requireAgent() {
   const session = await auth();
@@ -45,9 +46,7 @@ export async function POST(request: Request) {
       description: String(body.description ?? ""),
       listingType: body.listingType as CreateAgentListingInput["listingType"],
       propertyType: body.propertyType as CreateAgentListingInput["propertyType"],
-      bedrooms: body.bedrooms != null ? Number(body.bedrooms) : null,
-      bathrooms: body.bathrooms != null ? Number(body.bathrooms) : null,
-      areaSqft: body.areaSqft != null ? Number(body.areaSqft) : null,
+      ...stdFieldsFromJson(body),
       price: Number(body.price ?? 0),
       exactAddress: String(body.exactAddress ?? ""),
       amenities: body.amenities ? String(body.amenities) : null,

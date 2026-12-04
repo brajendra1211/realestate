@@ -5,6 +5,7 @@ import { getWebsiteListingDetail } from "@/lib/websiteListings";
 import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
+import { buildSpecRows } from "@/lib/propertyTypeSpec";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -30,6 +31,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     bedrooms: listing.bedrooms,
     bathrooms: listing.bathrooms,
     areaSqft: listing.areaSqft,
+    // Labelled, type-specific details (a plot's dimensions, a PG's sharing and meals, ...), ready to display.
+    specs: buildSpecRows(listing.propertyType, listing),
     price: listing.price,
     amenities: listing.amenities,
     videoUrl: listing.videoUrl,

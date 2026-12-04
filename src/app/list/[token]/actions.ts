@@ -25,6 +25,16 @@ export type OwnerListingForm = {
   videoUrl: string | null;
   bachelorFriendly: boolean;
   images: string[];
+  // Type-specific fields (see src/lib/propertyTypeSpec.ts)
+  carpetAreaSqft?: number | null;
+  floorNumber?: number | null;
+  totalFloors?: number | null;
+  facingDirection?: string | null;
+  pgGender?: string | null;
+  pgSharing?: string | null;
+  foodIncluded?: boolean;
+  commercialSubtype?: string | null;
+  typeDetails?: Record<string, unknown> | null;
 };
 
 export async function submitOwnerListingAction(token: string, form: OwnerListingForm) {
@@ -58,6 +68,15 @@ export async function submitOwnerListingAction(token: string, form: OwnerListing
       amenities: form.amenities,
       videoUrl: form.videoUrl,
       bachelorFriendly: form.bachelorFriendly,
+      carpetAreaSqft: form.carpetAreaSqft ?? null,
+      floorNumber: form.floorNumber ?? null,
+      totalFloors: form.totalFloors ?? null,
+      facingDirection: form.facingDirection ?? null,
+      pgGender: form.pgGender ?? null,
+      pgSharing: form.pgSharing ?? null,
+      foodIncluded: form.foodIncluded ?? false,
+      commercialSubtype: form.commercialSubtype ?? null,
+      typeDetails: form.typeDetails ?? null,
       latitude,
       longitude,
       images: form.images,

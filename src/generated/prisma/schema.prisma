@@ -360,6 +360,8 @@ model Property {
   reraNumber         String?
   societyName        String?
   specifications     String?            @db.Text
+  // Type-specific details (plot dimensions, PG rules, warehouse clear height, ...) — see src/lib/propertyTypeSpec.ts
+  typeDetails        Json?
   // Admin-assigned channel partner who actually handles enquiries/visits for
   // this listing — distinct from `owner`, which for a company-held property
   // is the admin account itself, not someone who can go show it in person.
@@ -784,6 +786,8 @@ model AgentListing {
   securityDeposit       Int?
   bachelorFriendly      Boolean         @default(true)
   societyName           String?
+  // Type-specific details (plot dimensions, PG rules, warehouse clear height, ...) — see src/lib/propertyTypeSpec.ts
+  typeDetails           Json?
   // PDF 1 P.1 & P.2: Basic (₹200 / 30d) vs Gold (₹500 / 90d) auto-delist
   listingPlan           ListingPlanTier @default(BASIC)
   listingFee            Int             @default(200)

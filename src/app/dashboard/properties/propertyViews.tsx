@@ -108,6 +108,7 @@ export async function EditPropertyView({
             bedrooms: property.bedrooms,
             bathrooms: property.bathrooms,
             areaSqft: property.areaSqft,
+            typeDetails: property.typeDetails as Record<string, unknown> | null,
             city: property.city,
             locality: property.locality,
             address: property.address,

@@ -19891,6 +19891,7 @@ export namespace Prisma {
     reraNumber: number
     societyName: number
     specifications: number
+    typeDetails: number
     assignedAgentId: number
     createdAt: number
     updatedAt: number
@@ -20088,6 +20089,7 @@ export namespace Prisma {
     reraNumber?: true
     societyName?: true
     specifications?: true
+    typeDetails?: true
     assignedAgentId?: true
     createdAt?: true
     updatedAt?: true
@@ -20230,6 +20232,7 @@ export namespace Prisma {
     reraNumber: string | null
     societyName: string | null
     specifications: string | null
+    typeDetails: JsonValue | null
     assignedAgentId: string | null
     createdAt: Date
     updatedAt: Date
@@ -20304,6 +20307,7 @@ export namespace Prisma {
     reraNumber?: boolean
     societyName?: boolean
     specifications?: boolean
+    typeDetails?: boolean
     assignedAgentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -20369,12 +20373,13 @@ export namespace Prisma {
     reraNumber?: boolean
     societyName?: boolean
     specifications?: boolean
+    typeDetails?: boolean
     assignedAgentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "description" | "listingType" | "propertyType" | "condition" | "status" | "approvalStatus" | "expiresAt" | "price" | "priceNegotiable" | "bedrooms" | "bathrooms" | "areaSqft" | "city" | "locality" | "address" | "latitude" | "longitude" | "amenities" | "nearbyAmenities" | "brochureUrl" | "youtubeUrl" | "ownerId" | "projectId" | "contactName" | "contactPhone" | "contactEmail" | "featured" | "metaTitle" | "metaDescription" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "possessionStatus" | "bachelorFriendly" | "reraNumber" | "societyName" | "specifications" | "assignedAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
+  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "description" | "listingType" | "propertyType" | "condition" | "status" | "approvalStatus" | "expiresAt" | "price" | "priceNegotiable" | "bedrooms" | "bathrooms" | "areaSqft" | "city" | "locality" | "address" | "latitude" | "longitude" | "amenities" | "nearbyAmenities" | "brochureUrl" | "youtubeUrl" | "ownerId" | "projectId" | "contactName" | "contactPhone" | "contactEmail" | "featured" | "metaTitle" | "metaDescription" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "possessionStatus" | "bachelorFriendly" | "reraNumber" | "societyName" | "specifications" | "typeDetails" | "assignedAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
   export type PropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     owner?: boolean | UserDefaultArgs<ExtArgs>
     project?: boolean | Property$projectArgs<ExtArgs>
@@ -20447,6 +20452,7 @@ export namespace Prisma {
       reraNumber: string | null
       societyName: string | null
       specifications: string | null
+      typeDetails: Prisma.JsonValue | null
       assignedAgentId: string | null
       createdAt: Date
       updatedAt: Date
@@ -20875,6 +20881,7 @@ export namespace Prisma {
     readonly reraNumber: FieldRef<"Property", 'String'>
     readonly societyName: FieldRef<"Property", 'String'>
     readonly specifications: FieldRef<"Property", 'String'>
+    readonly typeDetails: FieldRef<"Property", 'Json'>
     readonly assignedAgentId: FieldRef<"Property", 'String'>
     readonly createdAt: FieldRef<"Property", 'DateTime'>
     readonly updatedAt: FieldRef<"Property", 'DateTime'>
@@ -36194,6 +36201,7 @@ export namespace Prisma {
     securityDeposit: number
     bachelorFriendly: number
     societyName: number
+    typeDetails: number
     listingPlan: number
     listingFee: number
     listingAgentSplit: number
@@ -36383,6 +36391,7 @@ export namespace Prisma {
     securityDeposit?: true
     bachelorFriendly?: true
     societyName?: true
+    typeDetails?: true
     listingPlan?: true
     listingFee?: true
     listingAgentSplit?: true
@@ -36521,6 +36530,7 @@ export namespace Prisma {
     securityDeposit: number | null
     bachelorFriendly: boolean
     societyName: string | null
+    typeDetails: JsonValue | null
     listingPlan: $Enums.ListingPlanTier
     listingFee: number
     listingAgentSplit: number
@@ -36591,6 +36601,7 @@ export namespace Prisma {
     securityDeposit?: boolean
     bachelorFriendly?: boolean
     societyName?: boolean
+    typeDetails?: boolean
     listingPlan?: boolean
     listingFee?: boolean
     listingAgentSplit?: boolean
@@ -36655,6 +36666,7 @@ export namespace Prisma {
     securityDeposit?: boolean
     bachelorFriendly?: boolean
     societyName?: boolean
+    typeDetails?: boolean
     listingPlan?: boolean
     listingFee?: boolean
     listingAgentSplit?: boolean
@@ -36673,7 +36685,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "createdAt" | "updatedAt", ExtArgs["result"]["agentListing"]>
+  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "createdAt" | "updatedAt", ExtArgs["result"]["agentListing"]>
   export type AgentListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
@@ -36735,6 +36747,7 @@ export namespace Prisma {
       securityDeposit: number | null
       bachelorFriendly: boolean
       societyName: string | null
+      typeDetails: Prisma.JsonValue | null
       listingPlan: $Enums.ListingPlanTier
       listingFee: number
       listingAgentSplit: number
@@ -37162,6 +37175,7 @@ export namespace Prisma {
     readonly securityDeposit: FieldRef<"AgentListing", 'Int'>
     readonly bachelorFriendly: FieldRef<"AgentListing", 'Boolean'>
     readonly societyName: FieldRef<"AgentListing", 'String'>
+    readonly typeDetails: FieldRef<"AgentListing", 'Json'>
     readonly listingPlan: FieldRef<"AgentListing", 'ListingPlanTier'>
     readonly listingFee: FieldRef<"AgentListing", 'Int'>
     readonly listingAgentSplit: FieldRef<"AgentListing", 'Int'>
@@ -75884,6 +75898,7 @@ export namespace Prisma {
     reraNumber: 'reraNumber',
     societyName: 'societyName',
     specifications: 'specifications',
+    typeDetails: 'typeDetails',
     assignedAgentId: 'assignedAgentId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -76165,6 +76180,7 @@ export namespace Prisma {
     securityDeposit: 'securityDeposit',
     bachelorFriendly: 'bachelorFriendly',
     societyName: 'societyName',
+    typeDetails: 'typeDetails',
     listingPlan: 'listingPlan',
     listingFee: 'listingFee',
     listingAgentSplit: 'listingAgentSplit',
@@ -76793,6 +76809,14 @@ export namespace Prisma {
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+  export const NullableJsonNullValueInput: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull
+  };
+
+  export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
   export const NullsOrder: {
     first: 'first',
     last: 'last'
@@ -76953,6 +76977,23 @@ export namespace Prisma {
   };
 
   export type LocalityOrderByRelevanceFieldEnum = (typeof LocalityOrderByRelevanceFieldEnum)[keyof typeof LocalityOrderByRelevanceFieldEnum]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+  export const QueryMode: {
+    default: 'default',
+    insensitive: 'insensitive'
+  };
+
+  export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
   export const PropertyOrderByRelevanceFieldEnum: {
@@ -77699,6 +77740,20 @@ export namespace Prisma {
    * Reference to a field of type 'ApprovalStatus'
    */
   export type EnumApprovalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -79004,6 +79059,7 @@ export namespace Prisma {
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
     specifications?: StringNullableFilter<"Property"> | string | null
+    typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
     updatedAt?: DateTimeFilter<"Property"> | Date | string
@@ -79066,6 +79122,7 @@ export namespace Prisma {
     reraNumber?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
     specifications?: SortOrderInput | SortOrder
+    typeDetails?: SortOrderInput | SortOrder
     assignedAgentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -79132,6 +79189,7 @@ export namespace Prisma {
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
     specifications?: StringNullableFilter<"Property"> | string | null
+    typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
     updatedAt?: DateTimeFilter<"Property"> | Date | string
@@ -79194,6 +79252,7 @@ export namespace Prisma {
     reraNumber?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
     specifications?: SortOrderInput | SortOrder
+    typeDetails?: SortOrderInput | SortOrder
     assignedAgentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -79257,6 +79316,7 @@ export namespace Prisma {
     reraNumber?: StringNullableWithAggregatesFilter<"Property"> | string | null
     societyName?: StringNullableWithAggregatesFilter<"Property"> | string | null
     specifications?: StringNullableWithAggregatesFilter<"Property"> | string | null
+    typeDetails?: JsonNullableWithAggregatesFilter<"Property">
     assignedAgentId?: StringNullableWithAggregatesFilter<"Property"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Property"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Property"> | Date | string
@@ -80647,6 +80707,7 @@ export namespace Prisma {
     securityDeposit?: IntNullableFilter<"AgentListing"> | number | null
     bachelorFriendly?: BoolFilter<"AgentListing"> | boolean
     societyName?: StringNullableFilter<"AgentListing"> | string | null
+    typeDetails?: JsonNullableFilter<"AgentListing">
     listingPlan?: EnumListingPlanTierFilter<"AgentListing"> | $Enums.ListingPlanTier
     listingFee?: IntFilter<"AgentListing"> | number
     listingAgentSplit?: IntFilter<"AgentListing"> | number
@@ -80708,6 +80769,7 @@ export namespace Prisma {
     securityDeposit?: SortOrderInput | SortOrder
     bachelorFriendly?: SortOrder
     societyName?: SortOrderInput | SortOrder
+    typeDetails?: SortOrderInput | SortOrder
     listingPlan?: SortOrder
     listingFee?: SortOrder
     listingAgentSplit?: SortOrder
@@ -80773,6 +80835,7 @@ export namespace Prisma {
     securityDeposit?: IntNullableFilter<"AgentListing"> | number | null
     bachelorFriendly?: BoolFilter<"AgentListing"> | boolean
     societyName?: StringNullableFilter<"AgentListing"> | string | null
+    typeDetails?: JsonNullableFilter<"AgentListing">
     listingPlan?: EnumListingPlanTierFilter<"AgentListing"> | $Enums.ListingPlanTier
     listingFee?: IntFilter<"AgentListing"> | number
     listingAgentSplit?: IntFilter<"AgentListing"> | number
@@ -80834,6 +80897,7 @@ export namespace Prisma {
     securityDeposit?: SortOrderInput | SortOrder
     bachelorFriendly?: SortOrder
     societyName?: SortOrderInput | SortOrder
+    typeDetails?: SortOrderInput | SortOrder
     listingPlan?: SortOrder
     listingFee?: SortOrder
     listingAgentSplit?: SortOrder
@@ -80893,6 +80957,7 @@ export namespace Prisma {
     securityDeposit?: IntNullableWithAggregatesFilter<"AgentListing"> | number | null
     bachelorFriendly?: BoolWithAggregatesFilter<"AgentListing"> | boolean
     societyName?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
+    typeDetails?: JsonNullableWithAggregatesFilter<"AgentListing">
     listingPlan?: EnumListingPlanTierWithAggregatesFilter<"AgentListing"> | $Enums.ListingPlanTier
     listingFee?: IntWithAggregatesFilter<"AgentListing"> | number
     listingAgentSplit?: IntWithAggregatesFilter<"AgentListing"> | number
@@ -85371,6 +85436,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -85432,6 +85498,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -85489,6 +85556,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -85550,6 +85618,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -85609,6 +85678,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -85662,6 +85732,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -85716,6 +85787,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -87301,6 +87373,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -87362,6 +87435,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -87419,6 +87493,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -87480,6 +87555,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -87539,6 +87615,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -87588,6 +87665,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -87639,6 +87717,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -92277,6 +92356,29 @@ export namespace Prisma {
     notIn?: $Enums.ApprovalStatus[]
     not?: NestedEnumApprovalStatusFilter<$PrismaModel> | $Enums.ApprovalStatus
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type ProjectNullableScalarRelationFilter = {
     is?: ProjectWhereInput | null
@@ -92349,6 +92451,7 @@ export namespace Prisma {
     reraNumber?: SortOrder
     societyName?: SortOrder
     specifications?: SortOrder
+    typeDetails?: SortOrder
     assignedAgentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -92542,6 +92645,32 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumApprovalStatusFilter<$PrismaModel>
     _max?: NestedEnumApprovalStatusFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type EnumPropertyImageCategoryFilter<$PrismaModel = never> = {
@@ -93863,6 +93992,7 @@ export namespace Prisma {
     securityDeposit?: SortOrder
     bachelorFriendly?: SortOrder
     societyName?: SortOrder
+    typeDetails?: SortOrder
     listingPlan?: SortOrder
     listingFee?: SortOrder
     listingAgentSplit?: SortOrder
@@ -101572,6 +101702,29 @@ export namespace Prisma {
     _min?: NestedEnumApprovalStatusFilter<$PrismaModel>
     _max?: NestedEnumApprovalStatusFilter<$PrismaModel>
   }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedEnumPropertyImageCategoryFilter<$PrismaModel = never> = {
     equals?: $Enums.PropertyImageCategory | EnumPropertyImageCategoryFieldRefInput<$PrismaModel>
@@ -102028,6 +102181,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     project?: ProjectCreateNestedOneWithoutUnitsInput
@@ -102087,6 +102241,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102869,6 +103024,7 @@ export namespace Prisma {
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
     specifications?: StringNullableFilter<"Property"> | string | null
+    typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
     updatedAt?: DateTimeFilter<"Property"> | Date | string
@@ -104410,6 +104566,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -104469,6 +104626,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105987,6 +106145,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -106047,6 +106206,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -106119,6 +106279,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -106179,6 +106340,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106235,6 +106397,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -106295,6 +106458,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -106510,6 +106674,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -106570,6 +106735,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106890,6 +107056,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -106950,6 +107117,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -107149,6 +107317,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -107209,6 +107378,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107386,6 +107556,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -107446,6 +107617,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -107645,6 +107817,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -107705,6 +107878,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108352,6 +108526,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -108411,6 +108586,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -109329,6 +109505,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     owner: UserCreateNestedOneWithoutPropertiesInput
@@ -109389,6 +109566,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     images?: PropertyImageUncheckedCreateNestedManyWithoutPropertyInput
@@ -109973,6 +110151,7 @@ export namespace Prisma {
     securityDeposit?: IntNullableFilter<"AgentListing"> | number | null
     bachelorFriendly?: BoolFilter<"AgentListing"> | boolean
     societyName?: StringNullableFilter<"AgentListing"> | string | null
+    typeDetails?: JsonNullableFilter<"AgentListing">
     listingPlan?: EnumListingPlanTierFilter<"AgentListing"> | $Enums.ListingPlanTier
     listingFee?: IntFilter<"AgentListing"> | number
     listingAgentSplit?: IntFilter<"AgentListing"> | number
@@ -112467,6 +112646,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -112526,6 +112706,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -113800,6 +113981,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -113860,6 +114042,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114059,6 +114242,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114119,6 +114303,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114296,6 +114481,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114356,6 +114542,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114555,6 +114742,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114615,6 +114803,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114671,6 +114860,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114731,6 +114921,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114803,6 +114994,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114863,6 +115055,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -114919,6 +115112,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -114979,6 +115173,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -115390,6 +115585,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -115450,6 +115646,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -115863,6 +116060,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -115923,6 +116121,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -116116,6 +116315,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -116176,6 +116376,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -123291,6 +123492,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -123351,6 +123553,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -123594,6 +123797,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -123654,6 +123858,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -123888,6 +124093,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -123948,6 +124154,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -124182,6 +124389,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -124242,6 +124450,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -125416,6 +125625,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -125476,6 +125686,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -125717,6 +125928,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -125777,6 +125989,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -127529,6 +127742,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -127749,6 +127963,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     project?: ProjectUpdateOneWithoutUnitsNestedInput
@@ -127808,6 +128023,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -127866,6 +128082,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -128557,6 +128774,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -128616,6 +128834,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -128675,6 +128894,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -128733,6 +128953,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -129180,6 +129401,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -129549,6 +129771,7 @@ export namespace Prisma {
     reraNumber?: string | null
     societyName?: string | null
     specifications?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -129946,6 +130169,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -130005,6 +130229,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -130063,6 +130288,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -131044,6 +131270,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     owner?: UserUpdateOneRequiredWithoutPropertiesNestedInput
@@ -131104,6 +131331,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     images?: PropertyImageUncheckedUpdateManyWithoutPropertyNestedInput
@@ -131162,6 +131390,7 @@ export namespace Prisma {
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     specifications?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -131394,6 +131623,7 @@ export namespace Prisma {
     securityDeposit?: number | null
     bachelorFriendly?: boolean
     societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: $Enums.ListingPlanTier
     listingFee?: number
     listingAgentSplit?: number
@@ -131478,6 +131708,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -131537,6 +131768,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number
@@ -131595,6 +131827,7 @@ export namespace Prisma {
     securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
     listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     listingFee?: IntFieldUpdateOperationsInput | number
     listingAgentSplit?: IntFieldUpdateOperationsInput | number

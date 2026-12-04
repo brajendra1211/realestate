@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { submitGoldListingAction, verifyGoldListingPaymentAction, type GoldListingFormInput } from "@/app/list-property/gold/actions";
 import type { CreateGoldListingInput } from "@/lib/goldListing";
+import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
 
 declare global {
   interface Window {
@@ -35,6 +36,9 @@ export function GoldListingForm() {
   const [status, setStatus] = useState<"idle" | "submitting">("idle");
   const [error, setError] = useState<string | null>(null);
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
+  const [propertyType, setPropertyType] = useState("APARTMENT");
+  const [listingType, setListingType] = useState<"SALE" | "RENT">(IS_PRONESTO ? "RENT" : "SALE");
+  const [typeValues, setTypeValues] = useState<TypeFieldValues>({});
 
   function addVideoField() {
     setVideoUrls((prev) => [...prev, ""]);
@@ -68,11 +72,9 @@ export function GoldListingForm() {
     const formInput: GoldListingFormInput = {
       title: String(data.get("title") ?? ""),
       description: String(data.get("description") ?? ""),
-      listingType: String(data.get("listingType") ?? "SALE") as CreateGoldListingInput["listingType"],
-      propertyType: String(data.get("propertyType") ?? "APARTMENT") as CreateGoldListingInput["propertyType"],
-      bedrooms: data.get("bedrooms") ? Number(data.get("bedrooms")) : null,
-      bathrooms: data.get("bathrooms") ? Number(data.get("bathrooms")) : null,
-      areaSqft: data.get("areaSqft") ? Number(data.get("areaSqft")) : null,
+      listingType,
+      propertyType: propertyType as CreateGoldListingInput["propertyType"],
+      ...typeValuesToPayload(typeValues),
       price: Number(data.get("price")),
       city: String(data.get("city") ?? ""),
       locality: String(data.get("locality") ?? ""),
@@ -136,18 +138,18 @@ export function GoldListingForm() {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label className="text-sm font-medium text-slate-700">Transaction type</label>
-          <select name="listingType" defaultValue={IS_PRONESTO ? "RENT" : "SALE"} className={inputClass}>
+          <select name="listingType" value={listingType} onChange={(e) => setListingType(e.target.value as "SALE" | "RENT")} className={inputClass}>
             {!IS_PRONESTO && <option value="SALE">Sale</option>}
             <option value="RENT">Rent</option>
           </select>
         </div>
         <div>
           <label className="text-sm font-medium text-slate-700">Property type</label>
-          <select name="propertyType" defaultValue="APARTMENT" className={inputClass}>
+          <select name="propertyType" value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className={inputClass}>
             {IS_PRONESTO ? (
               <option value="APARTMENT">Flat</option>
             ) : (
-              ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE"].map((t) => (
+              ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PG", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"].map((t) => (
                 <option key={t} value={t}>
                   {t.replace(/_/g, " ")}
                 </option>
@@ -156,19 +158,9 @@ export function GoldListingForm() {
           </select>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-4">
-        <div>
-          <label className="text-sm font-medium text-slate-700">Bedrooms</label>
-          <input type="number" name="bedrooms" min={0} className={inputClass} />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Bathrooms</label>
-          <input type="number" name="bathrooms" min={0} className={inputClass} />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Area (sqft)</label>
-          <input type="number" name="areaSqft" min={0} className={inputClass} />
-        </div>
+      {/* Only what this property type needs (see src/lib/propertyTypeSpec.ts). */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ListingTypeFields type={propertyType} listingType={listingType} onChange={setTypeValues} />
       </div>
       <div>
         <label className="text-sm font-medium text-slate-700">Price expectation (₹)</label>

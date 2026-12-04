@@ -4,6 +4,8 @@ import { useActionState, useEffect, useState } from "react";
 import { submitAgentListing, type SubmitAgentListingState } from "./actions";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { amenityIcon } from "@/lib/amenityIcons";
+import { amenitiesForType, specFor } from "@/lib/propertyTypeSpec";
+import { ListingTypeFields } from "@/components/listing/ListingTypeFields";
 
 const initialState: SubmitAgentListingState = {};
 
@@ -53,8 +55,10 @@ export function ConfirmListingForm({
   const [state, formAction, pending] = useActionState(submitAgentListing, initialState);
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
   const [propertyType, setPropertyType] = useState<string>("APARTMENT");
-  const generalAmenityOptions = amenityOptions.filter(
-    (a) => !OTHER_ROOMS.some((room) => room.toLowerCase() === a.name.toLowerCase())
+  const spec = specFor(propertyType);
+  const generalAmenityOptions = amenitiesForType(
+    spec,
+    amenityOptions.filter((a) => !OTHER_ROOMS.some((room) => room.toLowerCase() === a.name.toLowerCase()))
   );
 
   function addVideoField() {
@@ -196,196 +200,22 @@ export function ConfirmListingForm({
           />
         </div>
 
-        <div>
-          <label className="text-sm font-medium text-slate-700">Security Deposit (₹)</label>
-          <input
-            type="number"
-            name="securityDeposit"
-            min={0}
-            placeholder="e.g. 50000"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-
-        {/* PG Section */}
-        {propertyType === "PG" && (
-          <div className="sm:col-span-2 rounded-2xl border border-purple-200 bg-purple-50/50 p-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-slate-700">PG Gender</label>
-              <select
-                name="pgGender"
-                defaultValue="UNISEX"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="MALE">Boys Only</option>
-                <option value="FEMALE">Girls Only</option>
-                <option value="UNISEX">Co-Living / Unisex</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Sharing Type</label>
-              <select
-                name="pgSharing"
-                defaultValue="DOUBLE"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="SINGLE">Single Private Room</option>
-                <option value="DOUBLE">Double Sharing (2 Beds)</option>
-                <option value="TRIPLE">Triple Sharing (3 Beds)</option>
-                <option value="FOUR_PLUS">4+ Multi-Sharing</option>
-              </select>
-            </div>
-            <div className="sm:col-span-2 flex items-center gap-2">
-              <input
-                type="checkbox"
-                name="foodIncluded"
-                id="foodIncludedAgent"
-                className="h-4 w-4 rounded border-slate-300"
-              />
-              <label htmlFor="foodIncludedAgent" className="text-sm font-semibold text-purple-900">
-                🍳 3-Time Chef Meals Included (Breakfast, Lunch &amp; Dinner)
-              </label>
+        {/* Only the fields this property type needs: bedrooms and floor for a flat, sharing and meals for a PG, ... */}
+        <ListingTypeFields type={propertyType} />
+        {spec.otherRooms && (
+          <div className="sm:col-span-2">
+            <label className="text-sm font-medium text-slate-700">Other rooms</label>
+            <div className="mt-2 flex flex-wrap gap-4">
+              {OTHER_ROOMS.map((room) => (
+                <label key={room} className="flex items-center gap-2 text-sm text-slate-700">
+                  <input type="checkbox" name="amenities" value={room} className="h-4 w-4 rounded border-slate-300" />
+                  <span aria-hidden="true">{amenityIcon(room)}</span>
+                  {room}
+                </label>
+              ))}
             </div>
           </div>
         )}
-
-        {/* Commercial Section */}
-        {propertyType === "COMMERCIAL" && (
-          <div className="sm:col-span-2 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div>
-              <label className="text-sm font-medium text-slate-700">Commercial Subtype</label>
-              <select
-                name="commercialSubtype"
-                defaultValue="OFFICE"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="OFFICE">Office Space (IT / Corporate / Co-Working)</option>
-                <option value="SHOP">Retail Shop / High-Street Showroom</option>
-                <option value="WAREHOUSE">Warehouse / Godown / Logistics Hub</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Furnishing</label>
-              <select
-                name="furnishing"
-                defaultValue="FURNISHED"
-                className="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="FURNISHED">Fully Fitted &amp; Furnished (Plug &amp; Play)</option>
-                <option value="WARM_SHELL">Warm Shell</option>
-                <option value="BARE_SHELL">Bare Shell</option>
-              </select>
-            </div>
-          </div>
-        )}
-
-        {/* Residential Section */}
-        {(propertyType === "APARTMENT" || propertyType === "PENTHOUSE" || propertyType === "DUPLEX" || propertyType === "VILLA" || propertyType === "INDEPENDENT_HOUSE") && (
-          <>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Bedrooms (BHK)</label>
-              <input
-                type="number"
-                name="bedrooms"
-                min={0}
-                placeholder="e.g. 3"
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Bathrooms</label>
-              <input
-                type="number"
-                name="bathrooms"
-                min={0}
-                placeholder="e.g. 3"
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Furnishing</label>
-              <select
-                name="furnishing"
-                defaultValue="SEMI_FURNISHED"
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              >
-                <option value="FURNISHED">Fully Furnished</option>
-                <option value="SEMI_FURNISHED">Semi-Furnished</option>
-                <option value="UNFURNISHED">Unfurnished</option>
-              </select>
-            </div>
-            <div>
-              <label className="text-sm font-medium text-slate-700">Society / Tower Name</label>
-              <input
-                type="text"
-                name="societyName"
-                placeholder="e.g. Godrej Woods"
-                className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-              />
-            </div>
-          </>
-        )}
-
-        <div>
-          <label className="text-sm font-medium text-slate-700">Super Built-up Area (sqft)</label>
-          <input
-            type="number"
-            name="areaSqft"
-            min={0}
-            placeholder="e.g. 1650"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Carpet Area (sqft)</label>
-          <input
-            type="number"
-            name="carpetAreaSqft"
-            min={0}
-            placeholder="e.g. 1320"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Floor Number</label>
-          <input
-            type="number"
-            name="floorNumber"
-            placeholder="e.g. 7"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Total Floors</label>
-          <input
-            type="number"
-            name="totalFloors"
-            placeholder="e.g. 24"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Maintenance Charges (₹/mo)</label>
-          <input
-            type="number"
-            name="maintenanceCharges"
-            min={0}
-            placeholder="e.g. 3500"
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-          />
-        </div>
-        <div className="sm:col-span-2">
-          <label className="text-sm font-medium text-slate-700">Other rooms</label>
-          <div className="mt-2 flex flex-wrap gap-4">
-            {OTHER_ROOMS.map((room) => (
-              <label key={room} className="flex items-center gap-2 text-sm text-slate-700">
-                <input type="checkbox" name="amenities" value={room} className="h-4 w-4 rounded border-slate-300" />
-                <span aria-hidden="true">{amenityIcon(room)}</span>
-                {room}
-              </label>
-            ))}
-          </div>
-        </div>
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-slate-700">Amenities</label>
           {generalAmenityOptions.length === 0 ? (

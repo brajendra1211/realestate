@@ -6,6 +6,7 @@ import {
   GoldListingServiceError,
   type CreateGoldListingInput,
 } from "@/lib/goldListing";
+import { stdFieldsFromJson } from "@/lib/propertyTypeSpec";
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -28,9 +29,7 @@ export async function POST(request: Request) {
     description: String(body.description ?? ""),
     listingType: body.listingType,
     propertyType: body.propertyType,
-    bedrooms: body.bedrooms != null ? Number(body.bedrooms) : null,
-    bathrooms: body.bathrooms != null ? Number(body.bathrooms) : null,
-    areaSqft: body.areaSqft != null ? Number(body.areaSqft) : null,
+    ...stdFieldsFromJson(body),
     price: Number(body.price),
     city: String(body.city ?? ""),
     locality: body.locality ? String(body.locality) : null,

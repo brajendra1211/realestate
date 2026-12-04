@@ -1,5 +1,6 @@
 "use server";
 
+import { normalizeForType, typeDetailsFromFormData } from "@/lib/propertyTypeSpec";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -13,7 +14,7 @@ import { addListingDuration } from "@/lib/propertyVisibility";
 import { createPlanPurchaseOrder, confirmPlanPurchase, PlanPurchaseError } from "@/lib/planPurchase";
 import { geocodeWithFallback } from "@/lib/geocode";
 import { getNearbyAmenities, formatAmenitiesNote } from "@/lib/amenityLookup";
-import type { PropertyImageCategory } from "@/generated/prisma/client";
+import { Prisma, type PropertyImageCategory } from "@/generated/prisma/client";
 
 async function requireListerOrAdmin() {
   const session = await auth();
@@ -93,7 +94,7 @@ async function readPropertyFields(formData: FormData) {
     nearbyAmenities = formatAmenitiesNote(nearby);
   }
 
-  return {
+  const fields = {
     title: String(formData.get("title") ?? "").trim(),
     description: String(formData.get("description") ?? "").trim(),
     listingType,
@@ -145,7 +146,11 @@ async function readPropertyFields(formData: FormData) {
     projectId: String(formData.get("projectId") ?? "").trim() || null,
     brochureUrl: String(formData.get("brochureUrl") ?? "").trim() || null,
     youtubeUrl: String(formData.get("youtubeUrl") ?? "").trim() || null,
+    typeDetails: typeDetailsFromFormData(formData),
   };
+  // Fields that do not belong to the chosen property type are cleared (a plot never keeps bedrooms, ...).
+  const normalized = normalizeForType(fields.propertyType, fields);
+  return { ...normalized, typeDetails: normalized.typeDetails ?? Prisma.JsonNull };
 }
 
 // ADMIN/SUBADMIN can list a property under an existing OWNER account instead of their own.

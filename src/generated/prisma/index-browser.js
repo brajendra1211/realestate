@@ -336,6 +336,7 @@ exports.Prisma.PropertyScalarFieldEnum = {
   reraNumber: 'reraNumber',
   societyName: 'societyName',
   specifications: 'specifications',
+  typeDetails: 'typeDetails',
   assignedAgentId: 'assignedAgentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -575,6 +576,7 @@ exports.Prisma.AgentListingScalarFieldEnum = {
   securityDeposit: 'securityDeposit',
   bachelorFriendly: 'bachelorFriendly',
   societyName: 'societyName',
+  typeDetails: 'typeDetails',
   listingPlan: 'listingPlan',
   listingFee: 'listingFee',
   listingAgentSplit: 'listingAgentSplit',
@@ -1086,6 +1088,11 @@ exports.Prisma.SortOrder = {
   desc: 'desc'
 };
 
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
+};
+
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
@@ -1210,6 +1217,17 @@ exports.Prisma.LocalityOrderByRelevanceFieldEnum = {
   metaTitle: 'metaTitle',
   metaDescription: 'metaDescription',
   description: 'description'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
 };
 
 exports.Prisma.PropertyOrderByRelevanceFieldEnum = {

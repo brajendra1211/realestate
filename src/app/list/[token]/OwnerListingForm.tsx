@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, MapPin } from "lucide-react";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { submitOwnerListingAction } from "./actions";
+import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
 
 const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
@@ -16,9 +17,9 @@ const TYPES: [string, string][] = [
   ["PG", "PG / Co-living"],
   ["OFFICE", "Office"],
   ["SHOP", "Shop"],
+  ["WAREHOUSE", "Warehouse / godown"],
 ];
 
-const num = (v: FormDataEntryValue | null) => (v && String(v).trim() !== "" ? Number(v) : null);
 const txt = (v: FormDataEntryValue | null) => (String(v ?? "").trim() || null);
 
 export function OwnerListingForm({ token, city }: { token: string; city: string }) {
@@ -27,6 +28,8 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
   const [error, setError] = useState<string | null>(null);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [locError, setLocError] = useState<string | null>(null);
+  const [propertyType, setPropertyType] = useState("APARTMENT");
+  const [typeValues, setTypeValues] = useState<TypeFieldValues>({});
 
   // Location is mandatory: it is how we find the partners near the property.
   function readPosition() {
@@ -62,22 +65,15 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
       const { id, statusToken } = await submitOwnerListingAction(token, {
         title: String(d.get("title") ?? ""),
         description: String(d.get("description") ?? ""),
-        propertyType: String(d.get("propertyType") ?? "APARTMENT") as "APARTMENT",
-        bedrooms: num(d.get("bedrooms")),
-        bathrooms: num(d.get("bathrooms")),
-        areaSqft: num(d.get("areaSqft")),
+        propertyType: propertyType as "APARTMENT",
+        ...typeValuesToPayload(typeValues),
         price: Number(d.get("price")),
-        securityDeposit: num(d.get("securityDeposit")),
-        maintenanceCharges: num(d.get("maintenanceCharges")),
-        furnishing: txt(d.get("furnishing")),
-        societyName: txt(d.get("societyName")),
         locality: txt(d.get("locality")),
         exactAddress: String(d.get("exactAddress") ?? ""),
         amenities: txt(d.get("amenities")),
         latitude: coords.latitude,
         longitude: coords.longitude,
         videoUrl: txt(d.get("videoUrl")),
-        bachelorFriendly: d.get("bachelorFriendly") === "on",
         images: d.getAll("imageUrls").map(String).filter(Boolean),
       });
       router.push(`/list/${token}/done?id=${id}&k=${statusToken}`);
@@ -112,51 +108,23 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-slate-700">
           Property type
-          <select name="propertyType" defaultValue="APARTMENT" className={input}>
+          <select name="propertyType" value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className={input}>
             {TYPES.map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
           </select>
         </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Furnishing
-          <select name="furnishing" defaultValue="" className={input}>
-            <option value="">Not specified</option>
-            <option value="UNFURNISHED">Unfurnished</option>
-            <option value="SEMI_FURNISHED">Semi-furnished</option>
-            <option value="FULLY_FURNISHED">Fully furnished</option>
-          </select>
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Bedrooms (BHK)
-          <input name="bedrooms" type="number" min={0} className={input} />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Bathrooms
-          <input name="bathrooms" type="number" min={0} className={input} />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Area (sqft)
-          <input name="areaSqft" type="number" min={0} className={input} />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Society / project name
-          <input name="societyName" className={input} />
-        </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Only what this property type needs: bedrooms and floor for a flat, sharing and meals for a PG, ... */}
+      <div className="grid gap-4 sm:grid-cols-2 [&_input]:py-3 [&_select]:py-3">
+        <ListingTypeFields type={propertyType} onChange={setTypeValues} />
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-slate-700">
           Monthly rent (₹)
           <input name="price" type="number" min={1} required className={input} />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Security deposit (₹)
-          <input name="securityDeposit" type="number" min={0} className={input} />
-        </label>
-        <label className="block text-sm font-semibold text-slate-700">
-          Maintenance (₹/mo)
-          <input name="maintenanceCharges" type="number" min={0} className={input} />
         </label>
       </div>
 
@@ -164,10 +132,6 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
         <label className="block text-sm font-semibold text-slate-700">
           Locality in {city}
           <input name="locality" className={input} />
-        </label>
-        <label className="flex items-end gap-2 pb-3 text-sm font-semibold text-slate-700">
-          <input name="bachelorFriendly" type="checkbox" defaultChecked className="h-4 w-4 accent-brand-600" />
-          Bachelors welcome
         </label>
       </div>
 

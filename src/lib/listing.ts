@@ -5,6 +5,7 @@ import { slugify } from "@/lib/slug";
 import { getOrCreateMasterProperty } from "@/lib/masterProperty";
 import { getNearbyAmenities, formatAmenitiesNote } from "@/lib/amenityLookup";
 import { getSiteSettings } from "@/lib/site-settings";
+import { normalizeForType } from "@/lib/propertyTypeSpec";
 
 export class ListingServiceError extends Error {}
 
@@ -45,6 +46,8 @@ export type CreateAgentListingInput = {
   securityDeposit?: number | null;
   bachelorFriendly?: boolean;
   societyName?: string | null;
+  /** Type-specific extras (plot dimensions, PG rules, ...): see propertyTypeSpec.ts. */
+  typeDetails?: unknown;
   bedrooms?: number | null;
   bathrooms?: number | null;
   areaSqft?: number | null;
@@ -56,7 +59,10 @@ export type CreateAgentListingInput = {
   listingPlan?: "BASIC" | "GOLD";
 };
 
-export async function createAgentListing(agentProfileId: string, input: CreateAgentListingInput) {
+export async function createAgentListing(agentProfileId: string, rawInput: CreateAgentListingInput) {
+  // Fields that do not belong to the chosen property type (bedrooms on a plot, a society on a PG, ...) are dropped here,
+  // whichever client sent them.
+  const input = normalizeForType(rawInput.propertyType, rawInput);
   const title = input.title.trim();
   if (!title || !input.description.trim() || !input.exactAddress.trim()) {
     throw new ListingServiceError("validation");
@@ -161,6 +167,7 @@ export async function createAgentListing(agentProfileId: string, input: CreateAg
         securityDeposit: input.securityDeposit ?? null,
         bachelorFriendly: input.bachelorFriendly ?? true,
         societyName: input.societyName ?? null,
+        typeDetails: input.typeDetails ?? undefined,
         listingPlan,
         listingFee: fee,
         listingAgentSplit: agentSplit,

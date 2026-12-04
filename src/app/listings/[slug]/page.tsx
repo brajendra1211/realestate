@@ -10,6 +10,7 @@ import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
+import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { UnlockButton } from "@/components/UnlockButton";
 import { SwitchAgentButton } from "@/components/SwitchAgentButton";
@@ -70,6 +71,7 @@ export default async function ListingDetailPage({
     });
   }
 
+  const specRows = buildSpecRows(listing.propertyType, listing);
   const amenities = listing.amenities
     ? listing.amenities.split(",").map((a) => a.trim()).filter(Boolean)
     : [];
@@ -220,6 +222,20 @@ export default async function ListingDetailPage({
           </div>
         )}
       </div>
+
+      {specRows.length > 0 && (
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-800">Property details</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+            {specRows.map((row) => (
+              <div key={row.label}>
+                <dt className="text-xs text-slate-400">{row.label}</dt>
+                <dd className="text-sm font-semibold text-slate-900">{row.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
 
       <p className="mt-6 whitespace-pre-line text-sm text-slate-700">{listing.description}</p>
 

@@ -9,6 +9,7 @@ import {
   ListingServiceError,
   type CreateAgentListingInput,
 } from "@/lib/listing";
+import { typeDetailsFromFormData } from "@/lib/propertyTypeSpec";
 
 export type SubmitAgentListingState = { error?: string; redirectTo?: string };
 
@@ -59,6 +60,7 @@ export async function submitAgentListing(
       securityDeposit: formData.get("securityDeposit") ? Number(formData.get("securityDeposit")) : null,
       bachelorFriendly: formData.get("bachelorFriendly") !== "off" && formData.get("bachelorFriendly") !== "false",
       societyName: String(formData.get("societyName") ?? "").trim() || null,
+      typeDetails: typeDetailsFromFormData(formData),
       bedrooms: formData.get("bedrooms") ? Number(formData.get("bedrooms")) : null,
       bathrooms: formData.get("bathrooms") ? Number(formData.get("bathrooms")) : null,
       areaSqft: formData.get("areaSqft") ? Number(formData.get("areaSqft")) : null,

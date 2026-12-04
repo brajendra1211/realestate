@@ -1,10 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import type { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import { assignPropertyAgentAction } from "./actions";
+
+const PAGE_SIZE = 30;
 
 const APPROVAL_STYLES: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-800 border-amber-200",
@@ -12,25 +15,262 @@ const APPROVAL_STYLES: Record<string, string> = {
   REJECTED: "bg-red-50 text-red-800 border-red-200",
 };
 
-export default async function AdminPropertiesPage() {
+// Who added the listing. Properties come from the website/admin forms, AgentListings from the partner app,
+// the owner link flow and customer Gold self-listings — all of them are shown here.
+const ORIGINS: Record<string, string> = {
+  admin: "Admin / Sub-admin",
+  owner_web: "Owner (website)",
+  partner_web: "Partner (website)",
+  owner_link: "Owner (via partner link)",
+  partner_app: "Partner (app)",
+  gold: "Customer (Gold)",
+};
+
+const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "PG"] as const;
+
+type SP = Record<string, string | undefined>;
+
+type Row = {
+  key: string;
+  kind: "property" | "agentListing";
+  id: string;
+  slug: string;
+  title: string;
+  listingType: "SALE" | "RENT";
+  propertyType: string;
+  price: number;
+  bedrooms: number | null;
+  areaSqft: number | null;
+  city: string;
+  locality: string | null;
+  approvalStatus: string;
+  state: "AVAILABLE" | "SOLD" | "RENTED" | "DELISTED";
+  image: string | null;
+  createdAt: Date;
+  origin: string;
+  by: string;
+  byDetail: string;
+  assignedAgentId: string | null;
+  canAssign: boolean;
+};
+
+function pickEnum<T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined {
+  return allowed.find((a) => a === value);
+}
+
+function num(value: string | undefined) {
+  if (!value) return undefined;
+  const n = Number(value.replace(/[, ]/g, ""));
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+}
+
+export default async function AdminPropertiesPage({ searchParams }: { searchParams: Promise<SP> }) {
   const session = await auth();
   if (!session || session.user.role !== "ADMIN") redirect("/login");
 
-  const [properties, agents] = await Promise.all([
-    prisma.property.findMany({
-      include: {
-        owner: { select: { name: true, email: true, role: true } },
-        images: { orderBy: { order: "asc" }, take: 1 },
-        assignedAgent: { select: { id: true, agentCode: true, shopName: true, user: { select: { name: true } } } },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
+  const sp = await searchParams;
+  const q = (sp.q ?? "").trim();
+  const origin = pickEnum(sp.origin, Object.keys(ORIGINS) as (keyof typeof ORIGINS)[]);
+  const listingType = pickEnum(sp.type, ["SALE", "RENT"] as const);
+  const propertyType = pickEnum(sp.ptype, PROPERTY_TYPES);
+  const approval = pickEnum(sp.approval, ["PENDING", "APPROVED", "REJECTED"] as const);
+  const state = pickEnum(sp.state, ["AVAILABLE", "SOLD", "RENTED", "DELISTED"] as const);
+  const city = (sp.city ?? "").trim();
+  const bhk = num(sp.bhk);
+  const minPrice = num(sp.min);
+  const maxPrice = num(sp.max);
+  const sort = pickEnum(sp.sort, ["new", "old", "low", "high"] as const) ?? "new";
+  const page = Math.max(1, Math.floor(num(sp.page) ?? 1));
+
+  // ---- Property (website / admin forms) ----
+  const propertyAnd: Prisma.PropertyWhereInput[] = [];
+  if (origin === "admin") propertyAnd.push({ owner: { role: { in: ["ADMIN", "SUBADMIN"] } } });
+  if (origin === "owner_web") propertyAnd.push({ owner: { role: "OWNER" } });
+  if (origin === "partner_web") propertyAnd.push({ owner: { role: "AGENT" } });
+  if (listingType) propertyAnd.push({ listingType });
+  if (propertyType) propertyAnd.push({ propertyType });
+  if (approval) propertyAnd.push({ approvalStatus: approval });
+  if (state && state !== "DELISTED") propertyAnd.push({ status: state });
+  if (city) propertyAnd.push({ city: { contains: city } });
+  if (bhk !== undefined) propertyAnd.push(bhk >= 5 ? { bedrooms: { gte: 5 } } : { bedrooms: bhk });
+  if (minPrice !== undefined) propertyAnd.push({ price: { gte: minPrice } });
+  if (maxPrice !== undefined) propertyAnd.push({ price: { lte: maxPrice } });
+  if (q) {
+    propertyAnd.push({
+      OR: [
+        { title: { contains: q } },
+        { slug: { contains: q } },
+        { city: { contains: q } },
+        { locality: { contains: q } },
+        { contactPhone: { contains: q } },
+        { owner: { name: { contains: q } } },
+        { owner: { email: { contains: q } } },
+        { owner: { phone: { contains: q } } },
+      ],
+    });
+  }
+  // These origins / states only exist among AgentListings
+  const skipProperties = origin === "owner_link" || origin === "partner_app" || origin === "gold" || state === "DELISTED";
+
+  // ---- AgentListing (partner app, owner link, Gold customer) ----
+  const listingAnd: Prisma.AgentListingWhereInput[] = [];
+  if (origin === "gold") listingAnd.push({ source: "CUSTOMER_GOLD" });
+  if (origin === "owner_link") listingAnd.push({ source: "AGENT", listingRequest: { isNot: null } });
+  if (origin === "partner_app") listingAnd.push({ source: "AGENT", listingRequest: { is: null } });
+  if (listingType) listingAnd.push({ listingType });
+  if (propertyType) listingAnd.push({ propertyType });
+  if (approval) listingAnd.push({ approvalStatus: approval });
+  if (state === "DELISTED") listingAnd.push({ isDelisted: true });
+  if (state === "AVAILABLE") listingAnd.push({ isDelisted: false });
+  if (city) listingAnd.push({ masterProperty: { city: { contains: city } } });
+  if (bhk !== undefined) listingAnd.push(bhk >= 5 ? { bedrooms: { gte: 5 } } : { bedrooms: bhk });
+  if (minPrice !== undefined) listingAnd.push({ price: { gte: minPrice } });
+  if (maxPrice !== undefined) listingAnd.push({ price: { lte: maxPrice } });
+  if (q) {
+    listingAnd.push({
+      OR: [
+        { title: { contains: q } },
+        { slug: { contains: q } },
+        { exactAddress: { contains: q } },
+        { masterProperty: { masterId: { contains: q } } },
+        { masterProperty: { city: { contains: q } } },
+        { masterProperty: { locality: { contains: q } } },
+        { agent: { agentCode: { contains: q } } },
+        { agent: { shopName: { contains: q } } },
+        { agent: { user: { name: { contains: q } } } },
+        { agent: { user: { phone: { contains: q } } } },
+      ],
+    });
+  }
+  // Properties that are sold / rented, or only on the website forms, never exist as AgentListings
+  const skipListings = origin === "admin" || origin === "owner_web" || origin === "partner_web" || state === "SOLD" || state === "RENTED";
+
+  const propertyWhere: Prisma.PropertyWhereInput = { AND: propertyAnd };
+  const listingWhere: Prisma.AgentListingWhereInput = { AND: listingAnd };
+  const propertyOrder: Prisma.PropertyOrderByWithRelationInput =
+    sort === "old" ? { createdAt: "asc" } : sort === "low" ? { price: "asc" } : sort === "high" ? { price: "desc" } : { createdAt: "desc" };
+  const listingOrder: Prisma.AgentListingOrderByWithRelationInput = propertyOrder as Prisma.AgentListingOrderByWithRelationInput;
+  const take = page * PAGE_SIZE;
+
+  const [propertyCount, listingCount, properties, listings, agents] = await Promise.all([
+    skipProperties ? 0 : prisma.property.count({ where: propertyWhere }),
+    skipListings ? 0 : prisma.agentListing.count({ where: listingWhere }),
+    skipProperties
+      ? []
+      : prisma.property.findMany({
+          where: propertyWhere,
+          include: {
+            owner: { select: { name: true, email: true, role: true } },
+            images: { orderBy: { order: "asc" }, take: 1 },
+            assignedAgent: { select: { id: true, agentCode: true, shopName: true, user: { select: { name: true } } } },
+          },
+          orderBy: [propertyOrder, { id: "asc" }],
+          take,
+        }),
+    skipListings
+      ? []
+      : prisma.agentListing.findMany({
+          where: listingWhere,
+          include: {
+            masterProperty: { select: { masterId: true, city: true, locality: true } },
+            images: { orderBy: { order: "asc" }, take: 1 },
+            agent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } },
+            listingRequest: { select: { id: true, ownerName: true, ownerPhone: true } },
+          },
+          orderBy: [listingOrder, { id: "asc" }],
+          take,
+        }),
     prisma.agentProfile.findMany({
       where: { status: "APPROVED" },
       select: { id: true, agentCode: true, shopName: true, user: { select: { name: true } } },
       orderBy: { agentCode: "asc" },
     }),
   ]);
+
+  const rows: Row[] = [
+    ...properties.map((p): Row => {
+      const role = p.owner.role;
+      const o = role === "ADMIN" || role === "SUBADMIN" ? "admin" : role === "OWNER" ? "owner_web" : "partner_web";
+      return {
+        key: `p-${p.id}`,
+        kind: "property",
+        id: p.id,
+        slug: p.slug,
+        title: p.title,
+        listingType: p.listingType,
+        propertyType: p.propertyType,
+        price: p.price,
+        bedrooms: p.bedrooms,
+        areaSqft: p.areaSqft,
+        city: p.city,
+        locality: p.locality,
+        approvalStatus: p.approvalStatus,
+        state: p.status,
+        image: p.images[0]?.url ?? null,
+        createdAt: p.createdAt,
+        origin: o,
+        by: p.owner.name,
+        byDetail: `${p.owner.email} (${role})`,
+        assignedAgentId: p.assignedAgent?.id ?? null,
+        canAssign: role === "ADMIN" || p.listingType === "RENT" || !!p.assignedAgent,
+      };
+    }),
+    ...listings.map((l): Row => {
+      const o = l.source === "CUSTOMER_GOLD" ? "gold" : l.listingRequest ? "owner_link" : "partner_app";
+      const agentName = l.agent?.user.name ?? null;
+      const agentRef = l.agent?.agentCode ?? l.agent?.shopName ?? "";
+      return {
+        key: `a-${l.id}`,
+        kind: "agentListing",
+        id: l.id,
+        slug: l.slug,
+        title: l.title,
+        listingType: l.listingType,
+        propertyType: l.propertyType,
+        price: l.price,
+        bedrooms: l.bedrooms,
+        areaSqft: l.areaSqft,
+        city: l.masterProperty.city,
+        locality: l.masterProperty.locality,
+        approvalStatus: l.approvalStatus,
+        state: l.isDelisted ? "DELISTED" : "AVAILABLE",
+        image: l.images[0]?.url ?? null,
+        createdAt: l.createdAt,
+        origin: o,
+        by: o === "owner_link" ? (l.listingRequest?.ownerName ?? "Owner") : o === "gold" ? "Customer" : (agentName ?? "Partner"),
+        byDetail:
+          o === "owner_link"
+            ? `${l.listingRequest?.ownerPhone ?? ""}${agentName ? ` · Partner: ${agentName} ${agentRef}` : ""}`
+            : o === "gold"
+              ? agentName ? `Referred by ${agentName} ${agentRef}` : "No referring partner"
+              : `${agentRef} ${l.agent?.user.phone ?? ""}`.trim(),
+        assignedAgentId: null,
+        canAssign: false,
+      };
+    }),
+  ];
+
+  const cmp = (a: Row, b: Row) =>
+    sort === "old" ? a.createdAt.getTime() - b.createdAt.getTime()
+    : sort === "low" ? a.price - b.price
+    : sort === "high" ? b.price - a.price
+    : b.createdAt.getTime() - a.createdAt.getTime();
+  rows.sort(cmp);
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const total = propertyCount + listingCount;
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  const hrefFor = (p: number) => {
+    const params = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (v && k !== "page") params.set(k, v);
+    if (p > 1) params.set("page", String(p));
+    const qs = params.toString();
+    return `/admin/properties${qs ? `?${qs}` : ""}`;
+  };
+  const filtered = !!(q || origin || listingType || propertyType || approval || state || city || bhk !== undefined || minPrice !== undefined || maxPrice !== undefined);
+
+  const field = "w-full rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none";
+  const label = "mb-1 block text-[10px] font-bold uppercase tracking-wider text-slate-400";
 
   return (
     <div className="min-h-screen bg-slate-50/70 p-4 sm:p-8 lg:p-10 space-y-6 font-sans">
@@ -43,11 +283,10 @@ export default async function AdminPropertiesPage() {
             <span className="text-slate-300">/</span>
             <span className="text-xs font-semibold text-slate-500">Inventory Management</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            All Property Listings
-          </h1>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">All Property Listings</h1>
           <p className="mt-1 text-xs sm:text-sm text-slate-500 font-medium">
-            Complete database of {properties.length} live and moderated listings across Noida & NCR.
+            {filtered ? `${total} matching` : `${total} listings`} — added by admin, owners, channel partners and Gold customers
+            ({propertyCount} from website/admin, {listingCount} from app/partners/customers).
           </p>
         </div>
 
@@ -62,84 +301,171 @@ export default async function AdminPropertiesPage() {
         </Link>
       </div>
 
+      <form method="get" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-6">
+          <div className="col-span-2 md:col-span-2">
+            <label className={label}>Search</label>
+            <input name="q" defaultValue={q} placeholder="Title, owner, partner, phone, area, ID…" className={field} />
+          </div>
+          <div>
+            <label className={label}>Added by</label>
+            <select name="origin" defaultValue={origin ?? ""} className={field}>
+              <option value="">Everyone</option>
+              {Object.entries(ORIGINS).map(([k, v]) => (
+                <option key={k} value={k}>{v}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={label}>Sale / Rent</label>
+            <select name="type" defaultValue={listingType ?? ""} className={field}>
+              <option value="">All</option>
+              <option value="SALE">Sale</option>
+              <option value="RENT">Rent</option>
+            </select>
+          </div>
+          <div>
+            <label className={label}>Property type</label>
+            <select name="ptype" defaultValue={propertyType ?? ""} className={field}>
+              <option value="">All types</option>
+              {PROPERTY_TYPES.map((t) => (
+                <option key={t} value={t}>{t.replace(/_/g, " ")}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className={label}>Approval</label>
+            <select name="approval" defaultValue={approval ?? ""} className={field}>
+              <option value="">All</option>
+              <option value="PENDING">Pending</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+          </div>
+          <div>
+            <label className={label}>Status</label>
+            <select name="state" defaultValue={state ?? ""} className={field}>
+              <option value="">All</option>
+              <option value="AVAILABLE">Available</option>
+              <option value="SOLD">Sold</option>
+              <option value="RENTED">Rented</option>
+              <option value="DELISTED">Delisted / expired</option>
+            </select>
+          </div>
+          <div>
+            <label className={label}>City</label>
+            <input name="city" defaultValue={city} placeholder="e.g. Noida" className={field} />
+          </div>
+          <div>
+            <label className={label}>Bedrooms</label>
+            <select name="bhk" defaultValue={bhk !== undefined ? String(bhk) : ""} className={field}>
+              <option value="">Any</option>
+              {[1, 2, 3, 4].map((n) => (
+                <option key={n} value={n}>{n} BHK</option>
+              ))}
+              <option value="5">5+ BHK</option>
+            </select>
+          </div>
+          <div>
+            <label className={label}>Min price (₹)</label>
+            <input name="min" defaultValue={sp.min ?? ""} inputMode="numeric" placeholder="0" className={field} />
+          </div>
+          <div>
+            <label className={label}>Max price (₹)</label>
+            <input name="max" defaultValue={sp.max ?? ""} inputMode="numeric" placeholder="No limit" className={field} />
+          </div>
+          <div>
+            <label className={label}>Sort</label>
+            <select name="sort" defaultValue={sort} className={field}>
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+            </select>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800">
+            Apply filters
+          </button>
+          {filtered && (
+            <Link href="/admin/properties" className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">
+              Clear
+            </Link>
+          )}
+        </div>
+      </form>
+
       <div className="space-y-3.5">
-        {properties.map((property) => (
+        {pageRows.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+            No listings match these filters.
+          </p>
+        )}
+        {pageRows.map((row) => (
           <div
-            key={property.id}
+            key={row.key}
             className="group flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-2xl border border-slate-200 bg-white p-4.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition gap-4"
           >
             <div className="flex items-center gap-4 min-w-0 flex-1">
               <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/80">
-                {property.images[0]?.url ? (
-                  <Image
-                    src={property.images[0].url}
-                    alt={property.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition duration-300"
-                  />
+                {row.image ? (
+                  <Image src={row.image} alt={row.title} fill sizes="128px" className="object-cover group-hover:scale-105 transition duration-300" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-slate-400">
-                    No photo
-                  </div>
+                  <div className="flex h-full items-center justify-center text-xs text-slate-400">No photo</div>
                 )}
                 <span className={`absolute top-2 left-2 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
-                  property.listingType === "SALE" ? "bg-slate-900 text-white" : "bg-blue-600 text-white"
+                  row.listingType === "SALE" ? "bg-slate-900 text-white" : "bg-blue-600 text-white"
                 }`}>
-                  {property.listingType}
+                  {row.listingType}
                 </span>
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${APPROVAL_STYLES[property.approvalStatus]}`}>
-                    {property.approvalStatus}
+                  <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 text-[11px] font-bold text-indigo-700">
+                    {ORIGINS[row.origin]}
                   </span>
-                  {property.status === "RENTED" && (
-                    <span className="rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">
-                      ✓ Rented
-                    </span>
+                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${APPROVAL_STYLES[row.approvalStatus] ?? ""}`}>
+                    {row.approvalStatus}
+                  </span>
+                  {row.state === "RENTED" && (
+                    <span className="rounded-full bg-purple-50 border border-purple-200 px-2.5 py-0.5 text-[11px] font-bold text-purple-700">✓ Rented</span>
                   )}
-                  {property.status === "SOLD" && (
-                    <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
-                      ✓ Sold
-                    </span>
+                  {row.state === "SOLD" && (
+                    <span className="rounded-full bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-white">✓ Sold</span>
+                  )}
+                  {row.state === "DELISTED" && (
+                    <span className="rounded-full bg-slate-100 border border-slate-300 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">Delisted / expired</span>
                   )}
                   <span className="text-xs font-semibold text-slate-500">
-                    {property.locality ? `${property.locality}, ${property.city}` : property.city}
+                    {row.locality ? `${row.locality}, ${row.city}` : row.city}
                   </span>
-                  {property.bedrooms && (
-                    <span className="text-xs font-semibold text-slate-500">· {property.bedrooms} BHK</span>
-                  )}
-                  {property.areaSqft && (
-                    <span className="text-xs font-semibold text-slate-500">· {property.areaSqft.toLocaleString("en-IN")} sq.ft</span>
-                  )}
+                  <span className="text-xs font-semibold text-slate-500">· {row.propertyType.replace(/_/g, " ")}</span>
+                  {row.bedrooms ? <span className="text-xs font-semibold text-slate-500">· {row.bedrooms} BHK</span> : null}
+                  {row.areaSqft ? <span className="text-xs font-semibold text-slate-500">· {row.areaSqft.toLocaleString("en-IN")} sq.ft</span> : null}
                 </div>
 
-                <h3 className="font-bold text-base text-slate-900 truncate" title={property.title}>
-                  {property.title}
+                <h3 className="font-bold text-base text-slate-900 truncate" title={row.title}>
+                  {row.title}
                 </h3>
 
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  <span className="text-base font-black text-blue-700">
-                    {formatPrice(property.price, property.listingType)}
-                  </span>
+                  <span className="text-base font-black text-blue-700">{formatPrice(row.price, row.listingType)}</span>
                   <span className="text-xs text-slate-500 font-medium">
-                    Owner: <span className="text-slate-800 font-semibold">{property.owner.name}</span> ({property.owner.role})
+                    By: <span className="text-slate-800 font-semibold">{row.by}</span>
                   </span>
-                  <span className="text-xs text-slate-400">
-                    {property.owner.email}
-                  </span>
+                  <span className="text-xs text-slate-400">{row.byDetail}</span>
+                  <span className="text-xs text-slate-400">· {row.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                 </div>
 
-                {(property.owner.role === "ADMIN" || property.listingType === "RENT" || property.assignedAgent) && (
+                {row.canAssign && (
                   <form action={assignPropertyAgentAction} className="mt-2 flex items-center gap-2">
-                    <input type="hidden" name="propertyId" value={property.id} />
-                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                      Channel Partner
-                    </label>
+                    <input type="hidden" name="propertyId" value={row.id} />
+                    <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Channel Partner</label>
                     <select
                       name="agentId"
-                      defaultValue={property.assignedAgent?.id ?? ""}
+                      defaultValue={row.assignedAgentId ?? ""}
                       className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none"
                     >
                       <option value="">— unassigned —</option>
@@ -149,10 +475,7 @@ export default async function AdminPropertiesPage() {
                         </option>
                       ))}
                     </select>
-                    <button
-                      type="submit"
-                      className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition"
-                    >
+                    <button type="submit" className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2.5 py-1 text-[11px] font-bold text-slate-600 transition">
                       Save
                     </button>
                   </form>
@@ -162,25 +485,49 @@ export default async function AdminPropertiesPage() {
 
             <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
               <Link
-                href={`/properties/${property.slug}`}
+                href={row.kind === "property" ? `/properties/${row.slug}` : `/listings/${row.slug}`}
                 target="_blank"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition"
               >
                 <span>Live View</span>
-                <svg className="h-3.5 w-3.5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
               </Link>
-              <Link
-                href={`/admin/properties/${property.id}/edit`}
-                className="inline-flex items-center gap-1 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white transition"
-              >
-                <span>Edit / Manage</span>
-              </Link>
+              {row.kind === "property" ? (
+                <Link
+                  href={`/admin/properties/${row.id}/edit`}
+                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white transition"
+                >
+                  <span>Edit / Manage</span>
+                </Link>
+              ) : row.origin === "gold" && row.approvalStatus === "PENDING" ? (
+                <Link
+                  href="/admin/gold-listings"
+                  className="inline-flex items-center gap-1 rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-white transition"
+                >
+                  <span>Moderate</span>
+                </Link>
+              ) : null}
             </div>
           </div>
         ))}
       </div>
+
+      {pages > 1 && (
+        <div className="flex items-center justify-center gap-3 pt-2">
+          {page > 1 ? (
+            <Link href={hrefFor(page - 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              ← Previous
+            </Link>
+          ) : null}
+          <span className="text-xs font-semibold text-slate-500">
+            Page {page} of {pages}
+          </span>
+          {page < pages ? (
+            <Link href={hrefFor(page + 1)} className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              Next →
+            </Link>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }

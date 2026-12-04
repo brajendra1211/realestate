@@ -5,7 +5,11 @@ import type { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
+import { approveProperty, rejectProperty } from "@/app/admin/actions";
+import { deleteProperty } from "@/app/dashboard/actions";
+import { deleteAgentListingAction, setAgentListingStateAction } from "@/app/admin/listings/actions";
 import { assignPropertyAgentAction } from "./actions";
+import { ConfirmForm } from "./ConfirmForm";
 
 const PAGE_SIZE = 30;
 
@@ -29,6 +33,8 @@ const ORIGINS: Record<string, string> = {
 const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "PG"] as const;
 
 type SP = Record<string, string | undefined>;
+
+const smallBtn = "rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition";
 
 type Row = {
   key: string;
@@ -483,29 +489,56 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+            <div className="flex flex-wrap items-center justify-end gap-2 shrink-0 self-end sm:self-center sm:max-w-[16rem]">
               <Link
                 href={row.kind === "property" ? `/properties/${row.slug}` : `/listings/${row.slug}`}
                 target="_blank"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition"
+                className={`${smallBtn} border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}
               >
-                <span>Live View</span>
+                View
               </Link>
-              {row.kind === "property" ? (
-                <Link
-                  href={`/admin/properties/${row.id}/edit`}
-                  className="inline-flex items-center gap-1 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2 text-xs font-bold text-white transition"
-                >
-                  <span>Edit / Manage</span>
-                </Link>
-              ) : row.origin === "gold" && row.approvalStatus === "PENDING" ? (
-                <Link
-                  href="/admin/gold-listings"
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-500 hover:bg-amber-600 px-4 py-2 text-xs font-bold text-white transition"
-                >
-                  <span>Moderate</span>
-                </Link>
-              ) : null}
+              <Link
+                href={row.kind === "property" ? `/admin/properties/${row.id}/edit` : `/admin/listings/${row.id}/edit`}
+                className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-slate-800"
+              >
+                Edit
+              </Link>
+              {row.approvalStatus !== "APPROVED" && (
+                <form action={row.kind === "property" ? approveProperty : setAgentListingStateAction}>
+                  <input type="hidden" name="id" value={row.id} />
+                  {row.kind === "agentListing" && <input type="hidden" name="action" value="approve" />}
+                  <button type="submit" className={`${smallBtn} border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100`}>
+                    Approve
+                  </button>
+                </form>
+              )}
+              {row.approvalStatus !== "REJECTED" && (
+                <form action={row.kind === "property" ? rejectProperty : setAgentListingStateAction}>
+                  <input type="hidden" name="id" value={row.id} />
+                  {row.kind === "agentListing" && <input type="hidden" name="action" value="reject" />}
+                  <button type="submit" className={`${smallBtn} border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100`}>
+                    Reject
+                  </button>
+                </form>
+              )}
+              {row.kind === "agentListing" && (
+                <form action={setAgentListingStateAction}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <input type="hidden" name="action" value={row.state === "DELISTED" ? "relist" : "delist"} />
+                  <button type="submit" className={`${smallBtn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}>
+                    {row.state === "DELISTED" ? "Relist" : "Delist"}
+                  </button>
+                </form>
+              )}
+              <ConfirmForm
+                action={row.kind === "property" ? deleteProperty : deleteAgentListingAction}
+                message={`Delete "${row.title}" permanently? This cannot be undone.`}
+              >
+                <input type="hidden" name="id" value={row.id} />
+                <button type="submit" className={`${smallBtn} border-red-200 bg-red-50 text-red-700 hover:bg-red-100`}>
+                  Delete
+                </button>
+              </ConfirmForm>
             </div>
           </div>
         ))}

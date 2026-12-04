@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { isValidMobile, isPersonName, normalizePhone } from "@/lib/validators";
 import { hashPassword } from "@/lib/password";
+import { slugify } from "@/lib/slug";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export class AdminUserError extends Error {}
 
@@ -66,11 +68,43 @@ export async function updateUserByAdmin(input: EditUserInput) {
   });
 }
 
-/** Admin creates a Buyer or Owner. Agents and investors register themselves (they need KYC and a plan). */
-export async function createUserByAdmin(input: { name: string; phone: string; email: string; role: string; password: string }) {
+export type CreateUserInput = {
+  name: string;
+  phone: string;
+  email: string;
+  role: string;
+  password: string;
+  /** Channel partner: where the shop is. */
+  city?: string;
+  shopName?: string;
+  /** Referral partner: the channel partner they belong to (AgentProfile id). */
+  referringAgentId?: string;
+};
+
+async function uniqueUserSlug(base: string, fallback: string) {
+  const root = slugify(base) || fallback;
+  let slug = root;
+  let n = 1;
+  while (await prisma.user.findUnique({ where: { slug } })) {
+    n += 1;
+    slug = `${root}-${n}`;
+  }
+  return slug;
+}
+
+/**
+ * Admin creates any account without an OTP: Buyer, Owner, Channel partner (agent) or Referral partner (investor).
+ * The admin is vouching for the person, so the mobile number is not proven by OTP and KYC documents are not required
+ * (they can be added later from the person's page). A channel partner is created already verified; their code and plan
+ * are issued from the usual plan screen. A referral partner starts with the registration fee pending.
+ */
+export async function createUserByAdmin(input: CreateUserInput) {
   const name = input.name.trim();
   if (!name || !isPersonName(name)) throw new AdminUserError("Name can only contain letters.");
-  if (input.role !== "BUYER" && input.role !== "OWNER") throw new AdminUserError("Only Buyer or Owner accounts can be created here.");
+  const role = input.role;
+  if (role !== "BUYER" && role !== "OWNER" && role !== "AGENT" && role !== "INVESTOR") {
+    throw new AdminUserError("Choose Buyer, Owner, Channel partner or Referral partner.");
+  }
   if (!isValidMobile(input.phone)) throw new AdminUserError("Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).");
   const phone = normalizePhone(input.phone);
   if (await phoneTakenByOther(phone)) throw new AdminUserError("This mobile number is already registered.");
@@ -80,17 +114,62 @@ export async function createUserByAdmin(input: { name: string; phone: string; em
     if (!EMAIL.test(email)) throw new AdminUserError("Enter a valid email.");
     if (await prisma.user.findUnique({ where: { email } })) throw new AdminUserError("This email is already registered.");
   }
-  if (input.role === "OWNER" && !email) throw new AdminUserError("Owners need an email (used with a password to log in).");
-  if (input.role === "OWNER" && input.password.length < 8) throw new AdminUserError("Owner password must be at least 8 characters.");
+  // Owners and channel partners log in with a password; buyers and referral partners log in with an OTP on their mobile.
+  const needsPassword = role === "OWNER" || role === "AGENT";
+  if (needsPassword && !email) throw new AdminUserError(`${role === "AGENT" ? "Channel partners" : "Owners"} need an email.`);
+  if (needsPassword && input.password.length < 8) throw new AdminUserError("Password must be at least 8 characters.");
+  const passwordHash = input.password ? await hashPassword(input.password) : null;
+
+  if (role === "AGENT") {
+    const city = (input.city ?? "").trim();
+    const shopName = (input.shopName ?? "").trim() || name;
+    if (!city) throw new AdminUserError("Enter the partner's city.");
+    return prisma.user.create({
+      data: {
+        name,
+        phone,
+        email,
+        role: "AGENT",
+        verified: true,
+        passwordHash,
+        whatsappNumber: phone,
+        slug: await uniqueUserSlug(shopName, "agent"),
+        agentProfile: {
+          create: { city, shopName, status: "APPROVED", verifiedAt: new Date() },
+        },
+      },
+    });
+  }
+
+  if (role === "INVESTOR") {
+    const agent = input.referringAgentId
+      ? await prisma.agentProfile.findUnique({ where: { id: input.referringAgentId }, select: { id: true } })
+      : null;
+    if (!agent) throw new AdminUserError("Pick the channel partner this referral partner belongs to.");
+    const settings = await getSiteSettings();
+    return prisma.user.create({
+      data: {
+        name,
+        phone,
+        email: email || null,
+        role: "INVESTOR",
+        verified: true,
+        passwordHash,
+        whatsappNumber: phone,
+        slug: await uniqueUserSlug(name, "investor"),
+        investorProfile: { create: { referringAgentId: agent.id, registrationFee: settings.investorRegistrationFee } },
+      },
+    });
+  }
 
   return prisma.user.create({
     data: {
       name,
       phone,
       email: email || null,
-      role: input.role,
+      role,
       verified: true,
-      passwordHash: input.password ? await hashPassword(input.password) : null,
+      passwordHash,
     },
   });
 }

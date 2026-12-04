@@ -58,6 +58,9 @@ export async function createUserAction(formData: FormData) {
       email: s(formData, "email"),
       role: s(formData, "role"),
       password: s(formData, "password"),
+      city: s(formData, "city"),
+      shopName: s(formData, "shopName"),
+      referringAgentId: s(formData, "referringAgentId"),
     });
     id = user.id;
   } catch (e) {

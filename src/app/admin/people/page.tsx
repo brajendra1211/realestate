@@ -88,7 +88,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
 
   const where: Prisma.UserWhereInput = { AND: [roleWhere(role), filterWhere, searchWhere] };
 
-  const [users, total, counts] = await Promise.all([
+  const [users, total, counts, approvedAgents] = await Promise.all([
     prisma.user.findMany({
       where,
       orderBy: { createdAt: "desc" },
@@ -114,7 +114,17 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
     }),
     prisma.user.count({ where }),
     prisma.user.groupBy({ by: ["role"], _count: { _all: true } }),
+    prisma.agentProfile.findMany({
+      where: { status: "APPROVED" },
+      select: { id: true, agentCode: true, shopName: true, user: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+    }),
   ]);
+  const agentOptions = approvedAgents.map((a) => ({
+    id: a.id,
+    label: `${a.user.name}${a.agentCode ? ` (${a.agentCode})` : a.shopName ? ` (${a.shopName})` : ""}`,
+  }));
 
   // Owners pay through a listing request (not a subscription): paid = a request with a payment date.
   const ownerIds = users.filter((u) => u.role === "OWNER").map((u) => u.id);
@@ -144,7 +154,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
     >
       {sp.error && <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700">{sp.error}</p>}
       {sp.deleted && <p className="rounded-xl bg-green-50 p-3 text-sm font-semibold text-green-700">User deleted.</p>}
-      <CreateUserCard />
+      <CreateUserCard agents={agentOptions} />
 
       {/* Role tabs */}
       <div className="flex flex-wrap gap-2">

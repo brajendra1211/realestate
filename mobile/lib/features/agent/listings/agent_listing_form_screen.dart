@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../core/utils/property_type_spec.dart';
+import '../../../core/widgets/type_specific_fields.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/api_client.dart';
@@ -44,9 +46,8 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _bedroomsController = TextEditingController();
-  final _bathroomsController = TextEditingController();
-  final _areaController = TextEditingController();
+  // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
+  final TypeFieldsValues _typeValues = TypeFieldsValues();
   final _priceController = TextEditingController();
   final _amenitiesController = TextEditingController();
   final List<TextEditingController> _videoControllers = [TextEditingController()];
@@ -66,11 +67,13 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
 
   static const _propertyTypes = [
     'APARTMENT',
+    'PENTHOUSE',
+    'DUPLEX',
     'VILLA',
     'INDEPENDENT_HOUSE',
+    'PG',
     'PLOT',
     'COMMERCIAL',
-    'OFFICE',
   ];
 
   @override
@@ -87,9 +90,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     _addressController.dispose();
     _titleController.dispose();
     _descriptionController.dispose();
-    _bedroomsController.dispose();
-    _bathroomsController.dispose();
-    _areaController.dispose();
     _priceController.dispose();
     _amenitiesController.dispose();
     for (final c in _videoControllers) {
@@ -153,9 +153,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         description: _descriptionController.text.trim(),
         listingType: _listingType,
         propertyType: _propertyType,
-        bedrooms: int.tryParse(_bedroomsController.text.trim()),
-        bathrooms: int.tryParse(_bathroomsController.text.trim()),
-        areaSqft: int.tryParse(_areaController.text.trim()),
+        typeFields: _typeValues.toPayload(),
         price: int.parse(_priceController.text.trim()),
         exactAddress: _addressController.text.trim(),
         amenities: _amenitiesController.text.trim().isEmpty
@@ -370,42 +368,20 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       initialValue: _propertyType,
+                      isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Property type'),
                       items: _propertyTypes
-                          .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                          .map((t) => DropdownMenuItem(value: t, child: Text(propertyTypeLabel(t), overflow: TextOverflow.ellipsis)))
                           .toList(),
-                      onChanged: (v) => setState(() { _propertyType = v!; }),
+                      onChanged: (v) => setState(() {
+                        _propertyType = v!;
+                        _typeValues.setType(v);
+                      }),
                     ),
                   ),
                 ],
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: _bedroomsController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Beds'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _bathroomsController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Baths'),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: TextFormField(
-                      controller: _areaController,
-                      keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'Sqft'),
-                    ),
-                  ),
-                ],
-              ),
+              TypeSpecificFields(values: _typeValues, listingType: _listingType),
               TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,

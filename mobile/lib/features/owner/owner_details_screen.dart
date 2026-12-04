@@ -11,7 +11,9 @@ import '../../core/utils/location_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/form_error_banner.dart';
+import '../../core/utils/property_type_spec.dart';
 import '../../core/widgets/form_section.dart';
+import '../../core/widgets/type_specific_fields.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 
@@ -44,20 +46,14 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _title = TextEditingController();
   final _desc = TextEditingController();
   final _address = TextEditingController();
-  final _society = TextEditingController();
   final _locality = TextEditingController();
   final _rent = TextEditingController();
-  final _deposit = TextEditingController();
-  final _maintenance = TextEditingController();
-  final _area = TextEditingController();
   final _amenities = TextEditingController();
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
   String _type = 'APARTMENT';
-  int? _bedrooms;
-  int? _bathrooms;
-  String? _furnishing;
-  bool _bachelor = false;
+  // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
+  final TypeFieldsValues _typeValues = TypeFieldsValues();
   final List<String> _photos = [];
   double? _lat;
   double? _lng;
@@ -74,7 +70,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _address, _society, _locality, _rent, _deposit, _maintenance, _area, _amenities]) {
+    for (final c in [_title, _desc, _address, _locality, _rent, _amenities]) {
       c.dispose();
     }
     super.dispose();
@@ -130,21 +126,14 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'title': _title.text.trim(),
         'description': _desc.text.trim(),
         'propertyType': _type,
-        'bedrooms': _bedrooms,
-        'bathrooms': _bathrooms,
-        'areaSqft': _int(_area),
+        ..._typeValues.toPayload(),
         'price': _int(_rent) ?? 0,
-        'securityDeposit': _int(_deposit),
-        'maintenanceCharges': _int(_maintenance),
-        'furnishing': _furnishing,
-        'societyName': _txt(_society.text),
         'locality': _txt(_locality.text),
         'exactAddress': _address.text.trim(),
         'amenities': _txt(_amenities.text),
         'latitude': _lat,
         'longitude': _lng,
         'videoUrl': null,
-        'bachelorFriendly': _bachelor,
         'images': _photos,
       });
       if (mounted) context.go(RoutePaths.ownerStatus);
@@ -182,57 +171,19 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: _type,
                     decoration: const InputDecoration(labelText: 'Property type'),
-                    items: [for (final t in _types) DropdownMenuItem(value: t, child: Text(t.replaceAll('_', ' ')))],
-                    onChanged: (v) => setState(() { _type = v!; }),
+                    isExpanded: true,
+                    items: [for (final t in _types) DropdownMenuItem(value: t, child: Text(propertyTypeLabel(t), overflow: TextOverflow.ellipsis))],
+                    onChanged: (v) => setState(() {
+                      _type = v!;
+                      _typeValues.setType(v);
+                    }),
                   ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<int>(
-                          initialValue: _bedrooms,
-                          decoration: const InputDecoration(labelText: 'Bedrooms'),
-                          items: [for (var i = 0; i <= 8; i++) DropdownMenuItem(value: i, child: Text('$i'))],
-                          onChanged: (v) => setState(() { _bedrooms = v; }),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(
-                        child: DropdownButtonFormField<int>(
-                          initialValue: _bathrooms,
-                          decoration: const InputDecoration(labelText: 'Bathrooms'),
-                          items: [for (var i = 0; i <= 8; i++) DropdownMenuItem(value: i, child: Text('$i'))],
-                          onChanged: (v) => setState(() { _bathrooms = v; }),
-                        ),
-                      ),
-                    ],
-                  ),
-                  TextFormField(
-                    controller: _area,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    decoration: const InputDecoration(labelText: 'Area (sqft)'),
-                  ),
-                  DropdownButtonFormField<String>(
-                    initialValue: _furnishing,
-                    decoration: const InputDecoration(labelText: 'Furnishing'),
-                    items: const [
-                      DropdownMenuItem(value: 'UNFURNISHED', child: Text('Unfurnished')),
-                      DropdownMenuItem(value: 'SEMI_FURNISHED', child: Text('Semi furnished')),
-                      DropdownMenuItem(value: 'FURNISHED', child: Text('Furnished')),
-                    ],
-                    onChanged: (v) => setState(() { _furnishing = v; }),
-                  ),
+                  TypeSpecificFields(values: _typeValues, listingType: 'RENT'),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,
                     decoration: const InputDecoration(labelText: 'Description'),
                     validator: (v) => Validators.required(v, label: 'Description'),
-                  ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Bachelor friendly'),
-                    value: _bachelor,
-                    onChanged: (v) => setState(() { _bachelor = v; }),
                   ),
                 ],
               ),
@@ -247,18 +198,6 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Monthly rent (₹)'),
                     validator: (v) => (_int(_rent) ?? 0) > 0 ? null : 'Enter the monthly rent',
                   ),
-                  TextFormField(
-                    controller: _deposit,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    decoration: const InputDecoration(labelText: 'Security deposit (₹)'),
-                  ),
-                  TextFormField(
-                    controller: _maintenance,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    decoration: const InputDecoration(labelText: 'Maintenance (₹ / month)'),
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -272,7 +211,6 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Full address (house no., street)'),
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
-                  TextFormField(controller: _society, decoration: const InputDecoration(labelText: 'Society / building (optional)')),
                   TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Area / locality')),
                   TextFormField(controller: _amenities, decoration: const InputDecoration(labelText: 'Amenities', hintText: 'Lift, Parking, Gym')),
                 ],

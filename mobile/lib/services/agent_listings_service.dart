@@ -112,14 +112,13 @@ class AgentListingsService {
     required String description,
     required String listingType,
     required String propertyType,
-    int? bedrooms,
-    int? bathrooms,
-    int? areaSqft,
     required int price,
     required String exactAddress,
     String? amenities,
     String? videoUrl,
     required List<String> images,
+    // The standard columns and typeDetails for the chosen property type (TypeFieldsValues.toPayload()).
+    Map<String, dynamic> typeFields = const {},
   }) async {
     try {
       await _dio.post(
@@ -134,9 +133,7 @@ class AgentListingsService {
           'description': description,
           'listingType': listingType,
           'propertyType': propertyType,
-          'bedrooms': ?bedrooms,
-          'bathrooms': ?bathrooms,
-          'areaSqft': ?areaSqft,
+          ...typeFields,
           'price': price,
           'exactAddress': exactAddress,
           'amenities': ?amenities,

@@ -1,5 +1,11 @@
 import 'public_listing.dart';
 
+class SpecRow {
+  const SpecRow({required this.label, required this.value});
+  final String label;
+  final String value;
+}
+
 /// The teaser/unlock-gated shape returned by `GET /api/listings/{slug}`.
 /// [unlocked] flips to true once the logged-in buyer has paid to unlock
 /// this listing (`POST /api/listings/{slug}/unlock`) — the post-unlock
@@ -15,6 +21,7 @@ class ListingDetail {
     this.bedrooms,
     this.bathrooms,
     this.areaSqft,
+    this.specs = const [],
     required this.price,
     this.amenities,
     this.videoUrl,
@@ -40,6 +47,9 @@ class ListingDetail {
   final int? bedrooms;
   final int? bathrooms;
   final int? areaSqft;
+
+  /// Labelled details for this property type, ready to show (a plot's dimensions, a PG's sharing and meals, ...).
+  final List<SpecRow> specs;
   final int price;
   final String? amenities;
   final String? videoUrl;
@@ -82,6 +92,9 @@ class ListingDetail {
       bedrooms: (json['bedrooms'] as num?)?.toInt(),
       bathrooms: (json['bathrooms'] as num?)?.toInt(),
       areaSqft: (json['areaSqft'] as num?)?.toInt(),
+      specs: (json['specs'] as List<dynamic>? ?? [])
+          .map((e) => SpecRow(label: (e as Map)['label'] as String, value: e['value'] as String))
+          .toList(),
       price: (json['price'] as num).toInt(),
       amenities: json['amenities'] as String?,
       videoUrl: json['videoUrl'] as String?,

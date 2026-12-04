@@ -266,6 +266,29 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ],
                       ),
                     ),
+                    if (listing.specs.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _DetailCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Property details', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: AppSpacing.sm),
+                            for (final row in listing.specs)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(flex: 5, child: Text(row.label, style: AppTextStyles.caption)),
+                                    Expanded(flex: 6, child: Text(row.value, style: AppTextStyles.bodyBold)),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: AppSpacing.md),
                     _DetailCard(
                       child: Column(

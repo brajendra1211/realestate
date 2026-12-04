@@ -37,15 +37,14 @@ class GoldListingSubmissionService {
     required String description,
     required String listingType,
     required String propertyType,
-    int? bedrooms,
-    int? bathrooms,
-    int? areaSqft,
     required int price,
     String? locality,
     String? amenities,
     String? videoUrl,
     List<String>? images,
     String? referredByAgentCode,
+    // The standard columns and typeDetails for the chosen property type (TypeFieldsValues.toPayload()).
+    Map<String, dynamic> typeFields = const {},
   }) async {
     try {
       final res = await _dio.post(
@@ -57,9 +56,7 @@ class GoldListingSubmissionService {
           'description': description,
           'listingType': listingType,
           'propertyType': propertyType,
-          'bedrooms': ?bedrooms,
-          'bathrooms': ?bathrooms,
-          'areaSqft': ?areaSqft,
+          ...typeFields,
           'price': price,
           'locality': ?locality,
           'amenities': ?amenities,

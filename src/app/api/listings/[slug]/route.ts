@@ -6,6 +6,7 @@ import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
+import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -18,6 +19,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
   const session = await auth();
   await recordListingView(listing.id, session?.user?.id);
+  // Older listings (or a lookup that failed earlier) get their nearby places the first time somebody opens them.
+  if (!listing.nearbyAmenities) void fillNearbyForAgentListing(listing.id, listing.masterProperty.latitude, listing.masterProperty.longitude);
   // Paid buyers see every listing in full; an owner sees their own listing without paying again.
   const isUnlocked = await canSeeFullListing(session?.user, listing.id);
 
@@ -35,6 +38,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     specs: buildSpecRows(listing.propertyType, listing),
     price: listing.price,
     amenities: listing.amenities,
+    // Nearby mall, school, college, hospital, metro, ... found from map data: [{ category, name, distanceKm, emoji }]
+    nearby: parseNearbyNote(listing.nearbyAmenities),
     videoUrl: listing.videoUrl,
     images: listing.images,
     masterPropertyId: listing.masterProperty.masterId,

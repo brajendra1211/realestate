@@ -1,5 +1,13 @@
 import 'public_listing.dart';
 
+class NearbyPlace {
+  const NearbyPlace({required this.category, required this.name, required this.distanceKm, required this.emoji});
+  final String category;
+  final String name;
+  final double distanceKm;
+  final String emoji;
+}
+
 class SpecRow {
   const SpecRow({required this.label, required this.value});
   final String label;
@@ -22,6 +30,7 @@ class ListingDetail {
     this.bathrooms,
     this.areaSqft,
     this.specs = const [],
+    this.nearby = const [],
     required this.price,
     this.amenities,
     this.videoUrl,
@@ -50,6 +59,9 @@ class ListingDetail {
 
   /// Labelled details for this property type, ready to show (a plot's dimensions, a PG's sharing and meals, ...).
   final List<SpecRow> specs;
+
+  /// Mall, school, college, hospital, metro, ... found automatically from map data.
+  final List<NearbyPlace> nearby;
   final int price;
   final String? amenities;
   final String? videoUrl;
@@ -94,6 +106,14 @@ class ListingDetail {
       areaSqft: (json['areaSqft'] as num?)?.toInt(),
       specs: (json['specs'] as List<dynamic>? ?? [])
           .map((e) => SpecRow(label: (e as Map)['label'] as String, value: e['value'] as String))
+          .toList(),
+      nearby: (json['nearby'] as List<dynamic>? ?? [])
+          .map((e) => NearbyPlace(
+                category: (e as Map)['category'] as String,
+                name: e['name'] as String? ?? '',
+                distanceKm: (e['distanceKm'] as num).toDouble(),
+                emoji: e['emoji'] as String? ?? '📍',
+              ))
           .toList(),
       price: (json['price'] as num).toInt(),
       amenities: json['amenities'] as String?,

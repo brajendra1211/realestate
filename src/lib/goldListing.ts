@@ -9,7 +9,7 @@ import { findNearbyAgents } from "@/lib/agentGeo";
 import { emitToAgent } from "@/lib/socket";
 import { filterAgentsByAlert } from "@/lib/agentAlerts";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
-import { getNearbyAmenities, formatAmenitiesNote } from "@/lib/amenityLookup";
+import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
 import { computeSplit } from "@/lib/commission";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { ListingType, PropertyType } from "@/generated/prisma";
@@ -139,7 +139,6 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
     longitude: input.longitude,
   });
 
-  const nearby = await getNearbyAmenities(input.latitude, input.longitude);
   const settings = await getSiteSettings();
   const { agentSplit: splitAgentShare, companySplit: splitCompanyShare } = computeSplit(
     settings.goldListingAmount,
@@ -179,7 +178,6 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
       price: input.price,
       exactAddress: input.exactAddress.trim(),
       amenities: input.amenities?.trim() || null,
-      nearbyAmenities: formatAmenitiesNote(nearby),
       videoUrl: input.videoUrl?.trim() || null,
       listingPlan: "GOLD",
       listingFee: settings.goldListingAmount,
@@ -189,6 +187,8 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
     },
     include: { images: true, masterProperty: true },
   });
+  // Mall, school, college, hospital, metro, ... from map data, a moment after the listing is saved.
+  void fillNearbyForAgentListing(listing.id, input.latitude, input.longitude);
 
   await prisma.goldListingPurchase.create({
     data: {

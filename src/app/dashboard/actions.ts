@@ -13,7 +13,7 @@ import { findOrCreateLocality } from "@/lib/locality";
 import { addListingDuration } from "@/lib/propertyVisibility";
 import { createPlanPurchaseOrder, confirmPlanPurchase, PlanPurchaseError } from "@/lib/planPurchase";
 import { geocodeWithFallback } from "@/lib/geocode";
-import { getNearbyAmenities, formatAmenitiesNote } from "@/lib/amenityLookup";
+import { fillNearbyForProperty } from "@/lib/amenityLookup";
 import { Prisma, type PropertyImageCategory } from "@/generated/prisma/client";
 
 async function requireListerOrAdmin() {
@@ -85,13 +85,10 @@ async function readPropertyFields(formData: FormData) {
   // Never blocks listing creation: on any failure these just stay null.
   let latitude: number | null = null;
   let longitude: number | null = null;
-  let nearbyAmenities: string | null = null;
   const coords = await geocodeWithFallback([address, locality, city]).catch(() => null);
   if (coords) {
     latitude = coords.latitude;
     longitude = coords.longitude;
-    const nearby = await getNearbyAmenities(coords.latitude, coords.longitude);
-    nearbyAmenities = formatAmenitiesNote(nearby);
   }
 
   const fields = {
@@ -139,7 +136,6 @@ async function readPropertyFields(formData: FormData) {
     latitude,
     longitude,
     amenities: readAmenitiesFromForm(formData),
-    nearbyAmenities,
     contactName: String(formData.get("contactName") ?? "").trim() || null,
     contactPhone: String(formData.get("contactPhone") ?? "").trim() || null,
     contactEmail: String(formData.get("contactEmail") ?? "").trim() || null,
@@ -224,6 +220,9 @@ export async function createProperty(formData: FormData): Promise<{ redirectTo?:
     },
   });
 
+  // Mall, school, college, hospital, metro, ... from map data, a moment after the property is saved.
+  if (property.latitude != null && property.longitude != null) void fillNearbyForProperty(property.id, property.latitude, property.longitude);
+
   revalidatePath("/dashboard");
   revalidatePath("/admin/properties");
   return { redirectTo: `${base}/${property.id}/edit?saved=1` };
@@ -251,7 +250,6 @@ export async function updateProperty(formData: FormData) {
   if (fields.latitude == null && property!.latitude != null) {
     fields.latitude = property!.latitude;
     fields.longitude = property!.longitude;
-    fields.nearbyAmenities = property!.nearbyAmenities;
   }
 
   const images = readImages(formData);
@@ -275,6 +273,11 @@ export async function updateProperty(formData: FormData) {
       },
     }),
   ]);
+
+  // The place moved (or its nearby list was never filled): look the surroundings up again.
+  if (fields.latitude != null && fields.longitude != null && (fields.latitude !== property!.latitude || fields.longitude !== property!.longitude || !property!.nearbyAmenities)) {
+    void fillNearbyForProperty(id, fields.latitude, fields.longitude);
+  }
 
   revalidatePath(`/dashboard/properties/${id}/edit`);
   revalidatePath(`/admin/properties/${id}/edit`);

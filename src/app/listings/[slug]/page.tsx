@@ -11,6 +11,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
+import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { UnlockButton } from "@/components/UnlockButton";
 import { SwitchAgentButton } from "@/components/SwitchAgentButton";
@@ -72,6 +73,9 @@ export default async function ListingDetailPage({
   }
 
   const specRows = buildSpecRows(listing.propertyType, listing);
+  const nearbyRows = parseNearbyNote(listing.nearbyAmenities);
+  // Older listings (or a lookup that failed earlier) get their nearby places the first time somebody opens them.
+  if (!listing.nearbyAmenities) void fillNearbyForAgentListing(listing.id, listing.masterProperty.latitude, listing.masterProperty.longitude);
   const amenities = listing.amenities
     ? listing.amenities.split(",").map((a) => a.trim()).filter(Boolean)
     : [];
@@ -249,14 +253,18 @@ export default async function ListingDetailPage({
         </div>
       )}
 
-      {listing.nearbyAmenities && (
+      {nearbyRows.length > 0 && (
         <div className="mt-4">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Nearby</p>
-          <div className="mt-1 flex flex-wrap gap-2">
-            {listing.nearbyAmenities.split(" | ").map((item) => (
-              <span key={item} className="rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-700">
-                {item}
-              </span>
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Nearby places</p>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {nearbyRows.map((row) => (
+              <div key={row.category} className="flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2">
+                <span className="text-xl" aria-hidden="true">{row.emoji}</span>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-slate-900">{row.category}</p>
+                  <p className="truncate text-xs text-slate-500">{row.name ? `${row.name} · ` : ""}{row.distanceKm} km</p>
+                </div>
+              </div>
             ))}
           </div>
         </div>

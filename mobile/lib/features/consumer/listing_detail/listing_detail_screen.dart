@@ -321,6 +321,46 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ],
                       ),
                     ),
+                    if (listing.nearby.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _DetailCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Nearby places', style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: AppSpacing.xs),
+                            Text('Found automatically from the map', style: AppTextStyles.caption),
+                            const SizedBox(height: AppSpacing.sm),
+                            for (final place in listing.nearby)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 6),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 40,
+                                      height: 40,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
+                                      child: Text(place.emoji, style: AppTextStyles.h2),
+                                    ),
+                                    const SizedBox(width: AppSpacing.s12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(place.category, style: AppTextStyles.bodyBold),
+                                          if (place.name.isNotEmpty) Text(place.name, style: AppTextStyles.caption, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                        ],
+                                      ),
+                                    ),
+                                    Text('${place.distanceKm} km', style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark)),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
                     if (listing.videoUrls.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       _VideoToursCard(listing: listing),

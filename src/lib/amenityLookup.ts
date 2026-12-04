@@ -1,35 +1,61 @@
 import { haversineDistanceKm } from "@/lib/geo";
+import { prisma } from "@/lib/prisma";
 
-// §3.15: "Nearby-amenity auto-tagging: given a flat's lat/long, auto-pull
-// nearest Metro/Railway/Bus stand, Hospital, Grocery Market within 1/3/5 km
-// — agent never types this manually." OpenStreetMap's Overpass API (free,
-// no key) — same "no paid Google Maps key" posture as the existing
-// Nominatim geocoding in src/lib/geocode.ts.
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
-const SEARCH_RADIUS_M = 5000; // covers the full "1/3/5 km" range in one query
+// §3.15: "Nearby-amenity auto-tagging: given a flat's lat/long, auto-pull the nearest Mall, School, College,
+// Hospital, Metro/Railway, Bus stand, Grocery market ... — the agent never types this manually."
+//
+// This is not AI: it is map data. OpenStreetMap's Overpass API (free, no key — the same "no paid Google Maps key"
+// posture as the Nominatim geocoding in src/lib/geocode.ts) is asked for everything of each kind within 5 km of the
+// property, and the nearest of each kind is kept. It runs by itself whenever a listing is saved.
+// Public Overpass servers go down or get busy often, so every one of them is asked at the same time and the first
+// good answer wins (one slow or broken server never holds a listing up).
+const OVERPASS_URLS = [
+  "https://overpass.openstreetmap.fr/api/interpreter",
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+];
 
-type AmenityCategory =
+export type AmenityCategory =
+  | "Mall"
+  | "School"
+  | "College"
+  | "Hospital"
   | "Metro/Railway"
   | "Bus Stand"
-  | "Hospital"
   | "Grocery Market"
-  | "School"
   | "Petrol Pump"
   | "Highway";
 
-const CATEGORY_FILTERS: Record<AmenityCategory, string> = {
-  "Metro/Railway": `node["railway"~"station|halt"]`,
-  "Bus Stand": `node["amenity"="bus_station"]`,
-  Hospital: `node["amenity"="hospital"]`,
-  "Grocery Market": `node["shop"~"supermarket|convenience|grocery"]`,
-  School: `node["amenity"="school"]`,
-  "Petrol Pump": `node["amenity"="fuel"]`,
-  // National/state highways in OSM are drawn as ways, not points — "trunk"
-  // is OSM's tag for a National Highway in India, "primary" covers major
-  // state highways. Needs `out center` below (ways have no lat/lon of
-  // their own), unlike every other category here which is a plain node.
-  Highway: `way["highway"~"trunk|primary"]`,
+type Tags = Record<string, string | undefined>;
+
+type CategoryDef = {
+  category: AmenityCategory;
+  /** How far to look. Kinds that are everywhere in a city (schools, grocery, petrol pumps) use a short radius, which also keeps the query fast. */
+  radiusM: number;
+  /** Overpass selectors. `nwr` = node, way or relation: malls, schools and hospitals are usually mapped as building outlines, not points. */
+  selectors: string[];
+  match: (tags: Tags) => boolean;
+  emoji: string;
 };
+
+const CATEGORIES: CategoryDef[] = [
+  { category: "Mall", radiusM: 6000, emoji: "🛍️", selectors: [`nwr["shop"="mall"]`], match: (t) => t.shop === "mall" },
+  { category: "School", radiusM: 3000, emoji: "🏫", selectors: [`nwr["amenity"="school"]`], match: (t) => t.amenity === "school" },
+  { category: "College", radiusM: 6000, emoji: "🎓", selectors: [`nwr["amenity"~"^(college|university)$"]`], match: (t) => t.amenity === "college" || t.amenity === "university" },
+  { category: "Hospital", radiusM: 5000, emoji: "🏥", selectors: [`nwr["amenity"="hospital"]`], match: (t) => t.amenity === "hospital" },
+  {
+    category: "Metro/Railway",
+    radiusM: 6000,
+    emoji: "🚇",
+    selectors: [`nwr["railway"~"^(station|halt)$"]`, `nwr["station"="subway"]`],
+    match: (t) => t.railway === "station" || t.railway === "halt" || t.station === "subway",
+  },
+  { category: "Bus Stand", radiusM: 6000, emoji: "🚌", selectors: [`nwr["amenity"="bus_station"]`], match: (t) => t.amenity === "bus_station" },
+  { category: "Grocery Market", radiusM: 3000, emoji: "🛒", selectors: [`nwr["shop"~"^(supermarket|grocery|greengrocer)$"]`], match: (t) => /^(supermarket|grocery|greengrocer)$/.test(t.shop ?? "") },
+  { category: "Petrol Pump", radiusM: 4000, emoji: "⛽", selectors: [`nwr["amenity"="fuel"]`], match: (t) => t.amenity === "fuel" },
+  // "trunk" is OSM's tag for a National Highway in India, "primary" covers major state highways.
+  { category: "Highway", radiusM: 5000, emoji: "🛣️", selectors: [`way["highway"~"^(trunk|primary)$"]`], match: (t) => t.highway === "trunk" || t.highway === "primary" },
+];
 
 export type NearbyAmenity = {
   category: AmenityCategory;
@@ -38,88 +64,122 @@ export type NearbyAmenity = {
 };
 
 type OverpassElement = {
-  id: number;
   lat?: number;
   lon?: number;
   center?: { lat: number; lon: number };
-  tags?: { name?: string; ref?: string; highway?: string; amenity?: string; shop?: string; railway?: string };
+  tags?: Tags;
 };
 
-// Best-effort: returns [] on any failure (timeout, API down, no results)
-// rather than blocking listing creation — this is an enrichment, not a
-// required field.
-export async function getNearbyAmenities(latitude: number, longitude: number): Promise<NearbyAmenity[]> {
-  // `out center` (not `out body`) so way elements (Highway) come back with
-  // a `center` point — plain node categories are unaffected, Overpass still
-  // returns their own lat/lon directly.
-  const query = `[out:json][timeout:10];(${Object.values(CATEGORY_FILTERS)
-    .map((filter) => `${filter}(around:${SEARCH_RADIUS_M},${latitude},${longitude});`)
-    .join("")});out center;`;
-
+async function queryOneServer(url: string, query: string): Promise<OverpassElement[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 12000);
-
+  const timeout = setTimeout(() => controller.abort(), 28000);
   try {
-    const response = await fetch(OVERPASS_URL, {
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
-        // Overpass returns a bare 406 without these — same identification
-        // requirement as Nominatim (src/lib/geocode.ts).
+        // Overpass returns a bare 406 without these — same identification requirement as Nominatim.
         Accept: "application/json, */*",
         "User-Agent": "BayaEstate/1.0 (nearby-amenity lookup)",
       },
       body: `data=${encodeURIComponent(query)}`,
       signal: controller.signal,
     });
-    if (!response.ok) return [];
-
+    if (!response.ok) throw new Error(`Overpass ${response.status}`);
+    // A server that is broken answers 200 with an HTML error page: this then throws and the other servers win.
     const data = (await response.json()) as { elements?: OverpassElement[] };
-    const elements = data.elements ?? [];
-
-    const nearestByCategory = new Map<AmenityCategory, NearbyAmenity>();
-    for (const [category, filter] of Object.entries(CATEGORY_FILTERS) as [AmenityCategory, string][]) {
-      for (const el of elements) {
-        if (!tagMatches(el, filter)) continue;
-        const elLat = el.lat ?? el.center?.lat;
-        const elLon = el.lon ?? el.center?.lon;
-        if (elLat == null || elLon == null) continue;
-        const distanceKm = haversineDistanceKm({ latitude, longitude }, { latitude: elLat, longitude: elLon });
-        const existing = nearestByCategory.get(category);
-        if (!existing || distanceKm < existing.distanceKm) {
-          nearestByCategory.set(category, {
-            category,
-            name: (category === "Highway" ? el.tags?.ref : undefined) || el.tags?.name || category,
-            distanceKm: Math.round(distanceKm * 10) / 10,
-          });
-        }
-      }
-    }
-
-    return Array.from(nearestByCategory.values()).sort((a, b) => a.distanceKm - b.distanceKm);
-  } catch {
-    return [];
+    if (!Array.isArray(data.elements)) throw new Error("Overpass: no elements");
+    return data.elements;
   } finally {
     clearTimeout(timeout);
   }
 }
 
-// Overpass returns one flat element list for the combined query — this
-// re-derives which category-filter an element satisfies from its tags
-// (cheaper than issuing 4 separate HTTP requests).
-function tagMatches(el: OverpassElement, filter: string): boolean {
-  const tags = (el as unknown as { tags?: Record<string, string> }).tags ?? {};
-  if (filter.includes("railway")) return /station|halt/.test(tags.railway ?? "");
-  if (filter.includes("bus_station")) return tags.amenity === "bus_station";
-  if (filter.includes("hospital")) return tags.amenity === "hospital";
-  if (filter.includes("shop")) return /supermarket|convenience|grocery/.test(tags.shop ?? "");
-  if (filter.includes('amenity"="school"')) return tags.amenity === "school";
-  if (filter.includes('amenity"="fuel"')) return tags.amenity === "fuel";
-  if (filter.includes("highway")) return /trunk|primary/.test(tags.highway ?? "");
-  return false;
+async function queryOverpass(query: string): Promise<OverpassElement[] | null> {
+  try {
+    return await Promise.any(OVERPASS_URLS.map((url) => queryOneServer(url, query)));
+  } catch {
+    return null;
+  }
+}
+
+// Best-effort: returns [] on any failure (both servers down, no results) rather than blocking listing creation —
+// this is an enrichment, not a required field.
+export async function getNearbyAmenities(latitude: number, longitude: number): Promise<NearbyAmenity[]> {
+  // `out center tags` so building outlines and roads come back with one point of their own.
+  const query = `[out:json][timeout:25];(${CATEGORIES.flatMap((c) => c.selectors.map((selector) => `${selector}(around:${c.radiusM},${latitude},${longitude});`)).join("")});out center tags;`;
+
+  const elements = await queryOverpass(query);
+  if (!elements) return [];
+
+  const found: NearbyAmenity[] = [];
+  for (const def of CATEGORIES) {
+    let best: NearbyAmenity | null = null;
+    for (const el of elements) {
+      if (!el.tags || !def.match(el.tags)) continue;
+      const elLat = el.lat ?? el.center?.lat;
+      const elLon = el.lon ?? el.center?.lon;
+      if (elLat == null || elLon == null) continue;
+      const distanceKm = Math.round(haversineDistanceKm({ latitude, longitude }, { latitude: elLat, longitude: elLon }) * 10) / 10;
+      if (distanceKm * 1000 > def.radiusM) continue;
+      if (!best || distanceKm < best.distanceKm) {
+        const name = (def.category === "Highway" ? el.tags.ref : undefined) || el.tags.name || el.tags["name:en"] || "";
+        best = { category: def.category, name, distanceKm };
+      }
+    }
+    if (best) found.push(best);
+  }
+  return found; // in the order of CATEGORIES: Mall, School, College, Hospital, ...
 }
 
 export function formatAmenitiesNote(amenities: NearbyAmenity[]): string | null {
   if (amenities.length === 0) return null;
-  return amenities.map((a) => `${a.category}: ${a.name} (${a.distanceKm}km)`).join(" | ");
+  return amenities.map((a) => (a.name ? `${a.category}: ${a.name} (${a.distanceKm}km)` : `${a.category} (${a.distanceKm}km)`)).join(" | ");
+}
+
+export function amenityEmoji(category: string): string {
+  return CATEGORIES.find((c) => c.category === category)?.emoji ?? "📍";
+}
+
+/** Reads the stored note ("Mall: X (2.3km) | School (0.4km)") back into rows for the website and the app. */
+export function parseNearbyNote(note: string | null | undefined): { category: string; name: string; distanceKm: number; emoji: string }[] {
+  if (!note) return [];
+  const rows: { category: string; name: string; distanceKm: number; emoji: string }[] = [];
+  for (const part of note.split(" | ")) {
+    const m = part.match(/^(.+?)(?:: (.+))? \(([\d.]+)km\)$/);
+    if (!m) continue;
+    rows.push({ category: m[1], name: m[2] ?? "", distanceKm: Number(m[3]), emoji: amenityEmoji(m[1]) });
+  }
+  return rows;
+}
+
+// ---- Background filling -------------------------------------------------------------------------------------
+// The lookup can take 10+ seconds on a busy public server, so a listing is saved straight away and its nearby
+// places are filled in a moment later by itself. A listing that has none yet (older ones, or a failed lookup) gets
+// them the next time somebody opens it; failed lookups are retried at most once an hour.
+const inFlight = new Set<string>();
+const lastTried = new Map<string, number>();
+const RETRY_AFTER_MS = 60 * 60 * 1000;
+
+async function fill(key: string, latitude: number, longitude: number, save: (note: string) => Promise<unknown>) {
+  const last = lastTried.get(key);
+  if (inFlight.has(key) || (last && Date.now() - last < RETRY_AFTER_MS)) return;
+  inFlight.add(key);
+  lastTried.set(key, Date.now());
+  try {
+    const note = formatAmenitiesNote(await getNearbyAmenities(latitude, longitude));
+    if (note) await save(note);
+  } catch {
+    // an enrichment: never breaks anything
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
+export function fillNearbyForAgentListing(id: string, latitude: number, longitude: number) {
+  return fill(`agentListing:${id}`, latitude, longitude, (note) => prisma.agentListing.update({ where: { id }, data: { nearbyAmenities: note } }));
+}
+
+export function fillNearbyForProperty(id: string, latitude: number, longitude: number) {
+  return fill(`property:${id}`, latitude, longitude, (note) => prisma.property.update({ where: { id }, data: { nearbyAmenities: note } }));
 }

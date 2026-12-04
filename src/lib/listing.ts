@@ -3,7 +3,7 @@ import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
 import { getOrCreateMasterProperty } from "@/lib/masterProperty";
-import { getNearbyAmenities, formatAmenitiesNote } from "@/lib/amenityLookup";
+import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
 import { getSiteSettings } from "@/lib/site-settings";
 import { normalizeForType } from "@/lib/propertyTypeSpec";
 
@@ -119,7 +119,6 @@ export async function createAgentListing(agentProfileId: string, rawInput: Creat
   });
 
   // §3.15 — nearest Metro/Railway/Bus/Hospital/Grocery
-  const nearby = await getNearbyAmenities(input.latitude, input.longitude);
 
   // PDF 1 P.1 & P.2: Basic vs Gold auto-delisting using admin-configured fees
   const settings = await getSiteSettings();
@@ -151,7 +150,7 @@ export async function createAgentListing(agentProfileId: string, rawInput: Creat
         price: input.price,
         exactAddress: input.exactAddress.trim(),
         amenities: input.amenities?.trim() || null,
-        nearbyAmenities: formatAmenitiesNote(nearby),
+        // Filled in a moment later by fillNearbyForAgentListing (the public map servers can take 10+ seconds).
         videoUrl: input.videoUrl?.trim() || null,
         commercialSubtype: input.commercialSubtype ?? null,
         pgGender: input.pgGender ?? null,
@@ -200,6 +199,8 @@ export async function createAgentListing(agentProfileId: string, rawInput: Creat
   ]);
 
   void matchListingToWatches(listing.id).catch(() => {});
+  // Mall, school, college, hospital, metro, ... from map data: the listing is saved first, these appear seconds later.
+  void fillNearbyForAgentListing(listing.id, input.latitude, input.longitude);
   return listing;
 }
 

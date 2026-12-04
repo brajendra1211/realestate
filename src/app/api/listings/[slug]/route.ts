@@ -7,6 +7,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
+import { buzzStatusFor, partnersOfListing } from "@/lib/buyerInterest";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -52,12 +53,21 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     return NextResponse.json(teaser);
   }
 
+  // Under the property: the partner who listed it plus partners attached to it (they accepted a buzzer), and the state
+  // of this person's own buzzer (buyers and owners can ring from here).
+  const [partners, buzz] = await Promise.all([
+    partnersOfListing(listing.id),
+    session?.user ? buzzStatusFor(session.user.id, listing.id) : Promise.resolve(null),
+  ]);
+  const unlockedExtras = { partners, buzz, canBuzz: session?.user?.role === "BUYER" || session?.user?.role === "OWNER" };
+
   // §3.4: a Gold self-listing with no referring agent shows the company's
   // contact and the society's location instead of any specific agent's.
   if (!listing.agent) {
     const settings = await getSiteSettings();
     return NextResponse.json({
       ...teaser,
+      ...unlockedExtras,
       unlocked: true,
       exactAddress: listing.exactAddress,
       agentCode: null,
@@ -71,6 +81,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
   return NextResponse.json({
     ...teaser,
+    ...unlockedExtras,
     unlocked: true,
     exactAddress: listing.exactAddress,
     agentCode: listing.agent.agentCode,

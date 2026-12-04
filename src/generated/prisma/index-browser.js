@@ -960,6 +960,7 @@ exports.Prisma.BuyerInterestScalarFieldEnum = {
   id: 'id',
   unlockId: 'unlockId',
   buyerId: 'buyerId',
+  requesterRole: 'requesterRole',
   agentListingId: 'agentListingId',
   primaryAgentId: 'primaryAgentId',
   latitude: 'latitude',
@@ -976,9 +977,20 @@ exports.Prisma.BuyerInterestScalarFieldEnum = {
   acceptedAt: 'acceptedAt',
   notifiedAgentIds: 'notifiedAgentIds',
   buzzCount: 'buzzCount',
+  cycleStartedAt: 'cycleStartedAt',
+  phaseRun: 'phaseRun',
+  rebuzzCount: 'rebuzzCount',
   adminNote: 'adminNote',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.AgentListingAttachedAgentScalarFieldEnum = {
+  id: 'id',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  source: 'source',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.BuyerInterestAcceptanceScalarFieldEnum = {
@@ -1629,6 +1641,7 @@ exports.Prisma.BuyerInterestOrderByRelevanceFieldEnum = {
   id: 'id',
   unlockId: 'unlockId',
   buyerId: 'buyerId',
+  requesterRole: 'requesterRole',
   agentListingId: 'agentListingId',
   primaryAgentId: 'primaryAgentId',
   listingTitle: 'listingTitle',
@@ -1639,6 +1652,13 @@ exports.Prisma.BuyerInterestOrderByRelevanceFieldEnum = {
   acceptedByAgentId: 'acceptedByAgentId',
   notifiedAgentIds: 'notifiedAgentIds',
   adminNote: 'adminNote'
+};
+
+exports.Prisma.AgentListingAttachedAgentOrderByRelevanceFieldEnum = {
+  id: 'id',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  source: 'source'
 };
 
 exports.Prisma.BuyerInterestAcceptanceOrderByRelevanceFieldEnum = {
@@ -2003,6 +2023,7 @@ exports.Prisma.ModelName = {
   PushToken: 'PushToken',
   ListingRequest: 'ListingRequest',
   BuyerInterest: 'BuyerInterest',
+  AgentListingAttachedAgent: 'AgentListingAttachedAgent',
   BuyerInterestAcceptance: 'BuyerInterestAcceptance',
   SupportTicket: 'SupportTicket',
   Brochure: 'Brochure',

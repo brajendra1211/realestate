@@ -58,6 +58,9 @@ type Row = {
   byDetail: string;
   assignedAgentId: string | null;
   canAssign: boolean;
+  /** Partners on this property: who listed it and who is attached to it. */
+  partnerLine: string;
+  buzzes: number;
 };
 
 function pickEnum<T extends string>(value: string | undefined, allowed: readonly T[]): T | undefined {
@@ -182,6 +185,7 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
             images: { orderBy: { order: "asc" }, take: 1 },
             agent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } },
             listingRequest: { select: { id: true, ownerName: true, ownerPhone: true } },
+            attachedAgents: { select: { agent: { select: { agentCode: true, user: { select: { name: true } } } } } },
           },
           orderBy: [listingOrder, { id: "asc" }],
           take,
@@ -192,6 +196,10 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
       orderBy: { agentCode: "asc" },
     }),
   ]);
+
+  const buzzCounts = new Map(
+    (await prisma.buyerInterest.groupBy({ by: ["agentListingId"], where: { agentListingId: { in: listings.map((l) => l.id) } }, _count: { _all: true } })).map((g) => [g.agentListingId, g._count._all]),
+  );
 
   const rows: Row[] = [
     ...properties.map((p): Row => {
@@ -219,6 +227,8 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
         byDetail: `${p.owner.email} (${role})`,
         assignedAgentId: p.assignedAgent?.id ?? null,
         canAssign: role === "ADMIN" || p.listingType === "RENT" || !!p.assignedAgent,
+        partnerLine: p.assignedAgent ? `Partner: ${p.assignedAgent.user.name}${p.assignedAgent.agentCode ? ` (${p.assignedAgent.agentCode})` : ""}` : "",
+        buzzes: 0,
       };
     }),
     ...listings.map((l): Row => {
@@ -252,6 +262,11 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
               : `${agentRef} ${l.agent?.user.phone ?? ""}`.trim(),
         assignedAgentId: null,
         canAssign: false,
+        partnerLine: [
+          l.agent ? `Listed by: ${agentName ?? "Partner"}${l.agent.agentCode ? ` (${l.agent.agentCode})` : ""}` : "",
+          l.attachedAgents.length > 0 ? `Attached: ${l.attachedAgents.map((a) => a.agent.agentCode ?? a.agent.user.name).join(", ")}` : "",
+        ].filter(Boolean).join(" · "),
+        buzzes: buzzCounts.get(l.id) ?? 0,
       };
     }),
   ];
@@ -464,6 +479,12 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
                   <span className="text-xs text-slate-400">{row.byDetail}</span>
                   <span className="text-xs text-slate-400">· {row.createdAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
                 </div>
+                {(row.partnerLine || row.buzzes > 0) && (
+                  <p className="mt-1 text-xs font-semibold text-emerald-700">
+                    {row.partnerLine}
+                    {row.buzzes > 0 && <span className="text-slate-400">{row.partnerLine ? " · " : ""}{row.buzzes} buzzer ring{row.buzzes === 1 ? "" : "s"}</span>}
+                  </p>
+                )}
 
                 {row.canAssign && (
                   <form action={assignPropertyAgentAction} className="mt-2 flex items-center gap-2">

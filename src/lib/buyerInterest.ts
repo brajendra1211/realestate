@@ -10,17 +10,19 @@ import { listingBriefFor } from "@/lib/listingBrief";
 import type { BuyerInterest } from "@/generated/prisma";
 
 /**
- * The buzzer after a buyer pays the unlock fee on a listing.
- *   0s   -> the listing's own partner
- *   10s  -> every Prime partner within 5 km  ("a buyer wants a property like this")
- *   60s  -> within 15 km  (fallback)
- *   180s -> every Prime partner (last fallback)
- * The first partner to accept gets the buyer's number, and the buyer can then open
- * ALL of that partner's listings through the partner's shop link.
+ * The buzzer. It starts by itself when a buyer pays the unlock fee, and a buyer (after unlocking) or the
+ * listing's owner can press the Buzzer button under the property to ring again.
+ *   0 min -> the listing's own partner
+ *   1 min -> every Prime partner within 5 km
+ *   2 min -> within 10 km
+ *   3 min -> within 15 km
+ *   4 min -> every Prime partner
+ * A partner who accepts gets the contact of the person ringing, and if they are not the partner who listed the
+ * property they are attached to it (shown under the property and in the admin panel).
  *
- * Who can see a request is computed from its age every time a partner's panel polls,
- * so the fallbacks work even if the server restarted. The in-process timers below only
- * add the push / WhatsApp / socket buzz at each step.
+ * Who can see a request is computed from its age every time a partner's panel polls, so the steps work even if
+ * the server restarted. advanceInterest() sends the push / WhatsApp / socket buzz of each step; it runs from
+ * timers, from partners' polls and from the cron route, and a step is never buzzed twice.
  */
 export class BuyerInterestError extends Error {}
 
@@ -29,10 +31,14 @@ export const MAX_ACCEPTORS = 5;
 
 export const PHASES = [
   { afterMs: 0, radiusKm: 0, label: "listing partner" },
-  { afterMs: 10_000, radiusKm: 5, label: "5 km" },
-  { afterMs: 60_000, radiusKm: 15, label: "15 km" },
-  { afterMs: 180_000, radiusKm: Infinity, label: "everyone" },
+  { afterMs: 60_000, radiusKm: 5, label: "5 km" },
+  { afterMs: 120_000, radiusKm: 10, label: "10 km" },
+  { afterMs: 180_000, radiusKm: 15, label: "15 km" },
+  { afterMs: 240_000, radiusKm: Infinity, label: "everyone" },
 ] as const;
+
+/** Pressing Buzzer again is allowed once the previous buzz has run for this long. */
+export const REBUZZ_COOLDOWN_MS = 60_000;
 
 function phaseIndex(ageMs: number) {
   let idx = 0;
@@ -87,10 +93,40 @@ function scheduleEscalations(interestId: string) {
   PHASES.forEach((p, i) => {
     if (i === 0) return;
     const t = setTimeout(() => {
-      runPhase(interestId, i).catch((e) => console.error("buyer interest escalation failed", e));
-    }, p.afterMs);
+      advanceInterest(interestId).catch((e) => console.error("buyer interest escalation failed", e));
+    }, p.afterMs + 500);
     t.unref?.();
   });
+}
+
+/** Buzzes every step of the ladder that is due and has not been buzzed yet (safe to call as often as you like). */
+export async function advanceInterest(interestId: string) {
+  const i = await prisma.buyerInterest.findUnique({ where: { id: interestId } });
+  if (!i || i.status === "CLOSED") return 0;
+  const target = phaseIndex(Date.now() - i.cycleStartedAt.getTime());
+  let buzzed = 0;
+  for (let step = i.phaseRun + 1; step <= target; step++) {
+    // Claiming the step first means two callers never buzz the same step twice.
+    const claim = await prisma.buyerInterest.updateMany({ where: { id: interestId, phaseRun: step - 1 }, data: { phaseRun: step } });
+    if (claim.count === 0) break;
+    buzzed += await runPhase(interestId, step);
+  }
+  return buzzed;
+}
+
+let lastAdvance = 0;
+/** Moves every open buzz along. Called by the cron route and (at most every 10 s) by partners' polls. */
+export async function advanceOpenInterests(force = false) {
+  if (!force && Date.now() - lastAdvance < 10_000) return 0;
+  lastAdvance = Date.now();
+  const open = await prisma.buyerInterest.findMany({
+    where: { status: { in: ["OPEN", "ACCEPTED"] }, phaseRun: { lt: PHASES.length - 1 }, cycleStartedAt: { gte: new Date(Date.now() - 30 * 60 * 1000) } },
+    select: { id: true },
+    take: 100,
+  });
+  let n = 0;
+  for (const o of open) n += await advanceInterest(o.id).catch(() => 0);
+  return n;
 }
 
 function describe(i: Pick<BuyerInterest, "listingType" | "propertyType" | "bedrooms" | "listingLocality" | "listingCity" | "listingPrice">) {
@@ -118,8 +154,9 @@ export async function runPhase(interestId: string, phase: number) {
   if (!interest || interest.status === "CLOSED" || interest._count.acceptances >= MAX_ACCEPTORS) return 0;
 
   const already = new Set(ids(interest.notifiedAgentIds));
+  const taken = new Set((await prisma.buyerInterestAcceptance.findMany({ where: { interestId }, select: { agentId: true } })).map((a) => a.agentId));
   const audience = await filterAgentIdsByAlert(
-    (await audienceFor(interest, phase)).filter((id) => !already.has(id)),
+    (await audienceFor(interest, phase)).filter((id) => !already.has(id) && !taken.has(id)),
     "buzzerAlerts",
   );
   if (audience.length === 0) return 0;
@@ -136,12 +173,17 @@ export async function runPhase(interestId: string, phase: number) {
   const isPrimary = (id: string) => id === interest.primaryAgentId;
   await Promise.all(
     agents.map(async (a) => {
+      const owner = interest.requesterRole === "OWNER";
       const text = isPrimary(a.id)
-        ? `A buyer just paid to unlock your listing "${interest.listingTitle}". Open Buyer Leads, accept and call them now.`
-        : `A buyer wants a property like this: ${describe(interest)}. Open Buyer Leads and accept first to get their number and show your listings.`;
+        ? owner
+          ? `The owner of your listing "${interest.listingTitle}" is ringing you. Open Buyer Leads, accept and call them now.`
+          : `A buyer is ringing about your listing "${interest.listingTitle}". Open Buyer Leads, accept and call them now.`
+        : owner
+          ? `An owner near you needs a partner for: ${describe(interest)}. Open Buyer Leads and accept first to get their number.`
+          : `A buyer wants a property like this: ${describe(interest)}. Open Buyer Leads and accept first to get their number and show your listings.`;
       emitToAgent(a.id, "buyer-interest:new", { id: interest.id });
-      await sendPushToUser(a.user.id, { title: "Buyer wants to see a property", body: text }, { type: "buyer-interest", interestId: interest.id }).catch(() => {});
-      await notifyUser(a.user, text, "Buyer wants to see a property").catch(() => {});
+      await sendPushToUser(a.user.id, { title: owner ? "Owner is ringing" : "Buyer wants to see a property", body: text }, { type: "buyer-interest", interestId: interest.id }).catch(() => {});
+      await notifyUser(a.user, text, owner ? "Owner is ringing" : "Buyer wants to see a property").catch(() => {});
     }),
   );
   return agents.length;
@@ -159,6 +201,8 @@ export type VisibleInterest = {
   distanceKm: number | null;
   stage: string;
   primary: boolean;
+  /** "BUYER" or "OWNER": who is ringing. */
+  requesterRole: string;
   buzzCount: number;
   createdAt: Date;
 };
@@ -170,12 +214,14 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
     select: { status: true, primeStatus: true, shopLatitude: true, shopLongitude: true, user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } } },
   });
   if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) return [];
+  // A partner's poll also moves due buzz steps along (pushes), so escalation never depends on a timer surviving a restart.
+  void advanceOpenInterests().catch(() => {});
 
   // Still open to take while fewer than MAX_ACCEPTORS partners have, and not already taken by this partner.
   const open = await prisma.buyerInterest.findMany({
     where: {
       status: { in: ["OPEN", "ACCEPTED"] },
-      createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      cycleStartedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
       acceptances: { none: { agentId: agentProfileId } },
     },
     include: { _count: { select: { acceptances: true } } },
@@ -193,7 +239,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
         i.latitude != null && i.longitude != null && here
           ? Math.round(haversineDistanceKm(here, { latitude: i.latitude, longitude: i.longitude }) * 10) / 10
           : null;
-      const phase = PHASES[phaseIndex(now - i.createdAt.getTime())];
+      const phase = PHASES[phaseIndex(now - i.cycleStartedAt.getTime())];
       return {
         id: i.id,
         title: i.listingTitle,
@@ -206,6 +252,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
         distanceKm,
         stage: phase.radiusKm === 0 ? "Listing partner" : phase.radiusKm === Infinity ? "All partners" : `Within ${phase.radiusKm} km`,
         primary: i.primaryAgentId === agentProfileId,
+        requesterRole: i.requesterRole,
         buzzCount: i.buzzCount,
         createdAt: i.createdAt,
       };
@@ -222,11 +269,11 @@ function canSee(
   if (i.primaryAgentId === agentProfileId) return true;
   // Partners the admin buzzed on purpose (or an earlier phase already buzzed) can always see it.
   if (ids(i.notifiedAgentIds).includes(agentProfileId)) return true;
-  const phase = phaseIndex(now - i.createdAt.getTime());
+  const phase = phaseIndex(now - i.cycleStartedAt.getTime());
   if (phase === 0) return false;
   const radius = PHASES[phase].radiusKm;
   if (radius === Infinity) return true;
-  if (i.latitude == null || i.longitude == null) return true; // listing has no location: open to all after 10s
+  if (i.latitude == null || i.longitude == null) return true; // listing has no location: open to all after the first minute
   const here = agentPoint(agent);
   if (!here) return false;
   return haversineDistanceKm(here, { latitude: i.latitude, longitude: i.longitude }) <= radius;
@@ -259,6 +306,9 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
     where: { id: interestId, status: "OPEN" },
     data: { status: "ACCEPTED", acceptedByAgentId: agentProfileId, acceptedAt: new Date() },
   });
+  // Not the partner who listed it? Then they are attached to this property from now on.
+  await attachAgentToListing(interest.agentListingId, agentProfileId, "BUZZ");
+  void tellRequesterAccepted(interest, agentProfileId).catch(() => {});
 
   const total = await prisma.buyerInterestAcceptance.count({ where: { interestId } });
   if (total >= MAX_ACCEPTORS) {
@@ -316,7 +366,30 @@ export async function adminBuzzAreaAgents(interestId: string, pincode: string) {
   return adminBuzzSelectedAgents(interestId, assignments.map((a) => a.agentId));
 }
 
+/** Attaches a partner to a listing (no-op for the partner who listed it). */
+export async function attachAgentToListing(agentListingId: string, agentProfileId: string, source: "BUZZ" | "ADMIN") {
+  const listing = await prisma.agentListing.findUnique({ where: { id: agentListingId }, select: { agentId: true } });
+  if (!listing || listing.agentId === agentProfileId) return false;
+  await prisma.agentListingAttachedAgent.upsert({
+    where: { agentListingId_agentId: { agentListingId, agentId: agentProfileId } },
+    create: { agentListingId, agentId: agentProfileId, source },
+    update: {},
+  });
+  return true;
+}
+
+async function tellRequesterAccepted(interest: BuyerInterest, agentProfileId: string) {
+  const [agent, user] = await Promise.all([
+    prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, user: { select: { name: true } } } }),
+    prisma.user.findUnique({ where: { id: interest.buyerId }, select: { phone: true, email: true } }),
+  ]);
+  if (!agent || !user) return;
+  await notifyUser(user, `Partner ${agent.agentCode ?? agent.user.name} accepted your buzzer for "${interest.listingTitle}" and will contact you shortly.`, "A partner accepted your buzzer");
+}
+
 export async function adminAssignInterest(interestId: string, agentProfileId: string) {
+  const forListing = await prisma.buyerInterest.findUnique({ where: { id: interestId }, select: { agentListingId: true } });
+  if (forListing) await attachAgentToListing(forListing.agentListingId, agentProfileId, "ADMIN");
   await prisma.buyerInterestAcceptance.upsert({
     where: { interestId_agentId: { interestId, agentId: agentProfileId } },
     create: { interestId, agentId: agentProfileId },
@@ -337,4 +410,110 @@ export async function adminAssignInterest(interestId: string, agentProfileId: st
 
 export async function closeInterest(interestId: string, note?: string) {
   await prisma.buyerInterest.update({ where: { id: interestId }, data: { status: "CLOSED", adminNote: note ?? null } });
+}
+
+export type BuzzRequester = { id: string; role: string };
+
+/**
+ * The Buzzer button under a property. A buyer who has unlocked it, or the owner who listed it, can ring again: the
+ * ladder restarts (listing partner now, then 5 / 10 / 15 km, then everyone) and every partner who has not taken
+ * this person yet is buzzed in turn.
+ */
+export async function ringListingBuzzer(requester: BuzzRequester, agentListingId: string) {
+  const { canSeeFullListing } = await import("@/lib/access");
+  if (requester.role !== "BUYER" && requester.role !== "OWNER") throw new BuyerInterestError("Only buyers and owners can use the buzzer.");
+  if (!(await canSeeFullListing(requester, agentListingId))) {
+    throw new BuyerInterestError(requester.role === "OWNER" ? "This is not your listing." : "Unlock this property first to use the buzzer.");
+  }
+  const l = await prisma.agentListing.findUnique({ where: { id: agentListingId }, include: { masterProperty: true } });
+  if (!l || l.isDelisted || l.approvalStatus !== "APPROVED") throw new BuyerInterestError("This listing is not live.");
+
+  const existing = await prisma.buyerInterest.findFirst({
+    where: { buyerId: requester.id, agentListingId },
+    orderBy: { createdAt: "desc" },
+  });
+
+  if (existing) {
+    if (existing.status === "CLOSED") throw new BuyerInterestError("This request was closed by our team.");
+    const wait = existing.cycleStartedAt.getTime() + REBUZZ_COOLDOWN_MS - Date.now();
+    if (wait > 0) throw new BuyerInterestError(`Please wait ${Math.ceil(wait / 1000)} seconds before buzzing again.`);
+    await prisma.buyerInterest.update({
+      where: { id: existing.id },
+      data: {
+        cycleStartedAt: new Date(),
+        phaseRun: 0,
+        rebuzzCount: { increment: 1 },
+        notifiedAgentIds: null,
+        status: existing.status === "ACCEPTED" ? "ACCEPTED" : "OPEN",
+      },
+    });
+    await runPhase(existing.id, 0);
+    scheduleEscalations(existing.id);
+    return existing.id;
+  }
+
+  const created = await prisma.buyerInterest.create({
+    data: {
+      buyerId: requester.id,
+      requesterRole: requester.role,
+      agentListingId: l.id,
+      primaryAgentId: l.agentId ?? null,
+      latitude: l.masterProperty?.latitude ?? null,
+      longitude: l.masterProperty?.longitude ?? null,
+      listingTitle: l.title,
+      listingCity: l.masterProperty?.city ?? null,
+      listingLocality: l.masterProperty?.locality ?? null,
+      listingType: l.listingType,
+      propertyType: l.propertyType,
+      listingPrice: l.price,
+      bedrooms: l.bedrooms ?? null,
+    },
+  });
+  await runPhase(created.id, 0);
+  scheduleEscalations(created.id);
+  return created.id;
+}
+
+export type ListingPartnerInfo = { code: string | null; name: string; shopName: string | null; phone: string | null; role: "LISTING" | "ATTACHED" };
+
+/** The partner who listed the property plus the partners attached to it (shown only to people who may see contacts). */
+export async function partnersOfListing(agentListingId: string): Promise<ListingPartnerInfo[]> {
+  const l = await prisma.agentListing.findUnique({
+    where: { id: agentListingId },
+    select: {
+      agent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } },
+      attachedAgents: { orderBy: { createdAt: "asc" }, select: { agent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } } } },
+    },
+  });
+  if (!l) return [];
+  const out: ListingPartnerInfo[] = [];
+  if (l.agent) out.push({ code: l.agent.agentCode, name: l.agent.user.name, shopName: l.agent.shopName, phone: l.agent.user.phone, role: "LISTING" });
+  for (const a of l.attachedAgents) out.push({ code: a.agent.agentCode, name: a.agent.user.name, shopName: a.agent.shopName, phone: a.agent.user.phone, role: "ATTACHED" });
+  return out;
+}
+
+export type BuzzStatus = {
+  /** True while the ladder is still widening (the last step is the 4th minute). */
+  ringing: boolean;
+  stage: string;
+  rebuzzInSeconds: number;
+  acceptedBy: string[];
+};
+
+/** Where this person's buzz on this property stands (for the Buzzer button's status line). */
+export async function buzzStatusFor(requesterId: string, agentListingId: string): Promise<BuzzStatus | null> {
+  const i = await prisma.buyerInterest.findFirst({
+    where: { buyerId: requesterId, agentListingId },
+    orderBy: { createdAt: "desc" },
+    include: { acceptances: { select: { agent: { select: { agentCode: true, user: { select: { name: true } } } } } } },
+  });
+  if (!i) return null;
+  const age = Date.now() - i.cycleStartedAt.getTime();
+  const phase = PHASES[phaseIndex(age)];
+  return {
+    ringing: i.status !== "CLOSED" && age < PHASES[PHASES.length - 1].afterMs + 60_000,
+    stage: phase.radiusKm === 0 ? "the listing partner" : phase.radiusKm === Infinity ? "all partners" : `partners within ${phase.radiusKm} km`,
+    rebuzzInSeconds: Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),
+    acceptedBy: i.acceptances.map((a) => a.agent.agentCode ?? a.agent.user.name),
+  };
 }

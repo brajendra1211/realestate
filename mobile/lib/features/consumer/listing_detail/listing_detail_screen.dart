@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -37,7 +39,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
   final _pageController = PageController();
   int _imageIndex = 0;
   bool _unlocking = false;
-  bool _ringing = false;
+  bool _buzzing = false;
+  Timer? _refresh;
+  // The last loaded listing: kept on screen while a refresh (after Buzzer / unlock) is in flight, so the page never flashes a spinner.
+  ListingDetail? _detail;
 
   @override
   void initState() {
@@ -48,8 +53,19 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _pageController.dispose();
     super.dispose();
+  }
+
+  /// While the buzzer is still widening, re-read the listing now and then so a partner who accepts shows up under the property.
+  void _watchBuzz(ListingDetail d) {
+    _refresh?.cancel();
+    if (d.buzz?.ringing != true) return;
+    _refresh = Timer(const Duration(seconds: 10), () {
+      if (!mounted) return;
+      setState(() { _future = _service.getListingDetail(widget.slug); });
+    });
   }
 
   Future<void> _handleUnlock() async {
@@ -78,20 +94,22 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     }
   }
 
-  Future<void> _handleRing() async {
-    setState(() { _ringing = true; });
+  Future<void> _handleBuzz() async {
+    setState(() { _buzzing = true; });
     try {
-      final ringsRemaining = await _service.ringListing(widget.slug);
+      await _service.buzz(widget.slug);
       if (!mounted) return;
+      setState(() { _future = _service.getListingDetail(widget.slug); });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Channel partner notified. $ringsRemaining ring(s) left today.')),
+        const SnackBar(content: Text('Buzzer sent. The listing partner is ringing now; nearby partners follow every minute.')),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
+      // The server explains itself ("Please wait 40 seconds…"); known codes get the usual wording.
+      final msg = e.code.contains(' ') ? e.code : errorMessageFor(e);
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     } finally {
-      if (mounted) setState(() { _ringing = false; });
+      if (mounted) setState(() { _buzzing = false; });
     }
   }
 
@@ -132,10 +150,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
       body: FutureBuilder<ListingDetail>(
         future: _future,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != ConnectionState.done && _detail == null) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snapshot.hasError) {
+          if (snapshot.hasError && _detail == null) {
             final message = snapshot.error is ApiException
                 ? errorMessageFor(snapshot.error as ApiException)
                 : 'Something went wrong.';
@@ -147,7 +165,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
             );
           }
 
-          final listing = snapshot.data!;
+          final listing = snapshot.data ?? _detail!;
+          _detail = listing;
+          WidgetsBinding.instance.addPostFrameCallback((_) => _watchBuzz(listing));
           final isRent = listing.listingType == 'RENT';
 
           return ListView(
@@ -419,34 +439,40 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               label: 'Address',
                               value: listing.exactAddress ?? '—',
                             ),
-                            if (listing.agentName != null)
-                              _ContactRow(
-                                icon: Icons.badge_outlined,
-                                label: 'Channel Partner',
-                                value: listing.agentCode != null
-                                    ? '${listing.agentName} (${listing.agentCode})'
-                                    : listing.agentName!,
-                              ),
-                            if (listing.shopName != null)
-                              _ContactRow(
-                                icon: Icons.storefront_outlined,
-                                label: 'Shop',
-                                value: listing.shopName!,
-                              ),
-                            if (listing.agentPhone != null)
-                              _ContactRow(
-                                icon: Icons.call_outlined,
-                                label: 'Phone',
-                                value: listing.agentPhone!,
-                              ),
-                            if (listing.agentCode != null && context.read<CustomerAuthProvider>().isBuyer) ...[
+                            if (listing.partners.isNotEmpty)
+                              for (final p in listing.partners) ...[
+                                _ContactRow(
+                                  icon: Icons.badge_outlined,
+                                  label: p.attached ? 'Attached partner' : 'Listed by partner',
+                                  value: p.code != null ? '${p.name} (${p.code})' : p.name,
+                                ),
+                                if (p.shopName != null && !p.attached)
+                                  _ContactRow(icon: Icons.storefront_outlined, label: 'Shop', value: p.shopName!),
+                                if (p.phone != null)
+                                  _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: p.phone!),
+                              ]
+                            else ...[
+                              if (listing.agentName != null)
+                                _ContactRow(
+                                  icon: Icons.badge_outlined,
+                                  label: 'Channel Partner',
+                                  value: listing.agentCode != null ? '${listing.agentName} (${listing.agentCode})' : listing.agentName!,
+                                ),
+                              if (listing.shopName != null)
+                                _ContactRow(icon: Icons.storefront_outlined, label: 'Shop', value: listing.shopName!),
+                              if (listing.agentPhone != null)
+                                _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: listing.agentPhone!),
+                            ],
+                            if (listing.canBuzz) ...[
                               const SizedBox(height: AppSpacing.md),
+                              _BuzzStatus(buzz: listing.buzz),
+                              const SizedBox(height: AppSpacing.sm),
                               AppButton(
-                                label: _ringing ? 'Ringing…' : 'Ring channel partner',
+                                label: _buzzing ? 'Ringing…' : (listing.buzz == null ? 'Buzzer – ring partners' : 'Buzz again'),
                                 icon: Icons.notifications_active_outlined,
                                 expand: true,
-                                loading: _ringing,
-                                onPressed: _handleRing,
+                                loading: _buzzing,
+                                onPressed: _handleBuzz,
                               ),
                             ],
                           ],
@@ -470,6 +496,41 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// One line under the Buzzer button: who is being rung right now, or who accepted.
+class _BuzzStatus extends StatelessWidget {
+  const _BuzzStatus({required this.buzz});
+  final BuzzState? buzz;
+
+  @override
+  Widget build(BuildContext context) {
+    final b = buzz;
+    String text;
+    IconData icon = Icons.notifications_active_outlined;
+    Color color = AppColors.textSecondary;
+    if (b == null) {
+      text = 'Press Buzzer and the listing partner is rung first. If nobody picks up, partners within 5, 10 and 15 km are rung, one step every minute, and then all partners.';
+    } else if (b.acceptedBy.isNotEmpty) {
+      text = 'Accepted by ${b.acceptedBy.join(', ')} – they will contact you.${b.ringing ? ' Still ringing more partners…' : ''}';
+      icon = Icons.verified;
+      color = AppColors.successDark;
+    } else if (b.ringing) {
+      text = 'Ringing ${b.stage}… the next group is rung every minute until someone accepts.';
+      icon = Icons.notifications_active_outlined;
+      color = AppColors.primaryDark;
+    } else {
+      text = 'Nobody has accepted yet. You can buzz again.';
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(text, style: AppTextStyles.caption.copyWith(color: color))),
+      ],
     );
   }
 }

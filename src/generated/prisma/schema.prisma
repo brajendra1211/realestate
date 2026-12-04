@@ -624,19 +624,20 @@ model AgentProfile {
   investors                InvestorProfile[]
   commissionEntries        CommissionLedgerEntry[]
   listings                 AgentListing[]
-  acceptedListingRequests  ListingRequest[]          @relation("ListingRequestAccepted")
-  acceptedBuyerInterests   BuyerInterest[]           @relation("BuyerInterestAccepted")
+  acceptedListingRequests  ListingRequest[]            @relation("ListingRequestAccepted")
+  acceptedBuyerInterests   BuyerInterest[]             @relation("BuyerInterestAccepted")
   buyerInterestAcceptances BuyerInterestAcceptance[]
-  dealsAsBuyerAgent        Deal[]                    @relation("DealBuyerAgent")
-  dealsAsSellerAgent       Deal[]                    @relation("DealSellerAgent")
+  attachedListings         AgentListingAttachedAgent[]
+  dealsAsBuyerAgent        Deal[]                      @relation("DealBuyerAgent")
+  dealsAsSellerAgent       Deal[]                      @relation("DealSellerAgent")
   profitDistributions      ProfitDistribution[]
   payoutRequests           PayoutRequest[]
   dispatchNotifications    DispatchNotification[]
-  dispatchesAccepted       DispatchRequest[]         @relation("DispatchAccepted")
+  dispatchesAccepted       DispatchRequest[]           @relation("DispatchAccepted")
   broadcastsPosted         Broadcast[]
   broadcastResponses       BroadcastResponse[]
-  chatMessagesSent         AgentChatMessage[]        @relation("ChatFrom")
-  chatMessagesReceived     AgentChatMessage[]        @relation("ChatTo")
+  chatMessagesSent         AgentChatMessage[]          @relation("ChatFrom")
+  chatMessagesReceived     AgentChatMessage[]          @relation("ChatTo")
   visitLogs                PropertyVisitLog[]
   ratings                  AgentRating[]
   warnings                 AgentWarning[]
@@ -646,7 +647,7 @@ model AgentProfile {
   areaAssignments          AreaAgentAssignment[]
   assignedUnlocks          PropertyUnlock[]
   shopUnlocks              AgentShopUnlock[]
-  assignedProperties       Property[]                @relation("PropertyAssignedAgent")
+  assignedProperties       Property[]                  @relation("PropertyAssignedAgent")
 
   @@index([status])
   @@index([referringAgentId])
@@ -819,6 +820,7 @@ model AgentListing {
   antiBypassAgreements PlatformAntiBypassAgreement[]
   savedBy              SavedAgentListing[]
   ringLogs             AgentListingRingLog[]
+  attachedAgents       AgentListingAttachedAgent[]
 
   @@index([masterPropertyId])
   @@index([agentId])
@@ -1519,9 +1521,12 @@ enum BuyerInterestStatus {
 
 model BuyerInterest {
   id                String                    @id @default(cuid())
-  unlockId          String                    @unique
-  unlock            PropertyUnlock            @relation(fields: [unlockId], references: [id], onDelete: Cascade)
+  // Set when the buzz came from a paid unlock; empty when a buyer / owner pressed the Buzzer button on a listing.
+  unlockId          String?                   @unique
+  unlock            PropertyUnlock?           @relation(fields: [unlockId], references: [id], onDelete: Cascade)
+  // The person who is ringing: a buyer, or the owner of the listing (partners who accept get this person's contact).
   buyerId           String
+  requesterRole     String                    @default("BUYER")
   agentListingId    String
   primaryAgentId    String?
   latitude          Float?
@@ -1540,13 +1545,35 @@ model BuyerInterest {
   acceptances       BuyerInterestAcceptance[]
   notifiedAgentIds  String?                   @db.Text
   buzzCount         Int                       @default(0)
+  // The buzz ladder (listing partner -> 5 km -> 10 km -> 15 km -> everyone, one step a minute) runs from here;
+  // pressing Buzzer again restarts it. phaseRun = the last step that has already been buzzed.
+  cycleStartedAt    DateTime                  @default(now())
+  phaseRun          Int                       @default(0)
+  rebuzzCount       Int                       @default(0)
   adminNote         String?                   @db.Text
   createdAt         DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt
 
   @@index([status])
   @@index([buyerId])
+  @@index([agentListingId])
   @@index([acceptedByAgentId])
+}
+
+// A partner who accepted a buzz on somebody else's listing is attached to that property (they can show it and the buyer
+// sees their code under it). The partner who listed it stays the listing's own partner.
+model AgentListingAttachedAgent {
+  id             String       @id @default(cuid())
+  agentListingId String
+  agentListing   AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  agentId        String
+  agent          AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  // BUZZ = accepted a buzzer, ADMIN = attached by the admin
+  source         String       @default("BUZZ")
+  createdAt      DateTime     @default(now())
+
+  @@unique([agentListingId, agentId])
+  @@index([agentId])
 }
 
 // Several partners can take the same buyer (up to MAX_ACCEPTORS): each gets the buyer's

@@ -124,4 +124,18 @@ class PublicListingsService {
       throw ApiException.fromDioError(e);
     }
   }
+
+  /// The Buzzer button under an unlocked property (buyer) or the owner's own property: rings the listing partner first,
+  /// then partners within 5 / 10 / 15 km and finally everyone, one step a minute. Throws a readable message on failure.
+  Future<BuzzState> buzz(String slug) async {
+    try {
+      final res = await _dio.post(Endpoints.listingBuzz(slug));
+      final b = (res.data as Map)['buzz'];
+      return b is Map
+          ? BuzzState.fromJson(Map<String, dynamic>.from(b))
+          : const BuzzState(ringing: true, stage: 'the listing partner', rebuzzInSeconds: 60, acceptedBy: []);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
 }

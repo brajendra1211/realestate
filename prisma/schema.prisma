@@ -164,19 +164,19 @@ model Plan {
 }
 
 model Subscription {
-  id        String             @id @default(cuid())
-  userId    String
-  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  planId    String
-  plan      Plan               @relation(fields: [planId], references: [id], onDelete: Cascade)
-  status    SubscriptionStatus @default(ACTIVE)
-  amount    Int?
-  startDate DateTime           @default(now())
-  endDate   DateTime?
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId            String
+  plan              Plan               @relation(fields: [planId], references: [id], onDelete: Cascade)
+  status            SubscriptionStatus @default(ACTIVE)
+  amount            Int?
+  startDate         DateTime           @default(now())
+  endDate           DateTime?
   // Razorpay payment that bought this subscription; unique so one payment can
   // never be replayed to activate/extend a plan twice.
-  razorpayPaymentId String?    @unique
-  createdAt DateTime           @default(now())
+  razorpayPaymentId String?            @unique
+  createdAt         DateTime           @default(now())
 
   @@index([userId])
   @@index([planId])
@@ -309,40 +309,40 @@ model Locality {
 }
 
 model Property {
-  id              String             @id @default(cuid())
-  title           String
-  slug            String             @unique
-  description     String             @db.Text
-  listingType     ListingType
-  propertyType    PropertyType
-  condition       PropertyCondition?
-  status          PropertyStatus     @default(AVAILABLE)
-  approvalStatus  ApprovalStatus     @default(PENDING)
-  expiresAt       DateTime?
-  price           Int
-  priceNegotiable Boolean            @default(false)
-  bedrooms        Int?
-  bathrooms       Int?
-  areaSqft        Int?
-  city            String
-  locality        String?
-  address         String?            @db.Text
-  latitude        Float?
-  longitude       Float?
-  amenities       String?            @db.Text
-  nearbyAmenities String?            @db.Text
-  brochureUrl     String?
-  youtubeUrl      String?            @db.Text
-  ownerId         String
-  owner           User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  projectId       String?
-  project         Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  contactName     String?
-  contactPhone    String?
-  contactEmail    String?
-  featured        Boolean            @default(false)
-  metaTitle       String?
-  metaDescription String?            @db.Text
+  id                 String             @id @default(cuid())
+  title              String
+  slug               String             @unique
+  description        String             @db.Text
+  listingType        ListingType
+  propertyType       PropertyType
+  condition          PropertyCondition?
+  status             PropertyStatus     @default(AVAILABLE)
+  approvalStatus     ApprovalStatus     @default(PENDING)
+  expiresAt          DateTime?
+  price              Int
+  priceNegotiable    Boolean            @default(false)
+  bedrooms           Int?
+  bathrooms          Int?
+  areaSqft           Int?
+  city               String
+  locality           String?
+  address            String?            @db.Text
+  latitude           Float?
+  longitude          Float?
+  amenities          String?            @db.Text
+  nearbyAmenities    String?            @db.Text
+  brochureUrl        String?
+  youtubeUrl         String?            @db.Text
+  ownerId            String
+  owner              User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  projectId          String?
+  project            Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  contactName        String?
+  contactPhone       String?
+  contactEmail       String?
+  featured           Boolean            @default(false)
+  metaTitle          String?
+  metaDescription    String?            @db.Text
   commercialSubtype  String?
   pgGender           String?
   pgSharing          String?
@@ -367,14 +367,14 @@ model Property {
   // is the admin account itself, not someone who can go show it in person.
   // Nullable: most Property rows are dealer/owner listings with no assigned
   // agent, where getListingAgent() falls back to the owner's own AgentProfile.
-  assignedAgentId String?
-  assignedAgent   AgentProfile?      @relation("PropertyAssignedAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
-  images          PropertyImage[]
-  enquiries       Enquiry[]
-  savedBy         SavedProperty[]
-  ringLogs        PropertyRingLog[]
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  assignedAgentId    String?
+  assignedAgent      AgentProfile?      @relation("PropertyAssignedAgent", fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  images             PropertyImage[]
+  enquiries          Enquiry[]
+  savedBy            SavedProperty[]
+  ringLogs           PropertyRingLog[]
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
   @@index([ownerId])
   @@index([projectId])
@@ -462,9 +462,9 @@ model Amenity {
 }
 
 model SiteSettings {
-  id                     String   @id @default("singleton")
-  siteName               String   @default("BayaEstate")
-  tagline                String?  @db.Text
+  id                     String  @id @default("singleton")
+  siteName               String  @default("BayaEstate")
+  tagline                String? @db.Text
   logoUrl                String?
   favicon                String?
   heroImage              String?
@@ -475,50 +475,50 @@ model SiteSettings {
   whatsappNumber         String?
   contactEmail           String?
   contactPhone           String?
-  contactAddress         String?  @db.Text
+  contactAddress         String? @db.Text
   instagramUrl           String?
   facebookUrl            String?
   youtubeUrl             String?
   linkedinUrl            String?
-  footerText             String?  @db.Text
+  footerText             String? @db.Text
   metaTitle              String?
-  metaDescription        String?  @db.Text
+  metaDescription        String? @db.Text
   ogImage                String?
   googleAnalyticsId      String?
   googleSiteVerification String?
-  tdsPercent             Int      @default(5)
+  tdsPercent             Int     @default(5)
 
   // Commission & payout rates — docs/platform-requirements.md §3.11-§3.14,
   // §3.17. All admin-editable from /admin/settings so nothing here is a
   // hardcoded constant the client would need a code change to adjust.
-  brokeragePercent          Int @default(1)   // §3.12 — 1% each side of a deal
-  profitAgentSharePercent   Int @default(10)  // §3.13 — 10% to referring agent
-  profitExpenseSharePercent Int @default(0)   // 0% separate expense — unified 55% company treasury
+  brokeragePercent           Int @default(1) // §3.12 — 1% each side of a deal
+  profitAgentSharePercent    Int @default(10) // §3.13 — 10% to referring agent
+  profitExpenseSharePercent  Int @default(0) // 0% separate expense — unified 55% company treasury
   profitInvestorSharePercent Int @default(35) // 35% to investor, companyShare is remainder (55%)
-  investorRegistrationFee    Int @default(20000)  // §3.11 — new investor registrations only
-  investorReferralPercent    Int @default(10)     // % of registrationFee credited to referring agent
-  agentReferralPercent       Int @default(10)     // §3.20 — % of a referred agent's first Prime payment
-  unlockPassAmount           Int @default(100)    // §3.3 — also reused by dispatch (§3.5/§6 item 2)
+  investorRegistrationFee    Int @default(20000) // §3.11 — new investor registrations only
+  investorReferralPercent    Int @default(10) // % of registrationFee credited to referring agent
+  agentReferralPercent       Int @default(10) // §3.20 — % of a referred agent's first Prime payment
+  unlockPassAmount           Int @default(100) // §3.3 — also reused by dispatch (§3.5/§6 item 2)
   unlockAgentSplitPercent    Int @default(50)
-  goldListingAmount          Int @default(500)    // §3.4
+  goldListingAmount          Int @default(500) // §3.4
   goldAgentSplitPercent      Int @default(50)
-  agentBasicPlanPrice        Int @default(999)    // Basic Agent Plan ₹999/month
-  agentPrimePlanPrice        Int @default(1999)   // Prime Agent Plan ₹1,999/month
-  agentPlanSplitPercent      Int @default(50)     // PDF 1 P.1 — 50% referral split to agent wallet
-  basicListingFee            Int @default(299)    // PDF 1 P.1 — Basic Property Listing ₹300 (1 Month)
-  goldListingFee             Int @default(499)    // PDF 1 P.1 — Gold Property Listing ₹500 (3 Months)
-  listingSplitPercent        Int @default(50)     // PDF 1 P.1 — 50% split to agent wallet
+  agentBasicPlanPrice        Int @default(999) // Basic Agent Plan ₹999/month
+  agentPrimePlanPrice        Int @default(1999) // Prime Agent Plan ₹1,999/month
+  agentPlanSplitPercent      Int @default(50) // PDF 1 P.1 — 50% referral split to agent wallet
+  basicListingFee            Int @default(299) // PDF 1 P.1 — Basic Property Listing ₹300 (1 Month)
+  goldListingFee             Int @default(499) // PDF 1 P.1 — Gold Property Listing ₹500 (3 Months)
+  listingSplitPercent        Int @default(50) // PDF 1 P.1 — 50% split to agent wallet
 
   // Global Channel Partner Targets (Admin Default: 30 days, 20 properties, 10 sub-partners, 3 investors)
   // Comma-separated CommissionType values the admin credits BY HAND (never auto-credited).
-  manualCommissionTypes      String @default("")
+  manualCommissionTypes String @default("")
 
-  partnerTargetDays          Int @default(30)
-  partnerTargetProperties    Int @default(20)
-  partnerTargetSubPartners   Int @default(10)
-  partnerTargetInvestors     Int @default(3)
+  partnerTargetDays        Int @default(30)
+  partnerTargetProperties  Int @default(20)
+  partnerTargetSubPartners Int @default(10)
+  partnerTargetInvestors   Int @default(3)
 
-  updatedAt              DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 // --- Phase 1: Agent + Investor foundation (docs/platform-requirements.md §7) ---
@@ -562,91 +562,92 @@ enum CommissionType {
 }
 
 model AgentProfile {
-  id                      String         @id @default(cuid())
-  userId                  String         @unique
-  user                    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  agentCode               String?        @unique
+  id                            String             @id @default(cuid())
+  userId                        String             @unique
+  user                          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agentCode                     String?            @unique
   // Comma-separated CommissionType values the admin credits to THIS partner by hand.
-  manualCommissionTypes   String         @default("")
-  city                    String?
-  shopName                String?
-  shopAddress             String?        @db.Text
-  shopLatitude            Float?
-  shopLongitude           Float?
-  alternatePhone          String?
-  yearsExperience         Int?
-  staffCount              Int?
-  reraNumber              String?
-  gstNumber               String?
-  status                  ApprovalStatus @default(PENDING)
-  rejectionReason         String?        @db.Text
-  planTier                AgentPlanTier  @default(PRIME)
-  primeStatus             Boolean        @default(false)
-  buzzerAlerts            Boolean        @default(true)
-  listingAlerts           Boolean        @default(true)
-  brochureCredits         Int            @default(0)
-  brochures               Brochure[]
-  brochureRecharges       BrochureRecharge[]
-  visibilityDeprioritized Boolean        @default(false)
-  autoPayMandate          String?
-  autoPayActive           Boolean        @default(false)
-  renewalAlertSentAt      DateTime?
-  walletBalance           Int            @default(0)
-  warningCount            Int            @default(0)
-  ratingAvg               Float?         @default(0)
-  verifiedAt              DateTime?
+  manualCommissionTypes         String             @default("")
+  city                          String?
+  shopName                      String?
+  shopAddress                   String?            @db.Text
+  shopLatitude                  Float?
+  shopLongitude                 Float?
+  alternatePhone                String?
+  yearsExperience               Int?
+  staffCount                    Int?
+  reraNumber                    String?
+  gstNumber                     String?
+  status                        ApprovalStatus     @default(PENDING)
+  rejectionReason               String?            @db.Text
+  planTier                      AgentPlanTier      @default(PRIME)
+  primeStatus                   Boolean            @default(false)
+  buzzerAlerts                  Boolean            @default(true)
+  listingAlerts                 Boolean            @default(true)
+  brochureCredits               Int                @default(0)
+  brochures                     Brochure[]
+  brochureRecharges             BrochureRecharge[]
+  visibilityDeprioritized       Boolean            @default(false)
+  autoPayMandate                String?
+  autoPayActive                 Boolean            @default(false)
+  renewalAlertSentAt            DateTime?
+  walletBalance                 Int                @default(0)
+  warningCount                  Int                @default(0)
+  ratingAvg                     Float?             @default(0)
+  verifiedAt                    DateTime?
   // 30-Day Partner Review Cycle, Target Counts & Custom Admin Overrides
-  cycleStartDate          DateTime?      @default(now())
-  cycleEndDate            DateTime?
-  cycleDaysTarget         Int            @default(30)
-  customTargetEnabled     Boolean        @default(false)
-  cycleListingsTarget     Int            @default(5)
-  cycleDealsTarget        Int            @default(1)
-  cycleVisitsTarget       Int            @default(3)
-  cycleDirectAgentsTarget Int            @default(10)
-  cycleCustomerPropertiesTarget Int      @default(20)
-  cycleInvestorsTarget    Int            @default(3)
-  targetStatus            String         @default("YELLOW")
-  carryForwardScore       Int            @default(0)
-  cycleCompletedCount     Int            @default(0)
-  activeDiscountCoupon    String?
-  couponExpiresAt         DateTime?
+  cycleStartDate                DateTime?          @default(now())
+  cycleEndDate                  DateTime?
+  cycleDaysTarget               Int                @default(30)
+  customTargetEnabled           Boolean            @default(false)
+  cycleListingsTarget           Int                @default(5)
+  cycleDealsTarget              Int                @default(1)
+  cycleVisitsTarget             Int                @default(3)
+  cycleDirectAgentsTarget       Int                @default(10)
+  cycleCustomerPropertiesTarget Int                @default(20)
+  cycleInvestorsTarget          Int                @default(3)
+  targetStatus                  String             @default("YELLOW")
+  carryForwardScore             Int                @default(0)
+  cycleCompletedCount           Int                @default(0)
+  activeDiscountCoupon          String?
+  couponExpiresAt               DateTime?
   // §3.20 — the agent who referred this agent (self-referential, same shape
   // as InvestorProfile.referringAgentId below). Nullable: most agents have
   // no referrer.
-  referringAgentId        String?
-  referringAgent          AgentProfile?  @relation("AgentReferral", fields: [referringAgentId], references: [id])
-  referredAgents          AgentProfile[] @relation("AgentReferral")
-  createdAt               DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  referringAgentId              String?
+  referringAgent                AgentProfile?      @relation("AgentReferral", fields: [referringAgentId], references: [id])
+  referredAgents                AgentProfile[]     @relation("AgentReferral")
+  createdAt                     DateTime           @default(now())
+  updatedAt                     DateTime           @updatedAt
 
-  documents             AgentDocument[]
-  investors             InvestorProfile[]
-  commissionEntries     CommissionLedgerEntry[]
-  listings              AgentListing[]
-  acceptedListingRequests ListingRequest[] @relation("ListingRequestAccepted")
-  acceptedBuyerInterests  BuyerInterest[]  @relation("BuyerInterestAccepted")
+  documents                AgentDocument[]
+  investors                InvestorProfile[]
+  commissionEntries        CommissionLedgerEntry[]
+  listings                 AgentListing[]
+  acceptedListingRequests  ListingRequest[]            @relation("ListingRequestAccepted")
+  acceptedBuyerInterests   BuyerInterest[]             @relation("BuyerInterestAccepted")
   buyerInterestAcceptances BuyerInterestAcceptance[]
-  dealsAsBuyerAgent     Deal[]                  @relation("DealBuyerAgent")
-  dealsAsSellerAgent    Deal[]                  @relation("DealSellerAgent")
-  profitDistributions   ProfitDistribution[]
-  payoutRequests        PayoutRequest[]
-  dispatchNotifications DispatchNotification[]
-  dispatchesAccepted    DispatchRequest[]       @relation("DispatchAccepted")
-  broadcastsPosted      Broadcast[]
-  broadcastResponses    BroadcastResponse[]
-  chatMessagesSent      AgentChatMessage[]      @relation("ChatFrom")
-  chatMessagesReceived  AgentChatMessage[]      @relation("ChatTo")
-  visitLogs             PropertyVisitLog[]
-  ratings               AgentRating[]
-  warnings              AgentWarning[]
-  customerBlocks        CustomerAgentBlock[]
-  documentVaultItems    DocumentVaultItem[]
-  visitAppointments     VisitAppointment[]
-  areaAssignments       AreaAgentAssignment[]
-  assignedUnlocks       PropertyUnlock[]
-  shopUnlocks           AgentShopUnlock[]
-  assignedProperties    Property[]              @relation("PropertyAssignedAgent")
+  attachedListings         AgentListingAttachedAgent[]
+  dealsAsBuyerAgent        Deal[]                      @relation("DealBuyerAgent")
+  dealsAsSellerAgent       Deal[]                      @relation("DealSellerAgent")
+  profitDistributions      ProfitDistribution[]
+  payoutRequests           PayoutRequest[]
+  dispatchNotifications    DispatchNotification[]
+  dispatchesAccepted       DispatchRequest[]           @relation("DispatchAccepted")
+  broadcastsPosted         Broadcast[]
+  broadcastResponses       BroadcastResponse[]
+  chatMessagesSent         AgentChatMessage[]          @relation("ChatFrom")
+  chatMessagesReceived     AgentChatMessage[]          @relation("ChatTo")
+  visitLogs                PropertyVisitLog[]
+  ratings                  AgentRating[]
+  warnings                 AgentWarning[]
+  customerBlocks           CustomerAgentBlock[]
+  documentVaultItems       DocumentVaultItem[]
+  visitAppointments        VisitAppointment[]
+  areaAssignments          AreaAgentAssignment[]
+  assignedUnlocks          PropertyUnlock[]
+  shopUnlocks              AgentShopUnlock[]
+  assignedProperties       Property[]                  @relation("PropertyAssignedAgent")
 
   @@index([status])
   @@index([referringAgentId])
@@ -742,74 +743,74 @@ enum ListingSource {
 }
 
 model AgentListing {
-  id               String         @id @default(cuid())
-  masterPropertyId String
-  masterProperty   MasterProperty @relation(fields: [masterPropertyId], references: [id], onDelete: Cascade)
+  id                    String          @id @default(cuid())
+  masterPropertyId      String
+  masterProperty        MasterProperty  @relation(fields: [masterPropertyId], references: [id], onDelete: Cascade)
   // Nullable: a Gold self-listing (§3.4) with no referring agent has no
   // agent at all — "company's number is shown... not any specific agent's."
   // When present on a CUSTOMER_GOLD listing, it's the *referring* agent
   // (who gets the 50% split), not necessarily who's actively selling it.
-  agentId          String?
-  agent            AgentProfile?  @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  source           ListingSource  @default(AGENT)
+  agentId               String?
+  agent                 AgentProfile?   @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  source                ListingSource   @default(AGENT)
   // AGENT listings go live immediately (unchanged Phase 2 behavior);
   // CUSTOMER_GOLD listings default PENDING and need admin moderation
   // ("anti-fake-listing check") before they're public or auto-injected.
-  approvalStatus   ApprovalStatus @default(APPROVED)
-  slug             String         @unique
-  title            String
-  description      String         @db.Text
-  listingType      ListingType
-  propertyType     PropertyType
-  bedrooms         Int?
-  bathrooms        Int?
-  areaSqft         Int?
-  price            Int
-  exactAddress     String         @db.Text
-  amenities        String?        @db.Text
+  approvalStatus        ApprovalStatus  @default(APPROVED)
+  slug                  String          @unique
+  title                 String
+  description           String          @db.Text
+  listingType           ListingType
+  propertyType          PropertyType
+  bedrooms              Int?
+  bathrooms             Int?
+  areaSqft              Int?
+  price                 Int
+  exactAddress          String          @db.Text
+  amenities             String?         @db.Text
   // §3.15 — nearest Metro/Railway/Bus/Hospital/Grocery, auto-pulled at
   // creation time, never typed manually. Distinct from `amenities` above
   // (on-property features like gym/pool), this is *nearby places*.
-  nearbyAmenities  String?        @db.Text
-  videoUrl         String?        @db.Text
-  commercialSubtype  String?
-  pgGender           String?
-  pgSharing          String?
-  foodIncluded       Boolean        @default(false)
-  furnishing         String?
-  floorNumber        Int?
-  totalFloors        Int?
-  carpetAreaSqft     Int?
-  superAreaSqft      Int?
-  facingDirection    String?
-  maintenanceCharges Int?
-  securityDeposit    Int?
-  bachelorFriendly   Boolean        @default(true)
-  societyName        String?
+  nearbyAmenities       String?         @db.Text
+  videoUrl              String?         @db.Text
+  commercialSubtype     String?
+  pgGender              String?
+  pgSharing             String?
+  foodIncluded          Boolean         @default(false)
+  furnishing            String?
+  floorNumber           Int?
+  totalFloors           Int?
+  carpetAreaSqft        Int?
+  superAreaSqft         Int?
+  facingDirection       String?
+  maintenanceCharges    Int?
+  securityDeposit       Int?
+  bachelorFriendly      Boolean         @default(true)
+  societyName           String?
   // Type-specific details (plot dimensions, PG rules, warehouse clear height, ...) — see src/lib/propertyTypeSpec.ts
-  typeDetails        Json?
+  typeDetails           Json?
   // PDF 1 P.1 & P.2: Basic (₹200 / 30d) vs Gold (₹500 / 90d) auto-delist
-  listingPlan             ListingPlanTier @default(BASIC)
-  listingFee              Int             @default(200)
-  listingAgentSplit       Int             @default(100)
-  listingCompanySplit     Int             @default(100)
-  listingExpiresAt        DateTime?
-  isDelisted              Boolean         @default(false)
-  delistedAt              DateTime?
-  expiryWarning7dSentAt   DateTime?
-  expiryWarning2dSentAt   DateTime?
+  listingPlan           ListingPlanTier @default(BASIC)
+  listingFee            Int             @default(200)
+  listingAgentSplit     Int             @default(100)
+  listingCompanySplit   Int             @default(100)
+  listingExpiresAt      DateTime?
+  isDelisted            Boolean         @default(false)
+  delistedAt            DateTime?
+  expiryWarning7dSentAt DateTime?
+  expiryWarning2dSentAt DateTime?
 
   // PDF 2 P.12 & P.13: 6-Month Agreement Countdown & Hot Deals Engine
-  agreementStartDate      DateTime?
-  agreementExpiryDate     DateTime?
-  hotDealAlert30dSentAt   DateTime?
-  hotDealAlert15dSentAt   DateTime?
+  agreementStartDate    DateTime?
+  agreementExpiryDate   DateTime?
+  hotDealAlert30dSentAt DateTime?
+  hotDealAlert15dSentAt DateTime?
 
   // How many times someone other than the owner / listing partner opened this listing (shown to the owner as an eye count).
-  viewCount               Int             @default(0)
+  viewCount Int @default(0)
 
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   images               AgentListingImage[]
   listingRequest       ListingRequest?
@@ -819,6 +820,7 @@ model AgentListing {
   antiBypassAgreements PlatformAntiBypassAgreement[]
   savedBy              SavedAgentListing[]
   ringLogs             AgentListingRingLog[]
+  attachedAgents       AgentListingAttachedAgent[]
 
   @@index([masterPropertyId])
   @@index([agentId])
@@ -864,22 +866,22 @@ model AgentListingImage {
 }
 
 model PropertyUnlock {
-  id              String        @id @default(cuid())
+  id              String         @id @default(cuid())
   agentListingId  String
-  agentListing    AgentListing  @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  agentListing    AgentListing   @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
   buyerId         String
-  buyer           User          @relation(fields: [buyerId], references: [id], onDelete: Cascade)
-  amount          Int           @default(100)
-  agentSplit      Int           @default(50)
-  companySplit    Int           @default(50)
+  buyer           User           @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  amount          Int            @default(100)
+  agentSplit      Int            @default(50)
+  companySplit    Int            @default(50)
   assignedAgentId String?
-  assignedAgent   AgentProfile? @relation(fields: [assignedAgentId], references: [id])
+  assignedAgent   AgentProfile?  @relation(fields: [assignedAgentId], references: [id])
   buyerInterest   BuyerInterest?
-  switchedAgent   Boolean       @default(false)
+  switchedAgent   Boolean        @default(false)
   switchedAt      DateTime?
-  switchReason    String?       @db.Text
-  expiresAt       DateTime?     // PDF 1 P.2 & PDF 2 P.8: 24-Hour Exclusivity Window
-  createdAt       DateTime      @default(now())
+  switchReason    String?        @db.Text
+  expiresAt       DateTime? // PDF 1 P.2 & PDF 2 P.8: 24-Hour Exclusivity Window
+  createdAt       DateTime       @default(now())
 
   @@unique([agentListingId, buyerId])
   @@index([buyerId])
@@ -1048,39 +1050,39 @@ enum DispatchPurpose {
 // only one "₹100 unlock pass, 50/50 split" line item, not a separate dispatch
 // fee, so this reuses that exact split rather than inventing a second charge.
 model DispatchRequest {
-  id                String         @id @default(cuid())
-  buyerId           String
-  buyer             User           @relation(fields: [buyerId], references: [id], onDelete: Cascade)
-  latitude          Float
-  longitude         Float
-  amount            Int            @default(100)
-  agentSplit        Int            @default(50)
-  companySplit      Int            @default(50)
-  paymentMode       PaymentMode?
-  razorpayOrderId   String?
-  status            DispatchStatus @default(SEARCHING)
-  currentRadiusKm   Int            @default(1)
-  currentBatch      Int            @default(1)
-  batchStartedAt    DateTime       @default(now())
+  id              String         @id @default(cuid())
+  buyerId         String
+  buyer           User           @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  latitude        Float
+  longitude       Float
+  amount          Int            @default(100)
+  agentSplit      Int            @default(50)
+  companySplit    Int            @default(50)
+  paymentMode     PaymentMode?
+  razorpayOrderId String?
+  status          DispatchStatus @default(SEARCHING)
+  currentRadiusKm Int            @default(1)
+  currentBatch    Int            @default(1)
+  batchStartedAt  DateTime       @default(now())
 
   // What the customer asked for (dropdown form). BUY goes to the company desk.
-  purpose           DispatchPurpose @default(RENT)
-  selectedRadiusKm  Int            @default(5)
-  societyName       String?
-  bhk               Int?
-  budgetMin         Int?
-  budgetMax         Int?
-  budgetLabel       String?
-  highPriority      Boolean        @default(false)
+  purpose          DispatchPurpose @default(RENT)
+  selectedRadiusKm Int             @default(5)
+  societyName      String?
+  bhk              Int?
+  budgetMin        Int?
+  budgetMax        Int?
+  budgetLabel      String?
+  highPriority     Boolean         @default(false)
   // Company BUY desk
-  staffId           String?
-  staffNote         String?        @db.Text
-  contactedAt       DateTime?
+  staffId          String?
+  staffNote        String?         @db.Text
+  contactedAt      DateTime?
 
   acceptedByAgentId String?
-  acceptedAgent     AgentProfile?  @relation("DispatchAccepted", fields: [acceptedByAgentId], references: [id])
+  acceptedAgent     AgentProfile? @relation("DispatchAccepted", fields: [acceptedByAgentId], references: [id])
   acceptedAt        DateTime?
-  createdAt         DateTime       @default(now())
+  createdAt         DateTime      @default(now())
 
   notifications DispatchNotification[]
 
@@ -1355,20 +1357,20 @@ model VisitAppointment {
 // PDF 2 Page 10:
 // Direct Customer-Owner Property Visit with OTP Verification & GPS proof
 model DirectPropertyVisit {
-  id               String                        @id @default(cuid())
+  id               String       @id @default(cuid())
   agentListingId   String
-  agentListing     AgentListing                  @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  agentListing     AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
   buyerId          String
-  buyer            User                          @relation("DirectVisitBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  buyer            User         @relation("DirectVisitBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
   ownerPhone       String?
   otp              String?
-  otpVerified      Boolean                       @default(false)
+  otpVerified      Boolean      @default(false)
   otpVerifiedAt    DateTime?
   latitude         Float?
   longitude        Float?
   locationAccuracy Float?
-  notes            String?                       @db.Text
-  createdAt        DateTime                      @default(now())
+  notes            String?      @db.Text
+  createdAt        DateTime     @default(now())
 
   antiBypassAgreements PlatformAntiBypassAgreement[]
 
@@ -1408,16 +1410,16 @@ model PlatformAntiBypassAgreement {
 
 // Customer QR scan unlock fee (₹50) to access an Agent's verified shop and full properties
 model AgentShopUnlock {
-  id                String        @id @default(cuid())
+  id                String       @id @default(cuid())
   agentId           String
-  agent             AgentProfile  @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  agent             AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
   buyerId           String?
-  buyer             User?         @relation("BuyerAgentShopUnlocks", fields: [buyerId], references: [id], onDelete: Cascade)
+  buyer             User?        @relation("BuyerAgentShopUnlocks", fields: [buyerId], references: [id], onDelete: Cascade)
   customerPhone     String?
-  amount            Int           @default(50)
+  amount            Int          @default(50)
   razorpayOrderId   String?
   razorpayPaymentId String?
-  createdAt         DateTime      @default(now())
+  createdAt         DateTime     @default(now())
 
   @@index([buyerId])
   @@index([agentId])
@@ -1437,7 +1439,6 @@ model PushToken {
 
   @@index([userId])
 }
-
 
 // --- Assisted owner listing -------------------------------------------------
 // Owners cannot list on their own. They pay for a plan, the nearest channel
@@ -1506,7 +1507,6 @@ model ListingRequest {
   @@index([acceptedByAgentId])
 }
 
-
 // --- Buyer interest (the buzzer after a ₹100 unlock) -------------------------
 // When a buyer pays to unlock a listing, the listing's partner is buzzed at once.
 // 10 seconds later every partner within 5 km is buzzed ("a buyer wants a property
@@ -1520,10 +1520,13 @@ enum BuyerInterestStatus {
 }
 
 model BuyerInterest {
-  id                String              @id @default(cuid())
-  unlockId          String              @unique
-  unlock            PropertyUnlock      @relation(fields: [unlockId], references: [id], onDelete: Cascade)
+  id                String                    @id @default(cuid())
+  // Set when the buzz came from a paid unlock; empty when a buyer / owner pressed the Buzzer button on a listing.
+  unlockId          String?                   @unique
+  unlock            PropertyUnlock?           @relation(fields: [unlockId], references: [id], onDelete: Cascade)
+  // The person who is ringing: a buyer, or the owner of the listing (partners who accept get this person's contact).
   buyerId           String
+  requesterRole     String                    @default("BUYER")
   agentListingId    String
   primaryAgentId    String?
   latitude          Float?
@@ -1535,20 +1538,42 @@ model BuyerInterest {
   propertyType      String
   listingPrice      Int
   bedrooms          Int?
-  status            BuyerInterestStatus @default(OPEN)
+  status            BuyerInterestStatus       @default(OPEN)
   acceptedByAgentId String?
-  acceptedAgent     AgentProfile?       @relation("BuyerInterestAccepted", fields: [acceptedByAgentId], references: [id], onDelete: SetNull)
+  acceptedAgent     AgentProfile?             @relation("BuyerInterestAccepted", fields: [acceptedByAgentId], references: [id], onDelete: SetNull)
   acceptedAt        DateTime?
   acceptances       BuyerInterestAcceptance[]
-  notifiedAgentIds  String?             @db.Text
-  buzzCount         Int                 @default(0)
-  adminNote         String?             @db.Text
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime            @updatedAt
+  notifiedAgentIds  String?                   @db.Text
+  buzzCount         Int                       @default(0)
+  // The buzz ladder (listing partner -> 5 km -> 10 km -> 15 km -> everyone, one step a minute) runs from here;
+  // pressing Buzzer again restarts it. phaseRun = the last step that has already been buzzed.
+  cycleStartedAt    DateTime                  @default(now())
+  phaseRun          Int                       @default(0)
+  rebuzzCount       Int                       @default(0)
+  adminNote         String?                   @db.Text
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
 
   @@index([status])
   @@index([buyerId])
+  @@index([agentListingId])
   @@index([acceptedByAgentId])
+}
+
+// A partner who accepted a buzz on somebody else's listing is attached to that property (they can show it and the buyer
+// sees their code under it). The partner who listed it stays the listing's own partner.
+model AgentListingAttachedAgent {
+  id             String       @id @default(cuid())
+  agentListingId String
+  agentListing   AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  agentId        String
+  agent          AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  // BUZZ = accepted a buzzer, ADMIN = attached by the admin
+  source         String       @default("BUZZ")
+  createdAt      DateTime     @default(now())
+
+  @@unique([agentListingId, agentId])
+  @@index([agentId])
 }
 
 // Several partners can take the same buyer (up to MAX_ACCEPTORS): each gets the buyer's
@@ -1565,7 +1590,6 @@ model BuyerInterestAcceptance {
   @@index([agentId])
 }
 
-
 enum SupportCategory {
   COMMISSION_CONFLICT
   CUSTOMER_COMPLAINT
@@ -1581,17 +1605,17 @@ enum SupportStatus {
 // Support & dispute desk — commission conflicts / complaints are audited and
 // resolved within a 2 hour SLA (dueAt).
 model SupportTicket {
-  id          String          @id @default(cuid())
-  userId      String
-  role        String
-  category    SupportCategory
-  subject     String
-  message     String          @db.Text
-  status      SupportStatus   @default(OPEN)
-  resolution  String?         @db.Text
-  dueAt       DateTime
-  resolvedAt  DateTime?
-  createdAt   DateTime        @default(now())
+  id         String          @id @default(cuid())
+  userId     String
+  role       String
+  category   SupportCategory
+  subject    String
+  message    String          @db.Text
+  status     SupportStatus   @default(OPEN)
+  resolution String?         @db.Text
+  dueAt      DateTime
+  resolvedAt DateTime?
+  createdAt  DateTime        @default(now())
 
   @@index([status, dueAt])
   @@index([userId])
@@ -1647,15 +1671,15 @@ model AgentOfficeVisit {
 
 // People who came to the office with the partner (client / investor / friend / relative).
 model OfficeVisitor {
-  id         String           @id @default(cuid())
-  visitId    String
-  visit      AgentOfficeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
-  agentId    String
-  name       String
-  mobile     String
-  relation   String           @default("CLIENT") // CLIENT | INVESTOR | FRIEND | RELATIVE
-  interest   String           @default("GENERAL") // BUY | INVESTMENT | GENERAL
-  visitedAt  DateTime         @default(now())
+  id        String           @id @default(cuid())
+  visitId   String
+  visit     AgentOfficeVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  agentId   String
+  name      String
+  mobile    String
+  relation  String           @default("CLIENT") // CLIENT | INVESTOR | FRIEND | RELATIVE
+  interest  String           @default("GENERAL") // BUY | INVESTMENT | GENERAL
+  visitedAt DateTime         @default(now())
 
   @@index([visitId])
   @@index([agentId])
@@ -1677,14 +1701,14 @@ model CartItem {
 
 // A shared / sent-to-agent snapshot of a cart. `token` is the public share link.
 model CartShare {
-  id         String    @id @default(cuid())
-  token      String    @unique
-  userId     String
-  agentId    String?
-  itemsJson  String    @db.LongText
-  note       String?   @db.Text
-  sentAt     DateTime?
-  createdAt  DateTime  @default(now())
+  id        String    @id @default(cuid())
+  token     String    @unique
+  userId    String
+  agentId   String?
+  itemsJson String    @db.LongText
+  note      String?   @db.Text
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
 
   @@index([userId])
   @@index([agentId])

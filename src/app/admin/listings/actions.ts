@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeForType, typeDetailsFromFormData } from "@/lib/propertyTypeSpec";
 import { approveGoldListing } from "@/lib/goldListing";
+import { attachAgentToListing } from "@/lib/buyerInterest";
 import { Prisma } from "@/generated/prisma";
 
 // Admin controls over listings that live in AgentListing: partner-app listings, owner-link listings and Gold customer listings.
@@ -140,4 +141,22 @@ export async function setAgentListingStateAction(formData: FormData) {
   }
   refresh(id);
   redirect(str(formData, "returnTo") || "/admin/properties");
+}
+
+/** Admin attaches a partner to a listing by hand (the partner who listed it stays the listing partner). */
+export async function attachPartnerAction(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, "id");
+  const agentId = str(formData, "agentId");
+  if (agentId) await attachAgentToListing(id, agentId, "ADMIN");
+  refresh(id);
+  redirect(`/admin/listings/${id}/edit?saved=1`);
+}
+
+export async function detachPartnerAction(formData: FormData) {
+  await requireAdmin();
+  const id = str(formData, "id");
+  await prisma.agentListingAttachedAgent.deleteMany({ where: { agentListingId: id, agentId: str(formData, "agentId") } });
+  refresh(id);
+  redirect(`/admin/listings/${id}/edit?saved=1`);
 }

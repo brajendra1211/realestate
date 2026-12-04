@@ -8,6 +8,32 @@ class NearbyPlace {
   final String emoji;
 }
 
+/// A partner shown under an unlocked property: the one who listed it, or one attached after accepting a buzzer.
+class ListingPartner {
+  const ListingPartner({required this.name, this.code, this.shopName, this.phone, required this.attached});
+  final String name;
+  final String? code;
+  final String? shopName;
+  final String? phone;
+  final bool attached;
+}
+
+/// Where this person's own buzzer stands (buyer after unlocking, or the owner of the listing).
+class BuzzState {
+  const BuzzState({required this.ringing, required this.stage, required this.rebuzzInSeconds, required this.acceptedBy});
+  final bool ringing;
+  final String stage;
+  final int rebuzzInSeconds;
+  final List<String> acceptedBy;
+
+  factory BuzzState.fromJson(Map<String, dynamic> j) => BuzzState(
+        ringing: j['ringing'] as bool? ?? false,
+        stage: j['stage'] as String? ?? '',
+        rebuzzInSeconds: (j['rebuzzInSeconds'] as num?)?.toInt() ?? 0,
+        acceptedBy: (j['acceptedBy'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+      );
+}
+
 class SpecRow {
   const SpecRow({required this.label, required this.value});
   final String label;
@@ -31,6 +57,9 @@ class ListingDetail {
     this.areaSqft,
     this.specs = const [],
     this.nearby = const [],
+    this.partners = const [],
+    this.buzz,
+    this.canBuzz = false,
     required this.price,
     this.amenities,
     this.videoUrl,
@@ -62,6 +91,12 @@ class ListingDetail {
 
   /// Mall, school, college, hospital, metro, ... found automatically from map data.
   final List<NearbyPlace> nearby;
+
+  /// After unlocking: the listing partner plus partners attached to this property, the buzzer state and whether the
+  /// signed-in person (buyer / owner) can press the Buzzer button.
+  final List<ListingPartner> partners;
+  final BuzzState? buzz;
+  final bool canBuzz;
   final int price;
   final String? amenities;
   final String? videoUrl;
@@ -115,6 +150,17 @@ class ListingDetail {
                 emoji: e['emoji'] as String? ?? '📍',
               ))
           .toList(),
+      partners: (json['partners'] as List<dynamic>? ?? [])
+          .map((e) => ListingPartner(
+                name: (e as Map)['name'] as String? ?? '',
+                code: e['code'] as String?,
+                shopName: e['shopName'] as String?,
+                phone: e['phone'] as String?,
+                attached: e['role'] == 'ATTACHED',
+              ))
+          .toList(),
+      buzz: json['buzz'] is Map ? BuzzState.fromJson(Map<String, dynamic>.from(json['buzz'] as Map)) : null,
+      canBuzz: json['canBuzz'] as bool? ?? false,
       price: (json['price'] as num).toInt(),
       amenities: json['amenities'] as String?,
       videoUrl: json['videoUrl'] as String?,

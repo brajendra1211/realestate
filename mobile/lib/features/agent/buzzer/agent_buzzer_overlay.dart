@@ -240,7 +240,9 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
   Widget _buyerSheet(BuyerBuzz b, int more) {
     return BuzzRequestSheet(
       accent: AppColors.success,
-      badge: b.primary ? 'BUYER PAID FOR YOUR LISTING' : 'BUYER NEAR YOU',
+      badge: b.fromOwner
+          ? (b.primary ? 'OWNER IS RINGING YOUR LISTING' : 'OWNER NEEDS A PARTNER')
+          : (b.primary ? 'BUYER IS RINGING YOUR LISTING' : 'BUYER NEAR YOU'),
       bigValue: b.price != null ? '₹${b.price}' : null,
       title: b.title.isNotEmpty ? b.title : b.summary,
       subtitle: b.kind.isNotEmpty ? b.kind : null,
@@ -249,7 +251,9 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
         if (b.listedByLabel.isNotEmpty) BuzzRow(Icons.badge_outlined, b.listedByLabel),
         if (b.stage.isNotEmpty) BuzzRow(Icons.radar, 'Buzz stage: ${b.stage}'),
       ],
-      footnote: 'Accept to get the buyer\'s number. The first partner to accept gets the lead.',
+      footnote: b.primary
+          ? 'Accept to get the ${b.fromOwner ? 'owner' : 'buyer'}\'s number and call them.'
+          : 'Accept to get the ${b.fromOwner ? 'owner' : 'buyer'}\'s number. You will be attached to this property.',
       secondsLeft: _secondsLeft(b.key),
       acceptLabel: 'Accept lead',
       busy: _busyId == b.id,

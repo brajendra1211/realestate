@@ -34,6 +34,7 @@ class BuyerBuzz {
         title = j['title'] as String? ?? '',
         summary = j['summary'] as String? ?? '',
         primary = j['primary'] as bool? ?? false,
+        fromOwner = j['requesterRole'] == 'OWNER',
         where = j['where'] as String? ?? '',
         kind = j['kind'] as String? ?? '',
         price = (j['price'] as num?)?.toInt(),
@@ -46,6 +47,8 @@ class BuyerBuzz {
   final String title;
   final String summary;
   final bool primary;
+  /// True when the owner of the listing is ringing (otherwise a buyer).
+  final bool fromOwner;
   final String where;
   final String kind;
   final int? price;

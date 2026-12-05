@@ -45,7 +45,8 @@ class OwnerRequest {
         partnerName = j['partnerName'] as String?,
         listingSlug = j['listingSlug'] as String?,
         listingTitle = j['listingTitle'] as String?,
-        views = (j['views'] as num?)?.toInt() ?? 0;
+        views = (j['views'] as num?)?.toInt() ?? 0,
+        verifiedAt = j['verifiedAt'] == null ? null : DateTime.tryParse(j['verifiedAt'] as String);
 
   final String id;
   final String status;
@@ -64,6 +65,7 @@ class OwnerRequest {
   final String? listingSlug;
   final String? listingTitle;
   final int views;
+  final DateTime? verifiedAt;
 
   String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }
@@ -94,6 +96,63 @@ class OwnerService {
   Future<void> sendOtp(String phone) async {
     try {
       await _dio.post('/api/owner/otp', data: {'phone': phone});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Sell / Rent Out: WhatsApp OTP for a new or existing owner number.
+  Future<void> sendStartOtp(String phone) async {
+    try {
+      await _dio.post('/api/owner/start-otp', data: {'phone': phone});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Verifies the number, signs the owner in and rings the nearby partners. No payment, no property details.
+  Future<void> startRequest({
+    required String name,
+    required String phone,
+    required String purpose,
+    required double latitude,
+    required double longitude,
+    String? phoneProof,
+    String? city,
+    String? locality,
+    String? propertyType,
+  }) async {
+    try {
+      await _dio.post('/api/owner/request', data: {
+        'ownerName': name,
+        'ownerPhone': phone,
+        'purpose': purpose,
+        'latitude': latitude,
+        'longitude': longitude,
+        if (phoneProof != null) 'phoneProof': phoneProof,
+        if (city != null && city.isNotEmpty) 'city': city,
+        if (locality != null && locality.isNotEmpty) 'locality': locality,
+        if (propertyType != null) 'propertyType': propertyType,
+      });
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// After the partner verified the property: creates the Razorpay order for the chosen plan.
+  Future<OwnerStartResult> startPayment(String requestId, String statusToken, String plan) async {
+    try {
+      final res = await _dio.post('/api/owner/pay', data: {'requestId': requestId, 'statusToken': statusToken, 'plan': plan});
+      final d = res.data as Map;
+      final order = d['order'] as Map;
+      return OwnerStartResult(
+        requestId: requestId,
+        statusToken: statusToken,
+        amount: (d['amount'] as num).toInt(),
+        orderId: order['id'] as String,
+        orderAmount: (order['amount'] as num).toInt(),
+        keyId: d['keyId'] as String,
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

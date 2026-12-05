@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     purpose,
     radiusKm: Number(body.radiusKm) || 5,
     societyName: typeof body.societyName === "string" ? body.societyName : null,
+    propertyType: typeof body.propertyType === "string" ? body.propertyType.slice(0, 30) : null,
     bhk: Number(body.bhk) || null,
     budgetMin: Number.isFinite(Number(body.budgetMin)) && body.budgetMin != null ? Number(body.budgetMin) : null,
     budgetMax: Number.isFinite(Number(body.budgetMax)) && body.budgetMax != null ? Number(body.budgetMax) : null,

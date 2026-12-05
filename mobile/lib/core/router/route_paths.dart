@@ -62,6 +62,8 @@ class RoutePaths {
   static const agentShopQr = '/agent/shop-qr';
   static const incomingRing = '/agent/incoming-ring';
   static const agentOwnerRequests = '/agent/owner-requests';
+  static String agentRequestDetailsPath(String id, String token, String purpose, [String? type]) =>
+      '/agent/owner-requests/$id/details?token=$token&purpose=$purpose${type != null ? '&type=$type' : ''}';
   static const agentBuyerLeads = '/agent/buyer-leads';
   static const agentBrochures = '/agent/brochures';
 

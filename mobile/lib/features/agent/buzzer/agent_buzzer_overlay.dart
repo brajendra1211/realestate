@@ -206,15 +206,16 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
           '${p['areaSqft'] != null ? ' · ${p['areaSqft']} sqft' : ''}',
         ),
       if (p != null) BuzzRow(Icons.add_a_photo_outlined, '${p['photos']} photos added'),
-      BuzzRow(Icons.workspace_premium_outlined, '${o.planName} plan · owner has paid'),
+      if (o.propertyType != null) BuzzRow(Icons.apartment_rounded, '${o.sell ? 'Sell' : 'Rent out'} · ${o.propertyType!.replaceAll('_', ' ').toLowerCase()}', bold: true),
+      BuzzRow(Icons.verified, 'Owner number verified by OTP · you earn ₹${o.agentSplit} when the owner pays'),
     ];
     return BuzzRequestSheet(
       accent: AppColors.primary,
-      badge: 'NEW OWNER REQUEST',
+      badge: o.sell ? 'OWNER WANTS TO SELL' : 'OWNER WANTS TO RENT OUT',
       bigValue: p != null && p['rent'] != null ? '₹${p['rent']}' : null,
       bigLabel: p != null && p['rent'] != null ? 'rent / month' : null,
       title: p != null ? '${p['title']}' : 'Owner wants to list a property',
-      subtitle: p == null ? 'Details are added after you accept' : null,
+      subtitle: p == null ? 'You visit and add all the details after you accept' : null,
       imageUrl: p != null && p['photo'] != null ? _abs(p['photo'] as String) : null,
       rows: rows,
       extra: o.mapUrl == null
@@ -227,7 +228,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
                 label: const Text('View on map'),
               ),
             ),
-      footnote: 'Accept, visit the property, check details and photos, then verify with the owner\'s OTP.',
+      footnote: 'Accept, visit the property, add all the details and photos yourself, then verify with the owner\'s OTP. The listing goes live when the owner pays.',
       secondsLeft: _secondsLeft(o.key),
       acceptLabel: 'Accept request',
       busy: _busyId == o.id,

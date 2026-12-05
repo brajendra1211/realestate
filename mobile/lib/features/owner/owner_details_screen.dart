@@ -14,6 +14,7 @@ import '../../core/widgets/form_error_banner.dart';
 import '../../core/utils/property_type_spec.dart';
 import '../../core/widgets/form_section.dart';
 import '../../core/widgets/type_specific_fields.dart';
+import '../../services/agent_work_service.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 
@@ -31,11 +32,15 @@ const _types = [
   'PG',
 ];
 
-/// Owner step 2: the property details. Location is mandatory (the buzzer finds
-/// partners within 5 km of it) and at least one photo is required.
+/// The property details form. In the Sell / Rent Out flow the PARTNER fills it in at the property
+/// ([asAgent]); the old owner flow still opens it for the owner. At least one photo is required.
 class OwnerDetailsScreen extends StatefulWidget {
-  const OwnerDetailsScreen({super.key, required this.token});
+  const OwnerDetailsScreen({super.key, required this.token, this.requestId, this.purpose = 'RENT', this.asAgent = false, this.initialType});
+  final String? initialType;
   final String token;
+  final String? requestId;
+  final String purpose;
+  final bool asAgent;
 
   @override
   State<OwnerDetailsScreen> createState() => _OwnerDetailsScreenState();
@@ -51,7 +56,9 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _amenities = TextEditingController();
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
-  String _type = 'APARTMENT';
+  late final AgentWorkService _agentService = AgentWorkService(ApiClient.instance.dio);
+  bool get _sell => widget.purpose == 'SELL';
+  late String _type = _types.contains(widget.initialType) ? widget.initialType! : 'APARTMENT';
   // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
   final TypeFieldsValues _typeValues = TypeFieldsValues();
   final List<String> _photos = [];
@@ -65,6 +72,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   @override
   void initState() {
     super.initState();
+    _typeValues.setType(_type);
     _askLocation();
   }
 
@@ -122,7 +130,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
       _error = null;
     });
     try {
-      await _service.submitDetails(widget.token, {
+      final payload = <String, dynamic>{
         'title': _title.text.trim(),
         'description': _desc.text.trim(),
         'propertyType': _type,
@@ -135,7 +143,16 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'longitude': _lng,
         'videoUrl': null,
         'images': _photos,
-      });
+      };
+      if (widget.asAgent) {
+        await _agentService.submitRequestDetails(widget.requestId!, payload);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details saved. Now verify with the owner\'s OTP.')));
+          context.pop();
+        }
+        return;
+      }
+      await _service.submitDetails(widget.token, payload);
       if (mounted) context.go(RoutePaths.ownerStatus);
     } catch (e) {
       if (mounted) {
@@ -150,7 +167,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: const Text('Property details')),
+      appBar: BackAppBar(title: Text(widget.asAgent ? 'Add property details' : 'Property details')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -178,7 +195,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                       _typeValues.setType(v);
                     }),
                   ),
-                  TypeSpecificFields(values: _typeValues, listingType: 'RENT'),
+                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT'),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,
@@ -189,21 +206,21 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               FormSection(
-                title: 'Rent',
+                title: _sell ? 'Price' : 'Rent',
                 children: [
                   TextFormField(
                     controller: _rent,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    decoration: const InputDecoration(labelText: 'Monthly rent (₹)'),
-                    validator: (v) => (_int(_rent) ?? 0) > 0 ? null : 'Enter the monthly rent',
+                    decoration: InputDecoration(labelText: _sell ? 'Expected price (₹)' : 'Monthly rent (₹)'),
+                    validator: (v) => (_int(_rent) ?? 0) > 0 ? null : (_sell ? 'Enter the price' : 'Enter the monthly rent'),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               FormSection(
                 title: 'Address',
-                subtitle: 'Only the partner who verifies sees the full address.',
+                subtitle: 'The full address is only shown to the partner who verifies the property.',
                 children: [
                   TextFormField(
                     controller: _address,
@@ -258,7 +275,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppButton(label: 'Submit for verification', icon: Icons.send_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _submit),
+              AppButton(label: widget.asAgent ? 'Save details' : 'Submit for verification', icon: Icons.send_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _submit),
               const SizedBox(height: AppSpacing.lg),
             ],
           ),
@@ -285,7 +302,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
               _locating
                   ? 'Getting your location…'
                   : ok
-                      ? 'Location captured. A partner within 5 km will be alerted.'
+                      ? 'Location captured at the property.'
                       : 'Location is OFF. Turn it on and stand at the property for the best partner match. You can also continue: we will find the spot from your address.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             ),

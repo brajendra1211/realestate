@@ -33,13 +33,14 @@ export const REQUEST_STATUS_LABEL: Record<ListingRequestStatus, string> = {
   SUBMITTED: "Listing created",
   CANCELLED: "Cancelled",
   ADMIN_DESK: "With our team",
+  AWAITING_PAYMENT: "Verified. Pay to go live",
 };
 
 const token = () => randomBytes(18).toString("base64url");
 
 // Buzzer widens 5 km -> 10 km -> 15 km, one step every STAGE_GAP_MS while nobody accepts.
 export const BUZZ_STAGES_KM = [5, 10, 15] as const;
-export const STAGE_GAP_MS = 2 * 60 * 1000;
+export const STAGE_GAP_MS = 60 * 1000;
 // A partner must verify on site within this long, otherwise the request is re-opened to other partners.
 export const VERIFY_WITHIN_MS = 48 * 60 * 60 * 1000;
 
@@ -47,7 +48,6 @@ export const VERIFY_WITHIN_MS = 48 * 60 * 60 * 1000;
 export function visibleToAgentWhere(agentProfileId: string) {
   return {
     status: "SEARCHING" as const,
-    purpose: "RENT" as const, // sell requests never reach a partner
     alertedAgentIds: { contains: agentProfileId },
   };
 }
@@ -81,6 +81,7 @@ export type CreateRequestInput = {
   ownerEmail?: string | null;
   city: string;
   locality?: string | null;
+  propertyType?: string | null;
   plan: ListingPlanTier;
   purpose?: "RENT" | "SELL";
   referredByAgentCode?: string | null;
@@ -109,6 +110,7 @@ export async function createListingRequest(input: CreateRequestInput) {
       ownerEmail: input.ownerEmail?.trim() || null,
       city,
       locality: input.locality?.trim() || null,
+      propertyType: input.propertyType?.trim() || null,
       latitude: coords?.latitude ?? null,
       longitude: coords?.longitude ?? null,
       plan,
@@ -124,10 +126,18 @@ export async function createListingRequest(input: CreateRequestInput) {
 }
 
 /** Creates the Razorpay order for this request. Payment is always online: there is no skip/test path. */
-export async function createRequestPaymentOrder(requestId: string) {
-  const request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
-  if (!request || request.status !== "PENDING_PAYMENT") throw new ListingRequestError("This request can't be paid.");
+export async function createRequestPaymentOrder(requestId: string, plan?: ListingPlanTier) {
+  let request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
+  if (!request || (request.status !== "PENDING_PAYMENT" && request.status !== "AWAITING_PAYMENT")) throw new ListingRequestError("This request can't be paid.");
   if (!isRazorpayConfigured()) throw new ListingRequestError("Online payment is not set up yet. Please try again later.");
+  if (plan && plan !== request.plan) {
+    // The owner picks the plan when paying (after the partner has verified the property).
+    const f = (await getPlanFees())[plan === "GOLD" ? "GOLD" : "BASIC"];
+    request = await prisma.listingRequest.update({
+      where: { id: request.id },
+      data: { plan: plan === "GOLD" ? "GOLD" : "BASIC", amount: f.fee, agentSplit: f.agent, companySplit: f.company },
+    });
+  }
   const order = await createRazorpayOrder(request.amount, `lreq_${request.id}`);
   if (!order) throw new ListingRequestError("Payment isn't available right now. Please try again shortly.");
   await prisma.listingRequest.update({ where: { id: request.id }, data: { razorpayOrderId: order.id } });
@@ -149,12 +159,13 @@ export async function confirmRequestPaymentRazorpay(requestId: string, orderId: 
 }
 
 async function markPaid(requestId: string) {
-  const before = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId }, select: { purpose: true } });
+  const before = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId }, select: { purpose: true, status: true } });
+  if (before.status === "AWAITING_PAYMENT") return publishPaidRequest(requestId);
+
   const sell = before.purpose === "SELL";
   const claim = await prisma.listingRequest.updateMany({
     where: { id: requestId, status: "PENDING_PAYMENT" },
-    // Sell requests skip the partner search completely and land on the admin desk.
-    // Rent requests wait for the owner to add the property details; the buzzer rings after that.
+    // Legacy web flow. Sell requests land on the admin desk; rent requests wait for the owner's property details.
     data: { status: sell ? "ADMIN_DESK" : "DETAILS_PENDING", paidAt: new Date() },
   });
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
@@ -162,6 +173,41 @@ async function markPaid(requestId: string) {
     if (sell) await notifyAdminsOfSellRequest(request);
   }
   return request;
+}
+
+/** New flow: the owner has paid after the partner verified the property -> the listing goes live under that partner. */
+export async function publishPaidRequest(requestId: string) {
+  const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
+  const details = parseOwnerDetails(request);
+  if (!details || !request.acceptedByAgentId) throw new ListingRequestError("This request has no verified property details.");
+
+  const lock = await prisma.listingRequest.updateMany({
+    where: { id: requestId, status: "AWAITING_PAYMENT" },
+    data: { status: "SUBMITTED", paidAt: new Date() },
+  });
+  if (lock.count === 0) return prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
+
+  try {
+    const listing = await createAgentListing(request.acceptedByAgentId, {
+      ...details,
+      city: request.city,
+      locality: details.locality?.trim() || request.locality,
+      listingType: request.purpose === "SELL" ? "SALE" : "RENT",
+      listingPlan: request.plan,
+    });
+    await prisma.listingRequest.update({ where: { id: requestId }, data: { agentListingId: listing.id } });
+    const [owner, agent] = await Promise.all([
+      request.userId ? prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } }) : null,
+      prisma.agentProfile.findUnique({ where: { id: request.acceptedByAgentId }, include: { user: { select: { id: true, phone: true, email: true } } } }),
+    ]);
+    if (owner) await notifyUser(owner, `Payment received. Your property "${listing.title}" is now live.`, "Your listing is live").catch(() => {});
+    if (agent) await notifyUser(agent.user, `${request.ownerName} paid. "${listing.title}" is live under your ID and your share is credited.`, "Listing live").catch(() => {});
+    return prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
+  } catch (error) {
+    // Money is already received: go back to AWAITING_PAYMENT so a retry (or the admin) can publish it.
+    await prisma.listingRequest.update({ where: { id: requestId }, data: { status: "AWAITING_PAYMENT" } });
+    throw error;
+  }
 }
 
 async function notifyAdminsOfSellRequest(request: Pick<ListingRequest, "ownerName" | "ownerPhone" | "city" | "locality">) {
@@ -177,7 +223,7 @@ async function notifyAdminsOfSellRequest(request: Pick<ListingRequest, "ownerNam
  */
 export async function alertAgents(requestId: string, opts: { radiusKm?: number } = {}) {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
-  if (request.status !== "SEARCHING" || request.purpose === "SELL") return 0;
+  if (request.status !== "SEARCHING") return 0;
 
   const radiusKm = opts.radiusKm ?? (request.buzzRadiusKm || BUZZ_STAGES_KM[0]);
   const skipped = idList(request.skippedAgentIds);
@@ -248,7 +294,7 @@ export async function restartSearch(requestId: string, skipAgentId?: string | nu
 export async function advanceListingRequests() {
   const now = Date.now();
   const rows = await prisma.listingRequest.findMany({
-    where: { purpose: "RENT", status: { in: ["SEARCHING", "ACCEPTED"] }, detailsJson: { not: null } },
+    where: { status: { in: ["SEARCHING", "ACCEPTED"] } },
   });
   let changed = 0;
   for (const r of rows) {
@@ -290,7 +336,6 @@ export async function rebuzzRequest(requestId: string) {
 export async function acceptListingRequest(requestId: string, agentProfileId: string) {
   const request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
   if (!request) throw new ListingRequestError("Request not found.");
-  if (request.purpose === "SELL") throw new ListingRequestError("This request is handled by the admin team.");
   if (!alertedIds(request).includes(agentProfileId)) {
     throw new ListingRequestError("This request was not sent to you.");
   }
@@ -395,8 +440,8 @@ export function parseOwnerDetails(r: Pick<ListingRequest, "detailsJson">): Owner
 async function requireVerifiable(requestId: string, agentProfileId: string) {
   const request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
   if (!request || request.acceptedByAgentId !== agentProfileId) throw new ListingRequestError("This request is not assigned to you.");
-  if (request.status !== "ACCEPTED") throw new ListingRequestError("This request is not waiting for verification.");
-  if (!parseOwnerDetails(request)) throw new ListingRequestError("The owner has not submitted the property details yet.");
+  if (request.status !== "ACCEPTED" && request.status !== "LINK_SENT") throw new ListingRequestError("This request is not waiting for verification.");
+  if (!parseOwnerDetails(request)) throw new ListingRequestError("Add the property details first, then ask the owner for the OTP.");
   return request;
 }
 
@@ -409,52 +454,112 @@ export async function sendVerifyOtp(requestId: string, agentProfileId: string) {
 }
 
 /**
- * Step 2: the owner reads out the OTP. Only now does the listing go live under the partner's ID
- * and the plan-fee share (createAgentListing) reach the partner's wallet.
+ * Step 2: the owner reads out the OTP. The property is now verified; the owner pays the plan fee
+ * and only then does the listing go live under the partner's ID (publishPaidRequest).
  */
 export async function verifyAndPublish(requestId: string, agentProfileId: string, code: string) {
   const request = await requireVerifiable(requestId, agentProfileId);
-  const details = parseOwnerDetails(request)!;
   if (!(await verifyOtp(otpIdentifierFor(request.ownerPhone), code.trim()))) {
     throw new ListingRequestError("That OTP is not correct or has expired.");
   }
-
-  // Lock first so a double-tap can't create two listings (or pay the partner twice).
   const lock = await prisma.listingRequest.updateMany({
-    where: { id: request.id, status: "ACCEPTED", acceptedByAgentId: agentProfileId },
-    data: { status: "SUBMITTED" },
+    where: { id: request.id, status: { in: ["ACCEPTED", "LINK_SENT"] }, acceptedByAgentId: agentProfileId },
+    data: { status: "AWAITING_PAYMENT", verifiedAt: new Date() },
   });
-  if (lock.count === 0) throw new ListingRequestError("This request has already been completed.");
-
-  try {
-    const listing = await createAgentListing(agentProfileId, {
-      ...details,
-      city: request.city,
-      locality: details.locality?.trim() || request.locality,
-      listingType: "RENT",
-      listingPlan: request.plan,
-    });
-    await prisma.listingRequest.update({ where: { id: request.id }, data: { agentListingId: listing.id } });
-    if (request.userId) {
-      const owner = await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } });
-      if (owner) await notifyUser(owner, `Your property "${listing.title}" has been verified and is now live.`, "Your listing is live").catch(() => {});
+  if (lock.count === 0) throw new ListingRequestError("This request has already been verified.");
+  if (request.userId) {
+    const owner = await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } });
+    if (owner) {
+      await sendPushToUser(owner.id, { title: "Property verified", body: "Your partner verified the property. Pay the listing fee in the app to go live." }, { type: "listing-request", requestId: request.id }).catch(() => {});
+      await notifyUser(owner, "Your partner verified your property. Open the app and pay the listing fee to take it live.", "Property verified").catch(() => {});
     }
-    return listing;
-  } catch (error) {
-    await prisma.listingRequest.update({ where: { id: request.id }, data: { status: "ACCEPTED" } });
-    throw error;
   }
+  return prisma.listingRequest.findUniqueOrThrow({ where: { id: request.id } });
+}
+
+/** The partner at the property fills in everything (the owner does not): stored until the owner's OTP verifies it. */
+export async function submitDetailsByAgent(requestId: string, agentProfileId: string, input: OwnerListingInput) {
+  const request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
+  if (!request || request.acceptedByAgentId !== agentProfileId) throw new ListingRequestError("This request is not assigned to you.");
+  if (request.status !== "ACCEPTED" && request.status !== "LINK_SENT") throw new ListingRequestError("This request is not open for details.");
+  if (!input.title.trim() || !input.description.trim() || !input.exactAddress.trim() || !(input.price > 0)) {
+    throw new ListingRequestError("Please fill the title, description, address and price.");
+  }
+  if (input.images.length === 0) throw new ListingRequestError("Please add at least one photo of the property.");
+  await prisma.listingRequest.update({
+    where: { id: request.id },
+    data: {
+      detailsJson: JSON.stringify(input),
+      detailsAt: new Date(),
+      latitude: Number.isFinite(input.latitude) ? input.latitude : request.latitude,
+      longitude: Number.isFinite(input.longitude) ? input.longitude : request.longitude,
+      locality: input.locality?.trim() || request.locality,
+      propertyType: input.propertyType,
+    },
+  });
+  return { id: request.id };
+}
+
+/**
+ * Owner starts (Sell / Rent Out): the number is OTP-verified, the request is created and the buzzer rings the
+ * listing area straight away (5 km, then 10, then 15). No payment and no property details are needed yet.
+ */
+export async function startOwnerRequest(input: {
+  userId: string;
+  ownerName: string;
+  ownerPhone: string;
+  purpose: "RENT" | "SELL";
+  latitude: number;
+  longitude: number;
+  city: string;
+  locality?: string | null;
+  propertyType?: string | null;
+}) {
+  if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
+    throw new ListingRequestError("Please turn on your location. We use it to find partners near your property.");
+  }
+  // One live request per owner and purpose: pressing Start twice must not ring the partners twice.
+  const open = await prisma.listingRequest.findFirst({
+    where: { userId: input.userId, purpose: input.purpose, status: { in: ["SEARCHING", "ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT"] } },
+    orderBy: { createdAt: "desc" },
+  });
+  if (open) return open;
+
+  const f = (await getPlanFees()).BASIC;
+  const request = await prisma.listingRequest.create({
+    data: {
+      userId: input.userId,
+      ownerName: input.ownerName.trim(),
+      ownerPhone: input.ownerPhone.replace(/[^\d+]/g, ""),
+      city: input.city.trim() || "Nearby",
+      locality: input.locality?.trim() || null,
+      propertyType: input.propertyType?.trim() || null,
+      latitude: input.latitude,
+      longitude: input.longitude,
+      plan: "BASIC",
+      purpose: input.purpose,
+      amount: f.fee,
+      agentSplit: f.agent,
+      companySplit: f.company,
+      status: "SEARCHING",
+      searchStartedAt: new Date(),
+      statusToken: token(),
+      formToken: token(),
+    },
+  });
+  await alertAgents(request.id, { radiusKm: BUZZ_STAGES_KM[0] });
+  return prisma.listingRequest.findUniqueOrThrow({ where: { id: request.id } });
 }
 
 /** Admin: hand a request to a specific partner (or re-open the search). */
 export async function adminAssignRequest(requestId: string, agentProfileId: string | null) {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
-  if (request.status === "SUBMITTED" || request.status === "CANCELLED" || request.status === "PENDING_PAYMENT" || request.status === "DETAILS_PENDING") {
-    throw new ListingRequestError("This request can't be reassigned yet (the owner has to submit the property details first).");
+  if (request.status === "SUBMITTED" || request.status === "CANCELLED" || request.status === "PENDING_PAYMENT" || request.status === "DETAILS_PENDING" || request.status === "AWAITING_PAYMENT") {
+    throw new ListingRequestError("This request can't be reassigned now.");
   }
-  // A sell request stays with the admin team: never hand it to a partner or open a search.
-  if (request.purpose === "SELL") {
-    throw new ListingRequestError("Sell requests are handled by the admin team only.");
+  // A legacy web sell request stays with the admin team.
+  if (request.status === "ADMIN_DESK") {
+    throw new ListingRequestError("This request is on the admin sell desk.");
   }
   if (agentProfileId) {
     await prisma.listingRequest.update({

@@ -13,10 +13,11 @@ type SearchParams = Promise<{ status?: string }>;
 
 const FILTERS = [
   { key: "ALL", label: "All" },
-  { key: "ADMIN_DESK", label: "Sell desk (admin only)" },
+  { key: "ADMIN_DESK", label: "Old web sell desk" },
   { key: "DETAILS_PENDING", label: "Owner adding details" },
   { key: "SEARCHING", label: "Waiting for partner" },
   { key: "ACCEPTED", label: "Partner to verify" },
+  { key: "AWAITING_PAYMENT", label: "Verified, owner to pay" },
   { key: "SUBMITTED", label: "Listed" },
   { key: "CANCELLED", label: "Cancelled" },
 ] as const;
@@ -30,6 +31,7 @@ const tone = {
   SUBMITTED: "green",
   CANCELLED: "red",
   ADMIN_DESK: "violet",
+  AWAITING_PAYMENT: "amber",
 } as const;
 
 /** True when a pending verification is more than 75% through its 48 h window. */
@@ -45,7 +47,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
   await advanceListingRequests().catch(() => 0); // 5/10/15 km widening and the 48 h auto re-buzz
   const filter = FILTERS.some((f) => f.key === status) ? status! : "ALL";
 
-  const [requests, counts, agents] = await Promise.all([
+  const [requests, counts, agents, collected] = await Promise.all([
     prisma.listingRequest.findMany({
       where: { status: filter === "ALL" ? { not: "PENDING_PAYMENT" } : (filter as never) },
       orderBy: { createdAt: "desc" },
@@ -61,22 +63,23 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
       select: { id: true, agentCode: true, city: true, user: { select: { name: true } } },
       orderBy: { agentCode: "asc" },
     }),
+    prisma.listingRequest.aggregate({ _sum: { amount: true }, where: { paidAt: { not: null }, status: { not: "CANCELLED" } } }),
   ]);
 
   const n = (s: string) => counts.find((c) => c.status === s)?._count._all ?? 0;
-  const paid = counts.filter((c) => c.status !== "PENDING_PAYMENT" && c.status !== "CANCELLED").reduce((t, c) => t + (c._sum.amount ?? 0), 0);
+  const paid = collected._sum.amount ?? 0;
 
   return (
     <AdminPage
       title="Owner listing requests"
-      description="Owners pay for a plan, the nearest partners are buzzed, the first to accept calls the owner and sends the details link."
+      description="Sell and Rent Out requests: the owner verifies their number, partners within 5 / 10 / 15 km are buzzed, the first to accept visits, fills in the details and verifies with the owner's OTP. The owner then pays and the listing goes live."
     >
       <AutoRefresh seconds={15} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-        <StatCard label="Sell desk (admin only)" value={n("ADMIN_DESK")} hint={n("ADMIN_DESK") ? "Owners who want to SELL" : "No sell requests waiting"} icon={BellRing} tone="rose" />
+        <StatCard label="Verified, owner to pay" value={n("AWAITING_PAYMENT")} hint={n("AWAITING_PAYMENT") ? "Waiting for the owner's payment" : "Nothing waiting"} icon={IndianRupee} tone="rose" />
         <StatCard label="Waiting for partner" value={n("SEARCHING")} hint={n("SEARCHING") ? "Needs attention" : "All picked up"} icon={BellRing} tone="amber" />
         <StatCard label="In progress" value={n("ACCEPTED") + n("LINK_SENT")} hint="Partner is on it" icon={Clock} tone="violet" />
-        <StatCard label="Listed" value={n("SUBMITTED")} hint="Owner filled the details" icon={CheckCircle2} tone="green" />
+        <StatCard label="Listed" value={n("SUBMITTED")} hint="Paid and live" icon={CheckCircle2} tone="green" />
         <StatCard label="Plan fees collected" value={formatINR(paid)} hint="Excluding cancelled" icon={IndianRupee} />
       </div>
 
@@ -113,7 +116,8 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Pill tone={r.purpose === "SELL" ? "red" : "green"}>{r.purpose === "SELL" ? "SELL · admin only" : "RENT"}</Pill>
+                  <Pill tone={r.purpose === "SELL" ? "red" : "green"}>{r.status === "ADMIN_DESK" ? "SELL · admin only" : r.purpose === "SELL" ? "SELL" : "RENT OUT"}</Pill>
+                  {r.propertyType && <Pill tone="slate">{r.propertyType.replace(/_/g, " ")}</Pill>}
                   <Pill tone={r.plan === "GOLD" ? "violet" : "blue"}>{r.plan === "GOLD" ? "Pro" : "Basic"} · {formatINR(r.amount)}</Pill>
                   <Pill tone={tone[r.status]}>{REQUEST_STATUS_LABEL[r.status]}</Pill>
                 </div>
@@ -127,7 +131,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                 <div>
                   <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Partner</dt>
                   <dd className="font-semibold">
-                    {r.purpose === "SELL" ? "None (admin team only)" : r.acceptedAgent ? `${r.acceptedAgent.user.name} (${r.acceptedAgent.agentCode})` : "Not accepted yet"}
+                    {r.status === "ADMIN_DESK" ? "None (admin team only)" : r.acceptedAgent ? `${r.acceptedAgent.user.name} (${r.acceptedAgent.agentCode})` : "Not accepted yet"}
                   </dd>
                 </div>
                 <div>
@@ -137,17 +141,17 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Details in / accepted</dt>
+                  <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">Accepted / details / verified</dt>
                   <dd className="font-semibold">
-                    {dt(r.detailsAt)} / {dt(r.acceptedAt)}
+                    {dt(r.acceptedAt)} / {dt(r.detailsAt)} / {dt(r.verifiedAt)}
                   </dd>
                 </div>
               </dl>
 
-              {r.purpose !== "SELL" && (r.status === "SEARCHING" || r.status === "ACCEPTED") && r.detailsAt && (
+              {r.status !== "ADMIN_DESK" && (r.status === "SEARCHING" || r.status === "ACCEPTED") && (
                 <p
                   className={`mt-3 rounded-xl px-3 py-2 text-xs font-bold ${
-                    nearDeadline(r.acceptedAt ?? r.searchStartedAt ?? r.detailsAt)
+                    nearDeadline(r.acceptedAt ?? r.searchStartedAt ?? r.createdAt)
                       ? "bg-rose-50 text-rose-700"
                       : "bg-amber-50 text-amber-800"
                   }`}
@@ -165,7 +169,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                 </Link>
               )}
 
-              {r.status !== "SUBMITTED" && r.status !== "CANCELLED" && r.status !== "PENDING_PAYMENT" && (
+              {r.status !== "SUBMITTED" && r.status !== "CANCELLED" && r.status !== "PENDING_PAYMENT" && r.status !== "AWAITING_PAYMENT" && (
                 <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
                   {r.status === "ADMIN_DESK" && (
                     <form action={completeRequestAction} className="flex flex-wrap items-center gap-2">
@@ -175,7 +179,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                       <Link href="/admin/properties/new" className={btnGhost}>Add the property</Link>
                     </form>
                   )}
-                  {r.purpose !== "SELL" && (
+                  {r.status !== "ADMIN_DESK" && (
                   <form action={assignRequestAction} className="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="id" value={r.id} />
                     <select name="agentId" required defaultValue="" className={`${inputCls} !w-72`}>
@@ -197,7 +201,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                       </button>
                     </form>
                   )}
-                  {r.status !== "SEARCHING" && r.purpose !== "SELL" && (
+                  {r.status !== "SEARCHING" && r.status !== "ADMIN_DESK" && (
                     <form action={assignRequestAction}>
                       <input type="hidden" name="id" value={r.id} />
                       <button type="submit" className={btnGhost}>Reopen search</button>

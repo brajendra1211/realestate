@@ -22,6 +22,7 @@ export async function POST(request: Request) {
         purpose: ["RENT", "BUY", "SELL", "LETOUT"].includes(body.purpose) ? (body.purpose as "RENT" | "BUY" | "SELL" | "LETOUT") : ("RENT" as const),
         radiusKm: Number(body.radiusKm) || 5,
         societyName: typeof body.societyName === "string" ? body.societyName : null,
+        propertyType: typeof body.propertyType === "string" ? body.propertyType.slice(0, 30) : null,
         bhk: Number(body.bhk) || null,
         budgetMin: body.budgetMin != null ? Number(body.budgetMin) : null,
         budgetMax: body.budgetMax != null ? Number(body.budgetMax) : null,

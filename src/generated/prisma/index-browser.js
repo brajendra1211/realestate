@@ -722,6 +722,7 @@ exports.Prisma.DispatchRequestScalarFieldEnum = {
   purpose: 'purpose',
   selectedRadiusKm: 'selectedRadiusKm',
   societyName: 'societyName',
+  propertyType: 'propertyType',
   bhk: 'bhk',
   budgetMin: 'budgetMin',
   budgetMax: 'budgetMax',
@@ -926,6 +927,7 @@ exports.Prisma.ListingRequestScalarFieldEnum = {
   ownerEmail: 'ownerEmail',
   city: 'city',
   locality: 'locality',
+  propertyType: 'propertyType',
   latitude: 'latitude',
   longitude: 'longitude',
   plan: 'plan',
@@ -949,6 +951,7 @@ exports.Prisma.ListingRequestScalarFieldEnum = {
   adminNote: 'adminNote',
   detailsJson: 'detailsJson',
   detailsAt: 'detailsAt',
+  verifiedAt: 'verifiedAt',
   buzzRadiusKm: 'buzzRadiusKm',
   searchStartedAt: 'searchStartedAt',
   skippedAgentIds: 'skippedAgentIds',
@@ -1478,6 +1481,7 @@ exports.Prisma.DispatchRequestOrderByRelevanceFieldEnum = {
   buyerId: 'buyerId',
   razorpayOrderId: 'razorpayOrderId',
   societyName: 'societyName',
+  propertyType: 'propertyType',
   budgetLabel: 'budgetLabel',
   staffId: 'staffId',
   staffNote: 'staffNote',
@@ -1625,6 +1629,7 @@ exports.Prisma.ListingRequestOrderByRelevanceFieldEnum = {
   ownerEmail: 'ownerEmail',
   city: 'city',
   locality: 'locality',
+  propertyType: 'propertyType',
   referredByAgentCode: 'referredByAgentCode',
   razorpayOrderId: 'razorpayOrderId',
   statusToken: 'statusToken',
@@ -1947,7 +1952,8 @@ exports.ListingRequestStatus = exports.$Enums.ListingRequestStatus = {
   LINK_SENT: 'LINK_SENT',
   SUBMITTED: 'SUBMITTED',
   CANCELLED: 'CANCELLED',
-  ADMIN_DESK: 'ADMIN_DESK'
+  ADMIN_DESK: 'ADMIN_DESK',
+  AWAITING_PAYMENT: 'AWAITING_PAYMENT'
 };
 
 exports.BuyerInterestStatus = exports.$Enums.BuyerInterestStatus = {

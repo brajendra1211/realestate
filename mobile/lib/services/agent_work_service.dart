@@ -10,6 +10,9 @@ class OwnerBuzz {
         city = j['city'] as String? ?? '',
         locality = j['locality'] as String?,
         plan = j['plan'] as String? ?? 'BASIC',
+        purpose = j['purpose'] as String? ?? 'RENT',
+        propertyType = j['propertyType'] as String?,
+        agentSplit = (j['agentSplit'] as num?)?.toInt() ?? 0,
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
         distanceKm = (j['distanceKm'] as num?)?.toDouble(),
         mapUrl = j['mapUrl'] as String?,
@@ -19,11 +22,15 @@ class OwnerBuzz {
   final String city;
   final String? locality;
   final String plan;
+  final String purpose;
+  final String? propertyType;
+  final int agentSplit;
   final int buzzCount;
   final double? distanceKm;
   final String? mapUrl;
   final Map<String, dynamic>? property;
 
+  bool get sell => purpose == 'SELL';
   String get key => 'o:$id:$buzzCount';
   String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }
@@ -73,6 +80,9 @@ class AcceptedOwnerRequest {
         latitude = (j['latitude'] as num?)?.toDouble(),
         longitude = (j['longitude'] as num?)?.toDouble(),
         listingSlug = j['listingSlug'] as String?,
+        purpose = j['purpose'] as String? ?? 'RENT',
+        propertyType = j['propertyType'] as String?,
+        formToken = j['formToken'] as String? ?? '',
         details = j['details'] is Map ? Map<String, dynamic>.from(j['details'] as Map) : null;
 
   final String id;
@@ -86,9 +96,15 @@ class AcceptedOwnerRequest {
   final double? latitude;
   final double? longitude;
   final String? listingSlug;
+  final String purpose;
+  final String? propertyType;
+  final String formToken;
   final Map<String, dynamic>? details;
 
-  bool get verified => status == 'SUBMITTED';
+  bool get sell => purpose == 'SELL';
+  /// The owner's OTP verified the property (it goes live once the owner pays).
+  bool get verified => status == 'AWAITING_PAYMENT' || status == 'SUBMITTED';
+  bool get live => status == 'SUBMITTED';
   String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }
 
@@ -175,6 +191,10 @@ class AgentWorkService {
             .map((e) => AcceptedOwnerRequest(Map<String, dynamic>.from(e as Map)))
             .toList();
       });
+
+  /// The partner at the property fills in everything for the owner.
+  Future<void> submitRequestDetails(String id, Map<String, dynamic> form) =>
+      _call(() => _dio.post('/api/agent/owner-requests/details', data: {'id': id, 'form': form}));
 
   Future<void> sendVerifyOtp(String id) => _call(() => _dio.post('/api/agent/owner-requests/otp', data: {'id': id}));
   Future<void> verifyOwner(String id, String code) =>

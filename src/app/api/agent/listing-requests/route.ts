@@ -21,7 +21,7 @@ export async function GET() {
     where: visibleToAgentWhere(agent.id),
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, detailsJson: true, buzzRadiusKm: true },
+    select: { id: true, purpose: true, propertyType: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, detailsJson: true, buzzRadiusKm: true },
   });
   const here = agentPoint(agent);
   const pending = rows.map((r) => {
@@ -31,7 +31,7 @@ export async function GET() {
         ? Math.round(haversineDistanceKm(here, { latitude: r.latitude, longitude: r.longitude }) * 10) / 10
         : null;
     return {
-      id: r.id, city: r.city, locality: r.locality, plan: r.plan, createdAt: r.createdAt, buzzCount: r.buzzCount,
+      id: r.id, purpose: r.purpose, propertyType: r.propertyType, agentSplit: r.agentSplit, city: r.city, locality: r.locality, plan: r.plan, createdAt: r.createdAt, buzzCount: r.buzzCount,
       distanceKm,
       mapUrl: r.latitude != null && r.longitude != null ? `https://www.google.com/maps?q=${r.latitude},${r.longitude}` : null,
       property: d ? { title: d.title, type: d.propertyType, bedrooms: d.bedrooms ?? null, areaSqft: d.areaSqft ?? null, rent: d.price, photo: d.images[0] ?? null, photos: d.images.length } : null,

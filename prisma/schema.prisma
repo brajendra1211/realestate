@@ -1069,6 +1069,7 @@ model DispatchRequest {
   purpose          DispatchPurpose @default(RENT)
   selectedRadiusKm Int             @default(5)
   societyName      String?
+  propertyType     String?
   bhk              Int?
   budgetMin        Int?
   budgetMax        Int?
@@ -1453,7 +1454,8 @@ enum ListingRequestStatus {
   LINK_SENT
   SUBMITTED
   CANCELLED
-  ADMIN_DESK // a SELL request: handled by the admin team only, never shown to any partner
+  ADMIN_DESK // legacy web SELL request: handled by the admin team only, never shown to any partner
+  AWAITING_PAYMENT // the partner added the details and the owner's OTP verified them; the owner pays to go live
 }
 
 enum ListingPurpose {
@@ -1469,6 +1471,7 @@ model ListingRequest {
   ownerEmail          String?
   city                String
   locality            String?
+  propertyType        String?
   latitude            Float?
   longitude           Float?
   plan                ListingPlanTier      @default(BASIC)
@@ -1496,6 +1499,7 @@ model ListingRequest {
   // Owner-submitted property details (JSON). The AgentListing is only created after the partner verifies on site with the owner's OTP.
   detailsJson         String?              @db.LongText
   detailsAt           DateTime?
+  verifiedAt          DateTime?
   // Buzzer cycle: 5 km -> 10 km -> 15 km. Restarts (skipping skippedAgentIds) if nobody verifies within 48 hours.
   buzzRadiusKm        Int                  @default(0)
   searchStartedAt     DateTime?

@@ -262,7 +262,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             ),
           ),
           GoRoute(path: RoutePaths.buyerGoldListing, builder: (context, state) => const GoldListingScreen()),
-          GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => const DispatchRequestScreen()),
+          GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => DispatchRequestScreen(purpose: state.uri.queryParameters['purpose'] ?? 'RENT', initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? ''))),
         ],
       ),
       // Investor panel.
@@ -277,7 +277,12 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
       ShellRoute(
         builder: (context, state, child) => BottomTabShell(tabs: PanelTabs.owner, child: child),
         routes: [
-          GoRoute(path: RoutePaths.ownerStart, builder: (context, state) => const OwnerStartScreen()),
+          GoRoute(path: RoutePaths.ownerStart, builder: (context, state) => OwnerStartScreen(
+            initialPurpose: state.uri.queryParameters['purpose'],
+            city: state.uri.queryParameters['city'],
+            locality: state.uri.queryParameters['locality'],
+            propertyType: state.uri.queryParameters['propertyType'],
+          )),
           GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),
           GoRoute(
             path: RoutePaths.ownerDetails,
@@ -294,6 +299,16 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           ),
           GoRoute(path: RoutePaths.agentMore, builder: (context, state) => const AgentMoreScreen()),
           GoRoute(path: RoutePaths.agentOwnerRequests, builder: (context, state) => const AgentOwnerRequestsScreen()),
+          GoRoute(
+            path: '${RoutePaths.agentOwnerRequests}/:id/details',
+            builder: (context, state) => OwnerDetailsScreen(
+              token: state.uri.queryParameters['token'] ?? '',
+              requestId: state.pathParameters['id'],
+              purpose: state.uri.queryParameters['purpose'] ?? 'RENT',
+              initialType: state.uri.queryParameters['type'],
+              asAgent: true,
+            ),
+          ),
           GoRoute(path: RoutePaths.agentBuyerLeads, builder: (context, state) => const AgentBuyerLeadsScreen()),
           GoRoute(path: RoutePaths.agentBrochures, builder: (context, state) => const AgentBrochuresScreen()),
           GoRoute(

@@ -19,9 +19,29 @@ class BuyerDispatchService {
   /// Returns the new dispatch request's id. Throws
   /// `ApiException('payment_unavailable')` if the backend ever responds
   /// with the real-payment (non-simulated) branch.
-  Future<String> requestDispatch(double latitude, double longitude) async {
+  Future<String> requestDispatch(
+    double latitude,
+    double longitude, {
+    String purpose = 'RENT',
+    int? bhk,
+    int? budgetMin,
+    int? budgetMax,
+    String? budgetLabel,
+    String? societyName,
+    String? propertyType,
+  }) async {
     try {
-      final body = {'latitude': latitude, 'longitude': longitude};
+      final body = <String, dynamic>{
+        'latitude': latitude,
+        'longitude': longitude,
+        'purpose': purpose,
+        if (bhk != null) 'bhk': bhk,
+        if (budgetMin != null) 'budgetMin': budgetMin,
+        if (budgetMax != null) 'budgetMax': budgetMax,
+        if (budgetLabel != null) 'budgetLabel': budgetLabel,
+        if (societyName != null && societyName.isNotEmpty) 'societyName': societyName,
+        if (propertyType != null) 'propertyType': propertyType,
+      };
       final res = await _dio.post(Endpoints.dispatchCreate, data: body);
       final data = res.data as Map<String, dynamic>;
       final order = data['order'] as Map?;

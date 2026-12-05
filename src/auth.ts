@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
 import { verifyOtp, looksLikeEmail, phoneDigitsMatch } from "@/lib/otp";
+import { checkPhoneProof } from "@/lib/phoneProof";
 import type { Role } from "@/generated/prisma";
 
 async function findUserByPhone(identifier: string, role?: Role) {
@@ -177,6 +178,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           role: user.role,
         };
+      },
+    }),
+    Credentials({
+      // The owner's number was just OTP-verified (short-lived signed proof): signs the owner in without a second code.
+      id: "owner-proof",
+      name: "Owner phone proof",
+      credentials: {
+        phone: { label: "Phone", type: "text" },
+        proof: { label: "Proof", type: "text" },
+      },
+      authorize: async (credentials) => {
+        const phone = credentials?.phone;
+        const proof = credentials?.proof;
+        if (typeof phone !== "string" || typeof proof !== "string") return null;
+        const digits = phone.replace(/[^\d]/g, "").slice(-10);
+        if (digits.length !== 10 || !checkPhoneProof(digits, proof)) return null;
+        const user = await findUserByPhone(digits, "OWNER");
+        if (!user) return null;
+        return { id: user.id, name: user.name, email: user.email, role: user.role };
       },
     }),
     Credentials({

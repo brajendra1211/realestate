@@ -45,6 +45,7 @@ export type CreateDispatchInput = {
   purpose?: DispatchPurposeInput;
   radiusKm?: number;
   societyName?: string | null;
+  propertyType?: string | null;
   bhk?: number | null;
   budgetMin?: number | null;
   budgetMax?: number | null;
@@ -156,6 +157,7 @@ async function createDispatchRecordAndCascade(
       purpose,
       selectedRadiusKm: radiusKm,
       societyName: input.societyName ?? null,
+      propertyType: input.propertyType ?? null,
       bhk: input.bhk ?? null,
       budgetMin: input.budgetMin ?? null,
       budgetMax: input.budgetMax ?? null,

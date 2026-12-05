@@ -38,14 +38,14 @@ export async function sendVerifyOtpAction(requestId: string) {
   }
 }
 
-/** The owner reads out the OTP: the listing goes live and the 50% share is credited. */
+/** The owner reads out the OTP: the property is verified; the listing goes live once the owner pays. */
 export async function verifyAndPublishAction(requestId: string, code: string) {
   const agent = await requireAgent();
   try {
-    const listing = await verifyAndPublish(requestId, agent.id, code);
+    await verifyAndPublish(requestId, agent.id, code);
     revalidatePath("/agent/owner-requests");
     revalidatePath("/agent/listings");
-    return { ok: true as const, slug: listing.slug };
+    return { ok: true as const, slug: null as string | null };
   } catch (error) {
     message(error);
   }

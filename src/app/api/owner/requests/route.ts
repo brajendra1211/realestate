@@ -31,6 +31,7 @@ export async function GET() {
       buzzCount: r.buzzCount,
       lastBuzzAt: r.lastBuzzAt?.toISOString() ?? null,
       detailsAt: r.detailsAt?.toISOString() ?? null,
+      verifiedAt: r.verifiedAt?.toISOString() ?? null,
       acceptedAt: r.acceptedAt?.toISOString() ?? null,
       paidAt: r.paidAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),

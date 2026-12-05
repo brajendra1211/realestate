@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { startOwnerRequestAction, type StartOwnerInput } from "@/app/list-property/request/actions";
+
+// Mobile app (Sell / Rent Out): verify the number, sign the owner in and ring the nearby partners.
+export async function POST(request: Request) {
+  const body = (await request.json().catch(() => null)) as StartOwnerInput | null;
+  if (!body) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  try {
+    const result = await startOwnerRequestAction({
+      ownerName: String(body.ownerName ?? ""),
+      ownerPhone: String(body.ownerPhone ?? ""),
+      otp: body.otp ? String(body.otp) : undefined,
+      phoneProof: body.phoneProof ? String(body.phoneProof) : undefined,
+      purpose: body.purpose === "SELL" ? "SELL" : "RENT",
+      latitude: Number(body.latitude),
+      longitude: Number(body.longitude),
+      city: body.city ? String(body.city) : undefined,
+      locality: body.locality ? String(body.locality) : undefined,
+      propertyType: body.propertyType ? String(body.propertyType).slice(0, 30) : undefined,
+    });
+    return NextResponse.json(result, { status: result.ok ? 200 : 400 });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Something went wrong." }, { status: 500 });
+  }
+}

@@ -83,3 +83,26 @@ export async function geocodeWithFallback(
   }
   return null;
 }
+
+/** lat/lng -> readable city and locality (OpenStreetMap), used to label an owner's request. */
+export async function reverseGeocodePlace(latitude: number, longitude: number): Promise<{ city: string; locality: string | null } | null> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=16&addressdetails=1`;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "BayaEstate/1.0 (owner request place)", Accept: "application/json" },
+    });
+    if (!response.ok) return null;
+    const a = ((await response.json()) as { address?: Record<string, string> }).address ?? {};
+    const city = a.city || a.town || a.village || a.county || a.state_district || a.state || "";
+    const locality = a.suburb || a.neighbourhood || a.residential || a.city_district || null;
+    return city ? { city, locality } : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}

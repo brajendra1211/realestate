@@ -12,9 +12,9 @@ import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 
-/// Owners this partner accepted. The partner visits, checks the details and photos,
-/// asks the owner for the WhatsApp OTP and verifies, which publishes the listing
-/// and credits the partner's share to the wallet.
+/// Owners this partner accepted. The partner visits the property, fills in ALL the details and photos,
+/// asks the owner for the WhatsApp OTP and verifies. The owner then pays and the listing goes live under
+/// this partner's ID, with the partner's share credited to the wallet.
 class AgentOwnerRequestsScreen extends StatefulWidget {
   const AgentOwnerRequestsScreen({super.key});
 
@@ -110,7 +110,7 @@ class _RequestCardState extends State<_RequestCard> {
     try {
       await widget.service.verifyOwner(widget.request.id, _code.text.trim());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verified. The listing is live and your share is credited.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verified. The listing goes live as soon as the owner pays.')));
       await widget.onChanged();
     } catch (e, st) {
       debugPrint('verify failed: $e $st');
@@ -144,13 +144,13 @@ class _RequestCardState extends State<_RequestCard> {
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: Text(
-                  r.verified ? 'Verified' : 'To verify',
+                  r.live ? 'Live' : r.verified ? 'Waiting for payment' : d == null ? 'Add details' : 'To verify',
                   style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: r.verified ? AppColors.success : AppColors.warning),
                 ),
               ),
             ],
           ),
-          Text('$area · ${r.planName} plan · you earn ₹${r.agentSplit} after verification', style: t.bodySmall),
+          Text('$area · ${r.sell ? 'Sell' : 'Rent out'} · you earn ₹${r.agentSplit} when the owner pays', style: t.bodySmall),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
@@ -175,7 +175,17 @@ class _RequestCardState extends State<_RequestCard> {
           ),
           if (d == null) ...[
             const SizedBox(height: AppSpacing.md),
-            Text('Waiting for the owner to submit the property details.', style: t.bodySmall),
+            Text('Visit the property, then add all the details and photos yourself. The owner does not fill anything.', style: t.bodySmall),
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Add property details',
+              icon: Icons.edit_note,
+              expand: true,
+              onPressed: () async {
+                await context.push(RoutePaths.agentRequestDetailsPath(r.id, r.formToken, r.purpose, r.propertyType));
+                await widget.onChanged();
+              },
+            ),
           ] else ...[
             const SizedBox(height: AppSpacing.md),
             Container(
@@ -222,13 +232,27 @@ class _RequestCardState extends State<_RequestCard> {
                 ],
               ),
             ),
-            if (r.verified) ...[
+            if (r.live) ...[
               const SizedBox(height: AppSpacing.md),
-              Text('Verified. The listing is live under your partner ID.', style: t.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
+              Text('The owner paid. The listing is live under your partner ID.', style: t.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
               if (r.listingSlug != null)
                 TextButton(onPressed: () => context.push(RoutePaths.listingDetailPath(r.listingSlug!)), child: const Text('View listing')),
-            ] else
+            ] else if (r.verified) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text('Verified with the owner OTP. The listing goes live as soon as the owner pays; your ₹${r.agentSplit} share is credited then.', style: t.bodySmall?.copyWith(color: AppColors.warning, fontWeight: FontWeight.w700)),
+            ] else ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
+                label: 'Edit details',
+                icon: Icons.edit_note,
+                variant: AppButtonVariant.secondary,
+                onPressed: () async {
+                  await context.push(RoutePaths.agentRequestDetailsPath(r.id, r.formToken, r.purpose, r.propertyType));
+                  await widget.onChanged();
+                },
+              ),
               _verifyPanel(t),
+            ],
           ],
         ],
       ),
@@ -238,7 +262,7 @@ class _RequestCardState extends State<_RequestCard> {
   Widget _verifyPanel(TextTheme t) {
     const labels = [
       'Property exists at this address',
-      'Details match what the owner entered',
+      'All the details and the price are filled in correctly',
       'Photos are real and match the property',
     ];
     final allChecked = _checks.every((c) => c);
@@ -272,7 +296,7 @@ class _RequestCardState extends State<_RequestCard> {
               decoration: const InputDecoration(labelText: 'OTP from the owner', counterText: ''),
             ),
             const SizedBox(height: AppSpacing.sm),
-            AppButton(label: 'Verify and publish', icon: Icons.verified_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _verify),
+            AppButton(label: 'Verify property', icon: Icons.verified_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _verify),
             TextButton(onPressed: _busy ? null : _sendOtp, child: const Text('Resend OTP')),
           ],
         ],

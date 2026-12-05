@@ -1,6 +1,8 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../../core/utils/budget_options.dart';
+import '../../../core/utils/property_type_options.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/config/app_brand.dart';
@@ -44,8 +46,12 @@ class _HomeScreenState extends State<HomeScreen> {
   int _activeChip = 0;
   final Set<String> _favorites = {};
   final _heroSearchController = TextEditingController();
-  int _heroTab = 0; // 0: Buy, 1: Rent, 2: Commercial, 3: Plots
+  int _heroTab = 1; // 0: Rent, 1: Buy, 2: Sell, 3: Rent Out
   int? _selectedBhk;
+  String? _heroPropertyType;
+  String? _ownerPropertyType;
+  final _ownerCity = TextEditingController();
+  final _ownerLocality = TextEditingController();
   String? _selectedBudgetLabel;
   double? _selectedMinPrice;
   double? _selectedMaxPrice;
@@ -60,6 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _heroSearchController.dispose();
+    _ownerCity.dispose();
+    _ownerLocality.dispose();
     super.dispose();
   }
 
@@ -110,68 +118,107 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _executeHeroSearch() {
-    String? listingType;
-    String? propertyType;
-    if (_heroTab == 0) {
-      listingType = 'SALE';
-    } else if (_heroTab == 1) {
-      listingType = 'RENT';
-    } else if (_heroTab == 2) {
-      propertyType = 'COMMERCIAL';
-    } else if (_heroTab == 3) {
-      propertyType = 'PLOT';
-    }
+    // Only Rent and Buy search listings; Sell and Rent Out are owner flows (see _ownerTabCard).
+    final listingType = _heroTab == 0 ? 'RENT' : 'SALE';
     _goSearch(
       city: _heroSearchController.text.trim(),
       listingType: listingType,
-      propertyType: propertyType,
-      bedrooms: _selectedBhk,
+      propertyType: _heroPropertyType,
+      bedrooms: propertyTypeHasBhk(_heroPropertyType) ? _selectedBhk : null,
       minPrice: _selectedMinPrice,
       maxPrice: _selectedMaxPrice,
     );
   }
 
   Future<void> _pickHeroBudget() async {
-    final budgets = [
-      {'label': 'Any Budget', 'min': null, 'max': null},
-      {'label': 'Under ₹50 Lac', 'min': 0.0, 'max': 5000000.0},
-      {'label': '₹50 Lac - ₹1 Cr', 'min': 5000000.0, 'max': 10000000.0},
-      {'label': '₹1 Cr - ₹2 Cr', 'min': 10000000.0, 'max': 20000000.0},
-      {'label': '₹2 Cr - ₹5 Cr', 'min': 20000000.0, 'max': 50000000.0},
-      {'label': '₹5 Cr+', 'min': 50000000.0, 'max': null},
-    ];
-
-    final selected = await showAppBottomSheet<Map<String, dynamic>>(
+    final rent = _heroTab == 0;
+    final steps = budgetSteps(rent: rent);
+    int? min = _selectedMinPrice?.round();
+    int? max = _selectedMaxPrice?.round();
+    final applied = await showAppBottomSheet<bool>(
       context: context,
-      title: 'Select Budget',
+      title: rent ? 'Rent budget (per month)' : 'Budget',
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          DropdownButtonFormField<int?> field(String label, int? value, List<int> options, void Function(int?) onChanged) {
+            return DropdownButtonFormField<int?>(
+              key: ValueKey('$label-$value-${options.length}'),
+              initialValue: options.contains(value) ? value : null,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: label),
+              items: [
+                DropdownMenuItem<int?>(value: null, child: Text(label == 'Min' ? 'No min' : 'No max')),
+                for (final o in options) DropdownMenuItem<int?>(value: o, child: Text(formatBudget(o, rent: rent))),
+              ],
+              onChanged: (v) => setSheet(() => onChanged(v)),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: field('Min', min, steps.where((v) => max == null || v < max!).toList(), (v) => min = v)),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(child: field('Max', max, steps.where((v) => min == null || v > min!).toList(), (v) => max = v)),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        min = null;
+                        max = null;
+                        Navigator.of(ctx).pop(true);
+                      },
+                      child: const Text('Clear'),
+                    ),
+                    const Spacer(),
+                    AppButton(label: 'Apply', onPressed: () => Navigator.of(ctx).pop(true)),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+    if (applied == true && mounted) {
+      setState(() {
+        _selectedMinPrice = min?.toDouble();
+        _selectedMaxPrice = max?.toDouble();
+        _selectedBudgetLabel = budgetLabelFor(min, max, rent: rent);
+      });
+    }
+  }
+
+  Future<void> _pickHeroPropertyType() async {
+    final selected = await showAppBottomSheet<List<String?>>(
+      context: context,
+      title: 'Property type',
       builder: (ctx) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.only(bottom: AppSpacing.md),
         children: [
-          for (final b in budgets)
+          ListTile(
+            title: Text('Any type', style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
+            trailing: _heroPropertyType == null ? const Icon(Icons.check, color: AppColors.primary) : null,
+            onTap: () => Navigator.of(ctx).pop(<String?>[null]),
+          ),
+          for (final t in kPropertyTypeOptions)
             ListTile(
-              title: Text(b['label'] as String, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
-              trailing: (_selectedBudgetLabel == b['label'] || (_selectedBudgetLabel == null && b['label'] == 'Any Budget'))
-                  ? const Icon(Icons.check, color: AppColors.primary)
-                  : null,
-              onTap: () => Navigator.of(ctx).pop(b),
+              title: Text(t.$1, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
+              trailing: _heroPropertyType == t.$2 ? const Icon(Icons.check, color: AppColors.primary) : null,
+              onTap: () => Navigator.of(ctx).pop(<String?>[t.$2]),
             ),
         ],
       ),
     );
-    if (selected != null && mounted) {
-      setState(() {
-        if (selected['label'] == 'Any Budget') {
-          _selectedBudgetLabel = null;
-          _selectedMinPrice = null;
-          _selectedMaxPrice = null;
-        } else {
-          _selectedBudgetLabel = selected['label'] as String?;
-          _selectedMinPrice = selected['min'] as double?;
-          _selectedMaxPrice = selected['max'] as double?;
-        }
-      });
-    }
+    if (selected != null && mounted) setState(() { _heroPropertyType = selected.first; });
   }
 
   Future<void> _pickHeroBhk() async {
@@ -389,7 +436,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _heroSearchBar() {
-    final tabs = ['Buy', 'Rent', 'Commercial', 'Plots'];
+    final tabs = ['Rent', 'Buy', 'Sell', 'Rent Out'];
+    final ownerTab = _heroTab >= 2;
 
     return Container(
       decoration: BoxDecoration(
@@ -409,7 +457,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 return Expanded(
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    onTap: () => setState(() { _heroTab = i; }),
+                    onTap: () => setState(() {
+                      // Rent is per month, Buy is Lac/Cr, so a budget picked on one makes no sense on the other.
+                      if ((_heroTab == 0) != (i == 0)) {
+                        _selectedBudgetLabel = null;
+                        _selectedMinPrice = null;
+                        _selectedMaxPrice = null;
+                      }
+                      _heroTab = i;
+                    }),
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                       decoration: BoxDecoration(
@@ -431,6 +487,9 @@ class _HomeScreenState extends State<HomeScreen> {
               }),
             ),
           ),
+          if (ownerTab)
+            _ownerTabCard()
+          else ...[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12 + 2, vertical: AppSpacing.xs),
             child: Row(
@@ -467,6 +526,21 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.xs, AppSpacing.s12, 0),
+            child: Row(
+              children: [
+                _filterBox(
+                  icon: Icons.apartment_rounded,
+                  label: _heroPropertyType == null
+                      ? 'Property type'
+                      : kPropertyTypeOptions.firstWhere((t) => t.$2 == _heroPropertyType).$1,
+                  active: _heroPropertyType != null,
+                  onTap: _pickHeroPropertyType,
+                ),
+              ],
+            ),
+          ),
+          Padding(
             padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.xs, AppSpacing.s12, AppSpacing.s12),
             child: Row(
               children: [
@@ -476,17 +550,89 @@ class _HomeScreenState extends State<HomeScreen> {
                   active: _selectedBudgetLabel != null,
                   onTap: _pickHeroBudget,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                _filterBox(
-                  icon: Icons.bed_rounded,
-                  label: _selectedBhk != null ? '$_selectedBhk BHK' : 'BHK',
-                  active: _selectedBhk != null,
-                  onTap: _pickHeroBhk,
-                ),
+                if (propertyTypeHasBhk(_heroPropertyType)) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  _filterBox(
+                    icon: Icons.bed_rounded,
+                    label: _selectedBhk != null ? '$_selectedBhk BHK' : 'BHK',
+                    active: _selectedBhk != null,
+                    onTap: _pickHeroBhk,
+                  ),
+                ],
                 const SizedBox(width: AppSpacing.sm),
                 AppButton(label: 'Search', icon: Icons.search_rounded, onPressed: _executeHeroSearch),
               ],
             ),
+          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s12, 0, AppSpacing.s12, AppSpacing.s12),
+              child: AppButton(
+                label: _heroTab == 0 ? 'Post my Rent requirement' : 'Post my Buy requirement',
+                icon: Icons.search_rounded,
+                variant: AppButtonVariant.secondary,
+                onPressed: () => context.push(
+                  '${RoutePaths.buyerDispatch}?purpose=${_heroTab == 0 ? 'RENT' : 'BUY'}${_heroPropertyType != null ? '&propertyType=$_heroPropertyType' : ''}${_selectedMinPrice != null ? '&min=${_selectedMinPrice!.round()}' : ''}${_selectedMaxPrice != null ? '&max=${_selectedMaxPrice!.round()}' : ''}',
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// Sell / Rent Out: where and what kind of property, then ONE button. It asks for the owner's name and number (OTP),
+  /// then the buzzer rings nearby partners with all of this.
+  Widget _ownerTabCard() {
+    final sell = _heroTab == 2;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(sell ? 'Want to sell your property?' : 'Want to rent out your property?', style: AppTextStyles.bodyBold),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Tell us where it is and what it is. A verified partner near you visits, adds all the details and lists it for you. You pay only after your property is verified.',
+            style: AppTextStyles.caption,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(child: TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'City', prefixIcon: Icon(Icons.place)))),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: TextField(controller: _ownerLocality, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Locality'))),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          DropdownButtonFormField<String?>(
+            initialValue: _ownerPropertyType,
+            isExpanded: true,
+            decoration: const InputDecoration(labelText: 'Property type'),
+            items: [
+              const DropdownMenuItem(value: null, child: Text('Select type')),
+              for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
+            ],
+            onChanged: (v) => setState(() { _ownerPropertyType = v; }),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(
+            label: sell ? 'Start selling' : 'Start renting out',
+            icon: Icons.add_home_work_rounded,
+            expand: true,
+            onPressed: () {
+              if (_ownerCity.text.trim().isEmpty || _ownerPropertyType == null) {
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter the city and choose the property type.')));
+                return;
+              }
+              final q = <String, String>{
+                'purpose': sell ? 'SELL' : 'RENT',
+                'city': _ownerCity.text.trim(),
+                if (_ownerLocality.text.trim().isNotEmpty) 'locality': _ownerLocality.text.trim(),
+                'propertyType': _ownerPropertyType!,
+              };
+              context.push('${RoutePaths.ownerStart}?${Uri(queryParameters: q).query}');
+            },
           ),
         ],
       ),

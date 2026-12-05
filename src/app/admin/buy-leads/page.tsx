@@ -94,7 +94,7 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
                     )}
                   </p>
                   <p className="text-sm text-slate-500">
-                    {r.societyName ?? "Any society"} · {r.bhk ? `${r.bhk} BHK` : "Any size"} · Budget {r.budgetLabel ?? "—"} · within{" "}
+                    {r.propertyType ? r.propertyType.replace(/_/g, " ") : "Any type"} · {r.societyName ?? "Any location"} · {r.bhk ? `${r.bhk} BHK` : "Any size"} · Budget {r.budgetLabel ?? "—"} · within{" "}
                     {r.selectedRadiusKm} km
                   </p>
                   <p className="text-xs text-slate-400">

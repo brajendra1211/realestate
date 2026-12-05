@@ -7,11 +7,13 @@ import { hashPassword } from "@/lib/password";
 import { slugify } from "@/lib/slug";
 import { requestOtp, looksLikeEmail, otpWaitMessage, findAccountByPhone } from "@/lib/otp";
 import { phoneIsProven } from "@/lib/phoneProof";
+import { reverseGeocodePlace, geocodeWithFallback } from "@/lib/geocode";
 import {
   createListingRequest,
   createRequestPaymentOrder,
   confirmRequestPaymentRazorpay,
   rebuzzRequest,
+  startOwnerRequest,
   otpIdentifierFor,
   ListingRequestError,
 } from "@/lib/listingRequest";
@@ -25,6 +27,7 @@ export type RequestFormInput = {
   phoneProof?: string;
   city: string;
   locality?: string;
+  propertyType?: string;
   plan: "BASIC" | "GOLD";
   purpose?: "RENT" | "SELL";
   referredByAgentCode?: string;
@@ -63,6 +66,115 @@ export async function sendRequestOtpAction(phone: string) {
   const result = await requestOtp(otpIdentifierFor(digits));
   if (!result.sent) throw new Error(result.retryAfter ? otpWaitMessage(result.retryAfter) : "We couldn't send the OTP. Please try again in a minute.");
   return { ok: true as const };
+}
+
+/** Sell / Rent Out: the OTP that starts the request. New numbers and existing owners are both welcome. */
+export async function sendStartOtpAction(phone: string) {
+  const digits = last10(phone);
+  if (digits.length !== 10) throw new Error("Please enter a valid 10-digit mobile number.");
+  const taken = await findAccountByPhone(digits);
+  if (taken && taken.role !== "OWNER") {
+    throw new Error("This number is already registered with another account type (buyer, partner or staff). Use a different number for your owner account.");
+  }
+  const result = await requestOtp(otpIdentifierFor(digits));
+  if (!result.sent) throw new Error(result.retryAfter ? otpWaitMessage(result.retryAfter) : "We couldn't send the OTP. Please try again in a minute.");
+  return { ok: true as const };
+}
+
+export type StartOwnerInput = {
+  ownerName: string;
+  ownerPhone: string;
+  /** Either the OTP code or the proof token from /api/otp/verify. */
+  otp?: string;
+  phoneProof?: string;
+  purpose: "RENT" | "SELL";
+  latitude: number;
+  longitude: number;
+  /** What the owner typed on the Sell / Rent Out card. */
+  city?: string;
+  locality?: string;
+  propertyType?: string;
+};
+
+/**
+ * Sell / Rent Out in one step: verify the number, create (or sign in) the owner, save the request
+ * and ring the nearby partners. No payment and no details from the owner here.
+ */
+export async function startOwnerRequestAction(form: StartOwnerInput) {
+  const session = await auth();
+  let userId = session && session.user.role === "OWNER" ? session.user.id : null;
+  const digits = last10(form.ownerPhone);
+  let name = form.ownerName.trim();
+  try {
+    if (!userId) {
+      if (!name || digits.length !== 10) throw new ListingRequestError("Please enter your name and a valid 10-digit mobile number.");
+      if (!(await phoneIsProven(otpIdentifierFor(digits), digits, form.otp, form.phoneProof))) {
+        throw new ListingRequestError("The WhatsApp OTP is not correct or has expired.");
+      }
+      const existing = await findAccountByPhone(digits);
+      if (existing && existing.role !== "OWNER") {
+        throw new ListingRequestError("This number is already registered with another account type. Use a different number for your owner account.");
+      }
+      const user =
+        existing ??
+        (await prisma.user.create({
+          data: { name, phone: digits, slug: await uniqueUserSlug(name), role: "OWNER", verified: true },
+        }));
+      userId = user.id;
+      name = (await prisma.user.findUnique({ where: { id: user.id }, select: { name: true } }))?.name || name;
+      // Sign the app in with a fresh proof so the owner can follow the request and pay later.
+      const { issuePhoneProof } = await import("@/lib/phoneProof");
+      try {
+        await signIn("owner-proof", { phone: digits, proof: issuePhoneProof(digits), redirect: false });
+      } catch (error) {
+        if (!(error instanceof AuthError)) throw error;
+      }
+    } else if (!name) {
+      name = (await prisma.user.findUnique({ where: { id: userId }, select: { name: true } }))?.name ?? "Owner";
+    }
+
+    // The owner's typed city / locality decide where the buzzer rings (the owner may not be at the property).
+    // The phone's GPS is the fallback, and also names the area when nothing was typed.
+    const typedCity = (form.city ?? "").trim();
+    const typedLocality = (form.locality ?? "").trim();
+    let latitude = form.latitude;
+    let longitude = form.longitude;
+    if (typedCity) {
+      const found = await geocodeWithFallback([[typedLocality, typedCity].filter(Boolean).join(", "), typedCity]);
+      if (found) {
+        latitude = found.latitude;
+        longitude = found.longitude;
+      }
+    }
+    const place = typedCity ? null : await reverseGeocodePlace(form.latitude, form.longitude);
+    const request = await startOwnerRequest({
+      userId,
+      ownerName: name,
+      ownerPhone: digits,
+      purpose: form.purpose === "SELL" ? "SELL" : "RENT",
+      latitude,
+      longitude,
+      city: typedCity || place?.city || "",
+      locality: typedCity ? typedLocality || null : place?.locality ?? null,
+      propertyType: form.propertyType?.trim() || null,
+    });
+    return { ok: true as const, requestId: request.id, statusToken: request.statusToken };
+  } catch (error) {
+    if (error instanceof ListingRequestError) return { ok: false as const, error: error.message };
+    throw error;
+  }
+}
+
+/** After the partner verified the property: the owner picks the plan and pays. */
+export async function payVerifiedRequestAction(requestId: string, statusToken: string, plan: "BASIC" | "GOLD") {
+  await assertToken(requestId, statusToken);
+  try {
+    const { request, order, keyId } = await createRequestPaymentOrder(requestId, plan);
+    if (!order || !keyId) throw new ListingRequestError("Online payment is not set up yet. Please try again later.");
+    return { ok: true as const, amount: request.amount, order, keyId };
+  } catch (error) {
+    friendly(error);
+  }
 }
 
 type StartResult =
@@ -141,8 +253,9 @@ export async function verifyRequestPaymentAction(
   await assertToken(requestId, statusToken);
   try {
     const request = await confirmRequestPaymentRazorpay(requestId, orderId, paymentId, signature);
-    // Rent: the owner now adds the property details. Sell: our team takes over (status page).
-    return { ok: true as const, next: request.purpose === "SELL" ? "status" : ("details" as "status" | "details"), formToken: request.formToken };
+    // The new flow publishes the verified listing right after payment; the old web flow still ends with the details form.
+    const legacyDetails = request.status === "DETAILS_PENDING";
+    return { ok: true as const, next: legacyDetails ? ("details" as const) : ("status" as const), formToken: request.formToken };
   } catch (error) {
     friendly(error);
   }

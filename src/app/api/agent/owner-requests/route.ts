@@ -9,7 +9,7 @@ export async function GET() {
   if ("error" in g) return g.error;
   await advanceListingRequests().catch(() => 0);
   const rows = await prisma.listingRequest.findMany({
-    where: { acceptedByAgentId: g.agent.id, status: { in: ["ACCEPTED", "LINK_SENT", "SUBMITTED"] } },
+    where: { acceptedByAgentId: g.agent.id, status: { in: ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT", "SUBMITTED"] } },
     orderBy: { acceptedAt: "desc" },
     take: 50,
     include: { agentListing: { select: { slug: true } } },
@@ -20,6 +20,10 @@ export async function GET() {
       return {
         id: r.id,
         status: r.status,
+        purpose: r.purpose,
+        propertyType: r.propertyType,
+        formToken: r.formToken,
+        verifiedAt: r.verifiedAt?.toISOString() ?? null,
         ownerName: r.ownerName,
         ownerPhone: r.ownerPhone,
         city: r.city,

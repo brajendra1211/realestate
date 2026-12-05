@@ -24,6 +24,7 @@ import '../../features/agent/listings/agent_listing_form_screen.dart';
 import '../../features/agent/listings/agent_listings_screen.dart';
 import '../../features/agent/more/agent_more_screen.dart';
 import '../../features/agent/payouts/agent_payouts_screen.dart';
+import '../../features/agent/bookings/agent_bookings_screen.dart';
 import '../../features/agent/profile/agent_profile_screen.dart';
 import '../../features/agent/qr/agent_my_qr_screen.dart';
 import '../../features/agent/ratings/agent_ratings_screen.dart';
@@ -81,6 +82,7 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentVisits,
   RoutePaths.agentSettings,
   RoutePaths.agentPayouts,
+  RoutePaths.agentBookings,
   RoutePaths.agentRatings,
   RoutePaths.agentDigest,
   RoutePaths.agentOfficeVisits,
@@ -350,6 +352,10 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           GoRoute(
             path: RoutePaths.agentSettings,
             builder: (context, state) => const AgentSettingsScreen(),
+          ),
+          GoRoute(
+            path: RoutePaths.agentBookings,
+            builder: (context, state) => const AgentBookingsScreen(),
           ),
           GoRoute(
             path: RoutePaths.agentPayouts,

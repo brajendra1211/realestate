@@ -563,6 +563,7 @@ enum CommissionType {
 
 model AgentProfile {
   id                            String             @id @default(cuid())
+  propertyBookings              PropertyBooking[]
   userId                        String             @unique
   user                          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   agentCode                     String?            @unique
@@ -809,9 +810,14 @@ model AgentListing {
   // How many times someone other than the owner / listing partner opened this listing (shown to the owner as an eye count).
   viewCount Int @default(0)
 
+  // Set when a buyer has paid the booking (token) amount: shown as a Booked tag on web and app.
+  isBooked Boolean   @default(false)
+  bookedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  bookings             PropertyBooking[]
   images               AgentListingImage[]
   listingRequest       ListingRequest?
   unlocks              PropertyUnlock[]
@@ -1739,4 +1745,31 @@ model WatchRequirement {
 
   @@index([buyerId])
   @@index([status])
+}
+
+// Token money to book a property: the partner sends the buyer a link / QR, the buyer pays ~10% of the rent (or price),
+// the property is tagged Booked, the partner is told and admin + partner see it in their booking history.
+model PropertyBooking {
+  id                String       @id @default(cuid())
+  token             String       @unique
+  agentListingId    String
+  agentListing      AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  agentId           String
+  agent             AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  buyerName         String
+  buyerPhone        String
+  listingPrice      Int
+  percent           Int          @default(10)
+  amount            Int
+  status            String       @default("PENDING") // PENDING | PAID | CANCELLED | REFUNDED
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  paidAt            DateTime?
+  note              String?      @db.Text
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@index([agentId, createdAt])
+  @@index([agentListingId])
+  @@index([status, createdAt])
 }

@@ -47,6 +47,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     city: listing.masterProperty.city,
     locality: listing.masterProperty.locality,
     unlocked: false,
+    isBooked: listing.isBooked,
   };
 
   const settingsNow = await getSiteSettings();

@@ -102,6 +102,11 @@ class AgentMoreScreen extends StatelessWidget {
             onTap: () => context.push(RoutePaths.agentPayouts),
           ),
           _MoreTile(
+            icon: Icons.payments_outlined,
+            label: 'Bookings',
+            onTap: () => context.push(RoutePaths.agentBookings),
+          ),
+          _MoreTile(
             icon: Icons.reviews_outlined,
             label: 'Ratings',
             onTap: () => context.push(RoutePaths.agentRatings),

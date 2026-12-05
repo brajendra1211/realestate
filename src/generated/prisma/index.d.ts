@@ -333,6 +333,11 @@ export type CartShare = $Result.DefaultSelection<Prisma.$CartSharePayload>
  * 
  */
 export type WatchRequirement = $Result.DefaultSelection<Prisma.$WatchRequirementPayload>
+/**
+ * Model PropertyBooking
+ * 
+ */
+export type PropertyBooking = $Result.DefaultSelection<Prisma.$PropertyBookingPayload>
 
 /**
  * Enums
@@ -1548,6 +1553,16 @@ export class PrismaClient<
     * ```
     */
   get watchRequirement(): Prisma.WatchRequirementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.propertyBooking`: Exposes CRUD operations for the **PropertyBooking** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PropertyBookings
+    * const propertyBookings = await prisma.propertyBooking.findMany()
+    * ```
+    */
+  get propertyBooking(): Prisma.PropertyBookingDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2058,7 +2073,8 @@ export namespace Prisma {
     OfficeVisitor: 'OfficeVisitor',
     CartItem: 'CartItem',
     CartShare: 'CartShare',
-    WatchRequirement: 'WatchRequirement'
+    WatchRequirement: 'WatchRequirement',
+    PropertyBooking: 'PropertyBooking'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2074,7 +2090,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement"
+      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6302,6 +6318,72 @@ export namespace Prisma {
           }
         }
       }
+      PropertyBooking: {
+        payload: Prisma.$PropertyBookingPayload<ExtArgs>
+        fields: Prisma.PropertyBookingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PropertyBookingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PropertyBookingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          findFirst: {
+            args: Prisma.PropertyBookingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PropertyBookingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          findMany: {
+            args: Prisma.PropertyBookingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>[]
+          }
+          create: {
+            args: Prisma.PropertyBookingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          createMany: {
+            args: Prisma.PropertyBookingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PropertyBookingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          update: {
+            args: Prisma.PropertyBookingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          deleteMany: {
+            args: Prisma.PropertyBookingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PropertyBookingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PropertyBookingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PropertyBookingPayload>
+          }
+          aggregate: {
+            args: Prisma.PropertyBookingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePropertyBooking>
+          }
+          groupBy: {
+            args: Prisma.PropertyBookingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PropertyBookingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PropertyBookingCountArgs<ExtArgs>
+            result: $Utils.Optional<PropertyBookingCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -6489,6 +6571,7 @@ export namespace Prisma {
     cartItem?: CartItemOmit
     cartShare?: CartShareOmit
     watchRequirement?: WatchRequirementOmit
+    propertyBooking?: PropertyBookingOmit
   }
 
   /* Types for Logging */
@@ -7019,6 +7102,7 @@ export namespace Prisma {
    */
 
   export type AgentProfileCountOutputType = {
+    propertyBookings: number
     brochures: number
     brochureRecharges: number
     referredAgents: number
@@ -7053,6 +7137,7 @@ export namespace Prisma {
   }
 
   export type AgentProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    propertyBookings?: boolean | AgentProfileCountOutputTypeCountPropertyBookingsArgs
     brochures?: boolean | AgentProfileCountOutputTypeCountBrochuresArgs
     brochureRecharges?: boolean | AgentProfileCountOutputTypeCountBrochureRechargesArgs
     referredAgents?: boolean | AgentProfileCountOutputTypeCountReferredAgentsArgs
@@ -7095,6 +7180,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the AgentProfileCountOutputType
      */
     select?: AgentProfileCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AgentProfileCountOutputType without action
+   */
+  export type AgentProfileCountOutputTypeCountPropertyBookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyBookingWhereInput
   }
 
   /**
@@ -7436,6 +7528,7 @@ export namespace Prisma {
    */
 
   export type AgentListingCountOutputType = {
+    bookings: number
     images: number
     unlocks: number
     directVisits: number
@@ -7446,6 +7539,7 @@ export namespace Prisma {
   }
 
   export type AgentListingCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    bookings?: boolean | AgentListingCountOutputTypeCountBookingsArgs
     images?: boolean | AgentListingCountOutputTypeCountImagesArgs
     unlocks?: boolean | AgentListingCountOutputTypeCountUnlocksArgs
     directVisits?: boolean | AgentListingCountOutputTypeCountDirectVisitsArgs
@@ -7464,6 +7558,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the AgentListingCountOutputType
      */
     select?: AgentListingCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * AgentListingCountOutputType without action
+   */
+  export type AgentListingCountOutputTypeCountBookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyBookingWhereInput
   }
 
   /**
@@ -29254,6 +29355,7 @@ export namespace Prisma {
     referringAgentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    propertyBookings?: boolean | AgentProfile$propertyBookingsArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     brochures?: boolean | AgentProfile$brochuresArgs<ExtArgs>
     brochureRecharges?: boolean | AgentProfile$brochureRechargesArgs<ExtArgs>
@@ -29344,6 +29446,7 @@ export namespace Prisma {
 
   export type AgentProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "agentCode" | "manualCommissionTypes" | "city" | "shopName" | "shopAddress" | "shopLatitude" | "shopLongitude" | "alternatePhone" | "yearsExperience" | "staffCount" | "reraNumber" | "gstNumber" | "status" | "rejectionReason" | "planTier" | "primeStatus" | "buzzerAlerts" | "listingAlerts" | "brochureCredits" | "visibilityDeprioritized" | "autoPayMandate" | "autoPayActive" | "renewalAlertSentAt" | "walletBalance" | "warningCount" | "ratingAvg" | "verifiedAt" | "cycleStartDate" | "cycleEndDate" | "cycleDaysTarget" | "customTargetEnabled" | "cycleListingsTarget" | "cycleDealsTarget" | "cycleVisitsTarget" | "cycleDirectAgentsTarget" | "cycleCustomerPropertiesTarget" | "cycleInvestorsTarget" | "targetStatus" | "carryForwardScore" | "cycleCompletedCount" | "activeDiscountCoupon" | "couponExpiresAt" | "referringAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["agentProfile"]>
   export type AgentProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    propertyBookings?: boolean | AgentProfile$propertyBookingsArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
     brochures?: boolean | AgentProfile$brochuresArgs<ExtArgs>
     brochureRecharges?: boolean | AgentProfile$brochureRechargesArgs<ExtArgs>
@@ -29383,6 +29486,7 @@ export namespace Prisma {
   export type $AgentProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AgentProfile"
     objects: {
+      propertyBookings: Prisma.$PropertyBookingPayload<ExtArgs>[]
       user: Prisma.$UserPayload<ExtArgs>
       brochures: Prisma.$BrochurePayload<ExtArgs>[]
       brochureRecharges: Prisma.$BrochureRechargePayload<ExtArgs>[]
@@ -29805,6 +29909,7 @@ export namespace Prisma {
    */
   export interface Prisma__AgentProfileClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    propertyBookings<T extends AgentProfile$propertyBookingsArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$propertyBookingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     brochures<T extends AgentProfile$brochuresArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$brochuresArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BrochurePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     brochureRecharges<T extends AgentProfile$brochureRechargesArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$brochureRechargesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BrochureRechargePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -30259,6 +30364,30 @@ export namespace Prisma {
      * Limit how many AgentProfiles to delete.
      */
     limit?: number
+  }
+
+  /**
+   * AgentProfile.propertyBookings
+   */
+  export type AgentProfile$propertyBookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    where?: PropertyBookingWhereInput
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    cursor?: PropertyBookingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PropertyBookingScalarFieldEnum | PropertyBookingScalarFieldEnum[]
   }
 
   /**
@@ -36243,6 +36372,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt: Date | null
     hotDealAlert15dSentAt: Date | null
     viewCount: number | null
+    isBooked: boolean | null
+    bookedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -36294,6 +36425,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt: Date | null
     hotDealAlert15dSentAt: Date | null
     viewCount: number | null
+    isBooked: boolean | null
+    bookedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -36346,6 +36479,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt: number
     hotDealAlert15dSentAt: number
     viewCount: number
+    isBooked: number
+    bookedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -36433,6 +36568,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: true
     hotDealAlert15dSentAt?: true
     viewCount?: true
+    isBooked?: true
+    bookedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -36484,6 +36621,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: true
     hotDealAlert15dSentAt?: true
     viewCount?: true
+    isBooked?: true
+    bookedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -36536,6 +36675,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: true
     hotDealAlert15dSentAt?: true
     viewCount?: true
+    isBooked?: true
+    bookedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -36675,6 +36816,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt: Date | null
     hotDealAlert15dSentAt: Date | null
     viewCount: number
+    isBooked: boolean
+    bookedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: AgentListingCountAggregateOutputType | null
@@ -36746,10 +36889,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: boolean
     hotDealAlert15dSentAt?: boolean
     viewCount?: boolean
+    isBooked?: boolean
+    bookedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
+    bookings?: boolean | AgentListing$bookingsArgs<ExtArgs>
     images?: boolean | AgentListing$imagesArgs<ExtArgs>
     listingRequest?: boolean | AgentListing$listingRequestArgs<ExtArgs>
     unlocks?: boolean | AgentListing$unlocksArgs<ExtArgs>
@@ -36812,14 +36958,17 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: boolean
     hotDealAlert15dSentAt?: boolean
     viewCount?: boolean
+    isBooked?: boolean
+    bookedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "createdAt" | "updatedAt", ExtArgs["result"]["agentListing"]>
+  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["agentListing"]>
   export type AgentListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
+    bookings?: boolean | AgentListing$bookingsArgs<ExtArgs>
     images?: boolean | AgentListing$imagesArgs<ExtArgs>
     listingRequest?: boolean | AgentListing$listingRequestArgs<ExtArgs>
     unlocks?: boolean | AgentListing$unlocksArgs<ExtArgs>
@@ -36837,6 +36986,7 @@ export namespace Prisma {
     objects: {
       masterProperty: Prisma.$MasterPropertyPayload<ExtArgs>
       agent: Prisma.$AgentProfilePayload<ExtArgs> | null
+      bookings: Prisma.$PropertyBookingPayload<ExtArgs>[]
       images: Prisma.$AgentListingImagePayload<ExtArgs>[]
       listingRequest: Prisma.$ListingRequestPayload<ExtArgs> | null
       unlocks: Prisma.$PropertyUnlockPayload<ExtArgs>[]
@@ -36895,6 +37045,8 @@ export namespace Prisma {
       hotDealAlert30dSentAt: Date | null
       hotDealAlert15dSentAt: Date | null
       viewCount: number
+      isBooked: boolean
+      bookedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["agentListing"]>
@@ -37239,6 +37391,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     masterProperty<T extends MasterPropertyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, MasterPropertyDefaultArgs<ExtArgs>>): Prisma__MasterPropertyClient<$Result.GetResult<Prisma.$MasterPropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     agent<T extends AgentListing$agentArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$agentArgs<ExtArgs>>): Prisma__AgentProfileClient<$Result.GetResult<Prisma.$AgentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    bookings<T extends AgentListing$bookingsArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$bookingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     images<T extends AgentListing$imagesArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentListingImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingRequest<T extends AgentListing$listingRequestArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$listingRequestArgs<ExtArgs>>): Prisma__ListingRequestClient<$Result.GetResult<Prisma.$ListingRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     unlocks<T extends AgentListing$unlocksArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$unlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -37324,6 +37477,8 @@ export namespace Prisma {
     readonly hotDealAlert30dSentAt: FieldRef<"AgentListing", 'DateTime'>
     readonly hotDealAlert15dSentAt: FieldRef<"AgentListing", 'DateTime'>
     readonly viewCount: FieldRef<"AgentListing", 'Int'>
+    readonly isBooked: FieldRef<"AgentListing", 'Boolean'>
+    readonly bookedAt: FieldRef<"AgentListing", 'DateTime'>
     readonly createdAt: FieldRef<"AgentListing", 'DateTime'>
     readonly updatedAt: FieldRef<"AgentListing", 'DateTime'>
   }
@@ -37690,6 +37845,30 @@ export namespace Prisma {
      */
     include?: AgentProfileInclude<ExtArgs> | null
     where?: AgentProfileWhereInput
+  }
+
+  /**
+   * AgentListing.bookings
+   */
+  export type AgentListing$bookingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    where?: PropertyBookingWhereInput
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    cursor?: PropertyBookingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PropertyBookingScalarFieldEnum | PropertyBookingScalarFieldEnum[]
   }
 
   /**
@@ -76836,6 +77015,1107 @@ export namespace Prisma {
 
 
   /**
+   * Model PropertyBooking
+   */
+
+  export type AggregatePropertyBooking = {
+    _count: PropertyBookingCountAggregateOutputType | null
+    _avg: PropertyBookingAvgAggregateOutputType | null
+    _sum: PropertyBookingSumAggregateOutputType | null
+    _min: PropertyBookingMinAggregateOutputType | null
+    _max: PropertyBookingMaxAggregateOutputType | null
+  }
+
+  export type PropertyBookingAvgAggregateOutputType = {
+    listingPrice: number | null
+    percent: number | null
+    amount: number | null
+  }
+
+  export type PropertyBookingSumAggregateOutputType = {
+    listingPrice: number | null
+    percent: number | null
+    amount: number | null
+  }
+
+  export type PropertyBookingMinAggregateOutputType = {
+    id: string | null
+    token: string | null
+    agentListingId: string | null
+    agentId: string | null
+    buyerName: string | null
+    buyerPhone: string | null
+    listingPrice: number | null
+    percent: number | null
+    amount: number | null
+    status: string | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PropertyBookingMaxAggregateOutputType = {
+    id: string | null
+    token: string | null
+    agentListingId: string | null
+    agentId: string | null
+    buyerName: string | null
+    buyerPhone: string | null
+    listingPrice: number | null
+    percent: number | null
+    amount: number | null
+    status: string | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
+    note: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PropertyBookingCountAggregateOutputType = {
+    id: number
+    token: number
+    agentListingId: number
+    agentId: number
+    buyerName: number
+    buyerPhone: number
+    listingPrice: number
+    percent: number
+    amount: number
+    status: number
+    razorpayOrderId: number
+    razorpayPaymentId: number
+    paidAt: number
+    note: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PropertyBookingAvgAggregateInputType = {
+    listingPrice?: true
+    percent?: true
+    amount?: true
+  }
+
+  export type PropertyBookingSumAggregateInputType = {
+    listingPrice?: true
+    percent?: true
+    amount?: true
+  }
+
+  export type PropertyBookingMinAggregateInputType = {
+    id?: true
+    token?: true
+    agentListingId?: true
+    agentId?: true
+    buyerName?: true
+    buyerPhone?: true
+    listingPrice?: true
+    percent?: true
+    amount?: true
+    status?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PropertyBookingMaxAggregateInputType = {
+    id?: true
+    token?: true
+    agentListingId?: true
+    agentId?: true
+    buyerName?: true
+    buyerPhone?: true
+    listingPrice?: true
+    percent?: true
+    amount?: true
+    status?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PropertyBookingCountAggregateInputType = {
+    id?: true
+    token?: true
+    agentListingId?: true
+    agentId?: true
+    buyerName?: true
+    buyerPhone?: true
+    listingPrice?: true
+    percent?: true
+    amount?: true
+    status?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
+    note?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PropertyBookingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PropertyBooking to aggregate.
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyBookings to fetch.
+     */
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PropertyBookingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyBookings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyBookings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PropertyBookings
+    **/
+    _count?: true | PropertyBookingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PropertyBookingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PropertyBookingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PropertyBookingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PropertyBookingMaxAggregateInputType
+  }
+
+  export type GetPropertyBookingAggregateType<T extends PropertyBookingAggregateArgs> = {
+        [P in keyof T & keyof AggregatePropertyBooking]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePropertyBooking[P]>
+      : GetScalarType<T[P], AggregatePropertyBooking[P]>
+  }
+
+
+
+
+  export type PropertyBookingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PropertyBookingWhereInput
+    orderBy?: PropertyBookingOrderByWithAggregationInput | PropertyBookingOrderByWithAggregationInput[]
+    by: PropertyBookingScalarFieldEnum[] | PropertyBookingScalarFieldEnum
+    having?: PropertyBookingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PropertyBookingCountAggregateInputType | true
+    _avg?: PropertyBookingAvgAggregateInputType
+    _sum?: PropertyBookingSumAggregateInputType
+    _min?: PropertyBookingMinAggregateInputType
+    _max?: PropertyBookingMaxAggregateInputType
+  }
+
+  export type PropertyBookingGroupByOutputType = {
+    id: string
+    token: string
+    agentListingId: string
+    agentId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent: number
+    amount: number
+    status: string
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
+    note: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PropertyBookingCountAggregateOutputType | null
+    _avg: PropertyBookingAvgAggregateOutputType | null
+    _sum: PropertyBookingSumAggregateOutputType | null
+    _min: PropertyBookingMinAggregateOutputType | null
+    _max: PropertyBookingMaxAggregateOutputType | null
+  }
+
+  type GetPropertyBookingGroupByPayload<T extends PropertyBookingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PropertyBookingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PropertyBookingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PropertyBookingGroupByOutputType[P]>
+            : GetScalarType<T[P], PropertyBookingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PropertyBookingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    token?: boolean
+    agentListingId?: boolean
+    agentId?: boolean
+    buyerName?: boolean
+    buyerPhone?: boolean
+    listingPrice?: boolean
+    percent?: boolean
+    amount?: boolean
+    status?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    paidAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["propertyBooking"]>
+
+
+
+  export type PropertyBookingSelectScalar = {
+    id?: boolean
+    token?: boolean
+    agentListingId?: boolean
+    agentId?: boolean
+    buyerName?: boolean
+    buyerPhone?: boolean
+    listingPrice?: boolean
+    percent?: boolean
+    amount?: boolean
+    status?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    paidAt?: boolean
+    note?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
+  export type PropertyBookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $PropertyBookingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PropertyBooking"
+    objects: {
+      agentListing: Prisma.$AgentListingPayload<ExtArgs>
+      agent: Prisma.$AgentProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      token: string
+      agentListingId: string
+      agentId: string
+      buyerName: string
+      buyerPhone: string
+      listingPrice: number
+      percent: number
+      amount: number
+      status: string
+      razorpayOrderId: string | null
+      razorpayPaymentId: string | null
+      paidAt: Date | null
+      note: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["propertyBooking"]>
+    composites: {}
+  }
+
+  type PropertyBookingGetPayload<S extends boolean | null | undefined | PropertyBookingDefaultArgs> = $Result.GetResult<Prisma.$PropertyBookingPayload, S>
+
+  type PropertyBookingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PropertyBookingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PropertyBookingCountAggregateInputType | true
+    }
+
+  export interface PropertyBookingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PropertyBooking'], meta: { name: 'PropertyBooking' } }
+    /**
+     * Find zero or one PropertyBooking that matches the filter.
+     * @param {PropertyBookingFindUniqueArgs} args - Arguments to find a PropertyBooking
+     * @example
+     * // Get one PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PropertyBookingFindUniqueArgs>(args: SelectSubset<T, PropertyBookingFindUniqueArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PropertyBooking that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PropertyBookingFindUniqueOrThrowArgs} args - Arguments to find a PropertyBooking
+     * @example
+     * // Get one PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PropertyBookingFindUniqueOrThrowArgs>(args: SelectSubset<T, PropertyBookingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PropertyBooking that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingFindFirstArgs} args - Arguments to find a PropertyBooking
+     * @example
+     * // Get one PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PropertyBookingFindFirstArgs>(args?: SelectSubset<T, PropertyBookingFindFirstArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PropertyBooking that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingFindFirstOrThrowArgs} args - Arguments to find a PropertyBooking
+     * @example
+     * // Get one PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PropertyBookingFindFirstOrThrowArgs>(args?: SelectSubset<T, PropertyBookingFindFirstOrThrowArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PropertyBookings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PropertyBookings
+     * const propertyBookings = await prisma.propertyBooking.findMany()
+     * 
+     * // Get first 10 PropertyBookings
+     * const propertyBookings = await prisma.propertyBooking.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const propertyBookingWithIdOnly = await prisma.propertyBooking.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PropertyBookingFindManyArgs>(args?: SelectSubset<T, PropertyBookingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PropertyBooking.
+     * @param {PropertyBookingCreateArgs} args - Arguments to create a PropertyBooking.
+     * @example
+     * // Create one PropertyBooking
+     * const PropertyBooking = await prisma.propertyBooking.create({
+     *   data: {
+     *     // ... data to create a PropertyBooking
+     *   }
+     * })
+     * 
+     */
+    create<T extends PropertyBookingCreateArgs>(args: SelectSubset<T, PropertyBookingCreateArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PropertyBookings.
+     * @param {PropertyBookingCreateManyArgs} args - Arguments to create many PropertyBookings.
+     * @example
+     * // Create many PropertyBookings
+     * const propertyBooking = await prisma.propertyBooking.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PropertyBookingCreateManyArgs>(args?: SelectSubset<T, PropertyBookingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PropertyBooking.
+     * @param {PropertyBookingDeleteArgs} args - Arguments to delete one PropertyBooking.
+     * @example
+     * // Delete one PropertyBooking
+     * const PropertyBooking = await prisma.propertyBooking.delete({
+     *   where: {
+     *     // ... filter to delete one PropertyBooking
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PropertyBookingDeleteArgs>(args: SelectSubset<T, PropertyBookingDeleteArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PropertyBooking.
+     * @param {PropertyBookingUpdateArgs} args - Arguments to update one PropertyBooking.
+     * @example
+     * // Update one PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PropertyBookingUpdateArgs>(args: SelectSubset<T, PropertyBookingUpdateArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PropertyBookings.
+     * @param {PropertyBookingDeleteManyArgs} args - Arguments to filter PropertyBookings to delete.
+     * @example
+     * // Delete a few PropertyBookings
+     * const { count } = await prisma.propertyBooking.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PropertyBookingDeleteManyArgs>(args?: SelectSubset<T, PropertyBookingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PropertyBookings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PropertyBookings
+     * const propertyBooking = await prisma.propertyBooking.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PropertyBookingUpdateManyArgs>(args: SelectSubset<T, PropertyBookingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PropertyBooking.
+     * @param {PropertyBookingUpsertArgs} args - Arguments to update or create a PropertyBooking.
+     * @example
+     * // Update or create a PropertyBooking
+     * const propertyBooking = await prisma.propertyBooking.upsert({
+     *   create: {
+     *     // ... data to create a PropertyBooking
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PropertyBooking we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PropertyBookingUpsertArgs>(args: SelectSubset<T, PropertyBookingUpsertArgs<ExtArgs>>): Prisma__PropertyBookingClient<$Result.GetResult<Prisma.$PropertyBookingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PropertyBookings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingCountArgs} args - Arguments to filter PropertyBookings to count.
+     * @example
+     * // Count the number of PropertyBookings
+     * const count = await prisma.propertyBooking.count({
+     *   where: {
+     *     // ... the filter for the PropertyBookings we want to count
+     *   }
+     * })
+    **/
+    count<T extends PropertyBookingCountArgs>(
+      args?: Subset<T, PropertyBookingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PropertyBookingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PropertyBooking.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PropertyBookingAggregateArgs>(args: Subset<T, PropertyBookingAggregateArgs>): Prisma.PrismaPromise<GetPropertyBookingAggregateType<T>>
+
+    /**
+     * Group by PropertyBooking.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PropertyBookingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PropertyBookingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PropertyBookingGroupByArgs['orderBy'] }
+        : { orderBy?: PropertyBookingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PropertyBookingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPropertyBookingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PropertyBooking model
+   */
+  readonly fields: PropertyBookingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PropertyBooking.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PropertyBookingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    agentListing<T extends AgentListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AgentListingDefaultArgs<ExtArgs>>): Prisma__AgentListingClient<$Result.GetResult<Prisma.$AgentListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agent<T extends AgentProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfileDefaultArgs<ExtArgs>>): Prisma__AgentProfileClient<$Result.GetResult<Prisma.$AgentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PropertyBooking model
+   */
+  interface PropertyBookingFieldRefs {
+    readonly id: FieldRef<"PropertyBooking", 'String'>
+    readonly token: FieldRef<"PropertyBooking", 'String'>
+    readonly agentListingId: FieldRef<"PropertyBooking", 'String'>
+    readonly agentId: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerName: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerPhone: FieldRef<"PropertyBooking", 'String'>
+    readonly listingPrice: FieldRef<"PropertyBooking", 'Int'>
+    readonly percent: FieldRef<"PropertyBooking", 'Int'>
+    readonly amount: FieldRef<"PropertyBooking", 'Int'>
+    readonly status: FieldRef<"PropertyBooking", 'String'>
+    readonly razorpayOrderId: FieldRef<"PropertyBooking", 'String'>
+    readonly razorpayPaymentId: FieldRef<"PropertyBooking", 'String'>
+    readonly paidAt: FieldRef<"PropertyBooking", 'DateTime'>
+    readonly note: FieldRef<"PropertyBooking", 'String'>
+    readonly createdAt: FieldRef<"PropertyBooking", 'DateTime'>
+    readonly updatedAt: FieldRef<"PropertyBooking", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PropertyBooking findUnique
+   */
+  export type PropertyBookingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyBooking to fetch.
+     */
+    where: PropertyBookingWhereUniqueInput
+  }
+
+  /**
+   * PropertyBooking findUniqueOrThrow
+   */
+  export type PropertyBookingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyBooking to fetch.
+     */
+    where: PropertyBookingWhereUniqueInput
+  }
+
+  /**
+   * PropertyBooking findFirst
+   */
+  export type PropertyBookingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyBooking to fetch.
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyBookings to fetch.
+     */
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PropertyBookings.
+     */
+    cursor?: PropertyBookingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyBookings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyBookings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyBookings.
+     */
+    distinct?: PropertyBookingScalarFieldEnum | PropertyBookingScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyBooking findFirstOrThrow
+   */
+  export type PropertyBookingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyBooking to fetch.
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyBookings to fetch.
+     */
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PropertyBookings.
+     */
+    cursor?: PropertyBookingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyBookings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyBookings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyBookings.
+     */
+    distinct?: PropertyBookingScalarFieldEnum | PropertyBookingScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyBooking findMany
+   */
+  export type PropertyBookingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter, which PropertyBookings to fetch.
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PropertyBookings to fetch.
+     */
+    orderBy?: PropertyBookingOrderByWithRelationInput | PropertyBookingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PropertyBookings.
+     */
+    cursor?: PropertyBookingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PropertyBookings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PropertyBookings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PropertyBookings.
+     */
+    distinct?: PropertyBookingScalarFieldEnum | PropertyBookingScalarFieldEnum[]
+  }
+
+  /**
+   * PropertyBooking create
+   */
+  export type PropertyBookingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PropertyBooking.
+     */
+    data: XOR<PropertyBookingCreateInput, PropertyBookingUncheckedCreateInput>
+  }
+
+  /**
+   * PropertyBooking createMany
+   */
+  export type PropertyBookingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PropertyBookings.
+     */
+    data: PropertyBookingCreateManyInput | PropertyBookingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PropertyBooking update
+   */
+  export type PropertyBookingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PropertyBooking.
+     */
+    data: XOR<PropertyBookingUpdateInput, PropertyBookingUncheckedUpdateInput>
+    /**
+     * Choose, which PropertyBooking to update.
+     */
+    where: PropertyBookingWhereUniqueInput
+  }
+
+  /**
+   * PropertyBooking updateMany
+   */
+  export type PropertyBookingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PropertyBookings.
+     */
+    data: XOR<PropertyBookingUpdateManyMutationInput, PropertyBookingUncheckedUpdateManyInput>
+    /**
+     * Filter which PropertyBookings to update
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * Limit how many PropertyBookings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PropertyBooking upsert
+   */
+  export type PropertyBookingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PropertyBooking to update in case it exists.
+     */
+    where: PropertyBookingWhereUniqueInput
+    /**
+     * In case the PropertyBooking found by the `where` argument doesn't exist, create a new PropertyBooking with this data.
+     */
+    create: XOR<PropertyBookingCreateInput, PropertyBookingUncheckedCreateInput>
+    /**
+     * In case the PropertyBooking was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PropertyBookingUpdateInput, PropertyBookingUncheckedUpdateInput>
+  }
+
+  /**
+   * PropertyBooking delete
+   */
+  export type PropertyBookingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+    /**
+     * Filter which PropertyBooking to delete.
+     */
+    where: PropertyBookingWhereUniqueInput
+  }
+
+  /**
+   * PropertyBooking deleteMany
+   */
+  export type PropertyBookingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PropertyBookings to delete
+     */
+    where?: PropertyBookingWhereInput
+    /**
+     * Limit how many PropertyBookings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PropertyBooking without action
+   */
+  export type PropertyBookingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PropertyBooking
+     */
+    select?: PropertyBookingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PropertyBooking
+     */
+    omit?: PropertyBookingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PropertyBookingInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -77395,6 +78675,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt: 'hotDealAlert30dSentAt',
     hotDealAlert15dSentAt: 'hotDealAlert15dSentAt',
     viewCount: 'viewCount',
+    isBooked: 'isBooked',
+    bookedAt: 'bookedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -78017,6 +79299,28 @@ export namespace Prisma {
   };
 
   export type WatchRequirementScalarFieldEnum = (typeof WatchRequirementScalarFieldEnum)[keyof typeof WatchRequirementScalarFieldEnum]
+
+
+  export const PropertyBookingScalarFieldEnum: {
+    id: 'id',
+    token: 'token',
+    agentListingId: 'agentListingId',
+    agentId: 'agentId',
+    buyerName: 'buyerName',
+    buyerPhone: 'buyerPhone',
+    listingPrice: 'listingPrice',
+    percent: 'percent',
+    amount: 'amount',
+    status: 'status',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId',
+    paidAt: 'paidAt',
+    note: 'note',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PropertyBookingScalarFieldEnum = (typeof PropertyBookingScalarFieldEnum)[keyof typeof PropertyBookingScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -78869,6 +80173,22 @@ export namespace Prisma {
   };
 
   export type WatchRequirementOrderByRelevanceFieldEnum = (typeof WatchRequirementOrderByRelevanceFieldEnum)[keyof typeof WatchRequirementOrderByRelevanceFieldEnum]
+
+
+  export const PropertyBookingOrderByRelevanceFieldEnum: {
+    id: 'id',
+    token: 'token',
+    agentListingId: 'agentListingId',
+    agentId: 'agentId',
+    buyerName: 'buyerName',
+    buyerPhone: 'buyerPhone',
+    status: 'status',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId',
+    note: 'note'
+  };
+
+  export type PropertyBookingOrderByRelevanceFieldEnum = (typeof PropertyBookingOrderByRelevanceFieldEnum)[keyof typeof PropertyBookingOrderByRelevanceFieldEnum]
 
 
   /**
@@ -81236,6 +82556,7 @@ export namespace Prisma {
     referringAgentId?: StringNullableFilter<"AgentProfile"> | string | null
     createdAt?: DateTimeFilter<"AgentProfile"> | Date | string
     updatedAt?: DateTimeFilter<"AgentProfile"> | Date | string
+    propertyBookings?: PropertyBookingListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     brochures?: BrochureListRelationFilter
     brochureRecharges?: BrochureRechargeListRelationFilter
@@ -81319,6 +82640,7 @@ export namespace Prisma {
     referringAgentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    propertyBookings?: PropertyBookingOrderByRelationAggregateInput
     user?: UserOrderByWithRelationInput
     brochures?: BrochureOrderByRelationAggregateInput
     brochureRecharges?: BrochureRechargeOrderByRelationAggregateInput
@@ -81406,6 +82728,7 @@ export namespace Prisma {
     referringAgentId?: StringNullableFilter<"AgentProfile"> | string | null
     createdAt?: DateTimeFilter<"AgentProfile"> | Date | string
     updatedAt?: DateTimeFilter<"AgentProfile"> | Date | string
+    propertyBookings?: PropertyBookingListRelationFilter
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
     brochures?: BrochureListRelationFilter
     brochureRecharges?: BrochureRechargeListRelationFilter
@@ -81956,10 +83279,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     hotDealAlert15dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     viewCount?: IntFilter<"AgentListing"> | number
+    isBooked?: BoolFilter<"AgentListing"> | boolean
+    bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
     masterProperty?: XOR<MasterPropertyScalarRelationFilter, MasterPropertyWhereInput>
     agent?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
+    bookings?: PropertyBookingListRelationFilter
     images?: AgentListingImageListRelationFilter
     listingRequest?: XOR<ListingRequestNullableScalarRelationFilter, ListingRequestWhereInput> | null
     unlocks?: PropertyUnlockListRelationFilter
@@ -82019,10 +83345,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: SortOrderInput | SortOrder
     hotDealAlert15dSentAt?: SortOrderInput | SortOrder
     viewCount?: SortOrder
+    isBooked?: SortOrder
+    bookedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     masterProperty?: MasterPropertyOrderByWithRelationInput
     agent?: AgentProfileOrderByWithRelationInput
+    bookings?: PropertyBookingOrderByRelationAggregateInput
     images?: AgentListingImageOrderByRelationAggregateInput
     listingRequest?: ListingRequestOrderByWithRelationInput
     unlocks?: PropertyUnlockOrderByRelationAggregateInput
@@ -82086,10 +83415,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     hotDealAlert15dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     viewCount?: IntFilter<"AgentListing"> | number
+    isBooked?: BoolFilter<"AgentListing"> | boolean
+    bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
     masterProperty?: XOR<MasterPropertyScalarRelationFilter, MasterPropertyWhereInput>
     agent?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
+    bookings?: PropertyBookingListRelationFilter
     images?: AgentListingImageListRelationFilter
     listingRequest?: XOR<ListingRequestNullableScalarRelationFilter, ListingRequestWhereInput> | null
     unlocks?: PropertyUnlockListRelationFilter
@@ -82149,6 +83481,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: SortOrderInput | SortOrder
     hotDealAlert15dSentAt?: SortOrderInput | SortOrder
     viewCount?: SortOrder
+    isBooked?: SortOrder
+    bookedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: AgentListingCountOrderByAggregateInput
@@ -82209,6 +83543,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: DateTimeNullableWithAggregatesFilter<"AgentListing"> | Date | string | null
     hotDealAlert15dSentAt?: DateTimeNullableWithAggregatesFilter<"AgentListing"> | Date | string | null
     viewCount?: IntWithAggregatesFilter<"AgentListing"> | number
+    isBooked?: BoolWithAggregatesFilter<"AgentListing"> | boolean
+    bookedAt?: DateTimeNullableWithAggregatesFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AgentListing"> | Date | string
   }
@@ -85467,6 +86803,122 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"WatchRequirement"> | Date | string
   }
 
+  export type PropertyBookingWhereInput = {
+    AND?: PropertyBookingWhereInput | PropertyBookingWhereInput[]
+    OR?: PropertyBookingWhereInput[]
+    NOT?: PropertyBookingWhereInput | PropertyBookingWhereInput[]
+    id?: StringFilter<"PropertyBooking"> | string
+    token?: StringFilter<"PropertyBooking"> | string
+    agentListingId?: StringFilter<"PropertyBooking"> | string
+    agentId?: StringFilter<"PropertyBooking"> | string
+    buyerName?: StringFilter<"PropertyBooking"> | string
+    buyerPhone?: StringFilter<"PropertyBooking"> | string
+    listingPrice?: IntFilter<"PropertyBooking"> | number
+    percent?: IntFilter<"PropertyBooking"> | number
+    amount?: IntFilter<"PropertyBooking"> | number
+    status?: StringFilter<"PropertyBooking"> | string
+    razorpayOrderId?: StringNullableFilter<"PropertyBooking"> | string | null
+    razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
+    paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
+    note?: StringNullableFilter<"PropertyBooking"> | string | null
+    createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+    agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+  }
+
+  export type PropertyBookingOrderByWithRelationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    buyerName?: SortOrder
+    buyerPhone?: SortOrder
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+    status?: SortOrder
+    razorpayOrderId?: SortOrderInput | SortOrder
+    razorpayPaymentId?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    agentListing?: AgentListingOrderByWithRelationInput
+    agent?: AgentProfileOrderByWithRelationInput
+    _relevance?: PropertyBookingOrderByRelevanceInput
+  }
+
+  export type PropertyBookingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    token?: string
+    AND?: PropertyBookingWhereInput | PropertyBookingWhereInput[]
+    OR?: PropertyBookingWhereInput[]
+    NOT?: PropertyBookingWhereInput | PropertyBookingWhereInput[]
+    agentListingId?: StringFilter<"PropertyBooking"> | string
+    agentId?: StringFilter<"PropertyBooking"> | string
+    buyerName?: StringFilter<"PropertyBooking"> | string
+    buyerPhone?: StringFilter<"PropertyBooking"> | string
+    listingPrice?: IntFilter<"PropertyBooking"> | number
+    percent?: IntFilter<"PropertyBooking"> | number
+    amount?: IntFilter<"PropertyBooking"> | number
+    status?: StringFilter<"PropertyBooking"> | string
+    razorpayOrderId?: StringNullableFilter<"PropertyBooking"> | string | null
+    razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
+    paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
+    note?: StringNullableFilter<"PropertyBooking"> | string | null
+    createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+    agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+  }, "id" | "token">
+
+  export type PropertyBookingOrderByWithAggregationInput = {
+    id?: SortOrder
+    token?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    buyerName?: SortOrder
+    buyerPhone?: SortOrder
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+    status?: SortOrder
+    razorpayOrderId?: SortOrderInput | SortOrder
+    razorpayPaymentId?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PropertyBookingCountOrderByAggregateInput
+    _avg?: PropertyBookingAvgOrderByAggregateInput
+    _max?: PropertyBookingMaxOrderByAggregateInput
+    _min?: PropertyBookingMinOrderByAggregateInput
+    _sum?: PropertyBookingSumOrderByAggregateInput
+  }
+
+  export type PropertyBookingScalarWhereWithAggregatesInput = {
+    AND?: PropertyBookingScalarWhereWithAggregatesInput | PropertyBookingScalarWhereWithAggregatesInput[]
+    OR?: PropertyBookingScalarWhereWithAggregatesInput[]
+    NOT?: PropertyBookingScalarWhereWithAggregatesInput | PropertyBookingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    token?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    agentListingId?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    agentId?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    buyerName?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    buyerPhone?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    listingPrice?: IntWithAggregatesFilter<"PropertyBooking"> | number
+    percent?: IntWithAggregatesFilter<"PropertyBooking"> | number
+    amount?: IntWithAggregatesFilter<"PropertyBooking"> | number
+    status?: StringWithAggregatesFilter<"PropertyBooking"> | string
+    razorpayOrderId?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    razorpayPaymentId?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    paidAt?: DateTimeNullableWithAggregatesFilter<"PropertyBooking"> | Date | string | null
+    note?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     name: string
@@ -87882,6 +89334,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -87965,6 +89418,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -88044,6 +89498,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -88127,6 +89582,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -88724,10 +90180,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -88787,8 +90246,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -88846,10 +90308,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -88909,8 +90374,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -88970,6 +90438,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -89020,6 +90490,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -89072,6 +90544,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -92571,6 +94045,137 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PropertyBookingCreateInput = {
+    id?: string
+    token: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agentListing: AgentListingCreateNestedOneWithoutBookingsInput
+    agent: AgentProfileCreateNestedOneWithoutPropertyBookingsInput
+  }
+
+  export type PropertyBookingUncheckedCreateInput = {
+    id?: string
+    token: string
+    agentListingId: string
+    agentId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyBookingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
+    agent?: AgentProfileUpdateOneRequiredWithoutPropertyBookingsNestedInput
+  }
+
+  export type PropertyBookingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyBookingCreateManyInput = {
+    id?: string
+    token: string
+    agentListingId: string
+    agentId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyBookingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyBookingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -94591,6 +96196,12 @@ export namespace Prisma {
     not?: NestedEnumAgentPlanTierFilter<$PrismaModel> | $Enums.AgentPlanTier
   }
 
+  export type PropertyBookingListRelationFilter = {
+    every?: PropertyBookingWhereInput
+    some?: PropertyBookingWhereInput
+    none?: PropertyBookingWhereInput
+  }
+
   export type BrochureListRelationFilter = {
     every?: BrochureWhereInput
     some?: BrochureWhereInput
@@ -94733,6 +96344,10 @@ export namespace Prisma {
     every?: AreaAgentAssignmentWhereInput
     some?: AreaAgentAssignmentWhereInput
     none?: AreaAgentAssignmentWhereInput
+  }
+
+  export type PropertyBookingOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type BrochureOrderByRelationAggregateInput = {
@@ -95460,6 +97075,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: SortOrder
     hotDealAlert15dSentAt?: SortOrder
     viewCount?: SortOrder
+    isBooked?: SortOrder
+    bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -95528,6 +97145,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: SortOrder
     hotDealAlert15dSentAt?: SortOrder
     viewCount?: SortOrder
+    isBooked?: SortOrder
+    bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -95579,6 +97198,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: SortOrder
     hotDealAlert15dSentAt?: SortOrder
     viewCount?: SortOrder
+    isBooked?: SortOrder
+    bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -97968,6 +99589,81 @@ export namespace Prisma {
     radiusKm?: SortOrder
   }
 
+  export type PropertyBookingOrderByRelevanceInput = {
+    fields: PropertyBookingOrderByRelevanceFieldEnum | PropertyBookingOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type PropertyBookingCountOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    buyerName?: SortOrder
+    buyerPhone?: SortOrder
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+    status?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyBookingAvgOrderByAggregateInput = {
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+  }
+
+  export type PropertyBookingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    buyerName?: SortOrder
+    buyerPhone?: SortOrder
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+    status?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyBookingMinOrderByAggregateInput = {
+    id?: SortOrder
+    token?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    buyerName?: SortOrder
+    buyerPhone?: SortOrder
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+    status?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
+    note?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PropertyBookingSumOrderByAggregateInput = {
+    listingPrice?: SortOrder
+    percent?: SortOrder
+    amount?: SortOrder
+  }
+
   export type PropertyCreateNestedManyWithoutOwnerInput = {
     create?: XOR<PropertyCreateWithoutOwnerInput, PropertyUncheckedCreateWithoutOwnerInput> | PropertyCreateWithoutOwnerInput[] | PropertyUncheckedCreateWithoutOwnerInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutOwnerInput | PropertyCreateOrConnectWithoutOwnerInput[]
@@ -99570,6 +101266,13 @@ export namespace Prisma {
     update?: XOR<XOR<PropertyUpdateToOneWithWhereWithoutRingLogsInput, PropertyUpdateWithoutRingLogsInput>, PropertyUncheckedUpdateWithoutRingLogsInput>
   }
 
+  export type PropertyBookingCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
+    createMany?: PropertyBookingCreateManyAgentInputEnvelope
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+  }
+
   export type UserCreateNestedOneWithoutAgentProfileInput = {
     create?: XOR<UserCreateWithoutAgentProfileInput, UserUncheckedCreateWithoutAgentProfileInput>
     connectOrCreate?: UserCreateOrConnectWithoutAgentProfileInput
@@ -99799,6 +101502,13 @@ export namespace Prisma {
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
   }
 
+  export type PropertyBookingUncheckedCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
+    createMany?: PropertyBookingCreateManyAgentInputEnvelope
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+  }
+
   export type BrochureUncheckedCreateNestedManyWithoutAgentInput = {
     create?: XOR<BrochureCreateWithoutAgentInput, BrochureUncheckedCreateWithoutAgentInput> | BrochureCreateWithoutAgentInput[] | BrochureUncheckedCreateWithoutAgentInput[]
     connectOrCreate?: BrochureCreateOrConnectWithoutAgentInput | BrochureCreateOrConnectWithoutAgentInput[]
@@ -100018,6 +101728,20 @@ export namespace Prisma {
 
   export type EnumAgentPlanTierFieldUpdateOperationsInput = {
     set?: $Enums.AgentPlanTier
+  }
+
+  export type PropertyBookingUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
+    upsert?: PropertyBookingUpsertWithWhereUniqueWithoutAgentInput | PropertyBookingUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PropertyBookingCreateManyAgentInputEnvelope
+    set?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    disconnect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    delete?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    update?: PropertyBookingUpdateWithWhereUniqueWithoutAgentInput | PropertyBookingUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PropertyBookingUpdateManyWithWhereWithoutAgentInput | PropertyBookingUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
   }
 
   export type UserUpdateOneRequiredWithoutAgentProfileNestedInput = {
@@ -100470,6 +102194,20 @@ export namespace Prisma {
     update?: PropertyUpdateWithWhereUniqueWithoutAssignedAgentInput | PropertyUpdateWithWhereUniqueWithoutAssignedAgentInput[]
     updateMany?: PropertyUpdateManyWithWhereWithoutAssignedAgentInput | PropertyUpdateManyWithWhereWithoutAssignedAgentInput[]
     deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
+  }
+
+  export type PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
+    upsert?: PropertyBookingUpsertWithWhereUniqueWithoutAgentInput | PropertyBookingUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PropertyBookingCreateManyAgentInputEnvelope
+    set?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    disconnect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    delete?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    update?: PropertyBookingUpdateWithWhereUniqueWithoutAgentInput | PropertyBookingUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PropertyBookingUpdateManyWithWhereWithoutAgentInput | PropertyBookingUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
   }
 
   export type BrochureUncheckedUpdateManyWithoutAgentNestedInput = {
@@ -101348,6 +103086,13 @@ export namespace Prisma {
     connect?: AgentProfileWhereUniqueInput
   }
 
+  export type PropertyBookingCreateNestedManyWithoutAgentListingInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
+    createMany?: PropertyBookingCreateManyAgentListingInputEnvelope
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+  }
+
   export type AgentListingImageCreateNestedManyWithoutAgentListingInput = {
     create?: XOR<AgentListingImageCreateWithoutAgentListingInput, AgentListingImageUncheckedCreateWithoutAgentListingInput> | AgentListingImageCreateWithoutAgentListingInput[] | AgentListingImageUncheckedCreateWithoutAgentListingInput[]
     connectOrCreate?: AgentListingImageCreateOrConnectWithoutAgentListingInput | AgentListingImageCreateOrConnectWithoutAgentListingInput[]
@@ -101407,6 +103152,13 @@ export namespace Prisma {
     connectOrCreate?: AgentListingAttachedAgentCreateOrConnectWithoutAgentListingInput | AgentListingAttachedAgentCreateOrConnectWithoutAgentListingInput[]
     createMany?: AgentListingAttachedAgentCreateManyAgentListingInputEnvelope
     connect?: AgentListingAttachedAgentWhereUniqueInput | AgentListingAttachedAgentWhereUniqueInput[]
+  }
+
+  export type PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
+    createMany?: PropertyBookingCreateManyAgentListingInputEnvelope
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
   }
 
   export type AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput = {
@@ -101494,6 +103246,20 @@ export namespace Prisma {
     delete?: AgentProfileWhereInput | boolean
     connect?: AgentProfileWhereUniqueInput
     update?: XOR<XOR<AgentProfileUpdateToOneWithWhereWithoutListingsInput, AgentProfileUpdateWithoutListingsInput>, AgentProfileUncheckedUpdateWithoutListingsInput>
+  }
+
+  export type PropertyBookingUpdateManyWithoutAgentListingNestedInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
+    upsert?: PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput | PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput[]
+    createMany?: PropertyBookingCreateManyAgentListingInputEnvelope
+    set?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    disconnect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    delete?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    update?: PropertyBookingUpdateWithWhereUniqueWithoutAgentListingInput | PropertyBookingUpdateWithWhereUniqueWithoutAgentListingInput[]
+    updateMany?: PropertyBookingUpdateManyWithWhereWithoutAgentListingInput | PropertyBookingUpdateManyWithWhereWithoutAgentListingInput[]
+    deleteMany?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
   }
 
   export type AgentListingImageUpdateManyWithoutAgentListingNestedInput = {
@@ -101612,6 +103378,20 @@ export namespace Prisma {
     update?: AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentListingInput | AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentListingInput[]
     updateMany?: AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentListingInput | AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentListingInput[]
     deleteMany?: AgentListingAttachedAgentScalarWhereInput | AgentListingAttachedAgentScalarWhereInput[]
+  }
+
+  export type PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput = {
+    create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
+    upsert?: PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput | PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput[]
+    createMany?: PropertyBookingCreateManyAgentListingInputEnvelope
+    set?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    disconnect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    delete?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    connect?: PropertyBookingWhereUniqueInput | PropertyBookingWhereUniqueInput[]
+    update?: PropertyBookingUpdateWithWhereUniqueWithoutAgentListingInput | PropertyBookingUpdateWithWhereUniqueWithoutAgentListingInput[]
+    updateMany?: PropertyBookingUpdateManyWithWhereWithoutAgentListingInput | PropertyBookingUpdateManyWithWhereWithoutAgentListingInput[]
+    deleteMany?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
   }
 
   export type AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput = {
@@ -102956,6 +104736,34 @@ export namespace Prisma {
     update?: XOR<XOR<AgentOfficeVisitUpdateToOneWithWhereWithoutVisitorsInput, AgentOfficeVisitUpdateWithoutVisitorsInput>, AgentOfficeVisitUncheckedUpdateWithoutVisitorsInput>
   }
 
+  export type AgentListingCreateNestedOneWithoutBookingsInput = {
+    create?: XOR<AgentListingCreateWithoutBookingsInput, AgentListingUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: AgentListingCreateOrConnectWithoutBookingsInput
+    connect?: AgentListingWhereUniqueInput
+  }
+
+  export type AgentProfileCreateNestedOneWithoutPropertyBookingsInput = {
+    create?: XOR<AgentProfileCreateWithoutPropertyBookingsInput, AgentProfileUncheckedCreateWithoutPropertyBookingsInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutPropertyBookingsInput
+    connect?: AgentProfileWhereUniqueInput
+  }
+
+  export type AgentListingUpdateOneRequiredWithoutBookingsNestedInput = {
+    create?: XOR<AgentListingCreateWithoutBookingsInput, AgentListingUncheckedCreateWithoutBookingsInput>
+    connectOrCreate?: AgentListingCreateOrConnectWithoutBookingsInput
+    upsert?: AgentListingUpsertWithoutBookingsInput
+    connect?: AgentListingWhereUniqueInput
+    update?: XOR<XOR<AgentListingUpdateToOneWithWhereWithoutBookingsInput, AgentListingUpdateWithoutBookingsInput>, AgentListingUncheckedUpdateWithoutBookingsInput>
+  }
+
+  export type AgentProfileUpdateOneRequiredWithoutPropertyBookingsNestedInput = {
+    create?: XOR<AgentProfileCreateWithoutPropertyBookingsInput, AgentProfileUncheckedCreateWithoutPropertyBookingsInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutPropertyBookingsInput
+    upsert?: AgentProfileUpsertWithoutPropertyBookingsInput
+    connect?: AgentProfileWhereUniqueInput
+    update?: XOR<XOR<AgentProfileUpdateToOneWithWhereWithoutPropertyBookingsInput, AgentProfileUpdateWithoutPropertyBookingsInput>, AgentProfileUncheckedUpdateWithoutPropertyBookingsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -104042,6 +105850,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
     referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
@@ -104123,6 +105932,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -104831,6 +106641,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
     referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
@@ -104912,6 +106723,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -107088,6 +108900,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -107170,6 +108983,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -107546,6 +109360,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -107628,6 +109443,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -109525,6 +111341,52 @@ export namespace Prisma {
     savedBy?: SavedPropertyUncheckedUpdateManyWithoutPropertyNestedInput
   }
 
+  export type PropertyBookingCreateWithoutAgentInput = {
+    id?: string
+    token: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agentListing: AgentListingCreateNestedOneWithoutBookingsInput
+  }
+
+  export type PropertyBookingUncheckedCreateWithoutAgentInput = {
+    id?: string
+    token: string
+    agentListingId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyBookingCreateOrConnectWithoutAgentInput = {
+    where: PropertyBookingWhereUniqueInput
+    create: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PropertyBookingCreateManyAgentInputEnvelope = {
+    data: PropertyBookingCreateManyAgentInput | PropertyBookingCreateManyAgentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserCreateWithoutAgentProfileInput = {
     id?: string
     name: string
@@ -109752,6 +111614,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -109834,6 +111697,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
@@ -109917,6 +111781,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -109998,6 +111863,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -110183,9 +112049,12 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -110244,8 +112113,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -111267,6 +113139,44 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PropertyBookingUpsertWithWhereUniqueWithoutAgentInput = {
+    where: PropertyBookingWhereUniqueInput
+    update: XOR<PropertyBookingUpdateWithoutAgentInput, PropertyBookingUncheckedUpdateWithoutAgentInput>
+    create: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PropertyBookingUpdateWithWhereUniqueWithoutAgentInput = {
+    where: PropertyBookingWhereUniqueInput
+    data: XOR<PropertyBookingUpdateWithoutAgentInput, PropertyBookingUncheckedUpdateWithoutAgentInput>
+  }
+
+  export type PropertyBookingUpdateManyWithWhereWithoutAgentInput = {
+    where: PropertyBookingScalarWhereInput
+    data: XOR<PropertyBookingUpdateManyMutationInput, PropertyBookingUncheckedUpdateManyWithoutAgentInput>
+  }
+
+  export type PropertyBookingScalarWhereInput = {
+    AND?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
+    OR?: PropertyBookingScalarWhereInput[]
+    NOT?: PropertyBookingScalarWhereInput | PropertyBookingScalarWhereInput[]
+    id?: StringFilter<"PropertyBooking"> | string
+    token?: StringFilter<"PropertyBooking"> | string
+    agentListingId?: StringFilter<"PropertyBooking"> | string
+    agentId?: StringFilter<"PropertyBooking"> | string
+    buyerName?: StringFilter<"PropertyBooking"> | string
+    buyerPhone?: StringFilter<"PropertyBooking"> | string
+    listingPrice?: IntFilter<"PropertyBooking"> | number
+    percent?: IntFilter<"PropertyBooking"> | number
+    amount?: IntFilter<"PropertyBooking"> | number
+    status?: StringFilter<"PropertyBooking"> | string
+    razorpayOrderId?: StringNullableFilter<"PropertyBooking"> | string | null
+    razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
+    paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
+    note?: StringNullableFilter<"PropertyBooking"> | string | null
+    createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+    updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
+  }
+
   export type UserUpsertWithoutAgentProfileInput = {
     update: XOR<UserUpdateWithoutAgentProfileInput, UserUncheckedUpdateWithoutAgentProfileInput>
     create: XOR<UserCreateWithoutAgentProfileInput, UserUncheckedCreateWithoutAgentProfileInput>
@@ -111511,6 +113421,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -111593,6 +113504,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
@@ -111850,6 +113762,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     hotDealAlert15dSentAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     viewCount?: IntFilter<"AgentListing"> | number
+    isBooked?: BoolFilter<"AgentListing"> | boolean
+    bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
   }
@@ -112568,6 +114482,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -112650,6 +114565,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -112744,6 +114660,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -112826,6 +114743,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -112904,6 +114822,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -112986,6 +114905,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -113080,6 +115000,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -113162,6 +115083,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -113361,6 +115283,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -113443,6 +115366,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -113802,6 +115726,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -113884,6 +115809,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -114058,6 +115984,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -114140,6 +116067,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -114234,6 +116162,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -114316,6 +116245,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -114394,9 +116324,12 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -114455,8 +116388,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -114719,6 +116655,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -114801,6 +116738,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -114836,6 +116774,52 @@ export namespace Prisma {
   export type AgentProfileCreateOrConnectWithoutListingsInput = {
     where: AgentProfileWhereUniqueInput
     create: XOR<AgentProfileCreateWithoutListingsInput, AgentProfileUncheckedCreateWithoutListingsInput>
+  }
+
+  export type PropertyBookingCreateWithoutAgentListingInput = {
+    id?: string
+    token: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agent: AgentProfileCreateNestedOneWithoutPropertyBookingsInput
+  }
+
+  export type PropertyBookingUncheckedCreateWithoutAgentListingInput = {
+    id?: string
+    token: string
+    agentId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PropertyBookingCreateOrConnectWithoutAgentListingInput = {
+    where: PropertyBookingWhereUniqueInput
+    create: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput>
+  }
+
+  export type PropertyBookingCreateManyAgentListingInputEnvelope = {
+    data: PropertyBookingCreateManyAgentListingInput | PropertyBookingCreateManyAgentListingInput[]
+    skipDuplicates?: boolean
   }
 
   export type AgentListingImageCreateWithoutAgentListingInput = {
@@ -115260,6 +117244,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -115342,6 +117327,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -115372,6 +117358,22 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+  }
+
+  export type PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput = {
+    where: PropertyBookingWhereUniqueInput
+    update: XOR<PropertyBookingUpdateWithoutAgentListingInput, PropertyBookingUncheckedUpdateWithoutAgentListingInput>
+    create: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput>
+  }
+
+  export type PropertyBookingUpdateWithWhereUniqueWithoutAgentListingInput = {
+    where: PropertyBookingWhereUniqueInput
+    data: XOR<PropertyBookingUpdateWithoutAgentListingInput, PropertyBookingUncheckedUpdateWithoutAgentListingInput>
+  }
+
+  export type PropertyBookingUpdateManyWithWhereWithoutAgentListingInput = {
+    where: PropertyBookingScalarWhereInput
+    data: XOR<PropertyBookingUpdateManyMutationInput, PropertyBookingUncheckedUpdateManyWithoutAgentListingInput>
   }
 
   export type AgentListingImageUpsertWithWhereUniqueWithoutAgentListingInput = {
@@ -115783,10 +117785,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -115845,8 +117850,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -116046,10 +118054,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -116108,8 +118119,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -116287,10 +118301,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -116349,8 +118366,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -116550,10 +118570,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -116612,8 +118635,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -116670,10 +118696,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseCreateNestedOneWithoutAgentListingInput
@@ -116732,8 +118761,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseUncheckedCreateNestedOneWithoutAgentListingInput
@@ -116806,10 +118838,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUpdateOneWithoutAgentListingNestedInput
@@ -116868,8 +118903,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -116926,10 +118964,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseCreateNestedOneWithoutAgentListingInput
@@ -116988,8 +119029,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseUncheckedCreateNestedOneWithoutAgentListingInput
@@ -117172,6 +119216,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -117254,6 +119299,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -117411,10 +119457,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUpdateOneWithoutAgentListingNestedInput
@@ -117473,8 +119522,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -117669,6 +119721,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -117751,6 +119804,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -117898,10 +119952,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -117960,8 +120017,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -118155,10 +120215,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -118217,8 +120280,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -118441,6 +120507,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -118523,6 +120590,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -118606,6 +120674,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -118688,6 +120757,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -118827,6 +120897,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -118909,6 +120980,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -118998,6 +121070,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -119080,6 +121153,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -119197,6 +121271,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -119279,6 +121354,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -119418,6 +121494,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -119500,6 +121577,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -119662,6 +121740,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -119744,6 +121823,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -119838,6 +121918,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -119920,6 +122001,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -120119,6 +122201,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -120201,6 +122284,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -120446,6 +122530,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -120528,6 +122613,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -120689,6 +122775,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -120771,6 +122858,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -120938,6 +123026,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -121020,6 +123109,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -121098,6 +123188,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -121180,6 +123271,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -121382,6 +123474,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -121464,6 +123557,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -121629,6 +123723,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -121711,6 +123806,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -121850,6 +123946,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -121932,6 +124029,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -122049,6 +124147,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -122131,6 +124230,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -122214,6 +124314,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -122296,6 +124397,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -122435,6 +124537,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -122517,6 +124620,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -122606,6 +124710,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -122688,6 +124793,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -122797,6 +124903,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -122879,6 +124986,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -123010,6 +125118,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -123092,6 +125201,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -123170,6 +125280,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -123252,6 +125363,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -123346,6 +125458,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -123428,6 +125541,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -123506,6 +125620,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -123588,6 +125703,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -123682,6 +125798,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -123764,6 +125881,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -123842,6 +125960,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -123924,6 +126043,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -124018,6 +126138,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -124100,6 +126221,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -124209,6 +126331,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -124291,6 +126414,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -124461,6 +126585,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -124543,6 +126668,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -124871,6 +126997,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -124953,6 +127080,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -125205,6 +127333,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -125287,6 +127416,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -125402,10 +127532,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -125464,8 +127597,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -125709,10 +127845,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -125771,8 +127910,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -126007,10 +128149,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -126069,8 +128214,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -126305,10 +128453,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -126367,8 +128518,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -126552,6 +128706,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -126634,6 +128789,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -126849,6 +129005,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -126931,6 +129088,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -127384,6 +129542,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -127466,6 +129625,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -127549,10 +129709,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseCreateNestedOneWithoutAgentListingInput
@@ -127611,8 +129774,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
     goldPurchase?: GoldListingPurchaseUncheckedCreateNestedOneWithoutAgentListingInput
@@ -127685,6 +129851,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -127767,6 +129934,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -127856,10 +130024,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUpdateOneWithoutAgentListingNestedInput
@@ -127918,8 +130089,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
     goldPurchase?: GoldListingPurchaseUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -128011,6 +130185,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -128093,6 +130268,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -128250,6 +130426,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -128332,6 +130509,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -128426,10 +130604,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
@@ -128488,8 +130669,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -128551,6 +130735,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -128633,6 +130818,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -128727,10 +130913,13 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -128789,8 +130978,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -128858,6 +131050,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -128940,6 +131133,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -129081,6 +131275,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
@@ -129163,6 +131358,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
@@ -129326,6 +131522,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -129408,6 +131605,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -129486,6 +131684,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
     referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
@@ -129568,6 +131767,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
     documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
@@ -129662,6 +131862,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
     referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
@@ -129744,6 +131945,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
     documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
@@ -129822,6 +132024,7 @@ export namespace Prisma {
     couponExpiresAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
     user: UserCreateNestedOneWithoutAgentProfileInput
     brochures?: BrochureCreateNestedManyWithoutAgentInput
     referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
@@ -129904,6 +132107,7 @@ export namespace Prisma {
     referringAgentId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
     brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
     referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
     documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
@@ -129998,6 +132202,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
@@ -130080,6 +132285,7 @@ export namespace Prisma {
     referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
     documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
@@ -130230,6 +132436,614 @@ export namespace Prisma {
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AgentListingCreateWithoutBookingsInput = {
+    id?: string
+    source?: $Enums.ListingSource
+    approvalStatus?: $Enums.ApprovalStatus
+    slug: string
+    title: string
+    description: string
+    listingType: $Enums.ListingType
+    propertyType: $Enums.PropertyType
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    price: number
+    exactAddress: string
+    amenities?: string | null
+    nearbyAmenities?: string | null
+    videoUrl?: string | null
+    commercialSubtype?: string | null
+    pgGender?: string | null
+    pgSharing?: string | null
+    foodIncluded?: boolean
+    furnishing?: string | null
+    floorNumber?: number | null
+    totalFloors?: number | null
+    carpetAreaSqft?: number | null
+    superAreaSqft?: number | null
+    facingDirection?: string | null
+    maintenanceCharges?: number | null
+    securityDeposit?: number | null
+    bachelorFriendly?: boolean
+    societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: $Enums.ListingPlanTier
+    listingFee?: number
+    listingAgentSplit?: number
+    listingCompanySplit?: number
+    listingExpiresAt?: Date | string | null
+    isDelisted?: boolean
+    delistedAt?: Date | string | null
+    expiryWarning7dSentAt?: Date | string | null
+    expiryWarning2dSentAt?: Date | string | null
+    agreementStartDate?: Date | string | null
+    agreementExpiryDate?: Date | string | null
+    hotDealAlert30dSentAt?: Date | string | null
+    hotDealAlert15dSentAt?: Date | string | null
+    viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
+    agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
+    listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
+    unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
+    goldPurchase?: GoldListingPurchaseCreateNestedOneWithoutAgentListingInput
+    directVisits?: DirectPropertyVisitCreateNestedManyWithoutAgentListingInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutAgentListingInput
+    savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
+    ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
+    attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+  }
+
+  export type AgentListingUncheckedCreateWithoutBookingsInput = {
+    id?: string
+    masterPropertyId: string
+    agentId?: string | null
+    source?: $Enums.ListingSource
+    approvalStatus?: $Enums.ApprovalStatus
+    slug: string
+    title: string
+    description: string
+    listingType: $Enums.ListingType
+    propertyType: $Enums.PropertyType
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    price: number
+    exactAddress: string
+    amenities?: string | null
+    nearbyAmenities?: string | null
+    videoUrl?: string | null
+    commercialSubtype?: string | null
+    pgGender?: string | null
+    pgSharing?: string | null
+    foodIncluded?: boolean
+    furnishing?: string | null
+    floorNumber?: number | null
+    totalFloors?: number | null
+    carpetAreaSqft?: number | null
+    superAreaSqft?: number | null
+    facingDirection?: string | null
+    maintenanceCharges?: number | null
+    securityDeposit?: number | null
+    bachelorFriendly?: boolean
+    societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: $Enums.ListingPlanTier
+    listingFee?: number
+    listingAgentSplit?: number
+    listingCompanySplit?: number
+    listingExpiresAt?: Date | string | null
+    isDelisted?: boolean
+    delistedAt?: Date | string | null
+    expiryWarning7dSentAt?: Date | string | null
+    expiryWarning2dSentAt?: Date | string | null
+    agreementStartDate?: Date | string | null
+    agreementExpiryDate?: Date | string | null
+    hotDealAlert30dSentAt?: Date | string | null
+    hotDealAlert15dSentAt?: Date | string | null
+    viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
+    listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
+    unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
+    goldPurchase?: GoldListingPurchaseUncheckedCreateNestedOneWithoutAgentListingInput
+    directVisits?: DirectPropertyVisitUncheckedCreateNestedManyWithoutAgentListingInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutAgentListingInput
+    savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
+    ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
+    attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+  }
+
+  export type AgentListingCreateOrConnectWithoutBookingsInput = {
+    where: AgentListingWhereUniqueInput
+    create: XOR<AgentListingCreateWithoutBookingsInput, AgentListingUncheckedCreateWithoutBookingsInput>
+  }
+
+  export type AgentProfileCreateWithoutPropertyBookingsInput = {
+    id?: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutAgentProfileInput
+    brochures?: BrochureCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
+    referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
+    referredAgents?: AgentProfileCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryCreateNestedManyWithoutAgentInput
+    listings?: AgentListingCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+  }
+
+  export type AgentProfileUncheckedCreateWithoutPropertyBookingsInput = {
+    id?: string
+    userId: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    referringAgentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
+    referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryUncheckedCreateNestedManyWithoutAgentInput
+    listings?: AgentListingUncheckedCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationUncheckedCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastUncheckedCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseUncheckedCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageUncheckedCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageUncheckedCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogUncheckedCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingUncheckedCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningUncheckedCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockUncheckedCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemUncheckedCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentUncheckedCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+  }
+
+  export type AgentProfileCreateOrConnectWithoutPropertyBookingsInput = {
+    where: AgentProfileWhereUniqueInput
+    create: XOR<AgentProfileCreateWithoutPropertyBookingsInput, AgentProfileUncheckedCreateWithoutPropertyBookingsInput>
+  }
+
+  export type AgentListingUpsertWithoutBookingsInput = {
+    update: XOR<AgentListingUpdateWithoutBookingsInput, AgentListingUncheckedUpdateWithoutBookingsInput>
+    create: XOR<AgentListingCreateWithoutBookingsInput, AgentListingUncheckedCreateWithoutBookingsInput>
+    where?: AgentListingWhereInput
+  }
+
+  export type AgentListingUpdateToOneWithWhereWithoutBookingsInput = {
+    where?: AgentListingWhereInput
+    data: XOR<AgentListingUpdateWithoutBookingsInput, AgentListingUncheckedUpdateWithoutBookingsInput>
+  }
+
+  export type AgentListingUpdateWithoutBookingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
+    approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    slug?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    listingType?: EnumListingTypeFieldUpdateOperationsInput | $Enums.ListingType
+    propertyType?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    exactAddress?: StringFieldUpdateOperationsInput | string
+    amenities?: NullableStringFieldUpdateOperationsInput | string | null
+    nearbyAmenities?: NullableStringFieldUpdateOperationsInput | string | null
+    videoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialSubtype?: NullableStringFieldUpdateOperationsInput | string | null
+    pgGender?: NullableStringFieldUpdateOperationsInput | string | null
+    pgSharing?: NullableStringFieldUpdateOperationsInput | string | null
+    foodIncluded?: BoolFieldUpdateOperationsInput | boolean
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    floorNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    totalFloors?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    superAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    facingDirection?: NullableStringFieldUpdateOperationsInput | string | null
+    maintenanceCharges?: NullableIntFieldUpdateOperationsInput | number | null
+    securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
+    bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
+    listingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentSplit?: IntFieldUpdateOperationsInput | number
+    listingCompanySplit?: IntFieldUpdateOperationsInput | number
+    listingExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isDelisted?: BoolFieldUpdateOperationsInput | boolean
+    delistedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning7dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning2dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
+    agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
+    listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
+    unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
+    goldPurchase?: GoldListingPurchaseUpdateOneWithoutAgentListingNestedInput
+    directVisits?: DirectPropertyVisitUpdateManyWithoutAgentListingNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutAgentListingNestedInput
+    savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
+    ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
+    attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+  }
+
+  export type AgentListingUncheckedUpdateWithoutBookingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    masterPropertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
+    approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    slug?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    listingType?: EnumListingTypeFieldUpdateOperationsInput | $Enums.ListingType
+    propertyType?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    exactAddress?: StringFieldUpdateOperationsInput | string
+    amenities?: NullableStringFieldUpdateOperationsInput | string | null
+    nearbyAmenities?: NullableStringFieldUpdateOperationsInput | string | null
+    videoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialSubtype?: NullableStringFieldUpdateOperationsInput | string | null
+    pgGender?: NullableStringFieldUpdateOperationsInput | string | null
+    pgSharing?: NullableStringFieldUpdateOperationsInput | string | null
+    foodIncluded?: BoolFieldUpdateOperationsInput | boolean
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    floorNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    totalFloors?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    superAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    facingDirection?: NullableStringFieldUpdateOperationsInput | string | null
+    maintenanceCharges?: NullableIntFieldUpdateOperationsInput | number | null
+    securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
+    bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
+    listingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentSplit?: IntFieldUpdateOperationsInput | number
+    listingCompanySplit?: IntFieldUpdateOperationsInput | number
+    listingExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isDelisted?: BoolFieldUpdateOperationsInput | boolean
+    delistedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning7dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning2dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
+    listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
+    unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
+    goldPurchase?: GoldListingPurchaseUncheckedUpdateOneWithoutAgentListingNestedInput
+    directVisits?: DirectPropertyVisitUncheckedUpdateManyWithoutAgentListingNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutAgentListingNestedInput
+    savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
+    ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
+    attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+  }
+
+  export type AgentProfileUpsertWithoutPropertyBookingsInput = {
+    update: XOR<AgentProfileUpdateWithoutPropertyBookingsInput, AgentProfileUncheckedUpdateWithoutPropertyBookingsInput>
+    create: XOR<AgentProfileCreateWithoutPropertyBookingsInput, AgentProfileUncheckedCreateWithoutPropertyBookingsInput>
+    where?: AgentProfileWhereInput
+  }
+
+  export type AgentProfileUpdateToOneWithWhereWithoutPropertyBookingsInput = {
+    where?: AgentProfileWhereInput
+    data: XOR<AgentProfileUpdateWithoutPropertyBookingsInput, AgentProfileUncheckedUpdateWithoutPropertyBookingsInput>
+  }
+
+  export type AgentProfileUpdateWithoutPropertyBookingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
+    brochures?: BrochureUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
+    referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
+    referredAgents?: AgentProfileUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+  }
+
+  export type AgentProfileUncheckedUpdateWithoutPropertyBookingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
+    referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUncheckedUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUncheckedUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUncheckedUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUncheckedUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUncheckedUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUncheckedUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUncheckedUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUncheckedUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUncheckedUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUncheckedUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUncheckedUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUncheckedUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
   }
 
   export type PropertyCreateManyOwnerInput = {
@@ -131814,6 +134628,24 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PropertyBookingCreateManyAgentInput = {
+    id?: string
+    token: string
+    agentListingId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type BrochureCreateManyAgentInput = {
     id?: string
     sourceType: string
@@ -131959,6 +134791,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -132333,6 +135167,60 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PropertyBookingUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
+  }
+
+  export type PropertyBookingUncheckedUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyBookingUncheckedUpdateManyWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type BrochureUpdateWithoutAgentInput = {
     id?: StringFieldUpdateOperationsInput | string
     sourceType?: StringFieldUpdateOperationsInput | string
@@ -132439,6 +135327,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
     user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
     brochures?: BrochureUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
@@ -132520,6 +135409,7 @@ export namespace Prisma {
     couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
     brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
     brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
     referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
@@ -132743,9 +135633,12 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -132804,8 +135697,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -132864,6 +135760,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134241,6 +137139,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: Date | string | null
     hotDealAlert15dSentAt?: Date | string | null
     viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -134326,9 +137226,12 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
@@ -134387,8 +137290,11 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -134447,6 +137353,8 @@ export namespace Prisma {
     hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -134556,6 +137464,24 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PropertyBookingCreateManyAgentListingInput = {
+    id?: string
+    token: string
+    agentId: string
+    buyerName: string
+    buyerPhone: string
+    listingPrice: number
+    percent?: number
+    amount: number
+    status?: string
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    note?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AgentListingImageCreateManyAgentListingInput = {
     id?: string
     url: string
@@ -134627,6 +137553,60 @@ export namespace Prisma {
     agentId: string
     source?: string
     createdAt?: Date | string
+  }
+
+  export type PropertyBookingUpdateWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agent?: AgentProfileUpdateOneRequiredWithoutPropertyBookingsNestedInput
+  }
+
+  export type PropertyBookingUncheckedUpdateWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PropertyBookingUncheckedUpdateManyWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    token?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    buyerName?: StringFieldUpdateOperationsInput | string
+    buyerPhone?: StringFieldUpdateOperationsInput | string
+    listingPrice?: IntFieldUpdateOperationsInput | number
+    percent?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AgentListingImageUpdateWithoutAgentListingInput = {

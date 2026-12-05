@@ -40,6 +40,7 @@ const GROUPS: NavGroup[] = [
       { href: "/agent/owner-requests", label: "Owner Requests", icon: BellRing },
       { href: "/agent/buyer-leads", label: "Buyer Leads", icon: UserSearch },
       { href: "/agent/listings", label: "My Listings", icon: Building2 },
+      { href: "/agent/bookings", label: "Bookings", icon: Star },
       { href: "/agent/gold-feed", label: "Direct Customer Listings", icon: Star },
       { href: "/agent/appointments", label: "Scheduled Visits", icon: CalendarClock },
       { href: "/agent/visits", label: "Site Visits", icon: MapPin },

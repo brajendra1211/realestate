@@ -260,6 +260,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 label: EnumLabels.propertyType(listing.propertyType),
                                 kind: BadgeKind.neutral,
                               ),
+                              if (listing.isBooked) ...[
+                                const SizedBox(width: AppSpacing.sm),
+                                const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
+                              ],
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),

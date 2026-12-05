@@ -68,6 +68,7 @@ class ListingDetail {
     this.locality,
     required this.unlocked,
     this.detailsLocked = false,
+    this.isBooked = false,
     this.unlockFee = 9,
     this.exactAddress,
     this.agentCode,
@@ -109,6 +110,7 @@ class ListingDetail {
 
   /// True until the visitor signs in (name + number + OTP): the server then sends only the top card.
   final bool detailsLocked;
+  final bool isBooked;
   final int unlockFee;
   final String? exactAddress;
   final String? agentCode;
@@ -177,6 +179,7 @@ class ListingDetail {
       locality: json['locality'] as String?,
       unlocked: json['unlocked'] as bool? ?? false,
       detailsLocked: json['detailsLocked'] as bool? ?? false,
+      isBooked: json['isBooked'] as bool? ?? false,
       unlockFee: (json['unlockFee'] as num?)?.toInt() ?? 9,
       exactAddress: json['exactAddress'] as String?,
       agentCode: json['agentCode'] as String?,

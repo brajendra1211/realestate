@@ -224,6 +224,10 @@ class ListingCard extends StatelessWidget {
                           ),
                       ],
                     ),
+                    if (listing.isBooked) ...[
+                      const SizedBox(height: AppSpacing.s12),
+                      const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
+                    ],
                     if (showVerified && listing.agentVerified) ...[
                       const SizedBox(height: AppSpacing.s12),
                       Row(

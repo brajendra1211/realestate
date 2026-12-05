@@ -591,6 +591,8 @@ exports.Prisma.AgentListingScalarFieldEnum = {
   hotDealAlert30dSentAt: 'hotDealAlert30dSentAt',
   hotDealAlert15dSentAt: 'hotDealAlert15dSentAt',
   viewCount: 'viewCount',
+  isBooked: 'isBooked',
+  bookedAt: 'bookedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1096,6 +1098,25 @@ exports.Prisma.WatchRequirementScalarFieldEnum = {
   matchedAgentId: 'matchedAgentId',
   matchedAt: 'matchedAt',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.PropertyBookingScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  buyerName: 'buyerName',
+  buyerPhone: 'buyerPhone',
+  listingPrice: 'listingPrice',
+  percent: 'percent',
+  amount: 'amount',
+  status: 'status',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  paidAt: 'paidAt',
+  note: 'note',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -1742,6 +1763,19 @@ exports.Prisma.WatchRequirementOrderByRelevanceFieldEnum = {
   matchedListingId: 'matchedListingId',
   matchedAgentId: 'matchedAgentId'
 };
+
+exports.Prisma.PropertyBookingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  token: 'token',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  buyerName: 'buyerName',
+  buyerPhone: 'buyerPhone',
+  status: 'status',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  note: 'note'
+};
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',
   SUBADMIN: 'SUBADMIN',
@@ -2038,7 +2072,8 @@ exports.Prisma.ModelName = {
   OfficeVisitor: 'OfficeVisitor',
   CartItem: 'CartItem',
   CartShare: 'CartShare',
-  WatchRequirement: 'WatchRequirement'
+  WatchRequirement: 'WatchRequirement',
+  PropertyBooking: 'PropertyBooking'
 };
 
 /**

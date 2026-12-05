@@ -1,0 +1,63 @@
+import { redirect } from "next/navigation";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { BookingCreator } from "./BookingCreator";
+
+const dt = (d: Date | null) => (d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—");
+const tone: Record<string, string> = {
+  PAID: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  PENDING: "bg-amber-50 text-amber-700 ring-amber-200",
+  CANCELLED: "bg-slate-100 text-slate-600 ring-slate-200",
+  REFUNDED: "bg-rose-50 text-rose-700 ring-rose-200",
+};
+
+export default async function AgentBookingsPage() {
+  const session = await auth();
+  if (!session || session.user.role !== "AGENT") redirect("/login");
+  const agent = await prisma.agentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true } });
+  if (!agent) redirect("/login");
+
+  const [listings, rows] = await Promise.all([
+    prisma.agentListing.findMany({
+      where: { agentId: agent.id, isDelisted: false, isBooked: false },
+      select: { id: true, title: true, price: true, listingType: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.propertyBooking.findMany({
+      where: { agentId: agent.id },
+      orderBy: { createdAt: "desc" },
+      include: { agentListing: { select: { title: true } } },
+    }),
+  ]);
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <AutoRefresh seconds={30} />
+      <div>
+        <h1 className="font-display text-3xl font-semibold text-ink">Property bookings</h1>
+        <p className="mt-1 text-sm text-slate-500">When a buyer likes a property, send a booking link or QR. The buyer pays 10% as token money, the property is tagged Booked and you get a notification.</p>
+      </div>
+      <BookingCreator listings={listings} />
+      <div className="overflow-x-auto rounded-3xl border border-slate-200/80 bg-white shadow-soft">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <tr>{["Date", "Buyer", "Property", "Token money", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No bookings yet.</td></tr>}
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td className="px-4 py-3 whitespace-nowrap">{dt(r.paidAt ?? r.createdAt)}</td>
+                <td className="px-4 py-3"><b className="text-ink">{r.buyerName}</b><br /><span className="text-xs text-slate-500">{r.buyerPhone}</span></td>
+                <td className="px-4 py-3">{r.agentListing.title}</td>
+                <td className="px-4 py-3 font-semibold">₹{r.amount.toLocaleString("en-IN")}</td>
+                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status] ?? tone.PENDING}`}>{r.status}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

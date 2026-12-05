@@ -38,6 +38,7 @@ class PublicListingSummary {
     required this.createdAt,
     this.agreementExpiryDate,
     this.agentVerified = false,
+    this.isBooked = false,
   });
 
   final String id;
@@ -62,6 +63,7 @@ class PublicListingSummary {
   // Computed client-side from the nested `agent.verifiedAt` — there is no
   // flat `agentVerified` field on the real API response.
   final bool agentVerified;
+  final bool isBooked;
 
   String get coverImageUrl => images.isNotEmpty
       ? (images..sort((a, b) => a.order.compareTo(b.order))).first.url
@@ -98,6 +100,7 @@ class PublicListingSummary {
           ? DateTime.parse(json['agreementExpiryDate'] as String)
           : null,
       agentVerified: agent?['verifiedAt'] != null,
+      isBooked: json['isBooked'] as bool? ?? false,
     );
   }
 }

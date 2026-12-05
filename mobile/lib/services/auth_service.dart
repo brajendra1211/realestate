@@ -70,6 +70,7 @@ class AuthService {
     required String provider,
     required String identifier,
     required String otp,
+    String? name,
   }) async {
     try {
       final csrfRes = await _dio.get(Endpoints.authCsrf);
@@ -80,6 +81,7 @@ class AuthService {
         data: {
           'identifier': identifier,
           'otp': otp,
+          if (name != null && name.isNotEmpty) 'name': name,
           'csrfToken': csrfToken,
           'redirect': 'false',
           'json': 'true',

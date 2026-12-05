@@ -49,8 +49,25 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     unlocked: false,
   };
 
+  const settingsNow = await getSiteSettings();
+  const unlockFee = settingsNow.unlockPassAmount;
+
   if (!isUnlocked) {
-    return NextResponse.json(teaser);
+    // Not signed in: only the top card (photos, price, place, basics). Everything else shows after the visitor
+    // gives name + number and verifies the OTP in the app.
+    if (!session?.user) {
+      return NextResponse.json({
+        ...teaser,
+        description: "",
+        specs: [],
+        amenities: null,
+        nearby: [],
+        videoUrl: null,
+        detailsLocked: true,
+        unlockFee,
+      });
+    }
+    return NextResponse.json({ ...teaser, detailsLocked: false, unlockFee });
   }
 
   // Under the property: the partner who listed it plus partners attached to it (they accepted a buzzer), and the state
@@ -68,6 +85,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     return NextResponse.json({
       ...teaser,
       ...unlockedExtras,
+      unlockFee,
+      detailsLocked: false,
       unlocked: true,
       exactAddress: listing.exactAddress,
       agentCode: null,
@@ -82,6 +101,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   return NextResponse.json({
     ...teaser,
     ...unlockedExtras,
+    unlockFee,
+    detailsLocked: false,
     unlocked: true,
     exactAddress: listing.exactAddress,
     agentCode: listing.agent.agentCode,

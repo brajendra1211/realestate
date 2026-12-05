@@ -33,7 +33,7 @@ const DEFAULT_SETTINGS = {
   investorRegistrationFee: 20000,
   investorReferralPercent: 10,
   agentReferralPercent: 10,
-  unlockPassAmount: 100,
+  unlockPassAmount: 9,
   unlockAgentSplitPercent: 50,
   goldListingAmount: 500,
   goldAgentSplitPercent: 50,

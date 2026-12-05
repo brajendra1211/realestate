@@ -498,7 +498,7 @@ model SiteSettings {
   investorRegistrationFee    Int @default(20000) // §3.11 — new investor registrations only
   investorReferralPercent    Int @default(10) // % of registrationFee credited to referring agent
   agentReferralPercent       Int @default(10) // §3.20 — % of a referred agent's first Prime payment
-  unlockPassAmount           Int @default(100) // §3.3 — also reused by dispatch (§3.5/§6 item 2)
+  unlockPassAmount           Int @default(9) // §3.3 — also reused by dispatch (§3.5/§6 item 2)
   unlockAgentSplitPercent    Int @default(50)
   goldListingAmount          Int @default(500) // §3.4
   goldAgentSplitPercent      Int @default(50)

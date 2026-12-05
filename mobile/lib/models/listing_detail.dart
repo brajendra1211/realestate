@@ -67,6 +67,8 @@ class ListingDetail {
     required this.city,
     this.locality,
     required this.unlocked,
+    this.detailsLocked = false,
+    this.unlockFee = 9,
     this.exactAddress,
     this.agentCode,
     this.agentName,
@@ -104,6 +106,10 @@ class ListingDetail {
   final String city;
   final String? locality;
   final bool unlocked;
+
+  /// True until the visitor signs in (name + number + OTP): the server then sends only the top card.
+  final bool detailsLocked;
+  final int unlockFee;
   final String? exactAddress;
   final String? agentCode;
   final String? agentName;
@@ -170,6 +176,8 @@ class ListingDetail {
       city: json['city'] as String? ?? '',
       locality: json['locality'] as String?,
       unlocked: json['unlocked'] as bool? ?? false,
+      detailsLocked: json['detailsLocked'] as bool? ?? false,
+      unlockFee: (json['unlockFee'] as num?)?.toInt() ?? 9,
       exactAddress: json['exactAddress'] as String?,
       agentCode: json['agentCode'] as String?,
       agentName: json['agentName'] as String?,

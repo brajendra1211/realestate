@@ -20,6 +20,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/listing_detail.dart';
 import '../../../providers/customer_auth_provider.dart';
+import 'listing_verify_card.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../services/public_listings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
@@ -91,6 +92,22 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
           .showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
     } finally {
       if (mounted) setState(() { _unlocking = false; });
+    }
+  }
+
+  /// Number verified: show the full details and ring the listing's partner right away; the partner calls the
+  /// buyer about the payment, the site visit and the rest of the details.
+  Future<void> _afterVerified() async {
+    setState(() { _future = _service.getListingDetail(widget.slug); });
+    try {
+      await _service.buzz(widget.slug);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Verified. The listing partner is being buzzed now and will call you about the visit and details.')),
+      );
+      setState(() { _future = _service.getListingDetail(widget.slug); });
+    } catch (_) {
+      // The buzzer can also be rung again later from the unlocked section.
     }
   }
 
@@ -286,6 +303,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                         ],
                       ),
                     ),
+                    if (listing.detailsLocked) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      ListingVerifyCard(onVerified: _afterVerified),
+                    ] else ...[
                     if (listing.specs.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
                       _DetailCard(
@@ -385,8 +406,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       const SizedBox(height: AppSpacing.md),
                       _VideoToursCard(listing: listing),
                     ],
+                    ],
                     const SizedBox(height: AppSpacing.md),
-                    if (!listing.unlocked)
+                    if (listing.detailsLocked)
+                      const SizedBox.shrink()
+                    else if (!listing.unlocked)
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
                         decoration: BoxDecoration(
@@ -403,7 +427,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
-                                    'Full address and channel partner contact unlock after a ₹100 payment.',
+                                    'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: AppColors.textSecondary,
                                         ),
@@ -413,7 +437,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             ),
                             const SizedBox(height: AppSpacing.md),
                             AppButton(
-                              label: _unlocking ? 'Unlocking…' : 'Unlock for ₹100',
+                              label: _unlocking ? 'Unlocking…' : 'Unlock for ₹${listing.unlockFee}',
                               expand: true,
                               loading: _unlocking,
                               onPressed: _handleUnlock,

@@ -66,8 +66,8 @@ class CustomerAuthProvider extends ChangeNotifier {
   Future<({String identifier, String channel})> requestOtpFor(String panel, String identifier) =>
       _authService.requestOtp(_requestEndpoint(panel), identifier);
 
-  Future<void> verifyOtpFor({required String panel, required String identifier, required String otp}) async {
-    await _authService.verifyOtp(provider: _provider(panel), identifier: identifier, otp: otp);
+  Future<void> verifyOtpFor({required String panel, required String identifier, required String otp, String? name}) async {
+    await _authService.verifyOtp(provider: _provider(panel), identifier: identifier, otp: otp, name: name);
     _applySession(await _authService.currentSession());
     notifyListeners();
   }

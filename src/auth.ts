@@ -107,6 +107,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       credentials: {
         identifier: { label: "Phone or email", type: "text" },
         otp: { label: "OTP", type: "text" },
+        name: { label: "Name", type: "text" },
       },
       authorize: async (credentials) => {
         const identifier = credentials?.identifier;
@@ -118,6 +119,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const valid = await verifyOtp(identifier, otp);
         if (!valid) return null;
 
+        const givenName = typeof credentials?.name === "string" ? credentials.name.trim().slice(0, 80) : "";
         const isEmail = looksLikeEmail(identifier);
         const existing = isEmail
           ? await prisma.user.findUnique({ where: { email: identifier } })
@@ -126,11 +128,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         // Strict panels: a number/email that belongs to another role cannot enter through the buyer panel.
         if (existing && existing.role !== "BUYER") return null;
 
+        // A buyer who typed their name while verifying keeps it (never overwrites a real name already saved).
+        if (existing && givenName && (!existing.name || existing.name === "Buyer")) {
+          existing.name = (await prisma.user.update({ where: { id: existing.id }, data: { name: givenName } })).name;
+        }
         const user =
           existing ??
           (await prisma.user.create({
             data: {
-              name: "Buyer",
+              name: givenName || "Buyer",
               email: isEmail ? identifier : null,
               phone: isEmail ? null : identifier,
               role: "BUYER",

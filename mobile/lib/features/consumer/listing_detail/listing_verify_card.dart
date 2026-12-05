@@ -134,7 +134,7 @@ class _ListingVerifyCardState extends State<ListingVerifyCard> {
               controller: _otp,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-              decoration: const InputDecoration(labelText: 'Enter OTP', prefixIcon: Icon(Icons.password)),
+              decoration: const InputDecoration(labelText: 'Enter OTP', prefixIcon: Icon(Icons.lock_outline)),
             ),
           ],
           if (_error != null) ...[

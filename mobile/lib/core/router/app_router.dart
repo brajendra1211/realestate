@@ -128,7 +128,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
       if (needsBuyerAuth && !customerAuth.isBuyer) {
         return '${RoutePaths.buyerLogin}?from=$location';
       }
-      if (location.startsWith(RoutePaths.ownerStatus) && !customerAuth.isOwner) {
+      if (location.startsWith(RoutePaths.ownerStatus) && !customerAuth.isOwner && !customerAuth.isBuyer) {
         return RoutePaths.ownerLogin;
       }
       if ((location.startsWith(RoutePaths.investorDashboard) ||
@@ -284,6 +284,9 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             city: state.uri.queryParameters['city'],
             locality: state.uri.queryParameters['locality'],
             propertyType: state.uri.queryParameters['propertyType'],
+            society: state.uri.queryParameters['society'],
+            bhk: int.tryParse(state.uri.queryParameters['bhk'] ?? ''),
+            price: int.tryParse(state.uri.queryParameters['price'] ?? ''),
           )),
           GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),
           GoRoute(

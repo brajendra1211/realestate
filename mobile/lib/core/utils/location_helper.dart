@@ -32,9 +32,14 @@ Future<Position?> getCurrentLocation() async {
 
   try {
     return await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, timeLimit: Duration(seconds: 15)),
     );
   } catch (_) {
-    return null;
+    // Weak GPS (indoors): the last known position is better than a button that does nothing.
+    try {
+      return await Geolocator.getLastKnownPosition();
+    } catch (_) {
+      return null;
+    }
   }
 }

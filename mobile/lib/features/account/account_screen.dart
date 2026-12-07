@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/widgets/my_plan_cards.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_brand.dart';
@@ -129,6 +131,14 @@ class AccountScreen extends StatelessWidget {
                 signedIn: true,
                 onTap: () => context.push(RoutePaths.buyerDashboard),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              _AccountOption(
+                icon: Icons.home_work_outlined,
+                title: 'My property',
+                subtitle: 'Sell or rent out, and follow your request.',
+                signedIn: false,
+                onTap: () => context.push(RoutePaths.ownerStatus),
+              ),
             ] else ...[
               _section(context, 'Log in as'),
               _AccountOption(
@@ -179,6 +189,10 @@ class AccountScreen extends StatelessWidget {
                 signedIn: false,
                 onTap: () => context.push(RoutePaths.agentRegister),
               ),
+            ],
+            if (signedIn && !customerAuth.isInvestor) ...[
+              const SizedBox(height: AppSpacing.lg),
+              MyPlanCards(key: ValueKey(agentAuth.userId ?? customerAuth.userId)),
             ],
             const SizedBox(height: AppSpacing.lg),
             _section(context, 'Help'),

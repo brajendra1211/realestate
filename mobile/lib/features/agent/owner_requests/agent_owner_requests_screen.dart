@@ -110,7 +110,7 @@ class _RequestCardState extends State<_RequestCard> {
     try {
       await widget.service.verifyOwner(widget.request.id, _code.text.trim());
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verified. The listing goes live as soon as the owner pays.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.request.sell ? 'Verified. After the owner pays, the admin team lists it.' : 'Verified. The listing goes live as soon as the owner pays.')));
       await widget.onChanged();
     } catch (e, st) {
       debugPrint('verify failed: $e $st');
@@ -151,6 +151,7 @@ class _RequestCardState extends State<_RequestCard> {
             ],
           ),
           Text('$area · ${r.sell ? 'Sell' : 'Rent out'} · you earn ₹${r.agentSplit} when the owner pays', style: t.bodySmall),
+          if (r.ask.isNotEmpty) Text(r.ask, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.sm,
@@ -234,12 +235,12 @@ class _RequestCardState extends State<_RequestCard> {
             ),
             if (r.live) ...[
               const SizedBox(height: AppSpacing.md),
-              Text('The owner paid. The listing is live under your partner ID.', style: t.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
+              Text(r.sell ? 'The owner paid. The admin team checks it and lists it under your partner ID.' : 'The owner paid. The listing is live under your partner ID.', style: t.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
               if (r.listingSlug != null)
                 TextButton(onPressed: () => context.push(RoutePaths.listingDetailPath(r.listingSlug!)), child: const Text('View listing')),
             ] else if (r.verified) ...[
               const SizedBox(height: AppSpacing.md),
-              Text('Verified with the owner OTP. The listing goes live as soon as the owner pays; your ₹${r.agentSplit} share is credited then.', style: t.bodySmall?.copyWith(color: AppColors.warning, fontWeight: FontWeight.w700)),
+              Text('Verified with the owner OTP. ${r.sell ? 'After the owner pays, the admin team lists it' : 'The listing goes live as soon as the owner pays'}; your ₹${r.agentSplit} share is credited when the owner pays.', style: t.bodySmall?.copyWith(color: AppColors.warning, fontWeight: FontWeight.w700)),
             ] else ...[
               const SizedBox(height: AppSpacing.sm),
               AppButton(

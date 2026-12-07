@@ -10,6 +10,8 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/utils/budget_options.dart';
+import '../../core/utils/formatters.dart';
 import '../../core/utils/location_helper.dart';
 import '../../core/utils/property_type_options.dart';
 import '../../core/utils/validators.dart';
@@ -20,15 +22,18 @@ import '../../providers/customer_auth_provider.dart';
 import '../../services/otp_service.dart';
 import '../../services/owner_service.dart';
 
-/// Sell / Rent Out, step 1: name and mobile number, WhatsApp OTP, then the buzzer rings the partners
-/// near the owner (5 km, then 10, then 15). No plan, no payment and no property details here: the partner
-/// who accepts visits and fills in everything, and the owner pays only after the partner has verified it.
+/// Sell / Rent Out, step 1: Rent out or Sell, where the property is, name and mobile number (WhatsApp OTP),
+/// then the buzzer rings the partners near the property (5 km, 10, 15, then everyone). No plan and no payment
+/// here: the partner who accepts visits and fills in everything, and the owner pays only after verification.
 class OwnerStartScreen extends StatefulWidget {
-  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType});
+  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.society, this.bhk, this.price});
 
   final String? city;
   final String? locality;
   final String? propertyType;
+  final String? society;
+  final int? bhk;
+  final int? price;
 
   /// 'RENT' (Rent Out) or 'SELL', preset from the home screen tabs.
   final String? initialPurpose;
@@ -42,7 +47,13 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   final _phone = TextEditingController();
   final _otp = TextEditingController();
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
-  late final String _purpose = widget.initialPurpose == 'SELL' ? 'SELL' : 'RENT';
+  late String _purpose = widget.initialPurpose == 'SELL' ? 'SELL' : 'RENT';
+  late final _society = TextEditingController(text: widget.society ?? '');
+  late final _locality = TextEditingController(text: widget.locality ?? '');
+  late final _city = TextEditingController(text: widget.city ?? '');
+  late final _price = TextEditingController(text: widget.price?.toString() ?? '');
+  late String? _type = kPropertyTypeOptions.any((t) => t.$2 == widget.propertyType) ? widget.propertyType : null;
+  late int? _bhk = widget.bhk != null && widget.bhk! >= 1 && widget.bhk! <= 4 ? widget.bhk : null;
 
   bool _signedIn = false;
   bool _otpSent = false;
@@ -58,11 +69,9 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   void initState() {
     super.initState();
     final auth = context.read<CustomerAuthProvider>();
-    _signedIn = auth.isOwner;
-    if (_signedIn) {
-      _name.text = auth.name ?? '';
-      _phone.text = auth.phone ?? '';
-    }
+    // Owners and buyers are already verified: the server takes the number from their account.
+    _signedIn = auth.isOwner || auth.isBuyer;
+    if (_signedIn) _name.text = auth.name ?? '';
   }
 
   @override
@@ -71,6 +80,10 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
     _name.dispose();
     _phone.dispose();
     _otp.dispose();
+    _society.dispose();
+    _locality.dispose();
+    _city.dispose();
+    _price.dispose();
     super.dispose();
   }
 
@@ -132,6 +145,10 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   }
 
   Future<void> _start() async {
+    if (_city.text.trim().isEmpty || _type == null) {
+      setState(() { _error = 'Please enter the property location and choose the property type.'; });
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;
@@ -142,32 +159,120 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         setState(() { _error = 'Please turn on location. We use it to find partners near your property.'; });
         return;
       }
-      await _service.startRequest(
+      final existing = await _service.startRequest(
         name: _name.text.trim(),
         phone: _phone.text.trim(),
         purpose: _purpose,
         latitude: pos.latitude,
         longitude: pos.longitude,
         phoneProof: _signedIn ? null : _proof,
-        city: widget.city,
-        locality: widget.locality,
-        propertyType: widget.propertyType,
+        city: _city.text.trim(),
+        locality: _locality.text.trim(),
+        propertyType: _type,
+        societyName: _society.text.trim(),
+        bhk: propertyTypeHasBhk(_type) ? _bhk : null,
+        expectedPrice: int.tryParse(_price.text),
       );
       if (!mounted) return;
       await context.read<CustomerAuthProvider>().restoreSession();
-      if (mounted) context.go(RoutePaths.ownerStatus);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(existing ? 'You already have a request for this property. See its status below.' : 'Buzzer sent to partners near your property.'),
+      ));
+      context.go(RoutePaths.ownerStatus);
     } catch (e) {
-      if (mounted) setState(() { _error = ownerErrorMessage(e); });
+      if (mounted) {
+        final message = ownerErrorMessage(e);
+        setState(() {
+          _error = message;
+          // An account without a mobile number (email login) verifies one here.
+          if (message.startsWith('Please verify your mobile')) _signedIn = false;
+        });
+      }
     } finally {
       if (mounted) setState(() { _busy = false; });
     }
   }
 
-  String _typeLabel(String? v) {
-    for (final t in kPropertyTypeOptions) {
-      if (t.$2 == v) return t.$1;
-    }
-    return 'Property';
+  Widget _form() {
+    final amount = int.tryParse(_price.text) ?? 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            for (final (value, label) in const [('RENT', 'Rent out'), ('SELL', 'Sell')]) ...[
+              if (value == 'SELL') const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  label: label,
+                  expand: true,
+                  variant: _purpose == value ? AppButtonVariant.primary : AppButtonVariant.secondary,
+                  onPressed: _busy ? null : () => setState(() { _purpose = value; }),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        TextField(controller: _society, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Society name', prefixIcon: Icon(Icons.apartment_rounded))),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(controller: _locality, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Which sector', hintText: 'e.g. Sector 62')),
+        const SizedBox(height: AppSpacing.sm),
+        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Property location', hintText: 'e.g. Noida', prefixIcon: Icon(Icons.place))),
+        const SizedBox(height: AppSpacing.sm),
+        DropdownButtonFormField<String?>(
+          initialValue: _type,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Property type'),
+          items: [
+            const DropdownMenuItem(value: null, child: Text('Select type')),
+            for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
+          ],
+          onChanged: (v) => setState(() { _type = v; }),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            if (propertyTypeHasBhk(_type)) ...[
+              Expanded(
+                child: DropdownButtonFormField<int?>(
+                  initialValue: _bhk,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'BHK'),
+                  items: const [
+                    DropdownMenuItem(value: null, child: Text('Select')),
+                    DropdownMenuItem(value: 1, child: Text('1 BHK')),
+                    DropdownMenuItem(value: 2, child: Text('2 BHK')),
+                    DropdownMenuItem(value: 3, child: Text('3 BHK')),
+                    DropdownMenuItem(value: 4, child: Text('4+ BHK')),
+                  ],
+                  onChanged: (v) => setState(() { _bhk = v; }),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            Expanded(
+              child: TextField(
+                controller: _price,
+                onChanged: (_) => setState(() {}),
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                decoration: InputDecoration(labelText: _sell ? 'Budget (price)' : 'Budget (rent/month)', prefixText: '₹ '),
+              ),
+            ),
+          ],
+        ),
+        if (amount > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.sm),
+            child: Text(
+              '${Formatters.price(amount)} = ${amountInWords(amount)}${_sell ? '' : ' per month'}',
+              style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark),
+            ),
+          ),
+      ],
+    );
   }
 
   @override
@@ -179,27 +284,12 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.sm + 2),
-              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: Row(
-                children: [
-                  const Icon(Icons.add_home_work_rounded, color: AppColors.primary),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      '${_sell ? 'Sell' : 'Rent out'} · ${_typeLabel(widget.propertyType)}${[widget.locality, widget.city].where((e) => e != null && e.isNotEmpty).isEmpty ? '' : ' · ${[widget.locality, widget.city].where((e) => e != null && e.isNotEmpty).join(', ')}'}',
-                      style: AppTextStyles.bodyBold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            _form(),
             const SizedBox(height: AppSpacing.md),
             Text(
               _signedIn
-                  ? 'Welcome back. Tap start and we will ring partners near you.'
-                  : 'Enter your name and mobile number. We will send an OTP on WhatsApp, then ring the partners near you.',
+                  ? 'Tap start and we will ring partners near your property.'
+                  : 'Enter your name and mobile number. We will send an OTP on WhatsApp, then ring the partners near your property.',
               style: AppTextStyles.body,
             ),
             const SizedBox(height: AppSpacing.md),
@@ -248,7 +338,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
             ),
             const SizedBox(height: AppSpacing.md),
             Text(
-              'What happens next: a verified partner within 5 km is buzzed, then 10 km, then 15 km. The first to accept visits you, adds all the property details and verifies with your OTP. You pay only after that, and your property goes live.',
+              'What happens next: a verified partner within 5 km is buzzed, then 10 km, 15 km and then every partner. The first to accept visits you, adds all the property details and verifies with your OTP. You pay only after that, and ${_sell ? 'our team lists your property' : 'your property goes live'}.',
               style: AppTextStyles.caption,
             ),
           ],

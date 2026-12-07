@@ -7,6 +7,7 @@ import '../../core/network/api_client.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/budget_options.dart';
 import '../../core/utils/location_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
@@ -210,9 +211,14 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 children: [
                   TextFormField(
                     controller: _rent,
+                    onChanged: (_) => setState(() {}),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                    decoration: InputDecoration(labelText: _sell ? 'Expected price (₹)' : 'Monthly rent (₹)'),
+                    decoration: InputDecoration(
+                      labelText: _sell ? 'Expected price (₹)' : 'Monthly rent (₹)',
+                      helperText: (_int(_rent) ?? 0) > 0 ? '${amountInWords(_int(_rent)!)}${_sell ? '' : ' per month'}' : null,
+                      helperMaxLines: 2,
+                    ),
                     validator: (v) => (_int(_rent) ?? 0) > 0 ? null : (_sell ? 'Enter the price' : 'Enter the monthly rent'),
                   ),
                 ],

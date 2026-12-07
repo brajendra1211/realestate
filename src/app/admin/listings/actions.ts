@@ -1,5 +1,6 @@
 "use server";
 
+import { onOwnerListingApproved } from "@/lib/listingRequest";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -31,6 +32,7 @@ const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDEN
 const APPROVALS = ["PENDING", "APPROVED", "REJECTED"] as const;
 
 function refresh(id?: string) {
+  revalidatePath("/admin/listing-requests");
   revalidatePath("/admin/properties");
   if (id) revalidatePath(`/admin/listings/${id}/edit`);
   revalidatePath("/listings");
@@ -41,7 +43,7 @@ export async function updateAgentListingAction(formData: FormData) {
   const id = str(formData, "id");
   const back = (q: string) => redirect(`/admin/listings/${id}/edit?${q}`);
 
-  const existing = await prisma.agentListing.findUnique({ where: { id }, select: { id: true } });
+  const existing = await prisma.agentListing.findUnique({ where: { id }, select: { id: true, approvalStatus: true } });
   if (!existing) redirect("/admin/properties");
 
   const title = str(formData, "title");
@@ -109,6 +111,7 @@ export async function updateAgentListingAction(formData: FormData) {
       typeDetails: std.typeDetails ?? Prisma.JsonNull,
     },
   });
+  if (approvalStatus === "APPROVED" && existing.approvalStatus !== "APPROVED") await onOwnerListingApproved(id);
   refresh(id);
   redirect(`/admin/listings/${id}/edit?saved=1`);
 }
@@ -131,7 +134,10 @@ export async function setAgentListingStateAction(formData: FormData) {
     const row = await prisma.agentListing.findUnique({ where: { id }, select: { source: true, approvalStatus: true } });
     // A Gold listing starts its 90-day clock and notifies the nearby partners when approved.
     if (row?.source === "CUSTOMER_GOLD" && row.approvalStatus !== "APPROVED") await approveGoldListing(id);
-    else await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "APPROVED" } });
+    else {
+      await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "APPROVED" } });
+      if (row && row.approvalStatus !== "APPROVED") await onOwnerListingApproved(id);
+    }
   } else if (action === "reject") {
     await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "REJECTED" } });
   } else if (action === "delist") {

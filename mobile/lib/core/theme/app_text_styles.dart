@@ -11,16 +11,16 @@ class AppTextStyles {
   static TextStyle _inter(double size, FontWeight w, double lineHeight, Color color) =>
       GoogleFonts.inter(fontSize: size, fontWeight: w, height: lineHeight / size, color: color);
 
-  static TextStyle get display => _inter(28, FontWeight.w700, 34, AppColors.textPrimary);
-  static TextStyle get h1 => _inter(24, FontWeight.w700, 30, AppColors.textPrimary);
-  static TextStyle get h2 => _inter(20, FontWeight.w600, 26, AppColors.textPrimary);
-  static TextStyle get h3 => _inter(17, FontWeight.w600, 22, AppColors.textPrimary);
-  static TextStyle get body => _inter(15, FontWeight.w400, 22, AppColors.textSecondary);
-  static TextStyle get bodyBold => _inter(15, FontWeight.w600, 22, AppColors.textPrimary);
+  static TextStyle get display => _inter(26, FontWeight.w700, 32, AppColors.textPrimary);
+  static TextStyle get h1 => _inter(22, FontWeight.w700, 28, AppColors.textPrimary);
+  static TextStyle get h2 => _inter(18, FontWeight.w700, 24, AppColors.textPrimary);
+  static TextStyle get h3 => _inter(16, FontWeight.w600, 22, AppColors.textPrimary);
+  static TextStyle get body => _inter(14, FontWeight.w400, 20, AppColors.textSecondary);
+  static TextStyle get bodyBold => _inter(14, FontWeight.w600, 20, AppColors.textPrimary);
   static TextStyle get caption => _inter(13, FontWeight.w400, 18, AppColors.textSecondary);
-  static TextStyle get small => _inter(11, FontWeight.w500, 14, AppColors.textSecondary);
-  static TextStyle get price => _inter(20, FontWeight.w700, 26, AppColors.primaryDark);
-  static TextStyle get button => _inter(16, FontWeight.w600, 20, AppColors.textOnPrimary);
+  static TextStyle get small => _inter(12, FontWeight.w500, 16, AppColors.textSecondary);
+  static TextStyle get price => _inter(18, FontWeight.w800, 24, AppColors.primaryDark);
+  static TextStyle get button => _inter(15, FontWeight.w600, 20, AppColors.textOnPrimary);
 
   /// Material text roles mapped onto the scale, so every built-in widget
   /// (AppBar, ListTile, TextField, …) follows the same system.

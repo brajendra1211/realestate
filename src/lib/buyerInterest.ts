@@ -205,6 +205,7 @@ export type VisibleInterest = {
   requesterRole: string;
   buzzCount: number;
   createdAt: Date;
+  cycleStartedAt: Date;
 };
 
 /** The open buyer requests this partner can see right now (no buyer contact included). */
@@ -255,6 +256,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
         requesterRole: i.requesterRole,
         buzzCount: i.buzzCount,
         createdAt: i.createdAt,
+        cycleStartedAt: i.cycleStartedAt,
       };
     }),
   );
@@ -422,6 +424,9 @@ export type BuzzRequester = { id: string; role: string };
 export async function ringListingBuzzer(requester: BuzzRequester, agentListingId: string) {
   const { canSeeFullListing } = await import("@/lib/access");
   if (requester.role !== "BUYER" && requester.role !== "OWNER") throw new BuyerInterestError("Only buyers and owners can use the buzzer.");
+  // Someone who verified as a buyer first can still be the owner of a listing.
+  const { ownerOwnsListing } = await import("@/lib/access");
+  const isOwner = await ownerOwnsListing(requester.id, agentListingId);
   if (!(await canSeeFullListing(requester, agentListingId))) {
     throw new BuyerInterestError(requester.role === "OWNER" ? "This is not your listing." : "Unlock this property first to use the buzzer.");
   }
@@ -455,7 +460,7 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
   const created = await prisma.buyerInterest.create({
     data: {
       buyerId: requester.id,
-      requesterRole: requester.role,
+      requesterRole: isOwner ? "OWNER" : requester.role,
       agentListingId: l.id,
       primaryAgentId: l.agentId ?? null,
       latitude: l.masterProperty?.latitude ?? null,

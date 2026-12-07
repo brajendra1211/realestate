@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/my_plan_cards.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
@@ -73,6 +74,8 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
+                const MyPlanCards(),
+                const SizedBox(height: AppSpacing.sm),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

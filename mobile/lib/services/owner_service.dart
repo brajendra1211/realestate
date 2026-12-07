@@ -43,6 +43,9 @@ class OwnerRequest {
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
         lastBuzzAt = j['lastBuzzAt'] == null ? null : DateTime.tryParse(j['lastBuzzAt'] as String),
         partnerName = j['partnerName'] as String?,
+        partnerPhone = j['partnerPhone'] as String?,
+        payState = (j['payment'] as Map?)?['state'] as String?,
+        payLines = (((j['payment'] as Map?)?['lines'] as List?) ?? const []).map((e) => '$e').toList(),
         listingSlug = j['listingSlug'] as String?,
         listingTitle = j['listingTitle'] as String?,
         views = (j['views'] as num?)?.toInt() ?? 0,
@@ -62,6 +65,9 @@ class OwnerRequest {
   final int buzzCount;
   final DateTime? lastBuzzAt;
   final String? partnerName;
+  final String? partnerPhone;
+  final String? payState;
+  final List<String> payLines;
   final String? listingSlug;
   final String? listingTitle;
   final int views;
@@ -110,8 +116,9 @@ class OwnerService {
     }
   }
 
-  /// Verifies the number, signs the owner in and rings the nearby partners. No payment, no property details.
-  Future<void> startRequest({
+  /// Verifies the number, signs the owner in and rings the nearby partners. No payment.
+  /// Returns true when this property already had an open request (it was rung again, not duplicated).
+  Future<bool> startRequest({
     required String name,
     required String phone,
     required String purpose,
@@ -121,9 +128,12 @@ class OwnerService {
     String? city,
     String? locality,
     String? propertyType,
+    String? societyName,
+    int? bhk,
+    int? expectedPrice,
   }) async {
     try {
-      await _dio.post('/api/owner/request', data: {
+      final res = await _dio.post('/api/owner/request', data: {
         'ownerName': name,
         'ownerPhone': phone,
         'purpose': purpose,
@@ -133,7 +143,11 @@ class OwnerService {
         if (city != null && city.isNotEmpty) 'city': city,
         if (locality != null && locality.isNotEmpty) 'locality': locality,
         if (propertyType != null) 'propertyType': propertyType,
+        if (societyName != null && societyName.isNotEmpty) 'societyName': societyName,
+        if (bhk != null) 'bhk': bhk,
+        if (expectedPrice != null) 'expectedPrice': expectedPrice,
       });
+      return (res.data as Map)['existing'] == true;
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

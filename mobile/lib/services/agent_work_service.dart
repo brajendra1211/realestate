@@ -12,10 +12,12 @@ class OwnerBuzz {
         plan = j['plan'] as String? ?? 'BASIC',
         purpose = j['purpose'] as String? ?? 'RENT',
         propertyType = j['propertyType'] as String?,
+        ask = j['ask'] as String? ?? '',
         agentSplit = (j['agentSplit'] as num?)?.toInt() ?? 0,
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
         distanceKm = (j['distanceKm'] as num?)?.toDouble(),
         mapUrl = j['mapUrl'] as String?,
+        fresh = j['fresh'] == true,
         property = j['property'] is Map ? Map<String, dynamic>.from(j['property'] as Map) : null;
 
   final String id;
@@ -24,11 +26,14 @@ class OwnerBuzz {
   final String plan;
   final String purpose;
   final String? propertyType;
+  final String ask;
   final int agentSplit;
   final int buzzCount;
   final double? distanceKm;
   final String? mapUrl;
   final Map<String, dynamic>? property;
+  /// Buzzed in the last few minutes.
+  final bool fresh;
 
   bool get sell => purpose == 'SELL';
   String get key => 'o:$id:$buzzCount';
@@ -48,7 +53,8 @@ class BuyerBuzz {
         listedByLabel = j['listedByLabel'] as String? ?? '',
         distanceKm = (j['distanceKm'] as num?)?.toDouble(),
         stage = j['stage'] as String? ?? '',
-        buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0;
+        buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
+        fresh = j['fresh'] == true;
 
   final String id;
   final String title;
@@ -63,6 +69,7 @@ class BuyerBuzz {
   final double? distanceKm;
   final String stage;
   final int buzzCount;
+  final bool fresh;
 
   String get key => 'b:$id:$buzzCount';
 }
@@ -82,6 +89,7 @@ class AcceptedOwnerRequest {
         listingSlug = j['listingSlug'] as String?,
         purpose = j['purpose'] as String? ?? 'RENT',
         propertyType = j['propertyType'] as String?,
+        ask = j['ask'] as String? ?? '',
         formToken = j['formToken'] as String? ?? '',
         details = j['details'] is Map ? Map<String, dynamic>.from(j['details'] as Map) : null;
 
@@ -98,6 +106,7 @@ class AcceptedOwnerRequest {
   final String? listingSlug;
   final String purpose;
   final String? propertyType;
+  final String ask;
   final String formToken;
   final Map<String, dynamic>? details;
 

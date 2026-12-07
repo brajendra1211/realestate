@@ -59,7 +59,11 @@ export type CreateAgentListingInput = {
   listingPlan?: "BASIC" | "GOLD";
 };
 
-export async function createAgentListing(agentProfileId: string, rawInput: CreateAgentListingInput) {
+export async function createAgentListing(
+  agentProfileId: string,
+  rawInput: CreateAgentListingInput,
+  options: { needsAdminApproval?: boolean } = {},
+) {
   // Fields that do not belong to the chosen property type (bedrooms on a plot, a society on a PG, ...) are dropped here,
   // whichever client sent them.
   const input = normalizeForType(rawInput.propertyType, rawInput);
@@ -139,6 +143,8 @@ export async function createAgentListing(agentProfileId: string, rawInput: Creat
       data: {
         masterPropertyId: masterProperty.id,
         agentId: agentProfileId,
+        // Not public until the admin lists it (owner SELL requests).
+        approvalStatus: options.needsAdminApproval ? "PENDING" : "APPROVED",
         slug: await uniqueListingSlug(title),
         title,
         description: input.description.trim(),
@@ -198,7 +204,7 @@ export async function createAgentListing(agentProfileId: string, rawInput: Creat
       : []),
   ]);
 
-  void matchListingToWatches(listing.id).catch(() => {});
+  if (!options.needsAdminApproval) void matchListingToWatches(listing.id).catch(() => {});
   // Mall, school, college, hospital, metro, ... from map data: the listing is saved first, these appear seconds later.
   void fillNearbyForAgentListing(listing.id, input.latitude, input.longitude);
   return listing;

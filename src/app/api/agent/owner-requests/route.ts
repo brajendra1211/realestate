@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAgentApi } from "@/lib/agentApi";
-import { parseOwnerDetails, advanceListingRequests } from "@/lib/listingRequest";
+import { parseOwnerDetails, advanceListingRequests, ownerAsk } from "@/lib/listingRequest";
 
 // Requests this partner accepted: owner contact, the property details to check, and whether it is verified.
 export async function GET() {
@@ -22,6 +22,7 @@ export async function GET() {
         status: r.status,
         purpose: r.purpose,
         propertyType: r.propertyType,
+        ask: ownerAsk(r),
         formToken: r.formToken,
         verifiedAt: r.verifiedAt?.toISOString() ?? null,
         ownerName: r.ownerName,

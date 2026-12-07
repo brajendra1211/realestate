@@ -77,7 +77,7 @@ export async function sendPushToUser(
       fcm.sendEachForMulticast({
         tokens: androidTokens.map((t) => t.token),
         data: payloadData,
-        android: { priority: "high", ...(realtime ? { ttl: 60 * 1000 } : {}) },
+        android: { priority: "high", ...(realtime ? { ttl: 5 * 60 * 1000 } : {}) },
       }),
     );
   }
@@ -89,7 +89,7 @@ export async function sendPushToUser(
         notification: { title: notification.title, body: notification.body },
         data: payloadData,
         apns: {
-          headers: { "apns-priority": "10", ...(realtime ? { "apns-expiration": String(Math.floor(Date.now() / 1000) + 60) } : {}) },
+          headers: { "apns-priority": "10", ...(realtime ? { "apns-expiration": String(Math.floor(Date.now() / 1000) + 5 * 60) } : {}) },
           payload: { aps: { sound: "default", "interruption-level": realtime ? "time-sensitive" : "active" } },
         },
       }),
@@ -107,8 +107,10 @@ export async function sendPushToUser(
   // Prune tokens Firebase reports as dead (uninstalled app, expired token,
   // etc.) — otherwise every future alert keeps retrying a token that will
   // never succeed again.
+  // Only a token Firebase calls dead is removed: a passing network or server error must not silence a partner for good.
+  const dead = ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"];
   const deadTokenIds = response.responses
-    .map((r: { success: boolean }, i: number) => (!r.success ? sentTokens[i].id : null))
+    .map((r: { success: boolean; error?: { code?: string } }, i: number) => (!r.success && dead.includes(r.error?.code ?? "") ? sentTokens[i].id : null))
     .filter((id: string | null): id is string => id !== null);
   if (deadTokenIds.length > 0) {
     await prisma.pushToken.deleteMany({ where: { id: { in: deadTokenIds } } });

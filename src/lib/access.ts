@@ -26,6 +26,7 @@ export async function canSeeFullListing(user: { id: string; role: string } | und
   if (!user) return false;
   if (user.role === "OWNER") return ownerOwnsListing(user.id, agentListingId);
   if (user.role === "BUYER") {
+    if (await ownerOwnsListing(user.id, agentListingId)) return true;
     const own = await prisma.propertyUnlock.findUnique({
       where: { agentListingId_buyerId: { agentListingId, buyerId: user.id } },
       select: { id: true },
@@ -33,4 +34,15 @@ export async function canSeeFullListing(user: { id: string; role: string } | und
     return Boolean(own) || (await buyerHasPaidAccess(user.id));
   }
   return false;
+}
+
+/** A listing that is not approved yet is visible only to the admin team, its partner and its owner. */
+export async function canViewListing(
+  user: { id: string; role: string } | undefined | null,
+  listing: { id: string; approvalStatus: string; agent: { userId: string } | null },
+) {
+  if (listing.approvalStatus === "APPROVED") return true;
+  if (!user) return false;
+  if (user.role === "ADMIN" || user.role === "SUBADMIN" || listing.agent?.userId === user.id) return true;
+  return !!(await prisma.listingRequest.findFirst({ where: { agentListingId: listing.id, userId: user.id }, select: { id: true } }));
 }

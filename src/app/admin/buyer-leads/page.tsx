@@ -4,9 +4,10 @@ import { BellRing, CheckCircle2, Clock, UserSearch } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnPrimary, btnDanger, inputCls } from "@/components/admin/ui";
+import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnDanger, inputCls } from "@/components/admin/ui";
 import { MAX_ACCEPTORS } from "@/lib/buyerInterest";
-import { assignInterestAction, rebuzzInterestAction, closeInterestAction } from "./actions";
+import { rebuzzInterestAction, closeInterestAction } from "./actions";
+import { PartnerPicker } from "./PartnerPicker";
 
 type SearchParams = Promise<{ status?: string }>;
 
@@ -36,10 +37,19 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
     prisma.buyerInterest.groupBy({ by: ["status"], _count: { _all: true } }),
     prisma.agentProfile.findMany({
       where: { status: "APPROVED", primeStatus: true },
-      select: { id: true, agentCode: true, city: true, user: { select: { name: true } } },
+      select: { id: true, agentCode: true, city: true, buzzerAlerts: true, user: { select: { name: true } } },
       orderBy: { agentCode: "asc" },
     }),
   ]);
+  const pins = await prisma.areaAgentAssignment.findMany({ select: { agentId: true, pincode: true } });
+  const partners = agents.map((a) => ({
+    id: a.id,
+    name: a.user.name ?? "Partner",
+    code: a.agentCode,
+    city: a.city,
+    pincodes: pins.filter((p) => p.agentId === a.id).map((p) => p.pincode),
+    alertsOn: a.buzzerAlerts,
+  }));
   const buyers = await prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.buyerId))] } },
     select: { id: true, name: true, phone: true },
@@ -119,18 +129,13 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
 
                 {r.status !== "CLOSED" && (
                   <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
-                    <form action={assignInterestAction} className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="id" value={r.id} />
-                      <select name="agentId" required defaultValue="" className={`${inputCls} !w-72`}>
-                        <option value="" disabled>Assign to a partner…</option>
-                        {agents.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.user.name} ({a.agentCode}){a.city ? ` · ${a.city}` : ""}
-                          </option>
-                        ))}
-                      </select>
-                      <button type="submit" className={btnPrimary}>Assign</button>
-                    </form>
+                    <PartnerPicker
+                      interestId={r.id}
+                      agents={partners}
+                      leadCity={r.listingCity}
+                      takenIds={r.acceptances.map((x) => x.agentId)}
+                      slotsLeft={Math.max(0, MAX_ACCEPTORS - r.acceptances.length)}
+                    />
                     <form action={rebuzzInterestAction}>
                       <input type="hidden" name="id" value={r.id} />
                       <button type="submit" className={btnGhost}>

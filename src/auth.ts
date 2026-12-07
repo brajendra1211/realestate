@@ -200,7 +200,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (typeof phone !== "string" || typeof proof !== "string") return null;
         const digits = phone.replace(/[^\d]/g, "").slice(-10);
         if (digits.length !== 10 || !checkPhoneProof(digits, proof)) return null;
-        const user = await findUserByPhone(digits, "OWNER");
+        // A number that first verified as a buyer can list a property too (it stays a buyer account).
+        const user = (await findUserByPhone(digits, "OWNER")) ?? (await findUserByPhone(digits, "BUYER"));
         if (!user) return null;
         return { id: user.id, name: user.name, email: user.email, role: user.role };
       },

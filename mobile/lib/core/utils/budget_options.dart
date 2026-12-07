@@ -28,3 +28,18 @@ String? budgetLabelFor(int? min, int? max, {required bool rent}) {
   if (min != null) return 'Above ${formatBudget(min, rent: rent)}$suffix';
   return 'Up to ${formatBudget(max!, rent: rent)}$suffix';
 }
+
+/// A typed amount the way people say it: 1000000 -> "10 Lakh", 12550000 -> "1 Crore 25 Lakh 50 Thousand".
+String amountInWords(int value) {
+  if (value <= 0) return '';
+  final parts = <String>[];
+  var rest = value;
+  for (final (size, name) in const [(10000000, 'Crore'), (100000, 'Lakh'), (1000, 'Thousand')]) {
+    if (rest >= size) {
+      parts.add('${rest ~/ size} $name');
+      rest %= size;
+    }
+  }
+  if (rest > 0) parts.add('$rest');
+  return parts.join(' ');
+}

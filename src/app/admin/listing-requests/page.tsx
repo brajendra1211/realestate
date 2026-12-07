@@ -4,9 +4,11 @@ import { BellRing, CheckCircle2, Clock, IndianRupee, Link2, Phone } from "lucide
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/format";
-import { REQUEST_STATUS_LABEL, VERIFY_WITHIN_MS, advanceListingRequests, formLink } from "@/lib/listingRequest";
+import { REQUEST_STATUS_LABEL, VERIFY_WITHIN_MS, advanceListingRequests, formLink, ownerAsk, radiusLabel } from "@/lib/listingRequest";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnPrimary, btnDanger, inputCls } from "@/components/admin/ui";
+import { deleteAgentListingAction, setAgentListingStateAction } from "../listings/actions";
+import { ConfirmForm } from "../properties/ConfirmForm";
 import { assignRequestAction, realertRequestAction, cancelRequestAction, completeRequestAction } from "./actions";
 
 type SearchParams = Promise<{ status?: string }>;
@@ -18,7 +20,8 @@ const FILTERS = [
   { key: "SEARCHING", label: "Waiting for partner" },
   { key: "ACCEPTED", label: "Partner to verify" },
   { key: "AWAITING_PAYMENT", label: "Verified, owner to pay" },
-  { key: "SUBMITTED", label: "Listed" },
+  { key: "REVIEW", label: "Sell: to be listed" },
+  { key: "SUBMITTED", label: "Paid / listed" },
   { key: "CANCELLED", label: "Cancelled" },
 ] as const;
 
@@ -49,12 +52,20 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
 
   const [requests, counts, agents, collected] = await Promise.all([
     prisma.listingRequest.findMany({
-      where: { status: filter === "ALL" ? { not: "PENDING_PAYMENT" } : (filter as never) },
+      where:
+        filter === "REVIEW"
+          ? { purpose: "SELL", agentListing: { is: { approvalStatus: "PENDING" } } }
+          : { status: filter === "ALL" ? { not: "PENDING_PAYMENT" } : (filter as never) },
       orderBy: { createdAt: "desc" },
       take: 100,
       include: {
         acceptedAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-        agentListing: { select: { slug: true } },
+        agentListing: {
+          select: {
+            id: true, slug: true, title: true, description: true, price: true, propertyType: true, bedrooms: true, bathrooms: true,
+            areaSqft: true, exactAddress: true, approvalStatus: true, images: { select: { id: true, url: true }, orderBy: { order: "asc" } },
+          },
+        },
       },
     }),
     prisma.listingRequest.groupBy({ by: ["status"], _count: { _all: true }, _sum: { amount: true } }),
@@ -113,6 +124,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                     </a>
                     <span>{[r.locality, r.city].filter(Boolean).join(", ")}</span>
                     {r.ownerEmail && <span>{r.ownerEmail}</span>}
+                    {ownerAsk(r) && <span className="font-semibold text-ink">{ownerAsk(r)}</span>}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -158,15 +170,60 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                 >
                   Owner is waiting: not verified yet.{" "}
                   {r.status === "SEARCHING"
-                    ? `Buzzer radius ${r.buzzRadiusKm || 5} km, ${r.buzzCount} buzz${r.buzzCount === 1 ? "" : "es"}, nobody has accepted.`
+                    ? `Buzzer reached ${radiusLabel(r.buzzRadiusKm || 5)}, ${r.buzzCount} buzz${r.buzzCount === 1 ? "" : "es"}, nobody has accepted.`
                     : "A partner accepted and has to verify on site (auto re-buzz after 48 h)."}
                 </p>
               )}
 
               {r.agentListing && (
-                <Link href={`/listings/${r.agentListing.slug}`} className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:underline">
-                  <Link2 className="h-4 w-4" /> View the listing
-                </Link>
+                <div className={`mt-4 rounded-2xl border p-4 ${r.agentListing.approvalStatus === "PENDING" ? "border-amber-300 bg-amber-50/60" : "border-slate-200 bg-slate-50"}`}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-bold text-ink">{r.agentListing.title}</p>
+                    <Pill tone={r.agentListing.approvalStatus === "APPROVED" ? "green" : r.agentListing.approvalStatus === "PENDING" ? "amber" : "red"}>
+                      {r.agentListing.approvalStatus === "APPROVED" ? "Listed" : r.agentListing.approvalStatus === "PENDING" ? "Waiting for you to list" : "Rejected"}
+                    </Pill>
+                  </div>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {formatINR(r.agentListing.price)} · {r.agentListing.propertyType.replace(/_/g, " ")}
+                    {r.agentListing.bedrooms ? ` · ${r.agentListing.bedrooms} BHK` : ""}
+                    {r.agentListing.bathrooms ? ` · ${r.agentListing.bathrooms} bath` : ""}
+                    {r.agentListing.areaSqft ? ` · ${r.agentListing.areaSqft} sqft` : ""}
+                  </p>
+                  <p className="text-sm text-slate-500">{r.agentListing.exactAddress}</p>
+                  <p className="mt-1 line-clamp-3 text-sm text-slate-500">{r.agentListing.description}</p>
+                  {r.agentListing.images.length > 0 && (
+                    <div className="mt-3 flex gap-2 overflow-x-auto">
+                      {r.agentListing.images.map((img) => (
+                        <a key={img.id} href={img.url} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={img.url} alt="" className="h-20 w-28 rounded-lg object-cover" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {r.agentListing.approvalStatus !== "APPROVED" && (
+                      <form action={setAgentListingStateAction}>
+                        <input type="hidden" name="id" value={r.agentListing.id} />
+                        <button name="action" value="approve" className={btnPrimary}>List it now</button>
+                      </form>
+                    )}
+                    <Link href={`/admin/listings/${r.agentListing.id}/edit`} className={btnGhost}>See all details / Edit</Link>
+                    <Link href={`/listings/${r.agentListing.slug}`} className={btnGhost}>
+                      <Link2 className="h-4 w-4" /> Preview
+                    </Link>
+                    {r.agentListing.approvalStatus === "PENDING" && (
+                      <form action={setAgentListingStateAction}>
+                        <input type="hidden" name="id" value={r.agentListing.id} />
+                        <button name="action" value="reject" className={btnGhost}>Reject</button>
+                      </form>
+                    )}
+                    <ConfirmForm action={deleteAgentListingAction} message="Delete this property for good?">
+                      <input type="hidden" name="id" value={r.agentListing.id} />
+                      <button type="submit" className={btnDanger}>Delete</button>
+                    </ConfirmForm>
+                  </div>
+                </div>
               )}
 
               {r.status !== "SUBMITTED" && r.status !== "CANCELLED" && r.status !== "PENDING_PAYMENT" && r.status !== "AWAITING_PAYMENT" && (

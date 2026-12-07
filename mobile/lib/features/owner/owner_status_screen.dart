@@ -3,16 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/payments/razorpay_checkout.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/my_plan_cards.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/owner_service.dart';
+import '../../services/public_listings_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/theme/app_text_styles.dart';
 
@@ -74,13 +78,37 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     try {
       final n = await _service.rebuzz(r.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(n > 0 ? 'Buzzer sent to $n partner${n == 1 ? '' : 's'} near you.' : 'Buzzer sent. No partner is in range yet; we will keep widening the search.')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(n > 0 ? 'Buzzer sent to $n partner${n == 1 ? '' : 's'}.' : 'Buzzer sent. No partner is in range yet; we will keep widening the search.')));
       await _refresh();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
     } finally {
       if (mounted) setState(() { _buzzing = null; });
     }
+  }
+
+  /// Live property: rings the listing's partner first, then partners nearby.
+  Future<void> _buzzListing(OwnerRequest r) async {
+    setState(() { _buzzing = r.id; });
+    try {
+      await PublicListingsService(ApiClient.instance.dio).buzz(r.listingSlug!);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Buzzer sent. Your partner is ringing now.')));
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
+    } finally {
+      if (mounted) setState(() { _buzzing = null; });
+    }
+  }
+
+  Widget _ringButton(OwnerRequest r, String label) {
+    final wait = _buzzWait(r);
+    return AppButton(
+      label: wait > 0 ? 'Buzz again in ${wait}s' : label,
+      icon: Icons.notifications_active_outlined,
+      expand: true,
+      loading: _buzzing == r.id,
+      onPressed: (_buzzing != null || wait > 0) ? null : () => _buzz(r),
+    );
   }
 
   Future<void> _refresh() async {
@@ -128,7 +156,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
         paymentId: paid.paymentId,
         signature: paid.signature,
       );
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment received. Your property is live.')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r.purpose == 'SELL' ? 'Payment received. Our team will check and list your property.' : 'Payment received. Your property is live.')));
       await _refresh();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
@@ -182,7 +210,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ]);
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
               itemCount: list.length,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
               itemBuilder: (_, i) => _card(list[i]),
@@ -225,14 +253,26 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: AppSpacing.sm),
-          if (r.status == 'DETAILS_PENDING') ...[
+          if (r.payState != null) ...[
+            PayStateTag(r.payState!),
+            for (final line in r.payLines)
+              Padding(padding: const EdgeInsets.only(top: AppSpacing.xs), child: Text(line, style: t.bodySmall)),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          if (r.status == 'PENDING_PAYMENT') ...[
+            const Text('Ring the buzzer: a partner visits and verifies your property first. You pay only after that.'),
+            const SizedBox(height: AppSpacing.md),
+            _ringButton(r, 'Ring buzzer'),
+          ] else if (r.status == 'CANCELLED') ...[
+            const Text('This request was closed. Tap "List another" to start again.'),
+          ] else if (r.status == 'DETAILS_PENDING') ...[
             const Text('Payment received. Add your property details so a partner can verify it.'),
             const SizedBox(height: AppSpacing.md),
             AppButton(label: 'Add property details', icon: Icons.edit_note, expand: true, onPressed: () => context.push(RoutePaths.ownerDetailsPath(r.formToken))),
           ] else if (r.status == 'ADMIN_DESK') ...[
             const Text('Our team will call you and take your property details and documents.'),
           ] else if (r.status == 'SEARCHING') ...[
-            _notice(Icons.notifications_active, 'Ringing partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}. We widen the search to 10 km and then 15 km every minute until one accepts.'),
+            _notice(Icons.notifications_active, 'Ringing ${r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
           ] else if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT') ...[
             _notice(
               Icons.verified,
@@ -241,7 +281,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                   : 'A partner accepted and will visit you soon. They add all the details and ask you for an OTP.',
             ),
           ] else if (r.status == 'AWAITING_PAYMENT') ...[
-            _notice(Icons.verified, 'Your property is verified. Pick a plan and pay to take it live.'),
+            _notice(Icons.verified, r.purpose == 'SELL' ? 'Your property is verified. Pick a plan and pay; our team then lists it.' : 'Your property is verified. Pick a plan and pay to take it live.'),
             const SizedBox(height: AppSpacing.md),
             for (final p in _plans)
               RadioListTile<String>(
@@ -255,14 +295,14 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ),
             const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Pay ₹${_plans.firstWhere((p) => p.id == _payPlan, orElse: () => _plans.first).price} and go live',
+              label: 'Pay ₹${_plans.firstWhere((p) => p.id == _payPlan, orElse: () => _plans.first).price} ${r.purpose == 'SELL' ? '' : ' and go live'}',
               icon: Icons.lock_outline,
               expand: true,
               loading: _paying == r.id,
               onPressed: _paying != null ? null : () => _pay(r),
             ),
           ] else if (r.status == 'SUBMITTED') ...[
-            const Text('Your property is verified and live.'),
+            Text(r.listingSlug != null ? 'Your property is verified and live.' : 'Payment received. Our team is checking your property and will list it.'),
             if (r.listingSlug != null) ...[
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -276,30 +316,48 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
+                label: 'Ring buzzer',
+                icon: Icons.notifications_active_outlined,
+                expand: true,
+                loading: _buzzing == r.id,
+                onPressed: _buzzing != null ? null : () => _buzzListing(r),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(
                 label: 'View my listing',
                 variant: AppButtonVariant.secondary,
+                expand: true,
                 onPressed: () => context.push(RoutePaths.listingDetailPath(r.listingSlug!)),
               ),
             ],
           ],
           if (r.status == 'SEARCHING') ...[
             const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: _buzzWait(r) > 0 ? 'Buzz again in ${_buzzWait(r)}s' : 'Buzz nearby partners now',
-              icon: Icons.notifications_active_outlined,
-              expand: true,
-              loading: _buzzing == r.id,
-              onPressed: (_buzzing != null || _buzzWait(r) > 0) ? null : () => _buzz(r),
-            ),
+            _ringButton(r, 'Ring buzzer'),
             if (r.buzzCount > 0)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text('Buzzed ${r.buzzCount} time${r.buzzCount == 1 ? '' : 's'} so far. Free until a partner accepts.', style: t.bodySmall),
               ),
           ],
-          if (r.status != 'PENDING_PAYMENT' && r.status != 'ADMIN_DESK' && r.status != 'DETAILS_PENDING') ...[
+          if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT' || r.status == 'AWAITING_PAYMENT') ...[
+            const SizedBox(height: AppSpacing.md),
+            if (r.partnerPhone != null) ...[
+              AppButton(
+                label: 'Call ${r.partnerName ?? 'partner'}',
+                icon: Icons.call_outlined,
+                variant: AppButtonVariant.secondary,
+                expand: true,
+                onPressed: () => launchUrl(Uri(scheme: 'tel', path: r.partnerPhone)),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            _ringButton(r, 'Ring my partner'),
+          ],
+          if (r.status != 'CANCELLED' && r.status != 'PENDING_PAYMENT' && r.status != 'ADMIN_DESK' && r.status != 'DETAILS_PENDING') ...[
             const SizedBox(height: AppSpacing.md),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (var i = 0; i < _steps.length; i++)
                   Expanded(

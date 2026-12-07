@@ -64738,6 +64738,8 @@ export namespace Prisma {
   }
 
   export type ListingRequestAvgAggregateOutputType = {
+    bhk: number | null
+    expectedPrice: number | null
     latitude: number | null
     longitude: number | null
     amount: number | null
@@ -64748,6 +64750,8 @@ export namespace Prisma {
   }
 
   export type ListingRequestSumAggregateOutputType = {
+    bhk: number | null
+    expectedPrice: number | null
     latitude: number | null
     longitude: number | null
     amount: number | null
@@ -64766,6 +64770,9 @@ export namespace Prisma {
     city: string | null
     locality: string | null
     propertyType: string | null
+    societyName: string | null
+    bhk: number | null
+    expectedPrice: number | null
     latitude: number | null
     longitude: number | null
     plan: $Enums.ListingPlanTier | null
@@ -64806,6 +64813,9 @@ export namespace Prisma {
     city: string | null
     locality: string | null
     propertyType: string | null
+    societyName: string | null
+    bhk: number | null
+    expectedPrice: number | null
     latitude: number | null
     longitude: number | null
     plan: $Enums.ListingPlanTier | null
@@ -64846,6 +64856,9 @@ export namespace Prisma {
     city: number
     locality: number
     propertyType: number
+    societyName: number
+    bhk: number
+    expectedPrice: number
     latitude: number
     longitude: number
     plan: number
@@ -64880,6 +64893,8 @@ export namespace Prisma {
 
 
   export type ListingRequestAvgAggregateInputType = {
+    bhk?: true
+    expectedPrice?: true
     latitude?: true
     longitude?: true
     amount?: true
@@ -64890,6 +64905,8 @@ export namespace Prisma {
   }
 
   export type ListingRequestSumAggregateInputType = {
+    bhk?: true
+    expectedPrice?: true
     latitude?: true
     longitude?: true
     amount?: true
@@ -64908,6 +64925,9 @@ export namespace Prisma {
     city?: true
     locality?: true
     propertyType?: true
+    societyName?: true
+    bhk?: true
+    expectedPrice?: true
     latitude?: true
     longitude?: true
     plan?: true
@@ -64948,6 +64968,9 @@ export namespace Prisma {
     city?: true
     locality?: true
     propertyType?: true
+    societyName?: true
+    bhk?: true
+    expectedPrice?: true
     latitude?: true
     longitude?: true
     plan?: true
@@ -64988,6 +65011,9 @@ export namespace Prisma {
     city?: true
     locality?: true
     propertyType?: true
+    societyName?: true
+    bhk?: true
+    expectedPrice?: true
     latitude?: true
     longitude?: true
     plan?: true
@@ -65115,6 +65141,9 @@ export namespace Prisma {
     city: string
     locality: string | null
     propertyType: string | null
+    societyName: string | null
+    bhk: number | null
+    expectedPrice: number | null
     latitude: number | null
     longitude: number | null
     plan: $Enums.ListingPlanTier
@@ -65174,6 +65203,9 @@ export namespace Prisma {
     city?: boolean
     locality?: boolean
     propertyType?: boolean
+    societyName?: boolean
+    bhk?: boolean
+    expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
     plan?: boolean
@@ -65218,6 +65250,9 @@ export namespace Prisma {
     city?: boolean
     locality?: boolean
     propertyType?: boolean
+    societyName?: boolean
+    bhk?: boolean
+    expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
     plan?: boolean
@@ -65249,7 +65284,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "latitude" | "longitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
+  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "expectedPrice" | "latitude" | "longitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
   export type ListingRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     acceptedAgent?: boolean | ListingRequest$acceptedAgentArgs<ExtArgs>
     agentListing?: boolean | ListingRequest$agentListingArgs<ExtArgs>
@@ -65270,6 +65305,9 @@ export namespace Prisma {
       city: string
       locality: string | null
       propertyType: string | null
+      societyName: string | null
+      bhk: number | null
+      expectedPrice: number | null
       latitude: number | null
       longitude: number | null
       plan: $Enums.ListingPlanTier
@@ -65678,6 +65716,9 @@ export namespace Prisma {
     readonly city: FieldRef<"ListingRequest", 'String'>
     readonly locality: FieldRef<"ListingRequest", 'String'>
     readonly propertyType: FieldRef<"ListingRequest", 'String'>
+    readonly societyName: FieldRef<"ListingRequest", 'String'>
+    readonly bhk: FieldRef<"ListingRequest", 'Int'>
+    readonly expectedPrice: FieldRef<"ListingRequest", 'Int'>
     readonly latitude: FieldRef<"ListingRequest", 'Float'>
     readonly longitude: FieldRef<"ListingRequest", 'Float'>
     readonly plan: FieldRef<"ListingRequest", 'ListingPlanTier'>
@@ -79095,6 +79136,9 @@ export namespace Prisma {
     city: 'city',
     locality: 'locality',
     propertyType: 'propertyType',
+    societyName: 'societyName',
+    bhk: 'bhk',
+    expectedPrice: 'expectedPrice',
     latitude: 'latitude',
     longitude: 'longitude',
     plan: 'plan',
@@ -80026,6 +80070,7 @@ export namespace Prisma {
     city: 'city',
     locality: 'locality',
     propertyType: 'propertyType',
+    societyName: 'societyName',
     referredByAgentCode: 'referredByAgentCode',
     razorpayOrderId: 'razorpayOrderId',
     statusToken: 'statusToken',
@@ -85713,6 +85758,9 @@ export namespace Prisma {
     city?: StringFilter<"ListingRequest"> | string
     locality?: StringNullableFilter<"ListingRequest"> | string | null
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
+    societyName?: StringNullableFilter<"ListingRequest"> | string | null
+    bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
@@ -85755,6 +85803,9 @@ export namespace Prisma {
     city?: SortOrder
     locality?: SortOrderInput | SortOrder
     propertyType?: SortOrderInput | SortOrder
+    societyName?: SortOrderInput | SortOrder
+    bhk?: SortOrderInput | SortOrder
+    expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     plan?: SortOrder
@@ -85804,6 +85855,9 @@ export namespace Prisma {
     city?: StringFilter<"ListingRequest"> | string
     locality?: StringNullableFilter<"ListingRequest"> | string | null
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
+    societyName?: StringNullableFilter<"ListingRequest"> | string | null
+    bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
@@ -85843,6 +85897,9 @@ export namespace Prisma {
     city?: SortOrder
     locality?: SortOrderInput | SortOrder
     propertyType?: SortOrderInput | SortOrder
+    societyName?: SortOrderInput | SortOrder
+    bhk?: SortOrderInput | SortOrder
+    expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     plan?: SortOrder
@@ -85891,6 +85948,9 @@ export namespace Prisma {
     city?: StringWithAggregatesFilter<"ListingRequest"> | string
     locality?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     propertyType?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
+    societyName?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
+    bhk?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    expectedPrice?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierWithAggregatesFilter<"ListingRequest"> | $Enums.ListingPlanTier
@@ -92804,6 +92864,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -92844,6 +92907,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -92884,6 +92950,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -92924,6 +92993,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -92964,6 +93036,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -93004,6 +93079,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -93042,6 +93120,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -98811,6 +98892,9 @@ export namespace Prisma {
     city?: SortOrder
     locality?: SortOrder
     propertyType?: SortOrder
+    societyName?: SortOrder
+    bhk?: SortOrder
+    expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     plan?: SortOrder
@@ -98843,6 +98927,8 @@ export namespace Prisma {
   }
 
   export type ListingRequestAvgOrderByAggregateInput = {
+    bhk?: SortOrder
+    expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     amount?: SortOrder
@@ -98861,6 +98947,9 @@ export namespace Prisma {
     city?: SortOrder
     locality?: SortOrder
     propertyType?: SortOrder
+    societyName?: SortOrder
+    bhk?: SortOrder
+    expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     plan?: SortOrder
@@ -98901,6 +98990,9 @@ export namespace Prisma {
     city?: SortOrder
     locality?: SortOrder
     propertyType?: SortOrder
+    societyName?: SortOrder
+    bhk?: SortOrder
+    expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     plan?: SortOrder
@@ -98933,6 +99025,8 @@ export namespace Prisma {
   }
 
   export type ListingRequestSumOrderByAggregateInput = {
+    bhk?: SortOrder
+    expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     amount?: SortOrder
@@ -112148,6 +112242,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -112187,6 +112284,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -113796,6 +113896,9 @@ export namespace Prisma {
     city?: StringFilter<"ListingRequest"> | string
     locality?: StringNullableFilter<"ListingRequest"> | string | null
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
+    societyName?: StringNullableFilter<"ListingRequest"> | string | null
+    bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
@@ -116853,6 +116956,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -116892,6 +116998,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -117422,6 +117531,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -117461,6 +117573,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -134806,6 +134921,9 @@ export namespace Prisma {
     city: string
     locality?: string | null
     propertyType?: string | null
+    societyName?: string | null
+    bhk?: number | null
+    expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
     plan?: $Enums.ListingPlanTier
@@ -135775,6 +135893,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -135814,6 +135935,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
@@ -135853,6 +135977,9 @@ export namespace Prisma {
     city?: StringFieldUpdateOperationsInput | string
     locality?: NullableStringFieldUpdateOperationsInput | string | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier

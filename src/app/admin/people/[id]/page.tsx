@@ -554,7 +554,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                             <p className="text-xs text-slate-500">
                               {handler
                                 ? <>Verifying / assigned partner: <b>{handler.user.name}{"agentCode" in handler && handler.agentCode ? ` (${handler.agentCode})` : ""}</b>{handler.user.phone ? ` · ${handler.user.phone}` : ""}</>
-                                : r.purpose === "SELL" ? "Handled by the admin team." : `No partner yet · buzzed ${r.buzzCount}× (radius ${r.buzzRadiusKm || 0} km)`}
+                                : r.purpose === "SELL" ? "Handled by the admin team." : `No partner yet · buzzed ${r.buzzCount}× (reached ${r.buzzRadiusKm >= 9999 ? "all partners" : `${r.buzzRadiusKm || 0} km`})`}
                             </p>
                             {l && (
                               <p className="text-xs text-slate-500">

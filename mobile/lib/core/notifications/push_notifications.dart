@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -95,7 +96,7 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
   // and a shown one clears itself after a minute.
   final realtime = isRing || data['type'] == 'listing-request' || data['type'] == 'buyer-interest';
   final sent = message.sentTime;
-  if (realtime && sent != null && DateTime.now().difference(sent) > const Duration(minutes: 2)) return;
+  if (realtime && sent != null && DateTime.now().difference(sent) > const Duration(minutes: 10)) return;
 
   // fullScreenIntent only escalates to an actual takeover when the app
   // *isn't* already the foregrounded, focused activity — if the agent is
@@ -121,6 +122,8 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
         sound: const RawResourceAndroidNotificationSound('ring_alert'),
         enableVibration: true,
         timeoutAfter: realtime ? 60000 : null,
+        // FLAG_INSISTENT: a buzzer keeps ringing until the partner answers it (or the minute is up).
+        additionalFlags: realtime ? Int32List.fromList(<int>[4]) : null,
         // Only a channel-partner "ring" takes over the screen like a call —
         // a QR-scan "buyer nearby" alert stays a normal notification. Also
         // the fallback path whenever USE_FULL_SCREEN_INTENT isn't granted
@@ -140,6 +143,8 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
 /// runApp(), before any login has happened.
 class PushNotifications {
   PushNotifications._();
+
+  static StreamSubscription<String>? _tokenRefresh;
 
   static Future<void> init() async {
     await _localNotifications.initialize(
@@ -183,6 +188,12 @@ class PushNotifications {
       if (token == null) return;
 
       await pushService.registerToken(token);
+
+      // Firebase replaces tokens now and then; without this the partner silently stops getting buzzers.
+      await _tokenRefresh?.cancel();
+      _tokenRefresh = FirebaseMessaging.instance.onTokenRefresh.listen((fresh) {
+        pushService.registerToken(fresh).catchError((_) {});
+      });
 
       // Android 14+ doesn't auto-grant USE_FULL_SCREEN_INTENT to regular
       // apps. This resolves instantly (no UI) if already granted; otherwise

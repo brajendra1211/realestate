@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
 import { getWebsiteListingDetail } from "@/lib/websiteListings";
-import { canSeeFullListing } from "@/lib/access";
+import { canSeeFullListing, canViewListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
@@ -19,6 +19,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   }
 
   const session = await auth();
+  if (!(await canViewListing(session?.user, listing))) return NextResponse.json({ error: "notFound" }, { status: 404 });
   await recordListingView(listing.id, session?.user?.id);
   // Older listings (or a lookup that failed earlier) get their nearby places the first time somebody opens them.
   if (!listing.nearbyAmenities) void fillNearbyForAgentListing(listing.id, listing.masterProperty.latitude, listing.masterProperty.longitude);

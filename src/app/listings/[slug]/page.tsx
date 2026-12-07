@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getListingBySlug } from "@/lib/listing";
+import { canViewListing } from "@/lib/access";
 import { getAgreementUrgency } from "@/lib/listingDelist";
 import { getUnlockForBuyer } from "@/lib/unlock";
 import { canSeeFullListing } from "@/lib/access";
@@ -38,6 +39,7 @@ export default async function ListingDetailPage({
   const urgency = getAgreementUrgency(listing.agreementExpiryDate, listing.agreementStartDate);
 
   const session = await auth();
+  if (!(await canViewListing(session?.user, listing))) notFound();
   const isBuyer = session?.user.role === "BUYER";
   const [unlock, savedEntry, ringsRemainingToday] = await Promise.all([
     isBuyer ? getUnlockForBuyer(session!.user.id, listing.id) : null,

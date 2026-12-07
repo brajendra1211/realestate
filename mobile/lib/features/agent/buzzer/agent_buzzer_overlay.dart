@@ -25,7 +25,7 @@ class AgentBuzzerOverlay extends StatefulWidget {
   State<AgentBuzzerOverlay> createState() => _AgentBuzzerOverlayState();
 }
 
-class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
+class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBindingObserver {
   late final AgentWorkService _service = AgentWorkService(ApiClient.instance.dio);
   final _player = AudioPlayer();
   Timer? _timer;
@@ -33,26 +33,40 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
   List<OwnerBuzz> _owners = [];
   List<BuyerBuzz> _buyers = [];
   Set<String>? _seen;
-  // Pop-ups are real-time: ones already waiting when the app opened, ones the partner skipped and ones older than
+  // Pop-ups are real-time: old ones already waiting when the app opened, ones the partner skipped and ones older than
   // [kBuzzSeconds] stay out of the way (everything is still listed in Owner requests / Buyer leads).
   final Set<String> _hidden = {};
   final Map<String, DateTime> _shownAt = {};
   String? _busyId;
   String? _message;
+  bool _ringing = false;
+  bool _foreground = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _player.setReleaseMode(ReleaseMode.loop).catchError((_) {});
     _poll();
     _timer = Timer.periodic(const Duration(seconds: 5), (_) => _poll());
     // Drives the countdown ring; only repaints while a request is actually on screen.
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      if (mounted && (_owners.isNotEmpty || _buyers.isNotEmpty)) setState(() {});
+      if (!mounted) return;
+      if (_owners.isNotEmpty || _buyers.isNotEmpty) setState(() {});
+      _syncRing();
     });
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (_foreground) _poll();
+    _syncRing(); // in the background the push notification does the ringing
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _tick?.cancel();
     _player.dispose();
@@ -65,10 +79,11 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
       if (!mounted) return;
       final keys = {...r.owners.map((o) => o.key), ...r.buyers.map((b) => b.key)};
       if (_seen == null) {
-        _seen = keys; // first load: do not ring for what was already waiting
-        _hidden.addAll(keys);
-      } else if (keys.difference(_seen!).isNotEmpty) {
-        _ring();
+        // First load: what was buzzed moments ago still rings (the partner opened the app to answer it).
+        _seen = keys;
+        _hidden.addAll(r.owners.where((o) => !o.fresh).map((o) => o.key));
+        _hidden.addAll(r.buyers.where((b) => !b.fresh).map((b) => b.key));
+      } else {
         _seen = {..._seen!, ...keys};
       }
       for (final k in keys) {
@@ -78,16 +93,26 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
         _owners = r.owners;
         _buyers = r.buyers;
       });
+      _syncRing();
     } catch (_) {
       // offline or signed out: try again on the next tick
     }
   }
 
-  Future<void> _ring() async {
+  /// The ring plays for as long as a request card is on screen, and stops on accept, skip or time out.
+  Future<void> _syncRing() async {
+    final want = _foreground && (_owners.any((o) => _visible(o.key)) || _buyers.any((b) => _visible(b.key)));
+    if (want == _ringing) return;
+    _ringing = want;
     try {
-      await _player.stop();
-      await _player.play(AssetSource('sounds/ring_alert.wav'));
-    } catch (_) {}
+      if (want) {
+        await _player.play(AssetSource('sounds/ring_alert.wav'));
+      } else {
+        await _player.stop();
+      }
+    } catch (_) {
+      _ringing = false; // try again on the next tick
+    }
   }
 
   Future<void> _acceptOwner(OwnerBuzz o) async {
@@ -207,6 +232,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
         ),
       if (p != null) BuzzRow(Icons.add_a_photo_outlined, '${p['photos']} photos added'),
       if (o.propertyType != null) BuzzRow(Icons.apartment_rounded, '${o.sell ? 'Sell' : 'Rent out'} · ${o.propertyType!.replaceAll('_', ' ').toLowerCase()}', bold: true),
+      if (o.ask.isNotEmpty) BuzzRow(Icons.place, o.ask, bold: true),
       BuzzRow(Icons.verified, 'Owner number verified by OTP · you earn ₹${o.agentSplit} when the owner pays'),
     ];
     return BuzzRequestSheet(
@@ -228,7 +254,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> {
                 label: const Text('View on map'),
               ),
             ),
-      footnote: 'Accept, visit the property, add all the details and photos yourself, then verify with the owner\'s OTP. The listing goes live when the owner pays.',
+      footnote: 'Accept, visit the property, add all the details and photos yourself, then verify with the owner\'s OTP. ${o.sell ? 'After the owner pays, the admin team lists it.' : 'The listing goes live when the owner pays.'}',
       secondsLeft: _secondsLeft(o.key),
       acceptLabel: 'Accept request',
       busy: _busyId == o.id,

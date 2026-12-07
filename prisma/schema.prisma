@@ -1478,6 +1478,10 @@ model ListingRequest {
   city                String
   locality            String?
   propertyType        String?
+  // What the owner typed on the Sell / Rent Out card, shown to the partner and admin.
+  societyName   String?
+  bhk           Int?
+  expectedPrice Int?
   latitude            Float?
   longitude           Float?
   plan                ListingPlanTier      @default(BASIC)

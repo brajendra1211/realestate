@@ -68,13 +68,16 @@ export async function sendRequestOtpAction(phone: string) {
   return { ok: true as const };
 }
 
-/** Sell / Rent Out: the OTP that starts the request. New numbers and existing owners are both welcome. */
+/** Accounts that may list a property: owners, and buyers who now want to sell or rent out. */
+const canList = (role: string) => role === "OWNER" || role === "BUYER";
+
+/** Sell / Rent Out: the OTP that starts the request. New numbers, owners and buyers are all welcome. */
 export async function sendStartOtpAction(phone: string) {
   const digits = last10(phone);
   if (digits.length !== 10) throw new Error("Please enter a valid 10-digit mobile number.");
   const taken = await findAccountByPhone(digits);
-  if (taken && taken.role !== "OWNER") {
-    throw new Error("This number is already registered with another account type (buyer, partner or staff). Use a different number for your owner account.");
+  if (taken && !canList(taken.role)) {
+    throw new Error("This number is registered as a partner, referral partner or staff account. Use a different number to list your property.");
   }
   const result = await requestOtp(otpIdentifierFor(digits));
   if (!result.sent) throw new Error(result.retryAfter ? otpWaitMessage(result.retryAfter) : "We couldn't send the OTP. Please try again in a minute.");
@@ -94,6 +97,9 @@ export type StartOwnerInput = {
   city?: string;
   locality?: string;
   propertyType?: string;
+  societyName?: string;
+  bhk?: number;
+  expectedPrice?: number;
 };
 
 /**
@@ -102,18 +108,27 @@ export type StartOwnerInput = {
  */
 export async function startOwnerRequestAction(form: StartOwnerInput) {
   const session = await auth();
-  let userId = session && session.user.role === "OWNER" ? session.user.id : null;
-  const digits = last10(form.ownerPhone);
+  let userId: string | null = null;
+  let digits = last10(form.ownerPhone);
   let name = form.ownerName.trim();
+  // A signed-in person's number and name come from their account (the app does not hold the number).
+  if (session && canList(session.user.role)) {
+    const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, phone: true } });
+    if (me?.phone && last10(me.phone).length === 10) {
+      userId = session.user.id;
+      digits = last10(me.phone);
+      name = me.name || name || "Owner";
+    }
+  }
   try {
     if (!userId) {
-      if (!name || digits.length !== 10) throw new ListingRequestError("Please enter your name and a valid 10-digit mobile number.");
+      if (!name || digits.length !== 10) throw new ListingRequestError("Please verify your mobile number: enter your name and 10-digit number.");
       if (!(await phoneIsProven(otpIdentifierFor(digits), digits, form.otp, form.phoneProof))) {
         throw new ListingRequestError("The WhatsApp OTP is not correct or has expired.");
       }
       const existing = await findAccountByPhone(digits);
-      if (existing && existing.role !== "OWNER") {
-        throw new ListingRequestError("This number is already registered with another account type. Use a different number for your owner account.");
+      if (existing && !canList(existing.role)) {
+        throw new ListingRequestError("This number is registered as another account type. Use a different number to list your property.");
       }
       const user =
         existing ??
@@ -129,8 +144,6 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       } catch (error) {
         if (!(error instanceof AuthError)) throw error;
       }
-    } else if (!name) {
-      name = (await prisma.user.findUnique({ where: { id: userId }, select: { name: true } }))?.name ?? "Owner";
     }
 
     // The owner's typed city / locality decide where the buzzer rings (the owner may not be at the property).
@@ -157,8 +170,11 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       city: typedCity || place?.city || "",
       locality: typedCity ? typedLocality || null : place?.locality ?? null,
       propertyType: form.propertyType?.trim() || null,
+      societyName: form.societyName,
+      bhk: form.bhk,
+      expectedPrice: form.expectedPrice,
     });
-    return { ok: true as const, requestId: request.id, statusToken: request.statusToken };
+    return { ok: true as const, requestId: request.id, statusToken: request.statusToken, existing: request.existing };
   } catch (error) {
     if (error instanceof ListingRequestError) return { ok: false as const, error: error.message };
     throw error;

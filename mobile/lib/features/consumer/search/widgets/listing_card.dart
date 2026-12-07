@@ -17,13 +17,13 @@ double listingGridExtent(BuildContext context) {
   final width = MediaQuery.sizeOf(context).width;
   final cardWidth = (width - 2 * AppSpacing.screenH - AppSpacing.sm) / 2;
   final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-  final photo = (cardWidth - 2 * AppSpacing.sm) * 10 / 16;
+  final photo = cardWidth * 10 / 16;
   return photo + 2 * AppSpacing.sm + 160 * textScale;
 }
 
 /// Property card: 16:10 image with the listing-type badge (top-left) and an optional
 /// favourite heart (top-right), then price, title, location and a beds / baths / area row.
-class ListingCard extends StatelessWidget {
+class ListingCard extends StatefulWidget {
   const ListingCard({
     super.key,
     required this.listing,
@@ -46,12 +46,27 @@ class ListingCard extends StatelessWidget {
   final bool showVerified;
 
   @override
+  State<ListingCard> createState() => _ListingCardState();
+}
+
+class _ListingCardState extends State<ListingCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
+    final listing = widget.listing;
+    final onFavorite = widget.onFavorite;
+    final isFavorite = widget.isFavorite;
     final isRent = listing.listingType == 'RENT';
     final urgency = computeAgreementUrgency(listing.agreementExpiryDate);
-    final radius = BorderRadius.circular(AppRadius.lg);
+    final radius = BorderRadius.circular(AppRadius.xl);
 
-    return DecoratedBox(
+    // The card sinks a little while pressed; the photo runs edge to edge.
+    return AnimatedScale(
+      scale: _pressed ? 0.97 : 1,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
+      child: DecoratedBox(
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: radius,
@@ -63,15 +78,12 @@ class ListingCard extends StatelessWidget {
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: widget.onTap,
+          onHighlightChanged: (v) => setState(() { _pressed = v; }),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.sm),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  child: Stack(
+              Stack(
                     children: [
                       AspectRatio(
                         aspectRatio: 16 / 10,
@@ -131,14 +143,18 @@ class ListingCard extends StatelessWidget {
                             hot: urgency.tier == AgreementTier.hotDeal,
                           ),
                         ),
+                      if (listing.isBooked)
+                        const Positioned(
+                          bottom: AppSpacing.sm,
+                          left: AppSpacing.sm,
+                          child: StatusBadge(label: 'Booked', kind: BadgeKind.danger),
+                        ),
                     ],
-                  ),
-                ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.s12,
-                  0,
+                  AppSpacing.s12,
                   AppSpacing.s12,
                   AppSpacing.s12,
                 ),
@@ -160,7 +176,7 @@ class ListingCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (showPricePerSqft &&
+                        if (widget.showPricePerSqft &&
                             !isRent &&
                             listing.areaSqft != null &&
                             listing.areaSqft! > 0) ...[
@@ -224,11 +240,7 @@ class ListingCard extends StatelessWidget {
                           ),
                       ],
                     ),
-                    if (listing.isBooked) ...[
-                      const SizedBox(height: AppSpacing.s12),
-                      const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
-                    ],
-                    if (showVerified && listing.agentVerified) ...[
+                    if (widget.showVerified && listing.agentVerified) ...[
                       const SizedBox(height: AppSpacing.s12),
                       Row(
                         mainAxisSize: MainAxisSize.min,
@@ -257,6 +269,7 @@ class ListingCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

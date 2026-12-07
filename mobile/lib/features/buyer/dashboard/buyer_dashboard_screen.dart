@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/my_plan_cards.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
@@ -237,6 +238,8 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
           enquiryCount: me.enquiries.length,
         ),
         const SizedBox(height: AppSpacing.xl),
+        const MyPlanCards(),
+        const SizedBox(height: AppSpacing.lg),
         _SectionLabel('My profile'),
         const SizedBox(height: AppSpacing.sm),
         _ProfileCard(user: me.user, onSave: _saveProfile),

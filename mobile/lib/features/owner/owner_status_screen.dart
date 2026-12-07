@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_client.dart';
-import '../../core/network/api_exception.dart';
 import '../../core/payments/razorpay_checkout.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
@@ -16,9 +15,9 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/my_plan_cards.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/owner_service.dart';
-import '../../services/public_listings_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/theme/app_text_styles.dart';
+import 'owner_profile_card.dart';
 
 /// "My property": the owner's requests and where each one stands.
 class OwnerStatusScreen extends StatefulWidget {
@@ -81,19 +80,6 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(n > 0 ? 'Buzzer sent to $n partner${n == 1 ? '' : 's'}.' : 'Buzzer sent. No partner is in range yet; we will keep widening the search.')));
       await _refresh();
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
-    } finally {
-      if (mounted) setState(() { _buzzing = null; });
-    }
-  }
-
-  /// Live property: rings the listing's partner first, then partners nearby.
-  Future<void> _buzzListing(OwnerRequest r) async {
-    setState(() { _buzzing = r.id; });
-    try {
-      await PublicListingsService(ApiClient.instance.dio).buzz(r.listingSlug!);
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Buzzer sent. Your partner is ringing now.')));
-    } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
     } finally {
       if (mounted) setState(() { _buzzing = null; });
@@ -204,16 +190,17 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             }
             final list = snap.data ?? [];
             if (list.isEmpty) {
-              return ListView(children: const [
-                SizedBox(height: 80),
+              return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: const [
+                OwnerProfileCard(),
+                SizedBox(height: AppSpacing.xl),
                 EmptyState(icon: Icons.home_work_outlined, message: "No property yet. List your property to get started."),
               ]);
             }
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-              itemCount: list.length,
+              itemCount: list.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-              itemBuilder: (_, i) => _card(list[i]),
+              itemBuilder: (_, i) => i == 0 ? const OwnerProfileCard() : _card(list[i - 1]),
             );
           },
         ),
@@ -316,14 +303,6 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ),
               const SizedBox(height: AppSpacing.sm),
               AppButton(
-                label: 'Ring buzzer',
-                icon: Icons.notifications_active_outlined,
-                expand: true,
-                loading: _buzzing == r.id,
-                onPressed: _buzzing != null ? null : () => _buzzListing(r),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              AppButton(
                 label: 'View my listing',
                 variant: AppButtonVariant.secondary,
                 expand: true,
@@ -340,19 +319,16 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                 child: Text('Buzzed ${r.buzzCount} time${r.buzzCount == 1 ? '' : 's'} so far. Free until a partner accepts.', style: t.bodySmall),
               ),
           ],
-          if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT' || r.status == 'AWAITING_PAYMENT') ...[
+          // A partner is on it: no more buzzer, just call them.
+          if (r.partnerPhone != null) ...[
             const SizedBox(height: AppSpacing.md),
-            if (r.partnerPhone != null) ...[
-              AppButton(
-                label: 'Call ${r.partnerName ?? 'partner'}',
-                icon: Icons.call_outlined,
-                variant: AppButtonVariant.secondary,
-                expand: true,
-                onPressed: () => launchUrl(Uri(scheme: 'tel', path: r.partnerPhone)),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-            ],
-            _ringButton(r, 'Ring my partner'),
+            AppButton(
+              label: 'Call ${r.partnerName ?? 'partner'}',
+              icon: Icons.call_outlined,
+              variant: AppButtonVariant.secondary,
+              expand: true,
+              onPressed: () => launchUrl(Uri(scheme: 'tel', path: r.partnerPhone)),
+            ),
           ],
           if (r.status != 'CANCELLED' && r.status != 'PENDING_PAYMENT' && r.status != 'ADMIN_DESK' && r.status != 'DETAILS_PENDING') ...[
             const SizedBox(height: AppSpacing.md),

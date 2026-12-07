@@ -99,6 +99,7 @@ export type StartOwnerInput = {
   propertyType?: string;
   societyName?: string;
   bhk?: number;
+  areaSqft?: number;
   expectedPrice?: number;
 };
 
@@ -146,8 +147,8 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       }
     }
 
-    // The owner's typed city / locality decide where the buzzer rings (the owner may not be at the property).
-    // The phone's GPS is the fallback, and also names the area when nothing was typed.
+    // The typed city / locality say where the property is (the owner may not be there); partners around the phone's
+    // GPS are rung as well. GPS is also the fallback, and names the area when nothing was typed.
     const typedCity = (form.city ?? "").trim();
     const typedLocality = (form.locality ?? "").trim();
     let latitude = form.latitude;
@@ -167,11 +168,14 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       purpose: form.purpose === "SELL" ? "SELL" : "RENT",
       latitude,
       longitude,
+      ownerLatitude: form.latitude,
+      ownerLongitude: form.longitude,
       city: typedCity || place?.city || "",
       locality: typedCity ? typedLocality || null : place?.locality ?? null,
       propertyType: form.propertyType?.trim() || null,
       societyName: form.societyName,
       bhk: form.bhk,
+      areaSqft: form.areaSqft,
       expectedPrice: form.expectedPrice,
     });
     return { ok: true as const, requestId: request.id, statusToken: request.statusToken, existing: request.existing };

@@ -32,6 +32,8 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   Timer? _tick;
   List<OwnerBuzz> _owners = [];
   List<BuyerBuzz> _buyers = [];
+  List<DispatchBuzz> _dispatches = [];
+  String? _callPhone; // number of the customer just accepted
   Set<String>? _seen;
   // Pop-ups are real-time: old ones already waiting when the app opened, ones the partner skipped and ones older than
   // [kBuzzSeconds] stay out of the way (everything is still listed in Owner requests / Buyer leads).
@@ -52,7 +54,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     // Drives the countdown ring; only repaints while a request is actually on screen.
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (!mounted) return;
-      if (_owners.isNotEmpty || _buyers.isNotEmpty) setState(() {});
+      if (_owners.isNotEmpty || _buyers.isNotEmpty || _dispatches.isNotEmpty) setState(() {});
       _syncRing();
     });
   }
@@ -77,12 +79,13 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     try {
       final r = await _service.poll();
       if (!mounted) return;
-      final keys = {...r.owners.map((o) => o.key), ...r.buyers.map((b) => b.key)};
+      final keys = {...r.owners.map((o) => o.key), ...r.buyers.map((b) => b.key), ...r.dispatches.map((d) => d.key)};
       if (_seen == null) {
         // First load: what was buzzed moments ago still rings (the partner opened the app to answer it).
         _seen = keys;
         _hidden.addAll(r.owners.where((o) => !o.fresh).map((o) => o.key));
         _hidden.addAll(r.buyers.where((b) => !b.fresh).map((b) => b.key));
+        _hidden.addAll(r.dispatches.where((d) => !d.fresh).map((d) => d.key));
       } else {
         _seen = {..._seen!, ...keys};
       }
@@ -92,6 +95,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       setState(() {
         _owners = r.owners;
         _buyers = r.buyers;
+        _dispatches = r.dispatches;
       });
       _syncRing();
     } catch (_) {
@@ -101,7 +105,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
 
   /// The ring plays for as long as a request card is on screen, and stops on accept, skip or time out.
   Future<void> _syncRing() async {
-    final want = _foreground && (_owners.any((o) => _visible(o.key)) || _buyers.any((b) => _visible(b.key)));
+    final want = _foreground && (_owners.any((o) => _visible(o.key)) || _buyers.any((b) => _visible(b.key)) || _dispatches.any((d) => _visible(d.key)));
     if (want == _ringing) return;
     _ringing = want;
     try {
@@ -159,6 +163,34 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     }
   }
 
+  Future<void> _acceptDispatch(DispatchBuzz d) async {
+    setState(() {
+      _busyId = d.id;
+      _message = null;
+      _callPhone = null;
+    });
+    try {
+      final buyer = await _service.acceptDispatch(d.id);
+      if (!mounted) return;
+      setState(() {
+        _dispatches = _dispatches.where((x) => x.id != d.id).toList();
+        _message = 'Accepted. ${buyer.name}${buyer.phone != null ? ' · ${buyer.phone}' : ''}';
+        _callPhone = buyer.phone;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          // The server answers with a code when someone else was quicker.
+          final text = workError(e);
+          _message = text.contains('alreadyMatched') ? 'Another partner has already accepted this customer.' : text;
+          _dispatches = _dispatches.where((x) => x.id != d.id).toList();
+        });
+      }
+    } finally {
+      if (mounted) setState(() { _busyId = null; });
+    }
+  }
+
   int _secondsLeft(String key) {
     final at = _shownAt[key];
     if (at == null) return kBuzzSeconds;
@@ -172,9 +204,12 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   Widget build(BuildContext context) {
     final owners = _owners.where((o) => _visible(o.key)).toList();
     final buyers = _buyers.where((b) => _visible(b.key)).toList();
-    final total = owners.length + buyers.length;
+    final dispatches = _dispatches.where((d) => _visible(d.key)).toList();
+    final total = owners.length + buyers.length + dispatches.length;
     Widget? sheet;
-    if (buyers.isNotEmpty) {
+    if (dispatches.isNotEmpty) {
+      sheet = _dispatchSheet(dispatches.first, total - 1);
+    } else if (buyers.isNotEmpty) {
       sheet = _buyerSheet(buyers.first, total - 1);
     } else if (owners.isNotEmpty) {
       sheet = _ownerSheet(owners.first, total - 1);
@@ -208,7 +243,18 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
                 child: Row(
                   children: [
                     Expanded(child: Text(_message!, style: const TextStyle(color: AppColors.surface, fontWeight: FontWeight.w600))),
-                    InkWell(onTap: () => setState(() { _message = null; }), child: const Icon(Icons.close, color: AppColors.surface, size: 20)),
+                    if (_callPhone != null)
+                      TextButton(
+                        onPressed: () => launchUrl(Uri(scheme: 'tel', path: _callPhone)),
+                        child: const Text('Call', style: TextStyle(color: AppColors.surface, fontWeight: FontWeight.w800)),
+                      ),
+                    InkWell(
+                      onTap: () => setState(() {
+                        _message = null;
+                        _callPhone = null;
+                      }),
+                      child: const Icon(Icons.close, color: AppColors.surface, size: 20),
+                    ),
                   ],
                 ),
               ),
@@ -261,6 +307,27 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       moreWaiting: more,
       onAccept: () => _acceptOwner(o),
       onSkip: () => setState(() { _hidden.add(o.key); }),
+    );
+  }
+
+  Widget _dispatchSheet(DispatchBuzz d, int more) {
+    final away = d.distanceKm != null ? '${d.distanceKm} km from you' : '';
+    return BuzzRequestSheet(
+      accent: AppColors.success,
+      badge: 'CUSTOMER NEAR YOU',
+      title: 'Wants a ${d.summary}',
+      rows: [
+        BuzzRow(Icons.place, [d.where, away].where((e) => e.isNotEmpty).join(' · '), bold: true),
+        if (d.budget.isNotEmpty) BuzzRow(Icons.apartment_rounded, 'Budget: ${d.budget}'),
+        if (d.agentSplit > 0) BuzzRow(Icons.verified, 'You earn ₹${d.agentSplit} when you accept'),
+      ],
+      footnote: 'The first partner to accept gets the customer\'s number.',
+      secondsLeft: _secondsLeft(d.key),
+      acceptLabel: 'Accept lead',
+      busy: _busyId == d.id,
+      moreWaiting: more,
+      onAccept: () => _acceptDispatch(d),
+      onSkip: () => setState(() { _hidden.add(d.key); }),
     );
   }
 

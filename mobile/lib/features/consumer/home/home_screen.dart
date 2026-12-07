@@ -55,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _ownerLocality = TextEditingController(); // sector
   final _ownerSociety = TextEditingController();
   final _ownerPrice = TextEditingController();
+  final _ownerArea = TextEditingController(); // size in sq ft (plot, office, shop, warehouse)
   int? _ownerBhk;
   String? _selectedBudgetLabel;
   double? _selectedMinPrice;
@@ -74,6 +75,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _ownerLocality.dispose();
     _ownerSociety.dispose();
     _ownerPrice.dispose();
+    _ownerArea.dispose();
     super.dispose();
   }
 
@@ -294,7 +296,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final steps = <(IconData, String, String)>[
       (Icons.place, 'Tell us about your property', 'Enter the society, sector, location and property type above, then tap Start.'),
       (Icons.lock_outline, 'Verify your number', 'Give your name and mobile number and confirm the OTP.'),
-      (Icons.notifications_active_outlined, 'A nearby partner is called', 'Verified partners within 5, 10 and then 15 km are alerted until one accepts.'),
+      (Icons.notifications_active_outlined, 'A nearby partner is called', 'Verified partners within 5, 10, 15 km and then all partners are alerted until one accepts.'),
       (Icons.apartment_rounded, 'The partner visits', 'They add all the details and photos. You do not fill any long form.'),
       (Icons.verified, 'You confirm with an OTP', 'Check the details and share the OTP with the partner to verify them.'),
       (
@@ -728,6 +730,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
+              if (propertyTypeHasArea(_ownerPropertyType)) ...[
+                Expanded(
+                  child: TextField(
+                    controller: _ownerArea,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
+                    decoration: const InputDecoration(labelText: 'Size', suffixText: 'sq ft'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
               Expanded(
                 child: TextField(
                   controller: _ownerPrice,
@@ -765,6 +778,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (_ownerSociety.text.trim().isNotEmpty) 'society': _ownerSociety.text.trim(),
                 if (propertyTypeHasBhk(_ownerPropertyType) && _ownerBhk != null) 'bhk': '$_ownerBhk',
                 if (_ownerPrice.text.isNotEmpty) 'price': _ownerPrice.text,
+                if (propertyTypeHasArea(_ownerPropertyType) && _ownerArea.text.isNotEmpty) 'area': _ownerArea.text,
               };
               context.push('${RoutePaths.ownerStart}?${Uri(queryParameters: q).query}');
             },
@@ -825,7 +839,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final categories = [
       {'title': 'Apartments', 'subtitle': 'Flats & High-rise', 'type': 'APARTMENT', 'icon': Icons.apartment_rounded},
       {'title': 'Villas', 'subtitle': 'Luxury & Independent', 'type': 'VILLA', 'icon': Icons.villa_rounded},
-      {'title': 'Commercial', 'subtitle': 'Shops & Showrooms', 'type': 'COMMERCIAL', 'icon': Icons.storefront_rounded},
+      {'title': 'Shops', 'subtitle': 'Shops & Showrooms', 'type': 'SHOP', 'icon': Icons.storefront_rounded},
       {'title': 'Plots & Land', 'subtitle': 'Gated & Open', 'type': 'PLOT', 'icon': Icons.landscape_rounded},
       {'title': 'Builder Floors', 'subtitle': 'Independent Floors', 'type': 'BUILDER_FLOOR', 'icon': Icons.layers_rounded},
       {'title': 'Office Space', 'subtitle': 'Workspaces & Co-work', 'type': 'OFFICE', 'icon': Icons.business_center_rounded},

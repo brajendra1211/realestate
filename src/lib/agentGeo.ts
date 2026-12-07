@@ -42,36 +42,6 @@ export function agentPoint(a: PointSource): { latitude: number; longitude: numbe
   return null;
 }
 
-// Ordered nearest-first, capped at `count` (dispatch needs "5-10 nearest").
-async function findNearbyAgentIdsViaRedis(
-  latitude: number,
-  longitude: number,
-  radiusKm: number,
-  count: number
-): Promise<NearbyAgent[]> {
-  if (!redis) return [];
-  // ioredis' geosearch: GEOSEARCH key FROMLONLAT lon lat BYRADIUS r km ASC COUNT n WITHDIST
-  const results = (await redis.geosearch(
-    AGENT_GEO_KEY,
-    "FROMLONLAT",
-    longitude,
-    latitude,
-    "BYRADIUS",
-    radiusKm,
-    "km",
-    "ASC",
-    "COUNT",
-    count,
-    "WITHCOORD",
-    "WITHDIST"
-  )) as unknown as [string, string, [string, string]][];
-
-  return results.map(([agentProfileId, distance]) => ({
-    agentProfileId,
-    distanceKm: Number(distance),
-  }));
-}
-
 async function findNearbyAgentIdsViaMysql(
   latitude: number,
   longitude: number,
@@ -113,29 +83,41 @@ export async function findNearbyAgents(
   count: number,
   excludeAgentIds: string[] = []
 ): Promise<NearbyAgent[]> {
-  if (isRedisConfigured() && redis) {
-    const nearby = await findNearbyAgentIdsViaRedis(latitude, longitude, radiusKm, count + excludeAgentIds.length);
-    let filtered = nearby.filter((a) => !excludeAgentIds.includes(a.agentProfileId)).slice(0, count);
-
-    // The Redis index can drift from MySQL (an agent demoted/removed since
-    // it was last indexed, or a stray key from a stale process). Validate
-    // before returning — every caller downstream creates rows with an FK to
-    // AgentProfile, so a stale ID would otherwise crash the whole cascade
-    // instead of just skipping one bad candidate.
-    if (filtered.length > 0) {
-      const live = await prisma.agentProfile.findMany({
-        where: { id: { in: filtered.map((a) => a.agentProfileId) }, primeStatus: true },
-        select: { id: true },
-      });
-      const liveIds = new Set(live.map((a) => a.id));
-      filtered = filtered.filter((a) => liveIds.has(a.agentProfileId));
-    }
-
-    if (filtered.length > 0 || nearby.length > 0) return filtered;
-    // Redis index exists but returned nothing (e.g. not yet backfilled) —
-    // fall through to MySQL rather than reporting "no agents nearby" wrongly.
-  }
+  // Always from MySQL: it knows each partner's live location, the Redis index only holds shop addresses.
   return findNearbyAgentIdsViaMysql(latitude, longitude, radiusKm, count, excludeAgentIds);
+}
+
+export type Point = { latitude: number | null; longitude: number | null };
+
+/** Takes turns from each list (nearest first), so one busy place cannot crowd the other out. */
+export function mergeNearby(lists: NearbyAgent[][], count: number): NearbyAgent[] {
+  const out: NearbyAgent[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; out.length < count && lists.some((l) => i < l.length); i++) {
+    for (const list of lists) {
+      const a = list[i];
+      if (a && !seen.has(a.agentProfileId) && out.length < count) {
+        seen.add(a.agentProfileId);
+        out.push(a);
+      }
+    }
+  }
+  return out;
+}
+
+/** Partners within the radius of ANY of the places (for example the property and the person's phone). */
+export async function findNearbyAgentsAround(points: Point[], radiusKm: number, count: number, excludeAgentIds: string[] = []) {
+  const lists = await Promise.all(
+    points.flatMap((p) => (p.latitude != null && p.longitude != null ? [findNearbyAgents(p.latitude, p.longitude, radiusKm, count, excludeAgentIds)] : [])),
+  );
+  return mergeNearby(lists, count);
+}
+
+/** Distance from the partner to the closest of the places, for the buzzer card. */
+export function nearestKm(here: { latitude: number; longitude: number } | null, points: Point[]) {
+  if (!here) return null;
+  const all = points.flatMap((p) => (p.latitude != null && p.longitude != null ? [haversineDistanceKm(here, { latitude: p.latitude, longitude: p.longitude })] : []));
+  return all.length ? Math.round(Math.min(...all) * 10) / 10 : null;
 }
 
 // Rebuilds the whole Redis index from MySQL — run this once after deploying

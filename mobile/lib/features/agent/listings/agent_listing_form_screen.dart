@@ -73,7 +73,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     'INDEPENDENT_HOUSE',
     'PG',
     'PLOT',
-    'COMMERCIAL',
+    'OFFICE',
+    'SHOP',
+    'WAREHOUSE',
   ];
 
   @override

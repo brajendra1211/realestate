@@ -26,7 +26,7 @@ import type { BuyerInterest } from "@/generated/prisma";
  */
 export class BuyerInterestError extends Error {}
 
-/** How many partners may take the same buyer (each gets the number and can show their listings). */
+/** The buzzer closes at the first accept. Only the admin can put more partners on a buyer, up to this many. */
 export const MAX_ACCEPTORS = 5;
 
 export const PHASES = [
@@ -151,7 +151,7 @@ async function audienceFor(interest: BuyerInterest, phase: number): Promise<stri
 /** Buzz the partners that became eligible at this step (and weren't buzzed before). */
 export async function runPhase(interestId: string, phase: number) {
   const interest = await prisma.buyerInterest.findUnique({ where: { id: interestId }, include: { _count: { select: { acceptances: true } } } });
-  if (!interest || interest.status === "CLOSED" || interest._count.acceptances >= MAX_ACCEPTORS) return 0;
+  if (!interest || interest.status === "CLOSED" || interest._count.acceptances > 0) return 0;
 
   const already = new Set(ids(interest.notifiedAgentIds));
   const taken = new Set((await prisma.buyerInterestAcceptance.findMany({ where: { interestId }, select: { agentId: true } })).map((a) => a.agentId));
@@ -218,7 +218,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
   // A partner's poll also moves due buzz steps along (pushes), so escalation never depends on a timer surviving a restart.
   void advanceOpenInterests().catch(() => {});
 
-  // Still open to take while fewer than MAX_ACCEPTORS partners have, and not already taken by this partner.
+  // Open to take only while no partner has accepted.
   const open = await prisma.buyerInterest.findMany({
     where: {
       status: { in: ["OPEN", "ACCEPTED"] },
@@ -231,7 +231,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
   });
 
   const now = Date.now();
-  const visible = open.filter((i) => i._count.acceptances < MAX_ACCEPTORS && canSee(i, agentProfileId, agent, now));
+  const visible = open.filter((i) => i._count.acceptances === 0 && canSee(i, agentProfileId, agent, now));
   return Promise.all(
     visible.map(async (i) => {
       const brief = await listingBriefFor(i.agentListingId, agentProfileId);
@@ -281,7 +281,7 @@ function canSee(
   return haversineDistanceKm(here, { latitude: i.latitude, longitude: i.longitude }) <= radius;
 }
 
-/** Any eligible partner can accept, up to MAX_ACCEPTORS of them; each gets the buyer's number. */
+/** The first eligible partner to accept gets the buyer's number. */
 export async function acceptBuyerInterest(interestId: string, agentProfileId: string) {
   const interest = await prisma.buyerInterest.findUnique({ where: { id: interestId }, include: { _count: { select: { acceptances: true } } } });
   if (!interest) throw new BuyerInterestError("Request not found.");
@@ -294,29 +294,22 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
     throw new BuyerInterestError("Only active Prime partners can accept buyer requests.");
   }
   if (!canSee(interest, agentProfileId, agent)) throw new BuyerInterestError("This request is not available to you yet.");
-  if (interest._count.acceptances >= MAX_ACCEPTORS) {
-    throw new BuyerInterestError(`${MAX_ACCEPTORS} partners have already taken this buyer.`);
-  }
+  if (interest._count.acceptances > 0) throw new BuyerInterestError("Another partner has already accepted this buyer.");
 
-  try {
-    await prisma.buyerInterestAcceptance.create({ data: { interestId, agentId: agentProfileId } });
-  } catch {
-    throw new BuyerInterestError("You have already accepted this buyer.");
-  }
-  // The first acceptor is recorded on the request itself; the status flips to ACCEPTED.
-  await prisma.buyerInterest.updateMany({
+  // Claim first: of two partners pressing Accept together only one gets the buyer.
+  const claim = await prisma.buyerInterest.updateMany({
     where: { id: interestId, status: "OPEN" },
     data: { status: "ACCEPTED", acceptedByAgentId: agentProfileId, acceptedAt: new Date() },
   });
+  if (claim.count === 0) throw new BuyerInterestError("Another partner has already accepted this buyer.");
+  await prisma.buyerInterestAcceptance.create({ data: { interestId, agentId: agentProfileId } });
   // Not the partner who listed it? Then they are attached to this property from now on.
   await attachAgentToListing(interest.agentListingId, agentProfileId, "BUZZ");
   void tellRequesterAccepted(interest, agentProfileId).catch(() => {});
 
-  const total = await prisma.buyerInterestAcceptance.count({ where: { interestId } });
-  if (total >= MAX_ACCEPTORS) {
-    for (const other of ids(interest.notifiedAgentIds).filter((x) => x !== agentProfileId)) {
-      emitToAgent(other, "buyer-interest:taken", { id: interestId });
-    }
+  // It disappears from every other partner's screen.
+  for (const other of ids(interest.notifiedAgentIds).filter((x) => x !== agentProfileId)) {
+    emitToAgent(other, "buyer-interest:taken", { id: interestId });
   }
   return prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
 }
@@ -336,6 +329,7 @@ export async function adminRebuzzInterest(interestId: string) {
 export async function adminBuzzSelectedAgents(interestId: string, agentProfileIds: string[]) {
   const interest = await prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
   if (interest.status === "CLOSED") throw new BuyerInterestError("This request is closed.");
+  if (interest.status === "ACCEPTED") throw new BuyerInterestError('A partner has already accepted. Use "Assign directly" to add another partner.');
 
   const agents = await prisma.agentProfile.findMany({
     where: { id: { in: [...new Set(agentProfileIds)] }, status: "APPROVED", primeStatus: true, buzzerAlerts: true },
@@ -417,29 +411,30 @@ export async function closeInterest(interestId: string, note?: string) {
 export type BuzzRequester = { id: string; role: string };
 
 /**
- * The Buzzer button under a property. A buyer who has unlocked it, or the owner who listed it, can ring again: the
- * ladder restarts (listing partner now, then 5 / 10 / 15 km, then everyone) and every partner who has not taken
- * this person yet is buzzed in turn.
+ * The buzzer of a property. A buyer with a verified number, or the owner who listed it, can ring while
+ * no partner has accepted: the ladder restarts (listing partner now, then 5 / 10 / 15 km, then everyone). An owner
+ * whose property already has a partner calls that partner instead.
  */
 export async function ringListingBuzzer(requester: BuzzRequester, agentListingId: string) {
-  const { canSeeFullListing } = await import("@/lib/access");
+  const { ownerOwnsListing } = await import("@/lib/access");
   if (requester.role !== "BUYER" && requester.role !== "OWNER") throw new BuyerInterestError("Only buyers and owners can use the buzzer.");
   // Someone who verified as a buyer first can still be the owner of a listing.
-  const { ownerOwnsListing } = await import("@/lib/access");
   const isOwner = await ownerOwnsListing(requester.id, agentListingId);
-  if (!(await canSeeFullListing(requester, agentListingId))) {
-    throw new BuyerInterestError(requester.role === "OWNER" ? "This is not your listing." : "Unlock this property first to use the buzzer.");
-  }
+  // A buyer needs only the OTP-verified number: the partner calls them about payment, the visit and the details.
+  if (requester.role === "OWNER" && !isOwner) throw new BuyerInterestError("This is not your listing.");
   const l = await prisma.agentListing.findUnique({ where: { id: agentListingId }, include: { masterProperty: true } });
   if (!l || l.isDelisted || l.approvalStatus !== "APPROVED") throw new BuyerInterestError("This listing is not live.");
+  if (isOwner && l.agentId) throw new BuyerInterestError("Your partner is already on this property. Please call your partner.");
 
   const existing = await prisma.buyerInterest.findFirst({
     where: { buyerId: requester.id, agentListingId },
     orderBy: { createdAt: "desc" },
+    include: { _count: { select: { acceptances: true } } },
   });
 
   if (existing) {
     if (existing.status === "CLOSED") throw new BuyerInterestError("This request was closed by our team.");
+    if (existing._count.acceptances > 0) throw new BuyerInterestError("A partner has already accepted. They will contact you.");
     const wait = existing.cycleStartedAt.getTime() + REBUZZ_COOLDOWN_MS - Date.now();
     if (wait > 0) throw new BuyerInterestError(`Please wait ${Math.ceil(wait / 1000)} seconds before buzzing again.`);
     await prisma.buyerInterest.update({
@@ -449,7 +444,7 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
         phaseRun: 0,
         rebuzzCount: { increment: 1 },
         notifiedAgentIds: null,
-        status: existing.status === "ACCEPTED" ? "ACCEPTED" : "OPEN",
+        status: "OPEN",
       },
     });
     await runPhase(existing.id, 0);
@@ -516,7 +511,7 @@ export async function buzzStatusFor(requesterId: string, agentListingId: string)
   const age = Date.now() - i.cycleStartedAt.getTime();
   const phase = PHASES[phaseIndex(age)];
   return {
-    ringing: i.status !== "CLOSED" && age < PHASES[PHASES.length - 1].afterMs + 60_000,
+    ringing: i.status !== "CLOSED" && i.acceptances.length === 0 && age < PHASES[PHASES.length - 1].afterMs + 60_000,
     stage: phase.radiusKm === 0 ? "the listing partner" : phase.radiusKm === Infinity ? "all partners" : `partners within ${phase.radiusKm} km`,
     rebuzzInSeconds: Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),
     acceptedBy: i.acceptances.map((a) => a.agent.agentCode ?? a.agent.user.name),

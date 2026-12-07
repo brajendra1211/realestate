@@ -74,6 +74,28 @@ class BuyerBuzz {
   String get key => 'b:$id:$buzzCount';
 }
 
+/// A customer near this partner asking for one right now ("Find me a channel partner").
+class DispatchBuzz {
+  DispatchBuzz(Map<String, dynamic> j)
+      : id = j['id'] as String,
+        summary = j['summary'] as String? ?? '',
+        where = j['where'] as String? ?? '',
+        budget = j['budget'] as String? ?? '',
+        agentSplit = (j['agentSplit'] as num?)?.toInt() ?? 0,
+        distanceKm = (j['distanceKm'] as num?)?.toDouble(),
+        fresh = j['fresh'] == true;
+
+  final String id;
+  final String summary;
+  final String where;
+  final String budget;
+  final int agentSplit;
+  final double? distanceKm;
+  final bool fresh;
+
+  String get key => 'd:$id';
+}
+
 class AcceptedOwnerRequest {
   AcceptedOwnerRequest(Map<String, dynamic> j)
       : id = j['id'] as String,
@@ -182,17 +204,25 @@ class AgentWorkService {
   }
 
   /// Buzzer poll: owner requests and buyers waiting for a partner.
-  Future<({List<OwnerBuzz> owners, List<BuyerBuzz> buyers})> poll() => _call(() async {
+  Future<({List<OwnerBuzz> owners, List<BuyerBuzz> buyers, List<DispatchBuzz> dispatches})> poll() => _call(() async {
         final res = await _dio.get('/api/agent/listing-requests');
         final d = res.data as Map;
         return (
           owners: ((d['pending'] as List?) ?? []).map((e) => OwnerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           buyers: ((d['interests'] as List?) ?? []).map((e) => BuyerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
+          dispatches: ((d['dispatches'] as List?) ?? []).map((e) => DispatchBuzz(Map<String, dynamic>.from(e as Map))).toList(),
         );
       });
 
   Future<void> acceptOwner(String id) => _call(() => _dio.post('/api/agent/listing-requests/accept', data: {'id': id}));
   Future<void> acceptBuyer(String id) => _call(() => _dio.post('/api/agent/buyer-interests/accept', data: {'id': id}));
+
+  /// Accepts a nearby customer and returns their name and number.
+  Future<({String name, String? phone})> acceptDispatch(String id) => _call(() async {
+        final res = await _dio.post('/api/dispatch/$id/accept');
+        final buyer = (res.data as Map)['buyer'] as Map?;
+        return (name: buyer?['name'] as String? ?? 'Customer', phone: buyer?['phone'] as String?);
+      });
 
   Future<List<AcceptedOwnerRequest>> ownerRequests() => _call(() async {
         final res = await _dio.get('/api/agent/owner-requests');

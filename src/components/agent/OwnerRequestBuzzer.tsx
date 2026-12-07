@@ -11,6 +11,8 @@ type OwnerPending = {
 };
 type BuyerPending = { id: string; title: string; summary: string; primary: boolean; buzzCount: number; createdAt: string };
 
+type DispatchPending = { id: string; summary: string; where: string; distanceKm: number | null };
+
 const POLL_MS = 5000;
 
 /**
@@ -22,6 +24,7 @@ export function OwnerRequestBuzzer() {
   const router = useRouter();
   const [owners, setOwners] = useState<OwnerPending[]>([]);
   const [buyers, setBuyers] = useState<BuyerPending[]>([]);
+  const [dispatches, setDispatches] = useState<DispatchPending[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const seen = useRef<Set<string> | null>(null);
@@ -72,16 +75,19 @@ export function OwnerRequestBuzzer() {
       try {
         const res = await fetch("/api/agent/listing-requests", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { pending: OwnerPending[]; interests?: BuyerPending[] };
+        const data = (await res.json()) as { pending: OwnerPending[]; interests?: BuyerPending[]; dispatches?: DispatchPending[] };
         if (stop) return;
         const interests = data.interests ?? [];
         setOwners(data.pending);
         setBuyers(interests);
+        const nearby = data.dispatches ?? [];
+        setDispatches(nearby);
 
         // A request rings again every time it is buzzed (buzzCount changes).
         const keys = [
           ...data.pending.map((p) => ({ k: `o:${p.id}:${p.buzzCount}`, text: `An owner in ${p.locality ?? p.city} wants to list a property.`, title: "New owner listing request" })),
           ...interests.map((p) => ({ k: `b:${p.id}:${p.buzzCount}`, text: p.primary ? `A buyer paid to unlock "${p.title}".` : `A buyer wants: ${p.summary}`, title: "Buyer wants to see a property" })),
+          ...nearby.map((p) => ({ k: `d:${p.id}`, text: `A customer near you wants a ${p.summary}.`, title: "Customer near you" })),
         ];
         if (seen.current === null) {
           seen.current = new Set(keys.map((x) => x.k)); // first load: don't ring for requests already waiting
@@ -131,7 +137,24 @@ export function OwnerRequestBuzzer() {
     }
   }
 
-  if (owners.length === 0 && buyers.length === 0 && !message) return null;
+  async function acceptDispatch(id: string) {
+    setBusyId(id);
+    setMessage(null);
+    try {
+      const res = await fetch(`/api/dispatch/${id}/accept`, { method: "POST" });
+      if (res.ok) {
+        router.push(`/agent/dispatch/${id}`);
+        router.refresh();
+      } else {
+        setMessage("Another partner has already accepted this customer.");
+        setDispatches((p) => p.filter((x) => x.id !== id));
+      }
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  if (owners.length === 0 && buyers.length === 0 && dispatches.length === 0 && !message) return null;
 
   return (
     <div className="fixed inset-x-3 top-3 z-[60] mx-auto max-h-[90vh] max-w-md space-y-2 overflow-y-auto md:left-auto md:right-6 md:top-6">
@@ -143,6 +166,22 @@ export function OwnerRequestBuzzer() {
           </button>
         </div>
       )}
+
+      {dispatches.map((p) => (
+        <div key={p.id} className="animate-pulse-ring rounded-2xl border-2 border-emerald-400 bg-white p-4 shadow-lift">
+          <p className="text-sm font-black text-ink">A customer near you wants a {p.summary}</p>
+          <p className="text-xs text-slate-500">
+            {[p.where, p.distanceKm != null ? `${p.distanceKm} km from you` : ""].filter(Boolean).join(" · ")}
+          </p>
+          <button
+            onClick={() => acceptDispatch(p.id)}
+            disabled={busyId === p.id}
+            className="mt-3 w-full cursor-pointer rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {busyId === p.id ? "Accepting…" : "Accept & get the customer's number"}
+          </button>
+        </div>
+      ))}
 
       {buyers.map((p) => (
         <div key={p.id} className="animate-pulse-ring rounded-2xl border-2 border-emerald-400 bg-white p-4 shadow-lift">

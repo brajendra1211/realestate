@@ -47382,6 +47382,8 @@ export namespace Prisma {
     currentRadiusKm: number | null
     currentBatch: number | null
     selectedRadiusKm: number | null
+    areaLatitude: number | null
+    areaLongitude: number | null
     bhk: number | null
     budgetMin: number | null
     budgetMax: number | null
@@ -47396,6 +47398,8 @@ export namespace Prisma {
     currentRadiusKm: number | null
     currentBatch: number | null
     selectedRadiusKm: number | null
+    areaLatitude: number | null
+    areaLongitude: number | null
     bhk: number | null
     budgetMin: number | null
     budgetMax: number | null
@@ -47418,6 +47422,8 @@ export namespace Prisma {
     purpose: $Enums.DispatchPurpose | null
     selectedRadiusKm: number | null
     societyName: string | null
+    areaLatitude: number | null
+    areaLongitude: number | null
     propertyType: string | null
     bhk: number | null
     budgetMin: number | null
@@ -47449,6 +47455,8 @@ export namespace Prisma {
     purpose: $Enums.DispatchPurpose | null
     selectedRadiusKm: number | null
     societyName: string | null
+    areaLatitude: number | null
+    areaLongitude: number | null
     propertyType: string | null
     bhk: number | null
     budgetMin: number | null
@@ -47480,6 +47488,8 @@ export namespace Prisma {
     purpose: number
     selectedRadiusKm: number
     societyName: number
+    areaLatitude: number
+    areaLongitude: number
     propertyType: number
     bhk: number
     budgetMin: number
@@ -47505,6 +47515,8 @@ export namespace Prisma {
     currentRadiusKm?: true
     currentBatch?: true
     selectedRadiusKm?: true
+    areaLatitude?: true
+    areaLongitude?: true
     bhk?: true
     budgetMin?: true
     budgetMax?: true
@@ -47519,6 +47531,8 @@ export namespace Prisma {
     currentRadiusKm?: true
     currentBatch?: true
     selectedRadiusKm?: true
+    areaLatitude?: true
+    areaLongitude?: true
     bhk?: true
     budgetMin?: true
     budgetMax?: true
@@ -47541,6 +47555,8 @@ export namespace Prisma {
     purpose?: true
     selectedRadiusKm?: true
     societyName?: true
+    areaLatitude?: true
+    areaLongitude?: true
     propertyType?: true
     bhk?: true
     budgetMin?: true
@@ -47572,6 +47588,8 @@ export namespace Prisma {
     purpose?: true
     selectedRadiusKm?: true
     societyName?: true
+    areaLatitude?: true
+    areaLongitude?: true
     propertyType?: true
     bhk?: true
     budgetMin?: true
@@ -47603,6 +47621,8 @@ export namespace Prisma {
     purpose?: true
     selectedRadiusKm?: true
     societyName?: true
+    areaLatitude?: true
+    areaLongitude?: true
     propertyType?: true
     bhk?: true
     budgetMin?: true
@@ -47721,6 +47741,8 @@ export namespace Prisma {
     purpose: $Enums.DispatchPurpose
     selectedRadiusKm: number
     societyName: string | null
+    areaLatitude: number | null
+    areaLongitude: number | null
     propertyType: string | null
     bhk: number | null
     budgetMin: number | null
@@ -47771,6 +47793,8 @@ export namespace Prisma {
     purpose?: boolean
     selectedRadiusKm?: boolean
     societyName?: boolean
+    areaLatitude?: boolean
+    areaLongitude?: boolean
     propertyType?: boolean
     bhk?: boolean
     budgetMin?: boolean
@@ -47808,6 +47832,8 @@ export namespace Prisma {
     purpose?: boolean
     selectedRadiusKm?: boolean
     societyName?: boolean
+    areaLatitude?: boolean
+    areaLongitude?: boolean
     propertyType?: boolean
     bhk?: boolean
     budgetMin?: boolean
@@ -47822,7 +47848,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type DispatchRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "buyerId" | "latitude" | "longitude" | "amount" | "agentSplit" | "companySplit" | "paymentMode" | "razorpayOrderId" | "status" | "currentRadiusKm" | "currentBatch" | "batchStartedAt" | "purpose" | "selectedRadiusKm" | "societyName" | "propertyType" | "bhk" | "budgetMin" | "budgetMax" | "budgetLabel" | "highPriority" | "staffId" | "staffNote" | "contactedAt" | "acceptedByAgentId" | "acceptedAt" | "createdAt", ExtArgs["result"]["dispatchRequest"]>
+  export type DispatchRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "buyerId" | "latitude" | "longitude" | "amount" | "agentSplit" | "companySplit" | "paymentMode" | "razorpayOrderId" | "status" | "currentRadiusKm" | "currentBatch" | "batchStartedAt" | "purpose" | "selectedRadiusKm" | "societyName" | "areaLatitude" | "areaLongitude" | "propertyType" | "bhk" | "budgetMin" | "budgetMax" | "budgetLabel" | "highPriority" | "staffId" | "staffNote" | "contactedAt" | "acceptedByAgentId" | "acceptedAt" | "createdAt", ExtArgs["result"]["dispatchRequest"]>
   export type DispatchRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     buyer?: boolean | UserDefaultArgs<ExtArgs>
     acceptedAgent?: boolean | DispatchRequest$acceptedAgentArgs<ExtArgs>
@@ -47854,6 +47880,8 @@ export namespace Prisma {
       purpose: $Enums.DispatchPurpose
       selectedRadiusKm: number
       societyName: string | null
+      areaLatitude: number | null
+      areaLongitude: number | null
       propertyType: string | null
       bhk: number | null
       budgetMin: number | null
@@ -48254,6 +48282,8 @@ export namespace Prisma {
     readonly purpose: FieldRef<"DispatchRequest", 'DispatchPurpose'>
     readonly selectedRadiusKm: FieldRef<"DispatchRequest", 'Int'>
     readonly societyName: FieldRef<"DispatchRequest", 'String'>
+    readonly areaLatitude: FieldRef<"DispatchRequest", 'Float'>
+    readonly areaLongitude: FieldRef<"DispatchRequest", 'Float'>
     readonly propertyType: FieldRef<"DispatchRequest", 'String'>
     readonly bhk: FieldRef<"DispatchRequest", 'Int'>
     readonly budgetMin: FieldRef<"DispatchRequest", 'Int'>
@@ -64739,9 +64769,12 @@ export namespace Prisma {
 
   export type ListingRequestAvgAggregateOutputType = {
     bhk: number | null
+    areaSqft: number | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
+    ownerLatitude: number | null
+    ownerLongitude: number | null
     amount: number | null
     agentSplit: number | null
     companySplit: number | null
@@ -64751,9 +64784,12 @@ export namespace Prisma {
 
   export type ListingRequestSumAggregateOutputType = {
     bhk: number | null
+    areaSqft: number | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
+    ownerLatitude: number | null
+    ownerLongitude: number | null
     amount: number | null
     agentSplit: number | null
     companySplit: number | null
@@ -64772,9 +64808,12 @@ export namespace Prisma {
     propertyType: string | null
     societyName: string | null
     bhk: number | null
+    areaSqft: number | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
+    ownerLatitude: number | null
+    ownerLongitude: number | null
     plan: $Enums.ListingPlanTier | null
     purpose: $Enums.ListingPurpose | null
     amount: number | null
@@ -64815,9 +64854,12 @@ export namespace Prisma {
     propertyType: string | null
     societyName: string | null
     bhk: number | null
+    areaSqft: number | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
+    ownerLatitude: number | null
+    ownerLongitude: number | null
     plan: $Enums.ListingPlanTier | null
     purpose: $Enums.ListingPurpose | null
     amount: number | null
@@ -64858,9 +64900,12 @@ export namespace Prisma {
     propertyType: number
     societyName: number
     bhk: number
+    areaSqft: number
     expectedPrice: number
     latitude: number
     longitude: number
+    ownerLatitude: number
+    ownerLongitude: number
     plan: number
     purpose: number
     amount: number
@@ -64894,9 +64939,12 @@ export namespace Prisma {
 
   export type ListingRequestAvgAggregateInputType = {
     bhk?: true
+    areaSqft?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
+    ownerLatitude?: true
+    ownerLongitude?: true
     amount?: true
     agentSplit?: true
     companySplit?: true
@@ -64906,9 +64954,12 @@ export namespace Prisma {
 
   export type ListingRequestSumAggregateInputType = {
     bhk?: true
+    areaSqft?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
+    ownerLatitude?: true
+    ownerLongitude?: true
     amount?: true
     agentSplit?: true
     companySplit?: true
@@ -64927,9 +64978,12 @@ export namespace Prisma {
     propertyType?: true
     societyName?: true
     bhk?: true
+    areaSqft?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
+    ownerLatitude?: true
+    ownerLongitude?: true
     plan?: true
     purpose?: true
     amount?: true
@@ -64970,9 +65024,12 @@ export namespace Prisma {
     propertyType?: true
     societyName?: true
     bhk?: true
+    areaSqft?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
+    ownerLatitude?: true
+    ownerLongitude?: true
     plan?: true
     purpose?: true
     amount?: true
@@ -65013,9 +65070,12 @@ export namespace Prisma {
     propertyType?: true
     societyName?: true
     bhk?: true
+    areaSqft?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
+    ownerLatitude?: true
+    ownerLongitude?: true
     plan?: true
     purpose?: true
     amount?: true
@@ -65143,9 +65203,12 @@ export namespace Prisma {
     propertyType: string | null
     societyName: string | null
     bhk: number | null
+    areaSqft: number | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
+    ownerLatitude: number | null
+    ownerLongitude: number | null
     plan: $Enums.ListingPlanTier
     purpose: $Enums.ListingPurpose
     amount: number
@@ -65205,9 +65268,12 @@ export namespace Prisma {
     propertyType?: boolean
     societyName?: boolean
     bhk?: boolean
+    areaSqft?: boolean
     expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
+    ownerLatitude?: boolean
+    ownerLongitude?: boolean
     plan?: boolean
     purpose?: boolean
     amount?: boolean
@@ -65252,9 +65318,12 @@ export namespace Prisma {
     propertyType?: boolean
     societyName?: boolean
     bhk?: boolean
+    areaSqft?: boolean
     expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
+    ownerLatitude?: boolean
+    ownerLongitude?: boolean
     plan?: boolean
     purpose?: boolean
     amount?: boolean
@@ -65284,7 +65353,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "expectedPrice" | "latitude" | "longitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
+  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "areaSqft" | "expectedPrice" | "latitude" | "longitude" | "ownerLatitude" | "ownerLongitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
   export type ListingRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     acceptedAgent?: boolean | ListingRequest$acceptedAgentArgs<ExtArgs>
     agentListing?: boolean | ListingRequest$agentListingArgs<ExtArgs>
@@ -65307,9 +65376,12 @@ export namespace Prisma {
       propertyType: string | null
       societyName: string | null
       bhk: number | null
+      areaSqft: number | null
       expectedPrice: number | null
       latitude: number | null
       longitude: number | null
+      ownerLatitude: number | null
+      ownerLongitude: number | null
       plan: $Enums.ListingPlanTier
       purpose: $Enums.ListingPurpose
       amount: number
@@ -65718,9 +65790,12 @@ export namespace Prisma {
     readonly propertyType: FieldRef<"ListingRequest", 'String'>
     readonly societyName: FieldRef<"ListingRequest", 'String'>
     readonly bhk: FieldRef<"ListingRequest", 'Int'>
+    readonly areaSqft: FieldRef<"ListingRequest", 'Int'>
     readonly expectedPrice: FieldRef<"ListingRequest", 'Int'>
     readonly latitude: FieldRef<"ListingRequest", 'Float'>
     readonly longitude: FieldRef<"ListingRequest", 'Float'>
+    readonly ownerLatitude: FieldRef<"ListingRequest", 'Float'>
+    readonly ownerLongitude: FieldRef<"ListingRequest", 'Float'>
     readonly plan: FieldRef<"ListingRequest", 'ListingPlanTier'>
     readonly purpose: FieldRef<"ListingRequest", 'ListingPurpose'>
     readonly amount: FieldRef<"ListingRequest", 'Int'>
@@ -78879,6 +78954,8 @@ export namespace Prisma {
     purpose: 'purpose',
     selectedRadiusKm: 'selectedRadiusKm',
     societyName: 'societyName',
+    areaLatitude: 'areaLatitude',
+    areaLongitude: 'areaLongitude',
     propertyType: 'propertyType',
     bhk: 'bhk',
     budgetMin: 'budgetMin',
@@ -79138,9 +79215,12 @@ export namespace Prisma {
     propertyType: 'propertyType',
     societyName: 'societyName',
     bhk: 'bhk',
+    areaSqft: 'areaSqft',
     expectedPrice: 'expectedPrice',
     latitude: 'latitude',
     longitude: 'longitude',
+    ownerLatitude: 'ownerLatitude',
+    ownerLongitude: 'ownerLongitude',
     plan: 'plan',
     purpose: 'purpose',
     amount: 'amount',
@@ -84351,6 +84431,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFilter<"DispatchRequest"> | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFilter<"DispatchRequest"> | number
     societyName?: StringNullableFilter<"DispatchRequest"> | string | null
+    areaLatitude?: FloatNullableFilter<"DispatchRequest"> | number | null
+    areaLongitude?: FloatNullableFilter<"DispatchRequest"> | number | null
     propertyType?: StringNullableFilter<"DispatchRequest"> | string | null
     bhk?: IntNullableFilter<"DispatchRequest"> | number | null
     budgetMin?: IntNullableFilter<"DispatchRequest"> | number | null
@@ -84385,6 +84467,8 @@ export namespace Prisma {
     purpose?: SortOrder
     selectedRadiusKm?: SortOrder
     societyName?: SortOrderInput | SortOrder
+    areaLatitude?: SortOrderInput | SortOrder
+    areaLongitude?: SortOrderInput | SortOrder
     propertyType?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
     budgetMin?: SortOrderInput | SortOrder
@@ -84423,6 +84507,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFilter<"DispatchRequest"> | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFilter<"DispatchRequest"> | number
     societyName?: StringNullableFilter<"DispatchRequest"> | string | null
+    areaLatitude?: FloatNullableFilter<"DispatchRequest"> | number | null
+    areaLongitude?: FloatNullableFilter<"DispatchRequest"> | number | null
     propertyType?: StringNullableFilter<"DispatchRequest"> | string | null
     bhk?: IntNullableFilter<"DispatchRequest"> | number | null
     budgetMin?: IntNullableFilter<"DispatchRequest"> | number | null
@@ -84457,6 +84543,8 @@ export namespace Prisma {
     purpose?: SortOrder
     selectedRadiusKm?: SortOrder
     societyName?: SortOrderInput | SortOrder
+    areaLatitude?: SortOrderInput | SortOrder
+    areaLongitude?: SortOrderInput | SortOrder
     propertyType?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
     budgetMin?: SortOrderInput | SortOrder
@@ -84496,6 +84584,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeWithAggregatesFilter<"DispatchRequest"> | $Enums.DispatchPurpose
     selectedRadiusKm?: IntWithAggregatesFilter<"DispatchRequest"> | number
     societyName?: StringNullableWithAggregatesFilter<"DispatchRequest"> | string | null
+    areaLatitude?: FloatNullableWithAggregatesFilter<"DispatchRequest"> | number | null
+    areaLongitude?: FloatNullableWithAggregatesFilter<"DispatchRequest"> | number | null
     propertyType?: StringNullableWithAggregatesFilter<"DispatchRequest"> | string | null
     bhk?: IntNullableWithAggregatesFilter<"DispatchRequest"> | number | null
     budgetMin?: IntNullableWithAggregatesFilter<"DispatchRequest"> | number | null
@@ -85760,9 +85850,12 @@ export namespace Prisma {
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLongitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFilter<"ListingRequest"> | $Enums.ListingPurpose
     amount?: IntFilter<"ListingRequest"> | number
@@ -85805,9 +85898,12 @@ export namespace Prisma {
     propertyType?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
+    areaSqft?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
+    ownerLatitude?: SortOrderInput | SortOrder
+    ownerLongitude?: SortOrderInput | SortOrder
     plan?: SortOrder
     purpose?: SortOrder
     amount?: SortOrder
@@ -85857,9 +85953,12 @@ export namespace Prisma {
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLongitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFilter<"ListingRequest"> | $Enums.ListingPurpose
     amount?: IntFilter<"ListingRequest"> | number
@@ -85899,9 +85998,12 @@ export namespace Prisma {
     propertyType?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
+    areaSqft?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
+    ownerLatitude?: SortOrderInput | SortOrder
+    ownerLongitude?: SortOrderInput | SortOrder
     plan?: SortOrder
     purpose?: SortOrder
     amount?: SortOrder
@@ -85950,9 +86052,12 @@ export namespace Prisma {
     propertyType?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     societyName?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     bhk?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    areaSqft?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     expectedPrice?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    ownerLatitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    ownerLongitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierWithAggregatesFilter<"ListingRequest"> | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeWithAggregatesFilter<"ListingRequest"> | $Enums.ListingPurpose
     amount?: IntWithAggregatesFilter<"ListingRequest"> | number
@@ -91383,6 +91488,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -91416,6 +91523,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -91447,6 +91556,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -91480,6 +91591,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -91512,6 +91625,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -91542,6 +91657,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -91572,6 +91689,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -92866,9 +92985,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -92909,9 +93031,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -92952,9 +93077,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -92995,9 +93123,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -93038,9 +93169,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -93081,9 +93215,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -93122,9 +93259,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -97916,6 +98056,8 @@ export namespace Prisma {
     purpose?: SortOrder
     selectedRadiusKm?: SortOrder
     societyName?: SortOrder
+    areaLatitude?: SortOrder
+    areaLongitude?: SortOrder
     propertyType?: SortOrder
     bhk?: SortOrder
     budgetMin?: SortOrder
@@ -97939,6 +98081,8 @@ export namespace Prisma {
     currentRadiusKm?: SortOrder
     currentBatch?: SortOrder
     selectedRadiusKm?: SortOrder
+    areaLatitude?: SortOrder
+    areaLongitude?: SortOrder
     bhk?: SortOrder
     budgetMin?: SortOrder
     budgetMax?: SortOrder
@@ -97961,6 +98105,8 @@ export namespace Prisma {
     purpose?: SortOrder
     selectedRadiusKm?: SortOrder
     societyName?: SortOrder
+    areaLatitude?: SortOrder
+    areaLongitude?: SortOrder
     propertyType?: SortOrder
     bhk?: SortOrder
     budgetMin?: SortOrder
@@ -97992,6 +98138,8 @@ export namespace Prisma {
     purpose?: SortOrder
     selectedRadiusKm?: SortOrder
     societyName?: SortOrder
+    areaLatitude?: SortOrder
+    areaLongitude?: SortOrder
     propertyType?: SortOrder
     bhk?: SortOrder
     budgetMin?: SortOrder
@@ -98015,6 +98163,8 @@ export namespace Prisma {
     currentRadiusKm?: SortOrder
     currentBatch?: SortOrder
     selectedRadiusKm?: SortOrder
+    areaLatitude?: SortOrder
+    areaLongitude?: SortOrder
     bhk?: SortOrder
     budgetMin?: SortOrder
     budgetMax?: SortOrder
@@ -98894,9 +99044,12 @@ export namespace Prisma {
     propertyType?: SortOrder
     societyName?: SortOrder
     bhk?: SortOrder
+    areaSqft?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
+    ownerLatitude?: SortOrder
+    ownerLongitude?: SortOrder
     plan?: SortOrder
     purpose?: SortOrder
     amount?: SortOrder
@@ -98928,9 +99081,12 @@ export namespace Prisma {
 
   export type ListingRequestAvgOrderByAggregateInput = {
     bhk?: SortOrder
+    areaSqft?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
+    ownerLatitude?: SortOrder
+    ownerLongitude?: SortOrder
     amount?: SortOrder
     agentSplit?: SortOrder
     companySplit?: SortOrder
@@ -98949,9 +99105,12 @@ export namespace Prisma {
     propertyType?: SortOrder
     societyName?: SortOrder
     bhk?: SortOrder
+    areaSqft?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
+    ownerLatitude?: SortOrder
+    ownerLongitude?: SortOrder
     plan?: SortOrder
     purpose?: SortOrder
     amount?: SortOrder
@@ -98992,9 +99151,12 @@ export namespace Prisma {
     propertyType?: SortOrder
     societyName?: SortOrder
     bhk?: SortOrder
+    areaSqft?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
+    ownerLatitude?: SortOrder
+    ownerLongitude?: SortOrder
     plan?: SortOrder
     purpose?: SortOrder
     amount?: SortOrder
@@ -99026,9 +99188,12 @@ export namespace Prisma {
 
   export type ListingRequestSumOrderByAggregateInput = {
     bhk?: SortOrder
+    areaSqft?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
+    ownerLatitude?: SortOrder
+    ownerLongitude?: SortOrder
     amount?: SortOrder
     agentSplit?: SortOrder
     companySplit?: SortOrder
@@ -106160,6 +106325,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -106191,6 +106358,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -106966,6 +107135,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFilter<"DispatchRequest"> | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFilter<"DispatchRequest"> | number
     societyName?: StringNullableFilter<"DispatchRequest"> | string | null
+    areaLatitude?: FloatNullableFilter<"DispatchRequest"> | number | null
+    areaLongitude?: FloatNullableFilter<"DispatchRequest"> | number | null
     propertyType?: StringNullableFilter<"DispatchRequest"> | string | null
     bhk?: IntNullableFilter<"DispatchRequest"> | number | null
     budgetMin?: IntNullableFilter<"DispatchRequest"> | number | null
@@ -112244,9 +112415,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -112286,9 +112460,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -112667,6 +112844,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -112699,6 +112878,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -113898,9 +114079,12 @@ export namespace Prisma {
     propertyType?: StringNullableFilter<"ListingRequest"> | string | null
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
+    areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
+    ownerLongitude?: FloatNullableFilter<"ListingRequest"> | number | null
     plan?: EnumListingPlanTierFilter<"ListingRequest"> | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFilter<"ListingRequest"> | $Enums.ListingPurpose
     amount?: IntFilter<"ListingRequest"> | number
@@ -116958,9 +117142,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -117000,9 +117187,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -117533,9 +117723,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -117575,9 +117768,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -122793,6 +122989,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -122825,6 +123023,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -123038,6 +123238,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -123070,6 +123272,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -133279,6 +133483,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -133718,6 +133924,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -133749,6 +133957,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -133780,6 +133990,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -134923,9 +135135,12 @@ export namespace Prisma {
     propertyType?: string | null
     societyName?: string | null
     bhk?: number | null
+    areaSqft?: number | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
+    ownerLatitude?: number | null
+    ownerLongitude?: number | null
     plan?: $Enums.ListingPlanTier
     purpose?: $Enums.ListingPurpose
     amount: number
@@ -135092,6 +135307,8 @@ export namespace Prisma {
     purpose?: $Enums.DispatchPurpose
     selectedRadiusKm?: number
     societyName?: string | null
+    areaLatitude?: number | null
+    areaLongitude?: number | null
     propertyType?: string | null
     bhk?: number | null
     budgetMin?: number | null
@@ -135895,9 +136112,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -135937,9 +136157,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -135979,9 +136202,12 @@ export namespace Prisma {
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    ownerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     plan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
     purpose?: EnumListingPurposeFieldUpdateOperationsInput | $Enums.ListingPurpose
     amount?: IntFieldUpdateOperationsInput | number
@@ -136391,6 +136617,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -136423,6 +136651,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null
@@ -136454,6 +136684,8 @@ export namespace Prisma {
     purpose?: EnumDispatchPurposeFieldUpdateOperationsInput | $Enums.DispatchPurpose
     selectedRadiusKm?: IntFieldUpdateOperationsInput | number
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    areaLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    areaLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     propertyType?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     budgetMin?: NullableIntFieldUpdateOperationsInput | number | null

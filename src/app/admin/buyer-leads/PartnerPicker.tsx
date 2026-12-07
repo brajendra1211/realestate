@@ -151,14 +151,16 @@ export function PartnerPicker({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <button name="mode" value="BUZZ" disabled={pending || picked.size === 0} className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-50">
-          {pending ? "Sending…" : `Buzz ${picked.size} partner${picked.size === 1 ? "" : "s"}`}
-        </button>
+        {takenIds.length === 0 && (
+          <button name="mode" value="BUZZ" disabled={pending || picked.size === 0} className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-50">
+            {pending ? "Sending…" : `Buzz ${picked.size} partner${picked.size === 1 ? "" : "s"}`}
+          </button>
+        )}
         <button name="mode" value="ASSIGN" disabled={pending || picked.size === 0 || picked.size > slotsLeft} className="rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-ink disabled:opacity-50">
           Assign directly
         </button>
         <span className="text-xs text-slate-500">
-          Buzz: they get an alert and accept. Assign: the buyer goes to them at once ({slotsLeft} place{slotsLeft === 1 ? "" : "s"} left).
+          {takenIds.length === 0 ? "Buzz: they get an alert and the first to accept gets the buyer. " : "A partner has accepted. "}Assign: the buyer goes to them at once ({slotsLeft} place{slotsLeft === 1 ? "" : "s"} left).
         </span>
         {result && <p className={`w-full text-sm font-semibold ${result.ok ? "text-emerald-700" : "text-rose-600"}`}>{result.message}</p>}
       </div>

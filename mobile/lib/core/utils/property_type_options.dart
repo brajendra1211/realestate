@@ -7,7 +7,6 @@ const kPropertyTypeOptions = <(String, String)>[
   ('Duplex', 'DUPLEX'),
   ('PG', 'PG'),
   ('Plot / Land', 'PLOT'),
-  ('Commercial', 'COMMERCIAL'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),
   ('Warehouse', 'WAREHOUSE'),
@@ -16,3 +15,6 @@ const kPropertyTypeOptions = <(String, String)>[
 /// Kinds where a BHK size makes sense.
 bool propertyTypeHasBhk(String? type) =>
     type == null || const {'APARTMENT', 'INDEPENDENT_HOUSE', 'VILLA', 'PENTHOUSE', 'DUPLEX'}.contains(type);
+
+/// Kinds where the owner gives the size in square feet instead of BHK.
+bool propertyTypeHasArea(String? type) => const {'PLOT', 'OFFICE', 'SHOP', 'WAREHOUSE'}.contains(type);

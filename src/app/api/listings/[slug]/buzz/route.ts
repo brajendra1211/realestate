@@ -3,7 +3,7 @@ import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
 import { BuyerInterestError, buzzStatusFor, ringListingBuzzer } from "@/lib/buyerInterest";
 
-// The Buzzer button under a property (app): a buyer who unlocked it, or the owner who listed it, rings the listing's
+// The property buzzer (app): a buyer with a verified number, or the owner who listed it, rings the listing's
 // partner first, then partners within 5 / 10 / 15 km and finally everyone — one step a minute.
 export async function POST(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const session = await auth();

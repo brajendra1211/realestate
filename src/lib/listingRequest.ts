@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/seo";
 import { notifyUser } from "@/lib/notify";
 import { sendPushToUser } from "@/lib/push";
 import { emitToAgent } from "@/lib/socket";
-import { findNearbyAgents } from "@/lib/agentGeo";
+import { findNearbyAgentsAround } from "@/lib/agentGeo";
 import { geocodeLocation } from "@/lib/geocode";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createAgentListing, type CreateAgentListingInput } from "@/lib/listing";
@@ -263,8 +263,10 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
       take: 100,
     });
     ids = everyone.map((a) => a.id);
-  } else if (request.latitude != null && request.longitude != null) {
-    const near = await findNearbyAgents(request.latitude, request.longitude, radiusKm, 50, skipped);
+  } else {
+    // Around the property AND around the owner's phone, so a partner right next to either one is never missed.
+    const places = [request, { latitude: request.ownerLatitude, longitude: request.ownerLongitude }];
+    const near = await findNearbyAgentsAround(places, radiusKm, 50, skipped);
     ids = near.map((n) => n.agentProfileId);
   }
   const before = alertedIds(request);
@@ -384,25 +386,9 @@ function scheduleStages() {
   }
 }
 
-/** Rings the one partner who is already on this request. */
-async function ringAssignedPartner(request: ListingRequest) {
-  const agent = await prisma.agentProfile.findUnique({
-    where: { id: request.acceptedByAgentId! },
-    include: { user: { select: { id: true, phone: true, email: true } } },
-  });
-  await prisma.listingRequest.update({ where: { id: request.id }, data: { buzzCount: { increment: 1 }, lastBuzzAt: new Date() } });
-  if (!agent) return 0;
-  const text = `${request.ownerName} is ringing you about their property. Call them on ${request.ownerPhone}.`;
-  emitToAgent(agent.id, "listing-request:new", { id: request.id, city: request.city });
-  await sendPushToUser(agent.user.id, { title: "Owner is ringing you", body: text }, { type: "listing-request", requestId: request.id }).catch(() => {});
-  await notifyUser(agent.user, text, "Owner is ringing you").catch(() => {});
-  return 1;
-}
-
 /**
- * The owner's "Ring buzzer" button (no payment), once a minute:
- *  - nobody accepted yet: the partners in range ring again
- *  - a partner is on it: that partner rings
+ * The owner's "Ring buzzer" button (no payment), once a minute, only while nobody has accepted:
+ *  - searching: the partners in range ring again
  *  - an old unpaid request: it joins the current flow and starts ringing (payment comes after verification)
  */
 export async function rebuzzRequest(requestId: string) {
@@ -414,11 +400,10 @@ export async function rebuzzRequest(requestId: string) {
     scheduleStages();
     return reached;
   }
-  const assigned = ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT"].includes(request.status) && request.acceptedByAgentId;
-  if (request.status !== "SEARCHING" && !assigned) throw new ListingRequestError("This request can't be rung now.");
+  if (request.acceptedByAgentId) throw new ListingRequestError("A partner has already accepted. Please call your partner.");
+  if (request.status !== "SEARCHING") throw new ListingRequestError("This request can't be rung now.");
   const wait = request.lastBuzzAt ? request.lastBuzzAt.getTime() + REBUZZ_COOLDOWN_MS - Date.now() : 0;
   if (wait > 0) throw new ListingRequestError(`Please wait ${Math.ceil(wait / 1000)} seconds before buzzing again.`);
-  if (assigned) return ringAssignedPartner(request);
   // Ringing an old request again starts the ladder afresh, so it can widen to everyone once more.
   if (Date.now() - (request.searchStartedAt?.getTime() ?? 0) > LADDER_WINDOW_MS) return restartSearch(requestId);
   return alertAgents(requestId);
@@ -607,11 +592,14 @@ export async function startOwnerRequest(input: {
   purpose: "RENT" | "SELL";
   latitude: number;
   longitude: number;
+  ownerLatitude?: number | null;
+  ownerLongitude?: number | null;
   city: string;
   locality?: string | null;
   propertyType?: string | null;
   societyName?: string | null;
   bhk?: number | null;
+  areaSqft?: number | null;
   expectedPrice?: number | null;
 }) {
   if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
@@ -628,6 +616,7 @@ export async function startOwnerRequest(input: {
       propertyType: input.propertyType?.trim() || null,
       societyName: input.societyName?.trim() || null,
       bhk: input.bhk || null,
+      areaSqft: input.areaSqft || null,
     },
     orderBy: { createdAt: "desc" },
   });
@@ -647,9 +636,12 @@ export async function startOwnerRequest(input: {
       propertyType: input.propertyType?.trim() || null,
       societyName: input.societyName?.trim() || null,
       bhk: input.bhk || null,
+      areaSqft: input.areaSqft || null,
       expectedPrice: input.expectedPrice || null,
       latitude: input.latitude,
       longitude: input.longitude,
+      ownerLatitude: Number.isFinite(input.ownerLatitude) ? input.ownerLatitude : null,
+      ownerLongitude: Number.isFinite(input.ownerLongitude) ? input.ownerLongitude : null,
       plan: "BASIC",
       purpose: input.purpose,
       amount: f.fee,
@@ -707,11 +699,12 @@ export async function adminCompleteRequest(requestId: string, note?: string) {
   if (done.count === 0) throw new ListingRequestError("This request is not on the sell desk.");
 }
 
-/** One line with what the owner told us: society, BHK and the price / rent they expect. */
-export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; expectedPrice: number | null }) {
+/** One line with what the owner told us: society, BHK or plot size, and the price / rent they expect. */
+export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; areaSqft: number | null; expectedPrice: number | null }) {
   return [
     r.societyName,
     r.bhk ? `${r.bhk} BHK` : null,
+    r.areaSqft ? `${r.areaSqft.toLocaleString("en-IN")} sq ft` : null,
     r.expectedPrice ? `${r.purpose === "SELL" ? "Price" : "Rent"} ₹${r.expectedPrice.toLocaleString("en-IN")}${r.purpose === "SELL" ? "" : "/month"}` : null,
   ]
     .filter(Boolean)

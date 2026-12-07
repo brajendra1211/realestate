@@ -39,7 +39,7 @@ async function getMessaging() {
 // Rings every device a user (so far, only channel partners) is logged in on.
 // Silently no-ops if push isn't configured — callers don't need to check
 // isPushConfigured() themselves, same convention as sendWhatsAppText/sendEmail.
-const REALTIME_TYPES = ["listing-request", "buyer-interest", "property-ring"];
+const REALTIME_TYPES = ["listing-request", "buyer-interest", "property-ring", "dispatch"];
 
 export async function sendPushToUser(
   userId: string,

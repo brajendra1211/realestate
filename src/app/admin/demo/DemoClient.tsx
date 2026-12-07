@@ -137,7 +137,7 @@ function BuzzerDemo() {
           <Phone key={a.id} agent={a} ringing={ringing.includes(a.id) && mode !== "direct"} got={seen.includes(a.id)} />
         ))}
       </div>
-      <p className="text-xs text-slate-400">The first agent to accept gets the buyer&apos;s number (up to 5 agents can take one buyer).</p>
+      <p className="text-xs text-slate-400">The first agent to accept gets the buyer&apos;s number.</p>
     </div>
   );
 }

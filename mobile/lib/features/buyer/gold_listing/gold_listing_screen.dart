@@ -73,7 +73,9 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
     'INDEPENDENT_HOUSE',
     'PG',
     'PLOT',
-    'COMMERCIAL',
+    'OFFICE',
+    'SHOP',
+    'WAREHOUSE',
   ];
 
   @override

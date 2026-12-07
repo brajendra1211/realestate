@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
 import { getWebsiteListingDetail } from "@/lib/websiteListings";
-import { canSeeFullListing, canViewListing } from "@/lib/access";
+import { canSeeFullListing, canViewListing, ownerOwnsListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
@@ -78,7 +78,12 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     partnersOfListing(listing.id),
     session?.user ? buzzStatusFor(session.user.id, listing.id) : Promise.resolve(null),
   ]);
-  const unlockedExtras = { partners, buzz, canBuzz: session?.user?.role === "BUYER" || session?.user?.role === "OWNER" };
+  // The button goes away once a partner has accepted, and for an owner whose property already has a partner.
+  const mayRing =
+    (session?.user?.role === "BUYER" || session?.user?.role === "OWNER") &&
+    !buzz?.acceptedBy.length &&
+    !(listing.agent && (await ownerOwnsListing(session.user.id, listing.id)));
+  const unlockedExtras = { partners, buzz, canBuzz: mayRing };
 
   // §3.4: a Gold self-listing with no referring agent shows the company's
   // contact and the society's location instead of any specific agent's.

@@ -1075,6 +1075,9 @@ model DispatchRequest {
   purpose          DispatchPurpose @default(RENT)
   selectedRadiusKm Int             @default(5)
   societyName      String?
+  // The area the customer typed, found on the map. Partners are rung there too, besides around the customer.
+  areaLatitude     Float?
+  areaLongitude    Float?
   propertyType     String?
   bhk              Int?
   budgetMin        Int?
@@ -1481,9 +1484,13 @@ model ListingRequest {
   // What the owner typed on the Sell / Rent Out card, shown to the partner and admin.
   societyName         String?
   bhk                 Int?
+  areaSqft            Int? // size of a plot, office, shop or warehouse
   expectedPrice       Int?
   latitude            Float?
   longitude           Float?
+  // The owner's phone when they asked (they may not be at the property). Partners near it are rung too.
+  ownerLatitude       Float?
+  ownerLongitude      Float?
   plan                ListingPlanTier      @default(BASIC)
   purpose             ListingPurpose       @default(RENT)
   amount              Int

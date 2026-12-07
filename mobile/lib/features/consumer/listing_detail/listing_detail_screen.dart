@@ -491,9 +491,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               if (listing.agentPhone != null)
                                 _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: listing.agentPhone!),
                             ],
-                            if (listing.canBuzz) ...[
+                            // Once a partner has accepted there is only the "who accepted" line, no button.
+                            if (listing.canBuzz || (listing.buzz?.acceptedBy.isNotEmpty ?? false)) ...[
                               const SizedBox(height: AppSpacing.md),
                               _BuzzStatus(buzz: listing.buzz),
+                            ],
+                            if (listing.canBuzz) ...[
                               const SizedBox(height: AppSpacing.sm),
                               AppButton(
                                 label: _buzzing ? 'Ringing…' : (listing.buzz == null ? 'Buzzer – ring partners' : 'Buzz again'),

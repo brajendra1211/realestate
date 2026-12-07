@@ -286,6 +286,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             propertyType: state.uri.queryParameters['propertyType'],
             society: state.uri.queryParameters['society'],
             bhk: int.tryParse(state.uri.queryParameters['bhk'] ?? ''),
+            area: int.tryParse(state.uri.queryParameters['area'] ?? ''),
             price: int.tryParse(state.uri.queryParameters['price'] ?? ''),
           )),
           GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),

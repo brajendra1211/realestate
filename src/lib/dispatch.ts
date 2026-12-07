@@ -2,15 +2,12 @@ import { createWatchRequirement } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
-import { findNearbyAgents } from "@/lib/agentGeo";
+import { findNearbyAgents, mergeNearby } from "@/lib/agentGeo";
+import { geocodeLocation } from "@/lib/geocode";
 import { findAssignedAgentsForLocation } from "@/lib/areaRouting";
 import { emitToAgent, emitToDispatch } from "@/lib/socket";
 import { filterAgentsByAlert } from "@/lib/agentAlerts";
-import {
-  scheduleBatchTimeout,
-  cancelPendingBatchTimeout,
-  isDispatchQueueConfigured,
-} from "@/lib/queues/dispatchQueue";
+import { sendPushToUser } from "@/lib/push";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { computeSplit } from "@/lib/commission";
 import { haversineDistanceKm } from "@/lib/geo";
@@ -91,9 +88,6 @@ export const BUZZER_ERROR_TEXT: Record<string, string> = {
 // mirrors src/lib/unlock.ts's createUnlockOrder/verifyAndUnlockListing shape
 // rather than inventing a separate charge.
 export async function createDispatchOrder(input: CreateDispatchInput) {
-  if (!isDispatchQueueConfigured()) {
-    throw new DispatchServiceError("dispatchNotConfigured");
-  }
   await assertBuzzerAllowed(input.buyerId, input.latitude, input.longitude);
   if (!isRazorpayConfigured()) throw new DispatchServiceError("paymentUnavailable");
 
@@ -143,8 +137,13 @@ async function createDispatchRecordAndCascade(
     companySplit = split.companySplit;
   }
 
+  // The customer may be looking somewhere else than where they are (sitting in Delhi, wants Noida).
+  const area = !isBuy && input.societyName?.trim() ? await geocodeLocation(input.societyName.trim()).catch(() => null) : null;
+
   const dispatch = await prisma.dispatchRequest.create({
     data: {
+      areaLatitude: area?.latitude ?? null,
+      areaLongitude: area?.longitude ?? null,
       buyerId: input.buyerId,
       latitude: input.latitude,
       longitude: input.longitude,
@@ -227,24 +226,19 @@ async function dispatchBatch(
   });
   const excludeAgentIds = [...alreadyNotified.map((n) => n.agentId), ...extraExcludeAgentIds];
 
-  // Pincode-based admin override takes priority over the default radius
-  // search — "call random na jaakar sirf aur sirf unhi chuninda area agents
-  // ko jayegi" (client's Agent Registration doc). Once those assigned
-  // agents have all been notified (and are therefore in excludeAgentIds on
-  // a later batch), this naturally returns empty and falls through to the
-  // normal radius cascade — no special-casing by batch number needed.
+  // Two places are searched: where the customer is, and the area they typed (if it was found on the map).
+  // At each place an admin's pincode assignment takes priority over the radius search — "call random na jaakar
+  // sirf aur sirf unhi chuninda area agents ko jayegi" (client's Agent Registration doc).
   // Partners who switched buzzer alerts OFF in their app are skipped entirely.
-  const assigned = await filterAgentsByAlert(
-    await findAssignedAgentsForLocation(latitude, longitude, excludeAgentIds),
-    "buzzerAlerts",
-  );
-  const nearby =
-    assigned.length > 0
-      ? assigned.slice(0, BATCH_SIZE)
-      : (await filterAgentsByAlert(
-          await findNearbyAgents(latitude, longitude, radiusKm, BATCH_SIZE * 3, excludeAgentIds),
-          "buzzerAlerts",
-        )).slice(0, BATCH_SIZE);
+  const search = async (lat: number, lng: number) => {
+    const assigned = await filterAgentsByAlert(await findAssignedAgentsForLocation(lat, lng, excludeAgentIds), "buzzerAlerts");
+    if (assigned.length > 0) return assigned;
+    return filterAgentsByAlert(await findNearbyAgents(lat, lng, radiusKm, BATCH_SIZE * 3, excludeAgentIds), "buzzerAlerts");
+  };
+  const area = await prisma.dispatchRequest.findUnique({ where: { id: dispatchRequestId }, select: { areaLatitude: true, areaLongitude: true } });
+  const places = [await search(latitude, longitude)];
+  if (area?.areaLatitude != null && area.areaLongitude != null) places.push(await search(area.areaLatitude, area.areaLongitude));
+  const nearby = mergeNearby(places, BATCH_SIZE);
 
   if (nearby.length === 0) {
     // Nobody at this rung — widen immediately and try again rather than
@@ -283,20 +277,74 @@ async function dispatchBatch(
     radiusKm,
     agentsNotified: nearby.length,
   });
+  await ringPartners(dispatchRequestId, nearby.map((a) => a.agentProfileId));
 
-  await scheduleBatchTimeout(dispatchRequestId, batch);
+  scheduleBatchTimeout(dispatchRequestId, batch);
   return { notifiedCount: nearby.length };
 }
 
-// BullMQ worker entry point (src/lib/queues/dispatchQueue.ts) — fires ~60s
-// after a batch was notified. No-ops if the dispatch already resolved
-// (matched/expired/cancelled) or a newer batch has already superseded this
-// job (defends against a stale/duplicate timer).
+/** One line describing what the customer wants, for the partner's buzzer. */
+export function dispatchSummary(d: { purpose: string; propertyType: string | null; bhk: number | null }) {
+  const type = d.propertyType ? d.propertyType.replace(/_/g, " ").toLowerCase() : "property";
+  return `${d.bhk ? `${d.bhk} BHK ` : ""}${type} ${d.purpose === "RENT" ? "on rent" : `(${d.purpose.toLowerCase()})`}`;
+}
+
+/** Rings the phone of every partner in this batch (the socket event only reaches an open website tab). */
+async function ringPartners(dispatchRequestId: string, agentProfileIds: string[]) {
+  const [dispatch, agents] = await Promise.all([
+    prisma.dispatchRequest.findUnique({ where: { id: dispatchRequestId } }),
+    prisma.agentProfile.findMany({
+      where: { id: { in: agentProfileIds }, status: "APPROVED" },
+      select: { user: { select: { id: true, phone: true, email: true } } },
+    }),
+  ]);
+  if (!dispatch) return;
+  const near = dispatch.societyName ? ` Area: ${dispatch.societyName}.` : "";
+  const text = `A customer near you wants a ${dispatchSummary(dispatch)}.${near} Open the app and accept first to get their number.`;
+  await Promise.all(
+    agents.map(async (a) => {
+      await sendPushToUser(a.user.id, { title: "Customer near you", body: text }, { type: "dispatch", dispatchRequestId }).catch(() => {});
+      await notifyUser(a.user, text, "Customer near you").catch(() => {});
+    }),
+  );
+}
+
+const BATCH_TIMEOUT_MS = 60_000;
+// Only searches that rang recently are moved along, so an old stuck request never wakes up and messages anyone.
+export const DISPATCH_LIVE_MS = 30 * 60 * 1000;
+
+// One minute to accept, then the next partners. The timer needs no Redis; the polls below are the safety net
+// when the server restarted meanwhile.
+function scheduleBatchTimeout(dispatchRequestId: string, batch: number) {
+  setTimeout(() => {
+    advanceDispatchBatch(dispatchRequestId, batch).catch((e) => console.error("dispatch escalation failed", e));
+  }, BATCH_TIMEOUT_MS + 500).unref?.();
+}
+
+let lastAdvance = 0;
+/** Moves along every search whose minute is over (at most every 10 seconds). */
+export async function advanceDueDispatches() {
+  const now = Date.now();
+  if (now - lastAdvance < 10_000) return;
+  lastAdvance = now;
+  const due = await prisma.dispatchRequest.findMany({
+    where: { status: "SEARCHING", batchStartedAt: { lte: new Date(now - BATCH_TIMEOUT_MS), gte: new Date(now - DISPATCH_LIVE_MS) } },
+    select: { id: true, currentBatch: true },
+    take: 50,
+  });
+  for (const d of due) await advanceDispatchBatch(d.id, d.currentBatch).catch(() => {});
+}
+
+// No-ops if the search already ended or this batch was already moved on.
 export async function advanceDispatchBatch(dispatchRequestId: string, batch: number) {
   const dispatch = await prisma.dispatchRequest.findUnique({ where: { id: dispatchRequestId } });
   if (!dispatch) return;
-  if (dispatch.status !== "SEARCHING") return;
-  if (dispatch.currentBatch !== batch) return;
+  // Claim the step first: the timer and several polls may arrive together and partners must not be rung twice.
+  const claim = await prisma.dispatchRequest.updateMany({
+    where: { id: dispatchRequestId, status: "SEARCHING", currentBatch: batch },
+    data: { currentBatch: batch + 1, batchStartedAt: new Date() },
+  });
+  if (claim.count === 0) return;
 
   const nextBatch = batch + 1;
   const widerKm = nextRungKm(dispatch.currentRadiusKm) ?? dispatch.currentRadiusKm;
@@ -388,8 +436,6 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
       }),
     ]);
   }
-
-  await cancelPendingBatchTimeout(dispatchRequestId, dispatch.currentBatch);
 
   const otherAgentIds = (
     await prisma.dispatchNotification.findMany({

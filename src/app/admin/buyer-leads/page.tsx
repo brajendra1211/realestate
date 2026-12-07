@@ -136,12 +136,14 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
                       takenIds={r.acceptances.map((x) => x.agentId)}
                       slotsLeft={Math.max(0, MAX_ACCEPTORS - r.acceptances.length)}
                     />
-                    <form action={rebuzzInterestAction}>
-                      <input type="hidden" name="id" value={r.id} />
-                      <button type="submit" className={btnGhost}>
-                        <BellRing className="h-4 w-4" /> Buzz all partners
-                      </button>
-                    </form>
+                    {r.acceptances.length === 0 && (
+                      <form action={rebuzzInterestAction}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <button type="submit" className={btnGhost}>
+                          <BellRing className="h-4 w-4" /> Buzz all partners
+                        </button>
+                      </form>
+                    )}
                     <form action={closeInterestAction} className="ml-auto flex items-center gap-2">
                       <input type="hidden" name="id" value={r.id} />
                       <input name="note" placeholder="Reason (optional)" className={`${inputCls} !w-44`} />

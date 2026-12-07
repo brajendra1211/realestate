@@ -24,8 +24,9 @@ const _propertyTypes = [
   'VILLA',
   'INDEPENDENT_HOUSE',
   'PLOT',
-  'COMMERCIAL',
   'OFFICE',
+  'SHOP',
+  'WAREHOUSE',
 ];
 
 class SearchScreen extends StatefulWidget {

@@ -26,7 +26,6 @@ const _types = [
   'VILLA',
   'INDEPENDENT_HOUSE',
   'PLOT',
-  'COMMERCIAL',
   'OFFICE',
   'SHOP',
   'WAREHOUSE',

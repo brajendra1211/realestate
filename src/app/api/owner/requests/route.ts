@@ -44,7 +44,7 @@ export async function GET() {
       paidAt: r.paidAt?.toISOString() ?? null,
       createdAt: r.createdAt.toISOString(),
       partnerName: r.acceptedAgent?.user.name ?? null,
-      partnerPhone: ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT"].includes(r.status) ? r.acceptedAgent?.user.phone ?? null : null,
+      partnerPhone: ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT", "SUBMITTED"].includes(r.status) ? r.acceptedAgent?.user.phone ?? null : null,
       listingSlug: r.agentListing?.approvalStatus === "APPROVED" ? r.agentListing.slug : null,
       listingTitle: r.agentListing?.title ?? null,
       views: r.agentListing?.viewCount ?? 0,

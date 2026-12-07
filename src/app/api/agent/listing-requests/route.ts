@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { visibleToAgentWhere, parseOwnerDetails, ownerAsk, advanceListingRequestsThrottled } from "@/lib/listingRequest";
-import { haversineDistanceKm } from "@/lib/geo";
-import { agentPoint } from "@/lib/agentGeo";
+import { agentPoint, nearestKm } from "@/lib/agentGeo";
 import { visibleInterestsForAgent } from "@/lib/buyerInterest";
+import { advanceDueDispatches, dispatchSummary, DISPATCH_LIVE_MS } from "@/lib/dispatch";
 
 const FRESH_MS = 10 * 60 * 1000;
 
@@ -17,22 +17,19 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const agent = await prisma.agentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true, status: true, primeStatus: true, shopLatitude: true, shopLongitude: true, user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } } } });
-  if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) return NextResponse.json({ pending: [], interests: [] });
+  if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) return NextResponse.json({ pending: [], interests: [], dispatches: [] });
 
   await advanceListingRequestsThrottled().catch(() => 0);
   const rows = await prisma.listingRequest.findMany({
     where: visibleToAgentWhere(agent.id),
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true },
+    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, areaSqft: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, ownerLatitude: true, ownerLongitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true },
   });
   const here = agentPoint(agent);
   const pending = rows.map((r) => {
     const d = parseOwnerDetails(r);
-    const distanceKm =
-      r.latitude != null && r.longitude != null && here
-        ? Math.round(haversineDistanceKm(here, { latitude: r.latitude, longitude: r.longitude }) * 10) / 10
-        : null;
+    const distanceKm = nearestKm(here, [r, { latitude: r.ownerLatitude, longitude: r.ownerLongitude }]);
     return {
       id: r.id, purpose: r.purpose, propertyType: r.propertyType, ask: ownerAsk(r), agentSplit: r.agentSplit, city: r.city, locality: r.locality, plan: r.plan, createdAt: r.createdAt, buzzCount: r.buzzCount,
       distanceKm,
@@ -46,5 +43,25 @@ export async function GET() {
     ...i,
     fresh: Date.now() - i.cycleStartedAt.getTime() < FRESH_MS,
   }));
-  return NextResponse.json({ pending, interests });
+  // Customers asking for a partner near them right now ("Find me a channel partner").
+  await advanceDueDispatches().catch(() => {});
+  const notified = await prisma.dispatchNotification.findMany({
+    where: { agentId: agent.id, dispatchRequest: { status: "SEARCHING", batchStartedAt: { gte: new Date(Date.now() - DISPATCH_LIVE_MS) } } },
+    include: { dispatchRequest: true },
+    orderBy: { createdAt: "desc" },
+    take: 10,
+  });
+  const dispatches = notified.map((n) => {
+    const d = n.dispatchRequest;
+    return {
+      id: d.id,
+      summary: dispatchSummary(d),
+      where: d.societyName ?? "",
+      budget: d.budgetLabel ?? "",
+      agentSplit: d.agentSplit,
+      distanceKm: nearestKm(here, [d, { latitude: d.areaLatitude, longitude: d.areaLongitude }]),
+      fresh: Date.now() - n.createdAt.getTime() < FRESH_MS,
+    };
+  });
+  return NextResponse.json({ pending, interests, dispatches });
 }

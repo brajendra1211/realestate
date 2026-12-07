@@ -26,13 +26,14 @@ import '../../services/owner_service.dart';
 /// then the buzzer rings the partners near the property (5 km, 10, 15, then everyone). No plan and no payment
 /// here: the partner who accepts visits and fills in everything, and the owner pays only after verification.
 class OwnerStartScreen extends StatefulWidget {
-  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.society, this.bhk, this.price});
+  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.society, this.bhk, this.area, this.price});
 
   final String? city;
   final String? locality;
   final String? propertyType;
   final String? society;
   final int? bhk;
+  final int? area; // size in sq ft (plot, office, shop, warehouse)
   final int? price;
 
   /// 'RENT' (Rent Out) or 'SELL', preset from the home screen tabs.
@@ -52,6 +53,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   late final _locality = TextEditingController(text: widget.locality ?? '');
   late final _city = TextEditingController(text: widget.city ?? '');
   late final _price = TextEditingController(text: widget.price?.toString() ?? '');
+  late final _area = TextEditingController(text: widget.area?.toString() ?? '');
   late String? _type = kPropertyTypeOptions.any((t) => t.$2 == widget.propertyType) ? widget.propertyType : null;
   late int? _bhk = widget.bhk != null && widget.bhk! >= 1 && widget.bhk! <= 4 ? widget.bhk : null;
 
@@ -84,6 +86,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
     _locality.dispose();
     _city.dispose();
     _price.dispose();
+    _area.dispose();
     super.dispose();
   }
 
@@ -171,6 +174,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         propertyType: _type,
         societyName: _society.text.trim(),
         bhk: propertyTypeHasBhk(_type) ? _bhk : null,
+        areaSqft: propertyTypeHasArea(_type) ? int.tryParse(_area.text) : null,
         expectedPrice: int.tryParse(_price.text),
       );
       if (!mounted) return;
@@ -248,6 +252,17 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                     DropdownMenuItem(value: 4, child: Text('4+ BHK')),
                   ],
                   onChanged: (v) => setState(() { _bhk = v; }),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+            ],
+            if (propertyTypeHasArea(_type)) ...[
+              Expanded(
+                child: TextField(
+                  controller: _area,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(8)],
+                  decoration: const InputDecoration(labelText: 'Size', suffixText: 'sq ft'),
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),

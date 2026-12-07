@@ -94,7 +94,7 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
 
   // Buzzer-type alerts are real-time only: one that arrives late (phone was off / offline) is dropped,
   // and a shown one clears itself after a minute.
-  final realtime = isRing || data['type'] == 'listing-request' || data['type'] == 'buyer-interest';
+  final realtime = isRing || data['type'] == 'listing-request' || data['type'] == 'buyer-interest' || data['type'] == 'dispatch';
   final sent = message.sentTime;
   if (realtime && sent != null && DateTime.now().difference(sent) > const Duration(minutes: 10)) return;
 

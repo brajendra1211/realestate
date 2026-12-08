@@ -4,17 +4,21 @@
 /// (approval-gated, redacted-unless-unlocked) shape lives in
 /// `ListingDetail` for `GET /api/listings/{slug}`.
 class PublicListingImage {
-  const PublicListingImage({required this.id, required this.url, required this.order});
+  const PublicListingImage({required this.id, required this.url, required this.order, this.category});
 
   final String id;
   final String url;
   final int order;
+
+  /// Which room it shows (KITCHEN, BATHROOM, ...).
+  final String? category;
 
   factory PublicListingImage.fromJson(Map<String, dynamic> json) {
     return PublicListingImage(
       id: json['id'] as String,
       url: json['url'] as String,
       order: (json['order'] as num?)?.toInt() ?? 0,
+      category: json['category'] as String?,
     );
   }
 }

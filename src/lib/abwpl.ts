@@ -30,22 +30,36 @@ export function toAbwplPhone(raw: string): string {
   return digits.length === 10 ? `91${digits}` : digits;
 }
 
-// abwpl owns code generation and matching server-side — success/failure is
-// communicated purely via HTTP status (2xx = correct code, non-2xx = wrong
-// or expired code), no response body field to check.
+// The provider can take very long to answer although the code does go out. The app gives up after 15 seconds and
+// then never shows the OTP box, so after a few seconds the send is taken as on its way (the request keeps running).
+const OTP_SEND_WAIT_MS = 8000;
+
 export async function sendAbwplOtp(phone: string): Promise<boolean> {
   if (!isAbwplConfigured()) return false;
 
-  try {
-    const response = await fetch(abwplUrl("/send", "/otp/send"), {
-      method: "POST",
-      headers: abwplHeaders(),
-      body: JSON.stringify({ phone }),
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+  const started = Date.now();
+  const seconds = () => ((Date.now() - started) / 1000).toFixed(1);
+  const delivery = fetch(abwplUrl("/send", "/otp/send"), {
+    method: "POST",
+    headers: abwplHeaders(),
+    body: JSON.stringify({ phone }),
+  }).then(
+    (response) => {
+      if (!response.ok) console.error(`[otp] provider answered ${response.status} after ${seconds()}s`);
+      else if (Date.now() - started > 5000) console.warn(`[otp] provider was slow: ${seconds()}s`);
+      return response.ok;
+    },
+    (error) => {
+      console.error(`[otp] provider unreachable after ${seconds()}s: ${error instanceof Error ? error.message : error}`);
+      return false;
+    },
+  );
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stillWaiting = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => resolve(true), OTP_SEND_WAIT_MS);
+  });
+  return Promise.race([delivery, stillWaiting]).finally(() => clearTimeout(timer));
 }
 
 // abwpl owns code generation and matching server-side — success/failure is

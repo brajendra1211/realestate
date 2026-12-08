@@ -615,6 +615,7 @@ exports.Prisma.AgentListingImageScalarFieldEnum = {
   id: 'id',
   url: 'url',
   agentListingId: 'agentListingId',
+  category: 'category',
   order: 'order'
 };
 

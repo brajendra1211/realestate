@@ -869,11 +869,12 @@ model AgentListingRingLog {
 }
 
 model AgentListingImage {
-  id             String       @id @default(cuid())
+  id             String                @id @default(cuid())
   url            String
   agentListingId String
-  agentListing   AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
-  order          Int          @default(0)
+  agentListing   AgentListing          @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  category       PropertyImageCategory @default(OTHER)
+  order          Int                   @default(0)
 }
 
 model PropertyUnlock {

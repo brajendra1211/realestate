@@ -24,6 +24,9 @@ import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/amenity_picker.dart';
+import '../../../core/widgets/nearby_places_card.dart';
+import '../../../core/widgets/photo_tag_tile.dart';
 
 class AgentListingFormScreen extends StatefulWidget {
   const AgentListingFormScreen({super.key});
@@ -50,7 +53,8 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
   final TypeFieldsValues _typeValues = TypeFieldsValues();
   final _priceController = TextEditingController();
-  final _amenitiesController = TextEditingController();
+  final Set<String> _amenities = {};
+  final Map<String, String> _photoTags = {}; // by picked file path
   final List<TextEditingController> _videoControllers = [TextEditingController()];
 
   String _listingType = 'SALE';
@@ -81,7 +85,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
-    _amenitiesController.dispose();
     for (final c in _videoControllers) {
       c.dispose();
     }
@@ -128,8 +131,12 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     });
     try {
       final imageUrls = <String>[];
+      final imageTags = <String, String>{};
       for (final image in _pickedImages) {
-        imageUrls.add(await _listingsService.uploadImage(image.path));
+        final url = await _listingsService.uploadImage(image.path);
+        imageUrls.add(url);
+        final tag = _photoTags[image.path];
+        if (tag != null) imageTags[url] = tag;
       }
       setState(() { _uploadingImages = false; });
 
@@ -146,9 +153,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         typeFields: _typeValues.toPayload(),
         price: int.parse(_priceController.text.trim()),
         exactAddress: _addressController.text.trim(),
-        amenities: _amenitiesController.text.trim().isEmpty
-            ? null
-            : _amenitiesController.text.trim(),
+        amenities: _amenities.isEmpty ? null : _amenities.join(', '),
         videoUrl: _videoControllers
             .map((c) => c.text.trim())
             .where((u) => u.isNotEmpty)
@@ -162,6 +167,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 .join('\n')
                 .trim(),
         images: imageUrls,
+        imageTags: imageTags,
       );
 
       if (!mounted) return;
@@ -374,11 +380,8 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 ),
                 validator: (v) => Validators.required(v, label: 'Price'),
               ),
-              TextFormField(
-                controller: _amenitiesController,
-                decoration:
-                    const InputDecoration(labelText: 'Amenities (comma separated, optional)'),
-              ),
+              AmenityPicker(propertyType: _propertyType, selected: _amenities),
+              if (_dedupResult != null) NearbyPlacesCard(latitude: _dedupResult!.latitude, longitude: _dedupResult!.longitude),
               const SizedBox(height: AppSpacing.sm),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -439,11 +442,17 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
-                  ..._pickedImages.map((img) => ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        child:
-                            SizedBox(width: 72, height: 72, child: Image.file(File(img.path))),
-                      )),
+                  for (final img in _pickedImages)
+                    PhotoTagTile(
+                      key: ValueKey(img.path),
+                      image: FileImage(File(img.path)),
+                      tag: _photoTags[img.path],
+                      onTag: (t) => setState(() => _photoTags[img.path] = t),
+                      onRemove: () => setState(() {
+                        _pickedImages.remove(img);
+                        _photoTags.remove(img.path);
+                      }),
+                    ),
                   InkWell(
                     onTap: _pickImages,
                     borderRadius: BorderRadius.circular(AppRadius.sm),

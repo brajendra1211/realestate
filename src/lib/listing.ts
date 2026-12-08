@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
 import { getOrCreateMasterProperty } from "@/lib/masterProperty";
 import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
+import { IMAGE_CATEGORY_LABELS } from "@/lib/format";
+import type { PropertyImageCategory } from "@/generated/prisma";
 import { getSiteSettings } from "@/lib/site-settings";
 import { normalizeForType } from "@/lib/propertyTypeSpec";
 
@@ -56,8 +58,14 @@ export type CreateAgentListingInput = {
   amenities?: string | null;
   videoUrl?: string | null;
   images: string[];
+  /** Which room each photo shows, by photo URL (KITCHEN, BATHROOM, ...). Untagged photos are OTHER. */
+  imageTags?: Record<string, string> | null;
   listingPlan?: "BASIC" | "GOLD";
 };
+
+function imageCategory(tag: unknown): PropertyImageCategory {
+  return typeof tag === "string" && tag in IMAGE_CATEGORY_LABELS ? (tag as PropertyImageCategory) : "OTHER";
+}
 
 export async function createAgentListing(
   agentProfileId: string,
@@ -181,7 +189,7 @@ export async function createAgentListing(
         isDelisted: false,
         agreementStartDate: now,
         agreementExpiryDate,
-        images: { create: input.images.map((url, order) => ({ url, order })) },
+        images: { create: input.images.map((url, order) => ({ url, order, category: imageCategory(input.imageTags?.[url]) })) },
       },
       include: { images: true, masterProperty: true },
     }),

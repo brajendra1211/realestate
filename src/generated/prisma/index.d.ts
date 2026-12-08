@@ -39979,6 +39979,7 @@ export namespace Prisma {
     id: string | null
     url: string | null
     agentListingId: string | null
+    category: $Enums.PropertyImageCategory | null
     order: number | null
   }
 
@@ -39986,6 +39987,7 @@ export namespace Prisma {
     id: string | null
     url: string | null
     agentListingId: string | null
+    category: $Enums.PropertyImageCategory | null
     order: number | null
   }
 
@@ -39993,6 +39995,7 @@ export namespace Prisma {
     id: number
     url: number
     agentListingId: number
+    category: number
     order: number
     _all: number
   }
@@ -40010,6 +40013,7 @@ export namespace Prisma {
     id?: true
     url?: true
     agentListingId?: true
+    category?: true
     order?: true
   }
 
@@ -40017,6 +40021,7 @@ export namespace Prisma {
     id?: true
     url?: true
     agentListingId?: true
+    category?: true
     order?: true
   }
 
@@ -40024,6 +40029,7 @@ export namespace Prisma {
     id?: true
     url?: true
     agentListingId?: true
+    category?: true
     order?: true
     _all?: true
   }
@@ -40118,6 +40124,7 @@ export namespace Prisma {
     id: string
     url: string
     agentListingId: string
+    category: $Enums.PropertyImageCategory
     order: number
     _count: AgentListingImageCountAggregateOutputType | null
     _avg: AgentListingImageAvgAggregateOutputType | null
@@ -40144,6 +40151,7 @@ export namespace Prisma {
     id?: boolean
     url?: boolean
     agentListingId?: boolean
+    category?: boolean
     order?: boolean
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["agentListingImage"]>
@@ -40154,10 +40162,11 @@ export namespace Prisma {
     id?: boolean
     url?: boolean
     agentListingId?: boolean
+    category?: boolean
     order?: boolean
   }
 
-  export type AgentListingImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "agentListingId" | "order", ExtArgs["result"]["agentListingImage"]>
+  export type AgentListingImageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "url" | "agentListingId" | "category" | "order", ExtArgs["result"]["agentListingImage"]>
   export type AgentListingImageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
   }
@@ -40171,6 +40180,7 @@ export namespace Prisma {
       id: string
       url: string
       agentListingId: string
+      category: $Enums.PropertyImageCategory
       order: number
     }, ExtArgs["result"]["agentListingImage"]>
     composites: {}
@@ -40545,6 +40555,7 @@ export namespace Prisma {
     readonly id: FieldRef<"AgentListingImage", 'String'>
     readonly url: FieldRef<"AgentListingImage", 'String'>
     readonly agentListingId: FieldRef<"AgentListingImage", 'String'>
+    readonly category: FieldRef<"AgentListingImage", 'PropertyImageCategory'>
     readonly order: FieldRef<"AgentListingImage", 'Int'>
   }
     
@@ -78840,6 +78851,7 @@ export namespace Prisma {
     id: 'id',
     url: 'url',
     agentListingId: 'agentListingId',
+    category: 'category',
     order: 'order'
   };
 
@@ -83808,6 +83820,7 @@ export namespace Prisma {
     id?: StringFilter<"AgentListingImage"> | string
     url?: StringFilter<"AgentListingImage"> | string
     agentListingId?: StringFilter<"AgentListingImage"> | string
+    category?: EnumPropertyImageCategoryFilter<"AgentListingImage"> | $Enums.PropertyImageCategory
     order?: IntFilter<"AgentListingImage"> | number
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
   }
@@ -83816,6 +83829,7 @@ export namespace Prisma {
     id?: SortOrder
     url?: SortOrder
     agentListingId?: SortOrder
+    category?: SortOrder
     order?: SortOrder
     agentListing?: AgentListingOrderByWithRelationInput
     _relevance?: AgentListingImageOrderByRelevanceInput
@@ -83828,6 +83842,7 @@ export namespace Prisma {
     NOT?: AgentListingImageWhereInput | AgentListingImageWhereInput[]
     url?: StringFilter<"AgentListingImage"> | string
     agentListingId?: StringFilter<"AgentListingImage"> | string
+    category?: EnumPropertyImageCategoryFilter<"AgentListingImage"> | $Enums.PropertyImageCategory
     order?: IntFilter<"AgentListingImage"> | number
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
   }, "id">
@@ -83836,6 +83851,7 @@ export namespace Prisma {
     id?: SortOrder
     url?: SortOrder
     agentListingId?: SortOrder
+    category?: SortOrder
     order?: SortOrder
     _count?: AgentListingImageCountOrderByAggregateInput
     _avg?: AgentListingImageAvgOrderByAggregateInput
@@ -83851,6 +83867,7 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"AgentListingImage"> | string
     url?: StringWithAggregatesFilter<"AgentListingImage"> | string
     agentListingId?: StringWithAggregatesFilter<"AgentListingImage"> | string
+    category?: EnumPropertyImageCategoryWithAggregatesFilter<"AgentListingImage"> | $Enums.PropertyImageCategory
     order?: IntWithAggregatesFilter<"AgentListingImage"> | number
   }
 
@@ -90835,6 +90852,7 @@ export namespace Prisma {
   export type AgentListingImageCreateInput = {
     id?: string
     url: string
+    category?: $Enums.PropertyImageCategory
     order?: number
     agentListing: AgentListingCreateNestedOneWithoutImagesInput
   }
@@ -90843,12 +90861,14 @@ export namespace Prisma {
     id?: string
     url: string
     agentListingId: string
+    category?: $Enums.PropertyImageCategory
     order?: number
   }
 
   export type AgentListingImageUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
     agentListing?: AgentListingUpdateOneRequiredWithoutImagesNestedInput
   }
@@ -90857,6 +90877,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 
@@ -90864,12 +90885,14 @@ export namespace Prisma {
     id?: string
     url: string
     agentListingId: string
+    category?: $Enums.PropertyImageCategory
     order?: number
   }
 
   export type AgentListingImageUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 
@@ -90877,6 +90900,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 
@@ -97566,6 +97590,7 @@ export namespace Prisma {
     id?: SortOrder
     url?: SortOrder
     agentListingId?: SortOrder
+    category?: SortOrder
     order?: SortOrder
   }
 
@@ -97577,6 +97602,7 @@ export namespace Prisma {
     id?: SortOrder
     url?: SortOrder
     agentListingId?: SortOrder
+    category?: SortOrder
     order?: SortOrder
   }
 
@@ -97584,6 +97610,7 @@ export namespace Prisma {
     id?: SortOrder
     url?: SortOrder
     agentListingId?: SortOrder
+    category?: SortOrder
     order?: SortOrder
   }
 
@@ -117148,12 +117175,14 @@ export namespace Prisma {
   export type AgentListingImageCreateWithoutAgentListingInput = {
     id?: string
     url: string
+    category?: $Enums.PropertyImageCategory
     order?: number
   }
 
   export type AgentListingImageUncheckedCreateWithoutAgentListingInput = {
     id?: string
     url: string
+    category?: $Enums.PropertyImageCategory
     order?: number
   }
 
@@ -117736,6 +117765,7 @@ export namespace Prisma {
     id?: StringFilter<"AgentListingImage"> | string
     url?: StringFilter<"AgentListingImage"> | string
     agentListingId?: StringFilter<"AgentListingImage"> | string
+    category?: EnumPropertyImageCategoryFilter<"AgentListingImage"> | $Enums.PropertyImageCategory
     order?: IntFilter<"AgentListingImage"> | number
   }
 
@@ -137888,6 +137918,7 @@ export namespace Prisma {
   export type AgentListingImageCreateManyAgentListingInput = {
     id?: string
     url: string
+    category?: $Enums.PropertyImageCategory
     order?: number
   }
 
@@ -138015,18 +138046,21 @@ export namespace Prisma {
   export type AgentListingImageUpdateWithoutAgentListingInput = {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 
   export type AgentListingImageUncheckedUpdateWithoutAgentListingInput = {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 
   export type AgentListingImageUncheckedUpdateManyWithoutAgentListingInput = {
     id?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
+    category?: EnumPropertyImageCategoryFieldUpdateOperationsInput | $Enums.PropertyImageCategory
     order?: IntFieldUpdateOperationsInput | number
   }
 

@@ -24,6 +24,7 @@ import 'listing_verify_card.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../services/public_listings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/photo_tag_tile.dart';
 
 class ListingDetailScreen extends StatefulWidget {
   const ListingDetailScreen({super.key, required this.slug});
@@ -216,6 +217,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             ),
                           ),
                   ),
+                  // Which room the photo on screen shows.
+                  if (_imageIndex < listing.images.length && listing.images[_imageIndex].category != 'OTHER' && kPhotoTags[listing.images[_imageIndex].category] != null)
+                    Positioned(
+                      left: AppSpacing.sm,
+                      bottom: AppSpacing.lg,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
+                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                        child: Text(kPhotoTags[listing.images[_imageIndex].category]!, style: AppTextStyles.caption.copyWith(color: Colors.white)),
+                      ),
+                    ),
                   if (listing.images.length > 1)
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpacing.sm),

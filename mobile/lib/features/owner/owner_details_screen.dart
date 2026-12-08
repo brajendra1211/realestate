@@ -20,6 +20,9 @@ import '../../services/agent_work_service.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/property_type_field.dart';
+import '../../core/widgets/amenity_picker.dart';
+import '../../core/widgets/nearby_places_card.dart';
+import '../../core/widgets/photo_tag_tile.dart';
 
 /// The property details form. In the Sell / Rent Out flow the PARTNER fills it in at the property
 /// ([asAgent]); the old owner flow still opens it for the owner. At least one photo is required.
@@ -45,7 +48,8 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _address = TextEditingController();
   final _locality = TextEditingController();
   final _rent = TextEditingController();
-  final _amenities = TextEditingController();
+  final Set<String> _amenities = {};
+  final Map<String, String> _photoTags = {};
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
   late final AgentWorkService _agentService = AgentWorkService(ApiClient.instance.dio);
@@ -84,7 +88,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _address, _locality, _rent, _amenities]) {
+    for (final c in [_title, _desc, _address, _locality, _rent]) {
       c.dispose();
     }
     super.dispose();
@@ -144,11 +148,12 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'price': _int(_rent) ?? 0,
         'locality': _txt(_locality.text),
         'exactAddress': _address.text.trim(),
-        'amenities': _txt(_amenities.text),
+        'amenities': _amenities.isEmpty ? null : _amenities.join(', '),
         'latitude': _lat,
         'longitude': _lng,
         'videoUrl': null,
         'images': _photos,
+        'imageTags': _photoTags,
       };
       if (widget.asAgent) {
         await _agentService.submitRequestDetails(widget.requestId!, payload);
@@ -237,39 +242,29 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
                   TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
-                  TextFormField(controller: _amenities, decoration: const InputDecoration(labelText: 'Amenities', hintText: 'Lift, Parking, Gym')),
+                  AmenityPicker(propertyType: _type, selected: _amenities),
+                  if (widget.asAgent && _lat != null && _lng != null) NearbyPlacesCard(latitude: _lat!, longitude: _lng!),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
               FormSection(
                 title: 'Photos',
-                subtitle: 'Clear photos of every room. The partner checks them on site.',
+                subtitle: 'Clear photos of every room. Under each photo, choose which room it is.',
                 children: [
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
                     children: [
                       for (final url in _photos)
-                        Stack(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                              child: Image.network(
-                                url.startsWith('http') ? url : '${ApiClient.baseUrl}$url',
-                                width: 84,
-                                height: 84,
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Positioned(
-                              right: 0,
-                              top: 0,
-                              child: InkWell(
-                                onTap: () => setState(() => _photos.remove(url)),
-                                child: const CircleAvatar(radius: 10, backgroundColor: AppColors.textSecondary, child: Icon(Icons.close, size: 16, color: AppColors.surface)),
-                              ),
-                            ),
-                          ],
+                        PhotoTagTile(
+                          key: ValueKey(url),
+                          image: NetworkImage(url.startsWith('http') ? url : '${ApiClient.baseUrl}$url'),
+                          tag: _photoTags[url],
+                          onTag: (t) => setState(() => _photoTags[url] = t),
+                          onRemove: () => setState(() {
+                            _photos.remove(url);
+                            _photoTags.remove(url);
+                          }),
                         ),
                     ],
                   ),

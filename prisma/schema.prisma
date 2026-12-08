@@ -873,6 +873,7 @@ model AgentListingImage {
   url            String
   agentListingId String
   agentListing   AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  category       PropertyImageCategory @default(OTHER)
   order          Int          @default(0)
 }
 

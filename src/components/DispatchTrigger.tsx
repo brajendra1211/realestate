@@ -33,14 +33,20 @@ const RENT_BUDGETS = [
   { label: "₹10k - 20k", min: 10000, max: 20000 },
   { label: "₹20k - 30k", min: 20000, max: 30000 },
   { label: "₹30k - 50k", min: 30000, max: 50000 },
-  { label: "₹50k+", min: 50000, max: 500000 },
+  { label: "₹50k - 1L", min: 50000, max: 100000 },
+  { label: "₹1L - 3L", min: 100000, max: 300000 },
+  { label: "₹3L - 10L", min: 300000, max: 1000000 },
 ];
 const SALE_BUDGETS = [
   { label: "Up to ₹50L", min: 0, max: 5000000 },
   { label: "₹50L - 80L", min: 5000000, max: 8000000 },
   { label: "₹80L - 1Cr", min: 8000000, max: 10000000 },
   { label: "₹1Cr - 2Cr", min: 10000000, max: 20000000 },
-  { label: "₹2Cr+", min: 20000000, max: 100000000 },
+  { label: "₹2Cr - 5Cr", min: 20000000, max: 50000000 },
+  { label: "₹5Cr - 10Cr", min: 50000000, max: 100000000 },
+  { label: "₹10Cr - 50Cr", min: 100000000, max: 500000000 },
+  { label: "₹50Cr - 200Cr", min: 500000000, max: 2000000000 },
+  { label: "₹200Cr - 1000Cr", min: 2000000000, max: 10000000000 },
 ];
 const selectCls =
   "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-ink outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100";

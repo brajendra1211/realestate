@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       amenities: body.amenities ? String(body.amenities) : null,
       videoUrl: body.videoUrl ? String(body.videoUrl) : null,
       images: Array.isArray(body.images) ? body.images.map(String) : [],
+      imageTags: body.imageTags && typeof body.imageTags === "object" ? body.imageTags : null,
       listingPlan: body.listingPlan === "GOLD" ? "GOLD" : "BASIC",
     });
     return NextResponse.json(listing, { status: 201 });

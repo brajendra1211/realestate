@@ -117,6 +117,7 @@ class AgentListingsService {
     String? amenities,
     String? videoUrl,
     required List<String> images,
+    Map<String, String> imageTags = const {},
     // The standard columns and typeDetails for the chosen property type (TypeFieldsValues.toPayload()).
     Map<String, dynamic> typeFields = const {},
   }) async {
@@ -139,6 +140,7 @@ class AgentListingsService {
           'amenities': ?amenities,
           'videoUrl': ?videoUrl,
           'images': images,
+          'imageTags': imageTags,
         },
       );
     } on DioException catch (e) {

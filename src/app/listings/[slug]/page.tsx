@@ -13,7 +13,7 @@ import { recordListingView } from "@/lib/listingViews";
 import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
-import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { formatINR, parseVideoUrls, getVideoEmbed, IMAGE_CATEGORY_LABELS, PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { UnlockButton } from "@/components/UnlockButton";
 import { SwitchAgentButton } from "@/components/SwitchAgentButton";
 // import { DirectVisitVerification } from "@/components/DirectVisitVerification";
@@ -193,13 +193,19 @@ export default async function ListingDetailPage({
       {listing.images.length > 0 && (
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {listing.images.map((image) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={image.id}
-              src={image.url}
-              alt=""
-              className="aspect-video w-full rounded-lg object-cover"
-            />
+            <figure key={image.id} className="relative">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.url}
+                alt={image.category === "OTHER" ? "" : IMAGE_CATEGORY_LABELS[image.category]}
+                className="aspect-video w-full rounded-lg object-cover"
+              />
+              {image.category !== "OTHER" && (
+                <figcaption className="absolute bottom-1 left-1 rounded-full bg-black/60 px-2 py-0.5 text-xs text-white">
+                  {IMAGE_CATEGORY_LABELS[image.category]}
+                </figcaption>
+              )}
+            </figure>
           ))}
         </div>
       )}

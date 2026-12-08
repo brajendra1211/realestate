@@ -1,3 +1,4 @@
+import { dbBudget } from "@/lib/dbBudget";
 import { createWatchRequirement } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
@@ -158,8 +159,8 @@ async function createDispatchRecordAndCascade(
       societyName: input.societyName ?? null,
       propertyType: input.propertyType ?? null,
       bhk: input.bhk ?? null,
-      budgetMin: input.budgetMin ?? null,
-      budgetMax: input.budgetMax ?? null,
+      budgetMin: dbBudget(input.budgetMin),
+      budgetMax: dbBudget(input.budgetMax),
       budgetLabel: input.budgetLabel ?? null,
       highPriority: isBuy && (input.budgetMax ?? input.budgetMin ?? 0) >= HIGH_PRIORITY_BUDGET,
       // BUY leads are handled by company staff — they never go to partners.

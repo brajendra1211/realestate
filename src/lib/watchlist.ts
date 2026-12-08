@@ -1,3 +1,4 @@
+import { dbBudget } from "@/lib/dbBudget";
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
 import { sendPushToUser } from "@/lib/push";
@@ -28,8 +29,8 @@ export async function createWatchRequirement(input: WatchInput) {
       buyerId: input.buyerId,
       purpose: input.purpose === "BUY" ? "BUY" : "RENT",
       bhk: input.bhk ?? null,
-      budgetMin: input.budgetMin ?? null,
-      budgetMax: input.budgetMax ?? null,
+      budgetMin: dbBudget(input.budgetMin),
+      budgetMax: dbBudget(input.budgetMax),
       societyName: input.societyName?.trim() || null,
       latitude: input.latitude,
       longitude: input.longitude,

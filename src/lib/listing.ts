@@ -31,7 +31,7 @@ export type CreateAgentListingInput = {
   title: string;
   description: string;
   listingType: "SALE" | "RENT";
-  propertyType: "APARTMENT" | "PENTHOUSE" | "DUPLEX" | "VILLA" | "INDEPENDENT_HOUSE" | "PLOT" | "COMMERCIAL" | "OFFICE" | "SHOP" | "WAREHOUSE" | "PG";
+  propertyType: "APARTMENT" | "PENTHOUSE" | "DUPLEX" | "VILLA" | "INDEPENDENT_HOUSE" | "PLOT" | "COMMERCIAL" | "OFFICE" | "SHOP" | "WAREHOUSE" | "BUILDER_FLOOR" | "FARM_HOUSE" | "LAND" | "COMMERCIAL_PLOT" | "CAFE_RESTAURANT" | "PG";
   commercialSubtype?: string | null;
   pgGender?: string | null;
   pgSharing?: string | null;

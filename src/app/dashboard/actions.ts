@@ -106,6 +106,11 @@ async function readPropertyFields(formData: FormData) {
       | "OFFICE"
       | "SHOP"
       | "WAREHOUSE"
+      | "BUILDER_FLOOR"
+      | "FARM_HOUSE"
+      | "LAND"
+      | "COMMERCIAL_PLOT"
+      | "CAFE_RESTAURANT"
       | "PG",
     condition: listingType === "SALE" ? readPropertyCondition(formData) : null,
     commercialSubtype: String(formData.get("commercialSubtype") ?? "").trim() || null,

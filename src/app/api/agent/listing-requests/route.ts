@@ -24,7 +24,7 @@ export async function GET() {
     where: visibleToAgentWhere(agent.id),
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, areaSqft: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, ownerLatitude: true, ownerLongitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true },
+    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, areaSqft: true, landSize: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, ownerLatitude: true, ownerLongitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true },
   });
   const here = agentPoint(agent);
   const pending = rows.map((r) => {

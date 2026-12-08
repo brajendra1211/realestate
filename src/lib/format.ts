@@ -136,12 +136,17 @@ export function getVideoEmbed(url: string): VideoEmbedInfo {
 }
 
 export const PROPERTY_TYPE_LABELS: Record<string, string> = {
-  APARTMENT: "Flat / Apartment",
+  APARTMENT: "Flat",
   PENTHOUSE: "Penthouse",
   DUPLEX: "Duplex",
   VILLA: "Luxury Villa",
   INDEPENDENT_HOUSE: "Independent House",
-  PLOT: "Plot / Land",
+  PLOT: "Plot",
+  BUILDER_FLOOR: "Builder Apartment",
+  FARM_HOUSE: "Farm House",
+  LAND: "Land",
+  COMMERCIAL_PLOT: "Commercial Plot",
+  CAFE_RESTAURANT: "Cafe / Restaurant",
   COMMERCIAL: "Commercial Space",
   OFFICE: "Office Space",
   SHOP: "Retail Shop",

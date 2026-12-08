@@ -113,6 +113,10 @@ class AcceptedOwnerRequest {
         propertyType = j['propertyType'] as String?,
         ask = j['ask'] as String? ?? '',
         formToken = j['formToken'] as String? ?? '',
+        prefill = {
+          for (final (key, value) in [('locality', j['locality']), ('bhk', j['bhk']), ('area', j['areaSqft']), ('land', j['landSize']), ('price', j['expectedPrice'])])
+            if (value != null) key: '$value',
+        },
         details = j['details'] is Map ? Map<String, dynamic>.from(j['details'] as Map) : null;
 
   final String id;
@@ -130,6 +134,9 @@ class AcceptedOwnerRequest {
   final String? propertyType;
   final String ask;
   final String formToken;
+
+  /// What the owner already told us, to start the details form with.
+  final Map<String, String> prefill;
   final Map<String, dynamic>? details;
 
   bool get sell => purpose == 'SELL';

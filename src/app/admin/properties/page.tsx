@@ -30,7 +30,7 @@ const ORIGINS: Record<string, string> = {
   gold: "Customer (Gold)",
 };
 
-const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "PG"] as const;
+const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "PG"] as const;
 
 type SP = Record<string, string | undefined>;
 

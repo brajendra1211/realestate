@@ -178,13 +178,18 @@ export function ConfirmListingForm({
             onChange={(e) => setPropertyType(e.target.value)}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           >
-            <option value="APARTMENT">Flat / Apartment</option>
+            <option value="APARTMENT">Flat</option>
             <option value="PENTHOUSE">Penthouse</option>
             <option value="DUPLEX">Duplex</option>
             <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
             <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
             <option value="VILLA">Luxury Villa</option>
-            <option value="INDEPENDENT_HOUSE">Independent House / Builder Floor</option>
+            <option value="INDEPENDENT_HOUSE">Independent House</option>
+            <option value="BUILDER_FLOOR">Builder Apartment</option>
+            <option value="FARM_HOUSE">Farm House</option>
+            <option value="LAND">Land</option>
+            <option value="COMMERCIAL_PLOT">Commercial Plot</option>
+            <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
           </select>
         </div>
 

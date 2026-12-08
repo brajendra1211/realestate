@@ -36,6 +36,11 @@ const PROPERTY_TYPES = [
   "OFFICE",
   "SHOP",
   "WAREHOUSE",
+  "BUILDER_FLOOR",
+  "FARM_HOUSE",
+  "LAND",
+  "COMMERCIAL_PLOT",
+  "CAFE_RESTAURANT",
   "PG",
 ] as const;
 

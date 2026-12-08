@@ -10,10 +10,12 @@ Future<T?> showAppBottomSheet<T>({
   required WidgetBuilder builder,
   String? title,
   bool isScrollControlled = true,
+  bool useRootNavigator = false, // true: cover the bottom tab bar too
 }) {
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: isScrollControlled,
+    useRootNavigator: useRootNavigator,
     useSafeArea: true,
     showDragHandle: false,
     builder: (ctx) => Padding(

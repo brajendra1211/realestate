@@ -198,9 +198,9 @@ export function DispatchTrigger() {
         <div>
           <Label>Flat size</Label>
           <select value={bhk} onChange={(e) => setBhk(e.target.value)} className={selectCls}>
-            {[1, 2, 3, 4].map((n) => (
+            {[1, 2, 3, 4, 5, 6].map((n) => (
               <option key={n} value={n}>
-                {n} BHK
+                {n === 6 ? "6+" : n} BHK
               </option>
             ))}
           </select>

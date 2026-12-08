@@ -17,6 +17,8 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/gaj_converter.dart';
+import '../../../core/widgets/property_type_field.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_chip.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -53,9 +55,10 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _ownerPropertyType;
   final _ownerCity = TextEditingController();
   final _ownerLocality = TextEditingController(); // sector
-  final _ownerSociety = TextEditingController();
   final _ownerPrice = TextEditingController();
   final _ownerArea = TextEditingController(); // size in sq ft (plot, office, shop, warehouse)
+  final _ownerLand = TextEditingController();
+  String _ownerLandUnit = 'Bigha';
   int? _ownerBhk;
   String? _selectedBudgetLabel;
   double? _selectedMinPrice;
@@ -73,9 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
     _heroSearchController.dispose();
     _ownerCity.dispose();
     _ownerLocality.dispose();
-    _ownerSociety.dispose();
     _ownerPrice.dispose();
     _ownerArea.dispose();
+    _ownerLand.dispose();
     super.dispose();
   }
 
@@ -229,7 +232,9 @@ class _HomeScreenState extends State<HomeScreen> {
       {'label': '1 BHK', 'value': 1},
       {'label': '2 BHK', 'value': 2},
       {'label': '3 BHK', 'value': 3},
-      {'label': '4+ BHK', 'value': 4},
+      {'label': '4 BHK', 'value': 4},
+      {'label': '5 BHK', 'value': 5},
+      {'label': '6+ BHK', 'value': 6},
     ];
 
     final selected = await showAppBottomSheet<Map<String, dynamic>>(
@@ -294,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _ownerSteps(BuildContext context) {
     final sell = _heroTab == 2;
     final steps = <(IconData, String, String)>[
-      (Icons.place, 'Tell us about your property', 'Enter the society, sector, location and property type above, then tap Start.'),
+      (Icons.place, 'Tell us about your property', 'Choose the property type, enter where it is above, then tap Start.'),
       (Icons.lock_outline, 'Verify your number', 'Give your name and mobile number and confirm the OTP.'),
       (Icons.notifications_active_outlined, 'A nearby partner is called', 'Verified partners within 5, 10, 15 km and then all partners are alerted until one accepts.'),
       (Icons.apartment_rounded, 'The partner visits', 'They add all the details and photos. You do not fill any long form.'),
@@ -693,23 +698,46 @@ class _HomeScreenState extends State<HomeScreen> {
             style: AppTextStyles.caption,
           ),
           const SizedBox(height: AppSpacing.md),
-          TextField(controller: _ownerSociety, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Society name', prefixIcon: Icon(Icons.apartment_rounded))),
+          PropertyTypeField(value: _ownerPropertyType, onChanged: (v) => setState(() { _ownerPropertyType = v; })),
           const SizedBox(height: AppSpacing.sm),
-          TextField(controller: _ownerLocality, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Which sector', hintText: 'e.g. Sector 62')),
+          TextField(
+            controller: _ownerLocality,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
+          ),
           const SizedBox(height: AppSpacing.sm),
           TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Property location', hintText: 'e.g. Noida', prefixIcon: Icon(Icons.place))),
           const SizedBox(height: AppSpacing.sm),
-          DropdownButtonFormField<String?>(
-            initialValue: _ownerPropertyType,
-            isExpanded: true,
-            decoration: const InputDecoration(labelText: 'Property type'),
-            items: [
-              const DropdownMenuItem(value: null, child: Text('Select type')),
-              for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
-            ],
-            onChanged: (v) => setState(() { _ownerPropertyType = v; }),
-          ),
-          const SizedBox(height: AppSpacing.sm),
+          if (_ownerPropertyType == 'LAND') ...[
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _ownerLand,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(8)],
+                    decoration: const InputDecoration(labelText: 'Land size'),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _ownerLandUnit,
+                    isExpanded: true,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    decoration: const InputDecoration(labelText: 'Unit'),
+                    items: const [DropdownMenuItem(value: 'Bigha', child: Text('Bigha')), DropdownMenuItem(value: 'Acre', child: Text('Acre'))],
+                    onChanged: (v) => setState(() { _ownerLandUnit = v!; }),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (propertyTypeShowsGaj(_ownerPropertyType)) ...[
+            GajConverter(controller: _ownerArea),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           Row(
             children: [
               if (propertyTypeHasBhk(_ownerPropertyType)) ...[
@@ -717,20 +745,23 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: DropdownButtonFormField<int?>(
                     initialValue: _ownerBhk,
                     isExpanded: true,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                     decoration: const InputDecoration(labelText: 'BHK'),
                     items: const [
                       DropdownMenuItem(value: null, child: Text('Select')),
                       DropdownMenuItem(value: 1, child: Text('1 BHK')),
                       DropdownMenuItem(value: 2, child: Text('2 BHK')),
                       DropdownMenuItem(value: 3, child: Text('3 BHK')),
-                      DropdownMenuItem(value: 4, child: Text('4+ BHK')),
+                      DropdownMenuItem(value: 4, child: Text('4 BHK')),
+                      DropdownMenuItem(value: 5, child: Text('5 BHK')),
+                      DropdownMenuItem(value: 6, child: Text('6+ BHK')),
                     ],
                     onChanged: (v) => setState(() { _ownerBhk = v; }),
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
-              if (propertyTypeHasArea(_ownerPropertyType)) ...[
+              if (propertyTypeHasArea(_ownerPropertyType) && !propertyTypeShowsGaj(_ownerPropertyType)) ...[
                 Expanded(
                   child: TextField(
                     controller: _ownerArea,
@@ -775,10 +806,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 'city': _ownerCity.text.trim(),
                 if (_ownerLocality.text.trim().isNotEmpty) 'locality': _ownerLocality.text.trim(),
                 'propertyType': _ownerPropertyType!,
-                if (_ownerSociety.text.trim().isNotEmpty) 'society': _ownerSociety.text.trim(),
                 if (propertyTypeHasBhk(_ownerPropertyType) && _ownerBhk != null) 'bhk': '$_ownerBhk',
                 if (_ownerPrice.text.isNotEmpty) 'price': _ownerPrice.text,
                 if (propertyTypeHasArea(_ownerPropertyType) && _ownerArea.text.isNotEmpty) 'area': _ownerArea.text,
+                if (_ownerPropertyType == 'LAND' && _ownerLand.text.isNotEmpty) 'land': '${_ownerLand.text} $_ownerLandUnit',
               };
               context.push('${RoutePaths.ownerStart}?${Uri(queryParameters: q).query}');
             },

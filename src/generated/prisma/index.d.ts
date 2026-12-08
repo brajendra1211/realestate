@@ -383,7 +383,12 @@ export const PropertyType: {
   OFFICE: 'OFFICE',
   SHOP: 'SHOP',
   WAREHOUSE: 'WAREHOUSE',
-  PG: 'PG'
+  PG: 'PG',
+  BUILDER_FLOOR: 'BUILDER_FLOOR',
+  FARM_HOUSE: 'FARM_HOUSE',
+  LAND: 'LAND',
+  COMMERCIAL_PLOT: 'COMMERCIAL_PLOT',
+  CAFE_RESTAURANT: 'CAFE_RESTAURANT'
 };
 
 export type PropertyType = (typeof PropertyType)[keyof typeof PropertyType]
@@ -64809,6 +64814,7 @@ export namespace Prisma {
     societyName: string | null
     bhk: number | null
     areaSqft: number | null
+    landSize: string | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
@@ -64855,6 +64861,7 @@ export namespace Prisma {
     societyName: string | null
     bhk: number | null
     areaSqft: number | null
+    landSize: string | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
@@ -64901,6 +64908,7 @@ export namespace Prisma {
     societyName: number
     bhk: number
     areaSqft: number
+    landSize: number
     expectedPrice: number
     latitude: number
     longitude: number
@@ -64979,6 +64987,7 @@ export namespace Prisma {
     societyName?: true
     bhk?: true
     areaSqft?: true
+    landSize?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
@@ -65025,6 +65034,7 @@ export namespace Prisma {
     societyName?: true
     bhk?: true
     areaSqft?: true
+    landSize?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
@@ -65071,6 +65081,7 @@ export namespace Prisma {
     societyName?: true
     bhk?: true
     areaSqft?: true
+    landSize?: true
     expectedPrice?: true
     latitude?: true
     longitude?: true
@@ -65204,6 +65215,7 @@ export namespace Prisma {
     societyName: string | null
     bhk: number | null
     areaSqft: number | null
+    landSize: string | null
     expectedPrice: number | null
     latitude: number | null
     longitude: number | null
@@ -65269,6 +65281,7 @@ export namespace Prisma {
     societyName?: boolean
     bhk?: boolean
     areaSqft?: boolean
+    landSize?: boolean
     expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
@@ -65319,6 +65332,7 @@ export namespace Prisma {
     societyName?: boolean
     bhk?: boolean
     areaSqft?: boolean
+    landSize?: boolean
     expectedPrice?: boolean
     latitude?: boolean
     longitude?: boolean
@@ -65353,7 +65367,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "areaSqft" | "expectedPrice" | "latitude" | "longitude" | "ownerLatitude" | "ownerLongitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
+  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "areaSqft" | "landSize" | "expectedPrice" | "latitude" | "longitude" | "ownerLatitude" | "ownerLongitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
   export type ListingRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     acceptedAgent?: boolean | ListingRequest$acceptedAgentArgs<ExtArgs>
     agentListing?: boolean | ListingRequest$agentListingArgs<ExtArgs>
@@ -65377,6 +65391,7 @@ export namespace Prisma {
       societyName: string | null
       bhk: number | null
       areaSqft: number | null
+      landSize: string | null
       expectedPrice: number | null
       latitude: number | null
       longitude: number | null
@@ -65791,6 +65806,7 @@ export namespace Prisma {
     readonly societyName: FieldRef<"ListingRequest", 'String'>
     readonly bhk: FieldRef<"ListingRequest", 'Int'>
     readonly areaSqft: FieldRef<"ListingRequest", 'Int'>
+    readonly landSize: FieldRef<"ListingRequest", 'String'>
     readonly expectedPrice: FieldRef<"ListingRequest", 'Int'>
     readonly latitude: FieldRef<"ListingRequest", 'Float'>
     readonly longitude: FieldRef<"ListingRequest", 'Float'>
@@ -79216,6 +79232,7 @@ export namespace Prisma {
     societyName: 'societyName',
     bhk: 'bhk',
     areaSqft: 'areaSqft',
+    landSize: 'landSize',
     expectedPrice: 'expectedPrice',
     latitude: 'latitude',
     longitude: 'longitude',
@@ -80151,6 +80168,7 @@ export namespace Prisma {
     locality: 'locality',
     propertyType: 'propertyType',
     societyName: 'societyName',
+    landSize: 'landSize',
     referredByAgentCode: 'referredByAgentCode',
     razorpayOrderId: 'razorpayOrderId',
     statusToken: 'statusToken',
@@ -85851,6 +85869,7 @@ export namespace Prisma {
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
+    landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -85899,6 +85918,7 @@ export namespace Prisma {
     societyName?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
     areaSqft?: SortOrderInput | SortOrder
+    landSize?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
@@ -85954,6 +85974,7 @@ export namespace Prisma {
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
+    landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -85999,6 +86020,7 @@ export namespace Prisma {
     societyName?: SortOrderInput | SortOrder
     bhk?: SortOrderInput | SortOrder
     areaSqft?: SortOrderInput | SortOrder
+    landSize?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
@@ -86053,6 +86075,7 @@ export namespace Prisma {
     societyName?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     bhk?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     areaSqft?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    landSize?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
@@ -92986,6 +93009,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -93032,6 +93056,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -93078,6 +93103,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -93124,6 +93150,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -93170,6 +93197,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -93216,6 +93244,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -93260,6 +93289,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -99045,6 +99075,7 @@ export namespace Prisma {
     societyName?: SortOrder
     bhk?: SortOrder
     areaSqft?: SortOrder
+    landSize?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
@@ -99106,6 +99137,7 @@ export namespace Prisma {
     societyName?: SortOrder
     bhk?: SortOrder
     areaSqft?: SortOrder
+    landSize?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
@@ -99152,6 +99184,7 @@ export namespace Prisma {
     societyName?: SortOrder
     bhk?: SortOrder
     areaSqft?: SortOrder
+    landSize?: SortOrder
     expectedPrice?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
@@ -112416,6 +112449,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -112461,6 +112495,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -114080,6 +114115,7 @@ export namespace Prisma {
     societyName?: StringNullableFilter<"ListingRequest"> | string | null
     bhk?: IntNullableFilter<"ListingRequest"> | number | null
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
+    landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -117143,6 +117179,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -117188,6 +117225,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -117724,6 +117762,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -117769,6 +117808,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -135136,6 +135176,7 @@ export namespace Prisma {
     societyName?: string | null
     bhk?: number | null
     areaSqft?: number | null
+    landSize?: string | null
     expectedPrice?: number | null
     latitude?: number | null
     longitude?: number | null
@@ -136113,6 +136154,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -136158,6 +136200,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -136203,6 +136246,7 @@ export namespace Prisma {
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
     bhk?: NullableIntFieldUpdateOperationsInput | number | null
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null

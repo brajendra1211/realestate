@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../core/utils/property_type_spec.dart';
 import '../../../core/widgets/type_specific_fields.dart';
+import '../../../core/widgets/property_type_field.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/api_client.dart';
@@ -64,19 +65,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   bool _submitting = false;
   String? _errorMessage;
   int _step = 0;
-
-  static const _propertyTypes = [
-    'APARTMENT',
-    'PENTHOUSE',
-    'DUPLEX',
-    'VILLA',
-    'INDEPENDENT_HOUSE',
-    'PG',
-    'PLOT',
-    'OFFICE',
-    'SHOP',
-    'WAREHOUSE',
-  ];
 
   @override
   void initState() {
@@ -353,6 +341,14 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 decoration: const InputDecoration(labelText: 'Description'),
                 validator: (v) => Validators.required(v, label: 'Description'),
               ),
+              PropertyTypeField(
+                value: _propertyType,
+                onChanged: (v) => setState(() {
+                  _propertyType = v;
+                  _typeValues.setType(v);
+                }),
+              ),
+              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
@@ -364,21 +360,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                         DropdownMenuItem(value: 'RENT', child: Text('For Rent')),
                       ],
                       onChanged: (v) => setState(() { _listingType = v!; }),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Expanded(
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _propertyType,
-                      isExpanded: true,
-                      decoration: const InputDecoration(labelText: 'Property type'),
-                      items: _propertyTypes
-                          .map((t) => DropdownMenuItem(value: t, child: Text(propertyTypeLabel(t), overflow: TextOverflow.ellipsis)))
-                          .toList(),
-                      onChanged: (v) => setState(() {
-                        _propertyType = v!;
-                        _typeValues.setType(v);
-                      }),
                     ),
                   ),
                 ],

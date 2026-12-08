@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/property_type_options.dart';
 import '../utils/property_type_spec.dart';
+import 'gaj_converter.dart';
 
 /// The type-specific part of every listing form: bedrooms and floor for a flat, gender / sharing / meals for a PG,
 /// plot dimensions for a plot, clear height and loading docks for a warehouse (see property_type_spec.dart).
@@ -90,13 +92,32 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
     }
 
     final numeric = numericStdFields.contains(field);
+    if (field == 'areaSqft' && propertyTypeShowsGaj(spec.type)) {
+      // A listing saved with gaj only starts from that.
+      final sqft = v.get(field) ?? sqftOfGaj(v.get('td_areaGaj') ?? '');
+      if (sqft.isNotEmpty) v.set(field, sqft);
+      return _gap(
+        GajConverter(
+          initialSqft: sqft,
+          sqftLabel: required ? 'Sq ft *' : 'Sq ft',
+          validator: required ? (x) => (x == null || x.trim().isEmpty) ? '$label is required' : null : null,
+          onChanged: (x) {
+            v.set(field, x);
+            v.set('td_areaGaj', gajOfSqft(x)); // the listing shows both units
+          },
+        ),
+      );
+    }
     return _gap(
       TextFormField(
         initialValue: v.get(field),
         keyboardType: numeric ? TextInputType.number : TextInputType.text,
         inputFormatters: numeric ? [FilteringTextInputFormatter.digitsOnly] : null,
         decoration: _decoration(decorated),
-        validator: required ? (x) => (x == null || x.trim().isEmpty) ? '$label is required' : null : null,
+        // Where gaj is offered, either unit will do.
+        validator: required
+            ? (x) => (x == null || x.trim().isEmpty) && !(field == 'areaSqft' && v.get('td_areaGaj') != null) ? '$label is required' : null
+            : null,
         onChanged: (x) => v.set(field, x),
       ),
     );
@@ -145,7 +166,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
   Widget build(BuildContext context) {
     final spec = v.spec;
     final bools = spec.extras.where((e) => e.kind == ExtraKind.boolean).toList();
-    final others = spec.extras.where((e) => e.kind != ExtraKind.boolean).toList();
+    final others = spec.extras.where((e) => e.kind != ExtraKind.boolean && !(e.key == 'areaGaj' && propertyTypeShowsGaj(spec.type))).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

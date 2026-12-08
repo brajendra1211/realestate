@@ -79,7 +79,7 @@ export default async function PropertiesPage({
     where.listingType = params.listingType;
   }
   if (params.propertyType === "COMMERCIAL") {
-    where.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"] } as Prisma.PropertyWhereInput["propertyType"];
+    where.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] } as Prisma.PropertyWhereInput["propertyType"];
   } else if (params.propertyType) {
     where.propertyType = params.propertyType as Prisma.PropertyWhereInput["propertyType"];
   }
@@ -108,7 +108,7 @@ export default async function PropertiesPage({
     agentListingWhere.listingType = params.listingType;
   }
   if (params.propertyType === "COMMERCIAL") {
-    agentListingWhere.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"] } as Prisma.AgentListingWhereInput["propertyType"];
+    agentListingWhere.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] } as Prisma.AgentListingWhereInput["propertyType"];
   } else if (params.propertyType) {
     agentListingWhere.propertyType = params.propertyType as Prisma.AgentListingWhereInput["propertyType"];
   }
@@ -236,7 +236,7 @@ export default async function PropertiesPage({
 
   // Each entry point shows only its own world: Buy shows only sale, Rent only rent,
   // Commercial only commercial, PG only PG. Only the plain "all properties" view mixes them.
-  const COMMERCIAL_TYPES = ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"];
+  const COMMERCIAL_TYPES = ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"];
   const isPgMode = params.propertyType === "PG";
   const isCommercialMode = !!params.propertyType && COMMERCIAL_TYPES.includes(params.propertyType);
   const isRentMode = !isPgMode && !isCommercialMode && activeListingType === "RENT";
@@ -389,6 +389,8 @@ export default async function PropertiesPage({
               <option value="2">2+ BHK</option>
               <option value="3">3+ BHK</option>
               <option value="4">4+ BHK</option>
+              <option value="5">5+ BHK</option>
+              <option value="6">6+ BHK</option>
             </select>
           </div>
           )}

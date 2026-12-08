@@ -935,6 +935,7 @@ exports.Prisma.ListingRequestScalarFieldEnum = {
   societyName: 'societyName',
   bhk: 'bhk',
   areaSqft: 'areaSqft',
+  landSize: 'landSize',
   expectedPrice: 'expectedPrice',
   latitude: 'latitude',
   longitude: 'longitude',
@@ -1660,6 +1661,7 @@ exports.Prisma.ListingRequestOrderByRelevanceFieldEnum = {
   locality: 'locality',
   propertyType: 'propertyType',
   societyName: 'societyName',
+  landSize: 'landSize',
   referredByAgentCode: 'referredByAgentCode',
   razorpayOrderId: 'razorpayOrderId',
   statusToken: 'statusToken',
@@ -1829,7 +1831,12 @@ exports.PropertyType = exports.$Enums.PropertyType = {
   OFFICE: 'OFFICE',
   SHOP: 'SHOP',
   WAREHOUSE: 'WAREHOUSE',
-  PG: 'PG'
+  PG: 'PG',
+  BUILDER_FLOOR: 'BUILDER_FLOOR',
+  FARM_HOUSE: 'FARM_HOUSE',
+  LAND: 'LAND',
+  COMMERCIAL_PLOT: 'COMMERCIAL_PLOT',
+  CAFE_RESTAURANT: 'CAFE_RESTAURANT'
 };
 
 exports.PropertyCondition = exports.$Enums.PropertyCondition = {

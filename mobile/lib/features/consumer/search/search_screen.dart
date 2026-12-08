@@ -23,6 +23,11 @@ const _propertyTypes = [
   'APARTMENT',
   'VILLA',
   'INDEPENDENT_HOUSE',
+  'BUILDER_FLOOR',
+  'FARM_HOUSE',
+  'LAND',
+  'COMMERCIAL_PLOT',
+  'CAFE_RESTAURANT',
   'PLOT',
   'OFFICE',
   'SHOP',
@@ -355,6 +360,8 @@ class _FilterSheetState extends State<_FilterSheet> {
                 DropdownMenuItem(value: 2, child: Text('2+')),
                 DropdownMenuItem(value: 3, child: Text('3+')),
                 DropdownMenuItem(value: 4, child: Text('4+')),
+                DropdownMenuItem(value: 5, child: Text('5+')),
+                DropdownMenuItem(value: 6, child: Text('6+')),
               ],
               onChanged: (v) => setState(() {
                 _minBedrooms = v;

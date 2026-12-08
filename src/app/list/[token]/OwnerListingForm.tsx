@@ -11,13 +11,18 @@ const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
 
 const TYPES: [string, string][] = [
-  ["APARTMENT", "Flat / Apartment"],
+  ["APARTMENT", "Flat"],
   ["INDEPENDENT_HOUSE", "Independent house / floor"],
   ["VILLA", "Villa"],
   ["PG", "PG / Co-living"],
   ["OFFICE", "Office"],
   ["SHOP", "Shop"],
   ["WAREHOUSE", "Warehouse / godown"],
+  ["BUILDER_FLOOR", "Builder Apartment"],
+  ["FARM_HOUSE", "Farm House"],
+  ["LAND", "Land"],
+  ["COMMERCIAL_PLOT", "Commercial Plot"],
+  ["CAFE_RESTAURANT", "Cafe / Restaurant"],
 ];
 
 const txt = (v: FormDataEntryValue | null) => (String(v ?? "").trim() || null);

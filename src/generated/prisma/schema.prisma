@@ -40,6 +40,11 @@ enum PropertyType {
   SHOP
   WAREHOUSE
   PG
+  BUILDER_FLOOR
+  FARM_HOUSE
+  LAND
+  COMMERCIAL_PLOT
+  CAFE_RESTAURANT
 }
 
 enum PropertyStatus {
@@ -1485,6 +1490,7 @@ model ListingRequest {
   societyName         String?
   bhk                 Int?
   areaSqft            Int? // size of a plot, office, shop or warehouse
+  landSize            String? // land is measured in bigha / acre
   expectedPrice       Int?
   latitude            Float?
   longitude           Float?

@@ -9,11 +9,20 @@ class EnumLabels {
       };
 
   static String propertyType(String value) => switch (value) {
-        'APARTMENT' => 'Apartment',
+        'APARTMENT' => 'Flat',
         'VILLA' => 'Villa',
         'INDEPENDENT_HOUSE' => 'Independent House',
         'PLOT' => 'Plot',
-        'BUILDER_FLOOR' => 'Builder Floor',
+        'BUILDER_FLOOR' => 'Builder Apartment',
+        'FARM_HOUSE' => 'Farm House',
+        'LAND' => 'Land',
+        'COMMERCIAL_PLOT' => 'Commercial Plot',
+        'CAFE_RESTAURANT' => 'Cafe / Restaurant',
+        'PENTHOUSE' => 'Penthouse',
+        'DUPLEX' => 'Duplex',
+        'SHOP' => 'Shop',
+        'WAREHOUSE' => 'Warehouse',
+        'PG' => 'PG',
         'COMMERCIAL' => 'Commercial',
         'OFFICE' => 'Office',
         _ => value,

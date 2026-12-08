@@ -69,6 +69,11 @@ const PROPERTY_TYPES = [
   "PLOT",
   "COMMERCIAL",
   "OFFICE",
+  "BUILDER_FLOOR",
+  "FARM_HOUSE",
+  "LAND",
+  "COMMERCIAL_PLOT",
+  "CAFE_RESTAURANT",
 ];
 
 // Pronesto.in launched as a rent-only, flats-only listing site — simplified
@@ -126,7 +131,7 @@ export function PropertyForm({
     defaultValues?.propertyType ?? "APARTMENT"
   );
   const typeSpec = specFor(selectedPropertyType);
-  const isHomeType = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE"].includes(selectedPropertyType);
+  const isHomeType = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE"].includes(selectedPropertyType);
   const generalAmenityOptions = amenitiesForType(
     typeSpec,
     amenityOptions.filter((a) => !OTHER_ROOMS.some((room) => room.toLowerCase() === a.name.toLowerCase()))
@@ -319,15 +324,20 @@ export function PropertyForm({
           >
             {listingType === "RENT" ? (
               <>
-                <option value="APARTMENT">Flat / Apartment</option>
+                <option value="APARTMENT">Flat</option>
                 <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
                 <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                 <option value="VILLA">Luxury Villa</option>
-                <option value="INDEPENDENT_HOUSE">Independent House / Builder Floor</option>
+                <option value="INDEPENDENT_HOUSE">Independent House</option>
+                <option value="BUILDER_FLOOR">Builder Apartment</option>
+                <option value="FARM_HOUSE">Farm House</option>
+                <option value="LAND">Land</option>
+                <option value="COMMERCIAL_PLOT">Commercial Plot</option>
+                <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
               </>
             ) : (
               <>
-                <option value="APARTMENT">Apartment / Flat</option>
+                <option value="APARTMENT">Flat</option>
                 <option value="PENTHOUSE">Penthouse</option>
                 <option value="DUPLEX">Duplex</option>
               </>

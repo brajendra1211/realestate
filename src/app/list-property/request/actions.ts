@@ -100,6 +100,7 @@ export type StartOwnerInput = {
   societyName?: string;
   bhk?: number;
   areaSqft?: number;
+  landSize?: string;
   expectedPrice?: number;
 };
 
@@ -176,6 +177,7 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       societyName: form.societyName,
       bhk: form.bhk,
       areaSqft: form.areaSqft,
+      landSize: form.landSize,
       expectedPrice: form.expectedPrice,
     });
     return { ok: true as const, requestId: request.id, statusToken: request.statusToken, existing: request.existing };

@@ -183,7 +183,7 @@ class _RequestCardState extends State<_RequestCard> {
               icon: Icons.edit_note,
               expand: true,
               onPressed: () async {
-                await context.push(RoutePaths.agentRequestDetailsPath(r.id, r.formToken, r.purpose, r.propertyType));
+                await context.push(RoutePaths.agentRequestDetailsPath(r.id, r.formToken, r.purpose, r.propertyType, r.prefill));
                 await widget.onChanged();
               },
             ),

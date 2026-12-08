@@ -7,6 +7,7 @@ import '../../core/network/api_client.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
+import '../../core/utils/property_type_options.dart';
 import '../../core/utils/budget_options.dart';
 import '../../core/utils/location_helper.dart';
 import '../../core/utils/validators.dart';
@@ -18,25 +19,16 @@ import '../../core/widgets/type_specific_fields.dart';
 import '../../services/agent_work_service.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
-
-const _types = [
-  'APARTMENT',
-  'PENTHOUSE',
-  'DUPLEX',
-  'VILLA',
-  'INDEPENDENT_HOUSE',
-  'PLOT',
-  'OFFICE',
-  'SHOP',
-  'WAREHOUSE',
-  'PG',
-];
+import '../../core/widgets/property_type_field.dart';
 
 /// The property details form. In the Sell / Rent Out flow the PARTNER fills it in at the property
 /// ([asAgent]); the old owner flow still opens it for the owner. At least one photo is required.
 class OwnerDetailsScreen extends StatefulWidget {
-  const OwnerDetailsScreen({super.key, required this.token, this.requestId, this.purpose = 'RENT', this.asAgent = false, this.initialType});
+  const OwnerDetailsScreen({super.key, required this.token, this.requestId, this.purpose = 'RENT', this.asAgent = false, this.initialType, this.owner = const {}});
   final String? initialType;
+
+  /// What the owner typed on Sell / Rent Out: bhk, area (sq ft), land ("2 Bigha"), price, locality.
+  final Map<String, String> owner;
   final String token;
   final String? requestId;
   final String purpose;
@@ -58,7 +50,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
   late final AgentWorkService _agentService = AgentWorkService(ApiClient.instance.dio);
   bool get _sell => widget.purpose == 'SELL';
-  late String _type = _types.contains(widget.initialType) ? widget.initialType! : 'APARTMENT';
+  late String _type = kPropertyTypeOptions.any((t) => t.$2 == widget.initialType) ? widget.initialType! : 'APARTMENT';
   // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
   final TypeFieldsValues _typeValues = TypeFieldsValues();
   final List<String> _photos = [];
@@ -73,7 +65,21 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   void initState() {
     super.initState();
     _typeValues.setType(_type);
+    _fillFromOwner();
     _askLocation();
+  }
+
+  void _fillFromOwner() {
+    final o = widget.owner;
+    _locality.text = o['locality'] ?? '';
+    _rent.text = o['price'] ?? '';
+    _typeValues.set('bedrooms', o['bhk'] ?? '');
+    _typeValues.set('areaSqft', o['area'] ?? '');
+    final land = (o['land'] ?? '').split(' ');
+    if (land.length == 2) {
+      _typeValues.set('td_landArea', land[0]);
+      _typeValues.set('td_landUnit', land[1].toUpperCase());
+    }
   }
 
   @override
@@ -180,20 +186,17 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
               FormSection(
                 title: 'About the property',
                 children: [
+                  PropertyTypeField(
+                    value: _type,
+                    onChanged: (v) => setState(() {
+                      _type = v;
+                      _typeValues.setType(v);
+                    }),
+                  ),
                   TextFormField(
                     controller: _title,
                     decoration: const InputDecoration(labelText: 'Title', hintText: 'e.g. 2 BHK in Sector 62'),
                     validator: (v) => Validators.required(v, label: 'Title'),
-                  ),
-                  DropdownButtonFormField<String>(
-                    initialValue: _type,
-                    decoration: const InputDecoration(labelText: 'Property type'),
-                    isExpanded: true,
-                    items: [for (final t in _types) DropdownMenuItem(value: t, child: Text(propertyTypeLabel(t), overflow: TextOverflow.ellipsis))],
-                    onChanged: (v) => setState(() {
-                      _type = v!;
-                      _typeValues.setType(v);
-                    }),
                   ),
                   TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT'),
                   TextFormField(
@@ -233,7 +236,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Full address (house no., street)'),
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
-                  TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Area / locality')),
+                  TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
                   TextFormField(controller: _amenities, decoration: const InputDecoration(labelText: 'Amenities', hintText: 'Lift, Parking, Gym')),
                 ],
               ),

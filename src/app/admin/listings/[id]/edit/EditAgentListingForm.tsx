@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ListingTypeFields, typeFieldInitialValues } from "@/components/listing/ListingTypeFields";
 import { updateAgentListingAction, deleteAgentListingAction } from "../../actions";
 
-const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "PG"];
+const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "PG"];
 
 const input = "mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
 const label = "text-sm font-medium text-slate-700";

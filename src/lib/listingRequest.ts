@@ -600,6 +600,7 @@ export async function startOwnerRequest(input: {
   societyName?: string | null;
   bhk?: number | null;
   areaSqft?: number | null;
+  landSize?: string | null;
   expectedPrice?: number | null;
 }) {
   if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
@@ -617,6 +618,7 @@ export async function startOwnerRequest(input: {
       societyName: input.societyName?.trim() || null,
       bhk: input.bhk || null,
       areaSqft: input.areaSqft || null,
+      landSize: input.landSize?.trim() || null,
     },
     orderBy: { createdAt: "desc" },
   });
@@ -637,6 +639,7 @@ export async function startOwnerRequest(input: {
       societyName: input.societyName?.trim() || null,
       bhk: input.bhk || null,
       areaSqft: input.areaSqft || null,
+      landSize: input.landSize?.trim() || null,
       expectedPrice: input.expectedPrice || null,
       latitude: input.latitude,
       longitude: input.longitude,
@@ -700,11 +703,12 @@ export async function adminCompleteRequest(requestId: string, note?: string) {
 }
 
 /** One line with what the owner told us: society, BHK or plot size, and the price / rent they expect. */
-export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; areaSqft: number | null; expectedPrice: number | null }) {
+export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; areaSqft: number | null; landSize: string | null; expectedPrice: number | null }) {
   return [
     r.societyName,
-    r.bhk ? `${r.bhk} BHK` : null,
+    r.bhk ? `${r.bhk >= 6 ? "6+" : r.bhk} BHK` : null,
     r.areaSqft ? `${r.areaSqft.toLocaleString("en-IN")} sq ft` : null,
+    r.landSize,
     r.expectedPrice ? `${r.purpose === "SELL" ? "Price" : "Rent"} ₹${r.expectedPrice.toLocaleString("en-IN")}${r.purpose === "SELL" ? "" : "/month"}` : null,
   ]
     .filter(Boolean)

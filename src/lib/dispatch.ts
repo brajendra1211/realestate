@@ -286,7 +286,7 @@ async function dispatchBatch(
 /** One line describing what the customer wants, for the partner's buzzer. */
 export function dispatchSummary(d: { purpose: string; propertyType: string | null; bhk: number | null }) {
   const type = d.propertyType ? d.propertyType.replace(/_/g, " ").toLowerCase() : "property";
-  return `${d.bhk ? `${d.bhk} BHK ` : ""}${type} ${d.purpose === "RENT" ? "on rent" : `(${d.purpose.toLowerCase()})`}`;
+  return `${d.bhk ? `${d.bhk >= 6 ? "6+" : d.bhk} BHK ` : ""}${type} ${d.purpose === "RENT" ? "on rent" : `(${d.purpose.toLowerCase()})`}`;
 }
 
 /** Rings the phone of every partner in this batch (the socket event only reaches an open website tab). */

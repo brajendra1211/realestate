@@ -76,7 +76,7 @@ export default async function Home() {
       approvalStatus: "APPROVED",
       status: "AVAILABLE",
       listingType: "RENT",
-      propertyType: { in: ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE"] },
+      propertyType: { in: ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE"] },
       owner: PUBLIC_LISTER_FILTER,
       ...notExpiredFilter(),
     },
@@ -104,7 +104,7 @@ export default async function Home() {
     where: {
       approvalStatus: "APPROVED",
       status: "AVAILABLE",
-      propertyType: { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"] },
+      propertyType: { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] },
       owner: PUBLIC_LISTER_FILTER,
       ...notExpiredFilter(),
     },

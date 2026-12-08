@@ -7,6 +7,9 @@ import {
   PG_GENDER,
   PG_SHARING,
   fieldLabel,
+  gajOfSqft,
+  showsGaj,
+  sqftOfGaj,
   specFor,
   type ExtraField,
   type Option,
@@ -93,7 +96,8 @@ export function ListingTypeFields({
   function renderStd(field: StdField) {
     if (field === "bachelorFriendly" && listingType === "SALE") return null;
     const label = field === "securityDeposit" && listingType === "SALE" ? "Booking token (₹)" : fieldLabel(spec, field);
-    const required = spec.required?.includes(field);
+    // Where gaj is offered, either unit will do.
+    const required = spec.required?.includes(field) && !(field === "areaSqft" && spec.extras.some((e) => e.key === "areaGaj"));
     const star = required ? <span className="text-red-500"> *</span> : null;
 
     if (BOOL_STD.includes(field)) {
@@ -130,6 +134,33 @@ export function ListingTypeFields({
               </option>
             ))}
           </select>
+        </div>
+      );
+    }
+
+    if (field === "areaSqft" && showsGaj(type)) {
+      // A calculator: typing in either box fills the other. A listing saved with gaj only starts from that.
+      const sqft = values.areaSqft ?? sqftOfGaj(values.td_areaGaj ?? "");
+      const must = spec.required?.includes(field);
+      return (
+        <div key={field}>
+          <label className="text-sm font-medium text-slate-700">
+            {label}
+            {must ? <span className="text-red-500"> *</span> : null}
+          </label>
+          <div className="flex items-center gap-2">
+            <div className="flex-1">
+              <input type="number" min={0} required={must} aria-label="Square feet" placeholder="Sq ft" className={inputClass} value={sqft}
+                onChange={(e) => { set("areaSqft", e.target.value); set("td_areaGaj", gajOfSqft(e.target.value)); }} />
+              <span className="text-xs text-slate-500">Sq ft</span>
+            </div>
+            <span className="pb-4 text-lg font-bold text-slate-500">=</span>
+            <div className="flex-1">
+              <input type="number" min={0} step="any" aria-label="Gaj" placeholder="Gaj" className={inputClass} value={values.td_areaGaj ?? gajOfSqft(sqft)}
+                onChange={(e) => { set("td_areaGaj", e.target.value); set("areaSqft", sqftOfGaj(e.target.value)); }} />
+              <span className="text-xs text-slate-500">Gaj</span>
+            </div>
+          </div>
         </div>
       );
     }
@@ -198,7 +229,7 @@ export function ListingTypeFields({
   }
 
   const boolExtras = spec.extras.filter((e) => e.kind === "bool");
-  const otherExtras = spec.extras.filter((e) => e.kind !== "bool");
+  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)));
 
   return (
     <>

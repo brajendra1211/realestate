@@ -25,6 +25,7 @@ export async function POST(request: Request) {
       societyName: body.societyName ? String(body.societyName).slice(0, 120) : undefined,
       bhk: wholeNumber(body.bhk, 10),
       areaSqft: wholeNumber(body.areaSqft, 100_000_000),
+      landSize: body.landSize ? String(body.landSize).slice(0, 40) : undefined,
       expectedPrice: wholeNumber(body.expectedPrice, 2_000_000_000),
     });
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });

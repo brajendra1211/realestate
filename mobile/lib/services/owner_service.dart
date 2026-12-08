@@ -128,9 +128,9 @@ class OwnerService {
     String? city,
     String? locality,
     String? propertyType,
-    String? societyName,
     int? bhk,
     int? areaSqft,
+    String? landSize,
     int? expectedPrice,
   }) async {
     try {
@@ -144,9 +144,9 @@ class OwnerService {
         if (city != null && city.isNotEmpty) 'city': city,
         if (locality != null && locality.isNotEmpty) 'locality': locality,
         if (propertyType != null) 'propertyType': propertyType,
-        if (societyName != null && societyName.isNotEmpty) 'societyName': societyName,
         if (bhk != null) 'bhk': bhk,
         if (areaSqft != null) 'areaSqft': areaSqft,
+        if (landSize != null && landSize.isNotEmpty) 'landSize': landSize,
         if (expectedPrice != null) 'expectedPrice': expectedPrice,
       });
       return (res.data as Map)['existing'] == true;

@@ -28,7 +28,7 @@ const optInt = (f: FormData, k: string) => {
 const flag = (f: FormData, k: string) => f.get(k) === "on" || f.get(k) === "true";
 
 const LISTING_TYPES = ["SALE", "RENT"] as const;
-const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "PG"] as const;
+const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "PG"] as const;
 const APPROVALS = ["PENDING", "APPROVED", "REJECTED"] as const;
 
 function refresh(id?: string) {

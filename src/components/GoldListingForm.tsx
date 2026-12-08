@@ -149,7 +149,7 @@ export function GoldListingForm() {
             {IS_PRONESTO ? (
               <option value="APARTMENT">Flat</option>
             ) : (
-              ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PG", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE"].map((t) => (
+              ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PG", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"].map((t) => (
                 <option key={t} value={t}>
                   {t.replace(/_/g, " ")}
                 </option>

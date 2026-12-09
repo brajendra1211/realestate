@@ -234,6 +234,11 @@ export type AgentWarning = $Result.DefaultSelection<Prisma.$AgentWarningPayload>
  */
 export type CustomerAgentBlock = $Result.DefaultSelection<Prisma.$CustomerAgentBlockPayload>
 /**
+ * Model PartnerChange
+ * 
+ */
+export type PartnerChange = $Result.DefaultSelection<Prisma.$PartnerChangePayload>
+/**
  * Model AgentSwitchLog
  * 
  */
@@ -1360,6 +1365,16 @@ export class PrismaClient<
   get customerAgentBlock(): Prisma.CustomerAgentBlockDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.partnerChange`: Exposes CRUD operations for the **PartnerChange** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerChanges
+    * const partnerChanges = await prisma.partnerChange.findMany()
+    * ```
+    */
+  get partnerChange(): Prisma.PartnerChangeDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.agentSwitchLog`: Exposes CRUD operations for the **AgentSwitchLog** model.
     * Example usage:
     * ```ts
@@ -2059,6 +2074,7 @@ export namespace Prisma {
     AgentRating: 'AgentRating',
     AgentWarning: 'AgentWarning',
     CustomerAgentBlock: 'CustomerAgentBlock',
+    PartnerChange: 'PartnerChange',
     AgentSwitchLog: 'AgentSwitchLog',
     DocumentVaultItem: 'DocumentVaultItem',
     CustomerInvestorAgreement: 'CustomerInvestorAgreement',
@@ -2095,7 +2111,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking"
+      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5003,6 +5019,72 @@ export namespace Prisma {
           }
         }
       }
+      PartnerChange: {
+        payload: Prisma.$PartnerChangePayload<ExtArgs>
+        fields: Prisma.PartnerChangeFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerChangeFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerChangeFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerChangeFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerChangeFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          findMany: {
+            args: Prisma.PartnerChangeFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>[]
+          }
+          create: {
+            args: Prisma.PartnerChangeCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          createMany: {
+            args: Prisma.PartnerChangeCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PartnerChangeDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          update: {
+            args: Prisma.PartnerChangeUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerChangeDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerChangeUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PartnerChangeUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerChangePayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerChangeAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerChange>
+          }
+          groupBy: {
+            args: Prisma.PartnerChangeGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerChangeGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerChangeCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerChangeCountAggregateOutputType> | number
+          }
+        }
+      }
       AgentSwitchLog: {
         payload: Prisma.$AgentSwitchLogPayload<ExtArgs>
         fields: Prisma.AgentSwitchLogFieldRefs
@@ -6556,6 +6638,7 @@ export namespace Prisma {
     agentRating?: AgentRatingOmit
     agentWarning?: AgentWarningOmit
     customerAgentBlock?: CustomerAgentBlockOmit
+    partnerChange?: PartnerChangeOmit
     agentSwitchLog?: AgentSwitchLogOmit
     documentVaultItem?: DocumentVaultItemOmit
     customerInvestorAgreement?: CustomerInvestorAgreementOmit
@@ -56561,6 +56644,926 @@ export namespace Prisma {
 
 
   /**
+   * Model PartnerChange
+   */
+
+  export type AggregatePartnerChange = {
+    _count: PartnerChangeCountAggregateOutputType | null
+    _min: PartnerChangeMinAggregateOutputType | null
+    _max: PartnerChangeMaxAggregateOutputType | null
+  }
+
+  export type PartnerChangeMinAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    requestId: string | null
+    agentId: string | null
+    customerName: string | null
+    summary: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerChangeMaxAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    requestId: string | null
+    agentId: string | null
+    customerName: string | null
+    summary: string | null
+    reason: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerChangeCountAggregateOutputType = {
+    id: number
+    kind: number
+    requestId: number
+    agentId: number
+    customerName: number
+    summary: number
+    reason: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PartnerChangeMinAggregateInputType = {
+    id?: true
+    kind?: true
+    requestId?: true
+    agentId?: true
+    customerName?: true
+    summary?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type PartnerChangeMaxAggregateInputType = {
+    id?: true
+    kind?: true
+    requestId?: true
+    agentId?: true
+    customerName?: true
+    summary?: true
+    reason?: true
+    createdAt?: true
+  }
+
+  export type PartnerChangeCountAggregateInputType = {
+    id?: true
+    kind?: true
+    requestId?: true
+    agentId?: true
+    customerName?: true
+    summary?: true
+    reason?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PartnerChangeAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerChange to aggregate.
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerChanges to fetch.
+     */
+    orderBy?: PartnerChangeOrderByWithRelationInput | PartnerChangeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerChangeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerChanges from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerChanges.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerChanges
+    **/
+    _count?: true | PartnerChangeCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerChangeMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerChangeMaxAggregateInputType
+  }
+
+  export type GetPartnerChangeAggregateType<T extends PartnerChangeAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerChange]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerChange[P]>
+      : GetScalarType<T[P], AggregatePartnerChange[P]>
+  }
+
+
+
+
+  export type PartnerChangeGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerChangeWhereInput
+    orderBy?: PartnerChangeOrderByWithAggregationInput | PartnerChangeOrderByWithAggregationInput[]
+    by: PartnerChangeScalarFieldEnum[] | PartnerChangeScalarFieldEnum
+    having?: PartnerChangeScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerChangeCountAggregateInputType | true
+    _min?: PartnerChangeMinAggregateInputType
+    _max?: PartnerChangeMaxAggregateInputType
+  }
+
+  export type PartnerChangeGroupByOutputType = {
+    id: string
+    kind: string
+    requestId: string
+    agentId: string
+    customerName: string | null
+    summary: string | null
+    reason: string
+    createdAt: Date
+    _count: PartnerChangeCountAggregateOutputType | null
+    _min: PartnerChangeMinAggregateOutputType | null
+    _max: PartnerChangeMaxAggregateOutputType | null
+  }
+
+  type GetPartnerChangeGroupByPayload<T extends PartnerChangeGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerChangeGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerChangeGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerChangeGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerChangeGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerChangeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    requestId?: boolean
+    agentId?: boolean
+    customerName?: boolean
+    summary?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["partnerChange"]>
+
+
+
+  export type PartnerChangeSelectScalar = {
+    id?: boolean
+    kind?: boolean
+    requestId?: boolean
+    agentId?: boolean
+    customerName?: boolean
+    summary?: boolean
+    reason?: boolean
+    createdAt?: boolean
+  }
+
+  export type PartnerChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "requestId" | "agentId" | "customerName" | "summary" | "reason" | "createdAt", ExtArgs["result"]["partnerChange"]>
+
+  export type $PartnerChangePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerChange"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kind: string
+      requestId: string
+      agentId: string
+      customerName: string | null
+      summary: string | null
+      reason: string
+      createdAt: Date
+    }, ExtArgs["result"]["partnerChange"]>
+    composites: {}
+  }
+
+  type PartnerChangeGetPayload<S extends boolean | null | undefined | PartnerChangeDefaultArgs> = $Result.GetResult<Prisma.$PartnerChangePayload, S>
+
+  type PartnerChangeCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerChangeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerChangeCountAggregateInputType | true
+    }
+
+  export interface PartnerChangeDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerChange'], meta: { name: 'PartnerChange' } }
+    /**
+     * Find zero or one PartnerChange that matches the filter.
+     * @param {PartnerChangeFindUniqueArgs} args - Arguments to find a PartnerChange
+     * @example
+     * // Get one PartnerChange
+     * const partnerChange = await prisma.partnerChange.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerChangeFindUniqueArgs>(args: SelectSubset<T, PartnerChangeFindUniqueArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerChange that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerChangeFindUniqueOrThrowArgs} args - Arguments to find a PartnerChange
+     * @example
+     * // Get one PartnerChange
+     * const partnerChange = await prisma.partnerChange.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerChangeFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerChangeFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerChange that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeFindFirstArgs} args - Arguments to find a PartnerChange
+     * @example
+     * // Get one PartnerChange
+     * const partnerChange = await prisma.partnerChange.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerChangeFindFirstArgs>(args?: SelectSubset<T, PartnerChangeFindFirstArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerChange that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeFindFirstOrThrowArgs} args - Arguments to find a PartnerChange
+     * @example
+     * // Get one PartnerChange
+     * const partnerChange = await prisma.partnerChange.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerChangeFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerChangeFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerChanges that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerChanges
+     * const partnerChanges = await prisma.partnerChange.findMany()
+     * 
+     * // Get first 10 PartnerChanges
+     * const partnerChanges = await prisma.partnerChange.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerChangeWithIdOnly = await prisma.partnerChange.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerChangeFindManyArgs>(args?: SelectSubset<T, PartnerChangeFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerChange.
+     * @param {PartnerChangeCreateArgs} args - Arguments to create a PartnerChange.
+     * @example
+     * // Create one PartnerChange
+     * const PartnerChange = await prisma.partnerChange.create({
+     *   data: {
+     *     // ... data to create a PartnerChange
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerChangeCreateArgs>(args: SelectSubset<T, PartnerChangeCreateArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerChanges.
+     * @param {PartnerChangeCreateManyArgs} args - Arguments to create many PartnerChanges.
+     * @example
+     * // Create many PartnerChanges
+     * const partnerChange = await prisma.partnerChange.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerChangeCreateManyArgs>(args?: SelectSubset<T, PartnerChangeCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PartnerChange.
+     * @param {PartnerChangeDeleteArgs} args - Arguments to delete one PartnerChange.
+     * @example
+     * // Delete one PartnerChange
+     * const PartnerChange = await prisma.partnerChange.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerChange
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerChangeDeleteArgs>(args: SelectSubset<T, PartnerChangeDeleteArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerChange.
+     * @param {PartnerChangeUpdateArgs} args - Arguments to update one PartnerChange.
+     * @example
+     * // Update one PartnerChange
+     * const partnerChange = await prisma.partnerChange.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerChangeUpdateArgs>(args: SelectSubset<T, PartnerChangeUpdateArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerChanges.
+     * @param {PartnerChangeDeleteManyArgs} args - Arguments to filter PartnerChanges to delete.
+     * @example
+     * // Delete a few PartnerChanges
+     * const { count } = await prisma.partnerChange.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerChangeDeleteManyArgs>(args?: SelectSubset<T, PartnerChangeDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerChanges.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerChanges
+     * const partnerChange = await prisma.partnerChange.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerChangeUpdateManyArgs>(args: SelectSubset<T, PartnerChangeUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PartnerChange.
+     * @param {PartnerChangeUpsertArgs} args - Arguments to update or create a PartnerChange.
+     * @example
+     * // Update or create a PartnerChange
+     * const partnerChange = await prisma.partnerChange.upsert({
+     *   create: {
+     *     // ... data to create a PartnerChange
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerChange we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerChangeUpsertArgs>(args: SelectSubset<T, PartnerChangeUpsertArgs<ExtArgs>>): Prisma__PartnerChangeClient<$Result.GetResult<Prisma.$PartnerChangePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerChanges.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeCountArgs} args - Arguments to filter PartnerChanges to count.
+     * @example
+     * // Count the number of PartnerChanges
+     * const count = await prisma.partnerChange.count({
+     *   where: {
+     *     // ... the filter for the PartnerChanges we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerChangeCountArgs>(
+      args?: Subset<T, PartnerChangeCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerChangeCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerChange.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerChangeAggregateArgs>(args: Subset<T, PartnerChangeAggregateArgs>): Prisma.PrismaPromise<GetPartnerChangeAggregateType<T>>
+
+    /**
+     * Group by PartnerChange.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerChangeGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerChangeGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerChangeGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerChangeGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerChangeGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerChangeGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerChange model
+   */
+  readonly fields: PartnerChangeFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerChange.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerChangeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerChange model
+   */
+  interface PartnerChangeFieldRefs {
+    readonly id: FieldRef<"PartnerChange", 'String'>
+    readonly kind: FieldRef<"PartnerChange", 'String'>
+    readonly requestId: FieldRef<"PartnerChange", 'String'>
+    readonly agentId: FieldRef<"PartnerChange", 'String'>
+    readonly customerName: FieldRef<"PartnerChange", 'String'>
+    readonly summary: FieldRef<"PartnerChange", 'String'>
+    readonly reason: FieldRef<"PartnerChange", 'String'>
+    readonly createdAt: FieldRef<"PartnerChange", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerChange findUnique
+   */
+  export type PartnerChangeFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter, which PartnerChange to fetch.
+     */
+    where: PartnerChangeWhereUniqueInput
+  }
+
+  /**
+   * PartnerChange findUniqueOrThrow
+   */
+  export type PartnerChangeFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter, which PartnerChange to fetch.
+     */
+    where: PartnerChangeWhereUniqueInput
+  }
+
+  /**
+   * PartnerChange findFirst
+   */
+  export type PartnerChangeFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter, which PartnerChange to fetch.
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerChanges to fetch.
+     */
+    orderBy?: PartnerChangeOrderByWithRelationInput | PartnerChangeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerChanges.
+     */
+    cursor?: PartnerChangeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerChanges from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerChanges.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerChanges.
+     */
+    distinct?: PartnerChangeScalarFieldEnum | PartnerChangeScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerChange findFirstOrThrow
+   */
+  export type PartnerChangeFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter, which PartnerChange to fetch.
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerChanges to fetch.
+     */
+    orderBy?: PartnerChangeOrderByWithRelationInput | PartnerChangeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerChanges.
+     */
+    cursor?: PartnerChangeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerChanges from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerChanges.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerChanges.
+     */
+    distinct?: PartnerChangeScalarFieldEnum | PartnerChangeScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerChange findMany
+   */
+  export type PartnerChangeFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter, which PartnerChanges to fetch.
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerChanges to fetch.
+     */
+    orderBy?: PartnerChangeOrderByWithRelationInput | PartnerChangeOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerChanges.
+     */
+    cursor?: PartnerChangeWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerChanges from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerChanges.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerChanges.
+     */
+    distinct?: PartnerChangeScalarFieldEnum | PartnerChangeScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerChange create
+   */
+  export type PartnerChangeCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerChange.
+     */
+    data: XOR<PartnerChangeCreateInput, PartnerChangeUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerChange createMany
+   */
+  export type PartnerChangeCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerChanges.
+     */
+    data: PartnerChangeCreateManyInput | PartnerChangeCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PartnerChange update
+   */
+  export type PartnerChangeUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerChange.
+     */
+    data: XOR<PartnerChangeUpdateInput, PartnerChangeUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerChange to update.
+     */
+    where: PartnerChangeWhereUniqueInput
+  }
+
+  /**
+   * PartnerChange updateMany
+   */
+  export type PartnerChangeUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerChanges.
+     */
+    data: XOR<PartnerChangeUpdateManyMutationInput, PartnerChangeUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerChanges to update
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * Limit how many PartnerChanges to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerChange upsert
+   */
+  export type PartnerChangeUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerChange to update in case it exists.
+     */
+    where: PartnerChangeWhereUniqueInput
+    /**
+     * In case the PartnerChange found by the `where` argument doesn't exist, create a new PartnerChange with this data.
+     */
+    create: XOR<PartnerChangeCreateInput, PartnerChangeUncheckedCreateInput>
+    /**
+     * In case the PartnerChange was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerChangeUpdateInput, PartnerChangeUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerChange delete
+   */
+  export type PartnerChangeDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+    /**
+     * Filter which PartnerChange to delete.
+     */
+    where: PartnerChangeWhereUniqueInput
+  }
+
+  /**
+   * PartnerChange deleteMany
+   */
+  export type PartnerChangeDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerChanges to delete
+     */
+    where?: PartnerChangeWhereInput
+    /**
+     * Limit how many PartnerChanges to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerChange without action
+   */
+  export type PartnerChangeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerChange
+     */
+    select?: PartnerChangeSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerChange
+     */
+    omit?: PartnerChangeOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model AgentSwitchLog
    */
 
@@ -79102,6 +80105,20 @@ export namespace Prisma {
   export type CustomerAgentBlockScalarFieldEnum = (typeof CustomerAgentBlockScalarFieldEnum)[keyof typeof CustomerAgentBlockScalarFieldEnum]
 
 
+  export const PartnerChangeScalarFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    requestId: 'requestId',
+    agentId: 'agentId',
+    customerName: 'customerName',
+    summary: 'summary',
+    reason: 'reason',
+    createdAt: 'createdAt'
+  };
+
+  export type PartnerChangeScalarFieldEnum = (typeof PartnerChangeScalarFieldEnum)[keyof typeof PartnerChangeScalarFieldEnum]
+
+
   export const AgentSwitchLogScalarFieldEnum: {
     id: 'id',
     customerPhone: 'customerPhone',
@@ -80068,6 +81085,19 @@ export namespace Prisma {
   };
 
   export type CustomerAgentBlockOrderByRelevanceFieldEnum = (typeof CustomerAgentBlockOrderByRelevanceFieldEnum)[keyof typeof CustomerAgentBlockOrderByRelevanceFieldEnum]
+
+
+  export const PartnerChangeOrderByRelevanceFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    requestId: 'requestId',
+    agentId: 'agentId',
+    customerName: 'customerName',
+    summary: 'summary',
+    reason: 'reason'
+  };
+
+  export type PartnerChangeOrderByRelevanceFieldEnum = (typeof PartnerChangeOrderByRelevanceFieldEnum)[keyof typeof PartnerChangeOrderByRelevanceFieldEnum]
 
 
   export const AgentSwitchLogOrderByRelevanceFieldEnum: {
@@ -85179,6 +86209,74 @@ export namespace Prisma {
     agentId?: StringWithAggregatesFilter<"CustomerAgentBlock"> | string
     reason?: StringWithAggregatesFilter<"CustomerAgentBlock"> | string
     createdAt?: DateTimeWithAggregatesFilter<"CustomerAgentBlock"> | Date | string
+  }
+
+  export type PartnerChangeWhereInput = {
+    AND?: PartnerChangeWhereInput | PartnerChangeWhereInput[]
+    OR?: PartnerChangeWhereInput[]
+    NOT?: PartnerChangeWhereInput | PartnerChangeWhereInput[]
+    id?: StringFilter<"PartnerChange"> | string
+    kind?: StringFilter<"PartnerChange"> | string
+    requestId?: StringFilter<"PartnerChange"> | string
+    agentId?: StringFilter<"PartnerChange"> | string
+    customerName?: StringNullableFilter<"PartnerChange"> | string | null
+    summary?: StringNullableFilter<"PartnerChange"> | string | null
+    reason?: StringFilter<"PartnerChange"> | string
+    createdAt?: DateTimeFilter<"PartnerChange"> | Date | string
+  }
+
+  export type PartnerChangeOrderByWithRelationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    requestId?: SortOrder
+    agentId?: SortOrder
+    customerName?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+    _relevance?: PartnerChangeOrderByRelevanceInput
+  }
+
+  export type PartnerChangeWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: PartnerChangeWhereInput | PartnerChangeWhereInput[]
+    OR?: PartnerChangeWhereInput[]
+    NOT?: PartnerChangeWhereInput | PartnerChangeWhereInput[]
+    kind?: StringFilter<"PartnerChange"> | string
+    requestId?: StringFilter<"PartnerChange"> | string
+    agentId?: StringFilter<"PartnerChange"> | string
+    customerName?: StringNullableFilter<"PartnerChange"> | string | null
+    summary?: StringNullableFilter<"PartnerChange"> | string | null
+    reason?: StringFilter<"PartnerChange"> | string
+    createdAt?: DateTimeFilter<"PartnerChange"> | Date | string
+  }, "id">
+
+  export type PartnerChangeOrderByWithAggregationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    requestId?: SortOrder
+    agentId?: SortOrder
+    customerName?: SortOrderInput | SortOrder
+    summary?: SortOrderInput | SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+    _count?: PartnerChangeCountOrderByAggregateInput
+    _max?: PartnerChangeMaxOrderByAggregateInput
+    _min?: PartnerChangeMinOrderByAggregateInput
+  }
+
+  export type PartnerChangeScalarWhereWithAggregatesInput = {
+    AND?: PartnerChangeScalarWhereWithAggregatesInput | PartnerChangeScalarWhereWithAggregatesInput[]
+    OR?: PartnerChangeScalarWhereWithAggregatesInput[]
+    NOT?: PartnerChangeScalarWhereWithAggregatesInput | PartnerChangeScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerChange"> | string
+    kind?: StringWithAggregatesFilter<"PartnerChange"> | string
+    requestId?: StringWithAggregatesFilter<"PartnerChange"> | string
+    agentId?: StringWithAggregatesFilter<"PartnerChange"> | string
+    customerName?: StringNullableWithAggregatesFilter<"PartnerChange"> | string | null
+    summary?: StringNullableWithAggregatesFilter<"PartnerChange"> | string | null
+    reason?: StringWithAggregatesFilter<"PartnerChange"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerChange"> | Date | string
   }
 
   export type AgentSwitchLogWhereInput = {
@@ -92290,6 +93388,83 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PartnerChangeCreateInput = {
+    id?: string
+    kind: string
+    requestId: string
+    agentId: string
+    customerName?: string | null
+    summary?: string | null
+    reason: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerChangeUncheckedCreateInput = {
+    id?: string
+    kind: string
+    requestId: string
+    agentId: string
+    customerName?: string | null
+    summary?: string | null
+    reason: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerChangeUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    reason?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerChangeUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    reason?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerChangeCreateManyInput = {
+    id?: string
+    kind: string
+    requestId: string
+    agentId: string
+    customerName?: string | null
+    summary?: string | null
+    reason: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerChangeUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    reason?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerChangeUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    requestId?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    customerName?: NullableStringFieldUpdateOperationsInput | string | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    reason?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AgentSwitchLogCreateInput = {
     id?: string
     customerPhone: string
@@ -98613,6 +99788,45 @@ export namespace Prisma {
     id?: SortOrder
     customerPhone?: SortOrder
     agentId?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerChangeOrderByRelevanceInput = {
+    fields: PartnerChangeOrderByRelevanceFieldEnum | PartnerChangeOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type PartnerChangeCountOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    requestId?: SortOrder
+    agentId?: SortOrder
+    customerName?: SortOrder
+    summary?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerChangeMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    requestId?: SortOrder
+    agentId?: SortOrder
+    customerName?: SortOrder
+    summary?: SortOrder
+    reason?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerChangeMinOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    requestId?: SortOrder
+    agentId?: SortOrder
+    customerName?: SortOrder
+    summary?: SortOrder
     reason?: SortOrder
     createdAt?: SortOrder
   }

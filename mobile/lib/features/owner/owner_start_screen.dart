@@ -230,7 +230,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
           decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
         ),
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Property location', hintText: 'e.g. Noida', prefixIcon: Icon(Icons.place))),
+        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality, project', prefixIcon: Icon(Icons.place))),
         const SizedBox(height: AppSpacing.sm),
         if (_type == 'LAND') ...[
           Row(

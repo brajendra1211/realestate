@@ -95,7 +95,7 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
         children: [
           Text('Book a property for a buyer', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
-          Text('The buyer pays 10% as token money. The property is then tagged Booked and you are notified.', style: Theme.of(context).textTheme.bodySmall),
+          Text('The buyer pays 10% as token money (max ₹50,000). The property is then tagged Booked and you are notified.', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppSpacing.md),
           if (_listings.isEmpty)
             const Text('You have no approved listings to book yet.')

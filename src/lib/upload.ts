@@ -15,6 +15,11 @@ const MAX_DOCUMENT_SIZE_BYTES = 15 * 1024 * 1024;
 
 export class UploadValidationError extends Error {}
 
+/** Where an uploaded file is on disk. */
+export function uploadedFilePath(filename: string) {
+  return path.join(path.resolve(process.cwd(), UPLOADS_DIR), filename);
+}
+
 export async function saveUploadedImage(file: File) {
   if (!ALLOWED_TYPES.has(file.type)) {
     throw new UploadValidationError("Only JPEG, PNG, or WEBP images are allowed");

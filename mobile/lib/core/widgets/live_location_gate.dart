@@ -68,15 +68,24 @@ class _LiveLocationGateState extends State<LiveLocationGate> with WidgetsBinding
   Future<void> _refresh({bool openSettings = false}) async {
     if (_checking || !widget.signedIn) return;
     _checking = true;
-    if (mounted) setState(() {});
-    final Position? pos = openSettings ? await getCurrentLocationOrSettings() : await getCurrentLocation();
+    if (mounted && !_ok) setState(() {}); // only the blocking screen shows "Checking…"
+    Position? pos;
+    try {
+      pos = openSettings ? await getCurrentLocationOrSettings() : await getCurrentLocation();
+    } catch (_) {
+      pos = null; // never leave "Checking…" stuck
+    }
     _checking = false;
     if (!mounted) return;
     if (pos == null) {
+      // A weak GPS fix for a moment must not cover an app that was working: only location that is really switched
+      // off or not allowed blocks it.
+      if (_ok && await _locationAllowed()) return;
+      if (!mounted) return;
       setState(() { _ok = false; _blocked = true; });
       return;
     }
-    setState(() { _ok = true; _blocked = false; });
+    if (!_ok || _blocked) setState(() { _ok = true; _blocked = false; });
     try {
       await ApiClient.instance.dio.post(Endpoints.liveLocation, data: {'latitude': pos.latitude, 'longitude': pos.longitude});
     } catch (_) {
@@ -84,13 +93,28 @@ class _LiveLocationGateState extends State<LiveLocationGate> with WidgetsBinding
     }
   }
 
+  Future<bool> _locationAllowed() async {
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) return false;
+      final permission = await Geolocator.checkPermission();
+      return permission != LocationPermission.denied && permission != LocationPermission.deniedForever;
+    } catch (_) {
+      return true;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (!widget.signedIn || _ok) return widget.child;
+    // The app stays the same widget in the same place whether or not the blocking screen is on top. Swapping it
+    // between "the child" and "a Stack with the child" would rebuild the whole app (scroll positions and screens
+    // reset) every time location came and went.
+    final blocking = widget.signedIn && !_ok;
     return Stack(
+      fit: StackFit.expand,
       children: [
         widget.child,
-        Positioned.fill(
+        if (blocking)
+          Positioned.fill(
           child: Material(
             color: AppColors.surface,
             child: SafeArea(

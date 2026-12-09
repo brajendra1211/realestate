@@ -225,6 +225,15 @@ class OwnerService {
     }
   }
 
+  /// The owner wants another partner: the request goes back to searching and the old partner is told [reason].
+  Future<void> changePartner(String requestId, String reason) async {
+    try {
+      await _dio.post('/api/owner/requests/change-partner', data: {'requestId': requestId, 'reason': reason});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   Future<String> uploadPhoto(String token, String filePath) async {
     try {
       final res = await _dio.post(

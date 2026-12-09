@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/widgets/my_plan_cards.dart';
+import 'partner_changes_card.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
@@ -76,6 +77,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
               children: [
                 const MyPlanCards(),
                 const SizedBox(height: AppSpacing.sm),
+                const PartnerChangesCard(),
                 AppCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

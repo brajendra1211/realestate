@@ -489,6 +489,36 @@ function haversineIfPossible(
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * The buyer asks for another partner after one accepted: the request goes back to SEARCHING from the first batch.
+ * The partner who was changed is never rung for it again. The first partner has already been paid their share, so the
+ * new match pays nothing more.
+ */
+export async function restartDispatchWithoutAgent(dispatchRequestId: string, buyerId: string, agentId: string) {
+  const dispatch = await prisma.dispatchRequest.findFirst({
+    where: { id: dispatchRequestId, buyerId, status: "MATCHED", acceptedByAgentId: agentId },
+  });
+  if (!dispatch) throw new DispatchServiceError("cannotChange");
+  const claim = await prisma.dispatchRequest.updateMany({
+    where: { id: dispatchRequestId, status: "MATCHED", acceptedByAgentId: agentId },
+    data: {
+      status: "SEARCHING",
+      acceptedByAgentId: null,
+      acceptedAt: null,
+      agentSplit: 0,
+      currentBatch: 1,
+      currentRadiusKm: dispatch.selectedRadiusKm,
+      batchStartedAt: new Date(),
+    },
+  });
+  if (claim.count === 0) throw new DispatchServiceError("cannotChange");
+  // Partners who were rung before may be rung again, except the one who was changed.
+  await prisma.dispatchNotification.deleteMany({ where: { dispatchRequestId, agentId: { not: agentId } } });
+  emitToDispatch(dispatchRequestId, "dispatch:rematch", {});
+  await dispatchBatch(dispatchRequestId, dispatch.latitude, dispatch.longitude, 1, dispatch.selectedRadiusKm);
+  return dispatch;
+}
+
 export async function cancelDispatch(dispatchRequestId: string, buyerId: string) {
   const result = await prisma.dispatchRequest.updateMany({
     where: { id: dispatchRequestId, buyerId, status: "SEARCHING" },

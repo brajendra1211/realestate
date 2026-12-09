@@ -706,7 +706,7 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Property location', hintText: 'e.g. Noida', prefixIcon: Icon(Icons.place))),
+          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality, project', prefixIcon: Icon(Icons.place))),
           const SizedBox(height: AppSpacing.sm),
           if (_ownerPropertyType == 'LAND') ...[
             Row(

@@ -10,6 +10,7 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import 'app_button.dart';
+import 'share_link_sheet.dart';
 
 /// The coloured tag that answers "do I have to pay?" at a glance.
 class PayStateTag extends StatelessWidget {
@@ -122,6 +123,20 @@ class _MyPlanCardsState extends State<MyPlanCards> {
               expand: true,
               variant: state == 'PAY' ? AppButtonVariant.primary : AppButtonVariant.secondary,
               onPressed: () => unawaited(_open(action)),
+            ),
+          ],
+          // A payment anybody can make from a link: the owner or buyer can send it to someone else to pay.
+          if (c['share'] != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            AppButton(
+              label: 'Share payment link',
+              icon: Icons.send_outlined,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: () {
+                final share = Map<String, dynamic>.from(c['share'] as Map);
+                unawaited(showShareLinkSheet(context, message: '${share['message']}', path: '${share['path']}'));
+              },
             ),
           ],
         ],

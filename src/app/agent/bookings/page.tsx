@@ -36,7 +36,7 @@ export default async function AgentBookingsPage() {
       <AutoRefresh seconds={30} />
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Property bookings</h1>
-        <p className="mt-1 text-sm text-slate-500">When a buyer likes a property, send a booking link or QR. The buyer pays 10% as token money, the property is tagged Booked and you get a notification.</p>
+        <p className="mt-1 text-sm text-slate-500">When a buyer likes a property, send a booking link or QR. The buyer pays 10% as token money (max ₹50,000), the property is tagged Booked and you get a notification.</p>
       </div>
       <BookingCreator listings={listings} />
       <div className="overflow-x-auto rounded-3xl border border-slate-200/80 bg-white shadow-soft">

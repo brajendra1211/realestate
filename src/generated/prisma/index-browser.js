@@ -818,6 +818,17 @@ exports.Prisma.CustomerAgentBlockScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PartnerChangeScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  requestId: 'requestId',
+  agentId: 'agentId',
+  customerName: 'customerName',
+  summary: 'summary',
+  reason: 'reason',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.AgentSwitchLogScalarFieldEnum = {
   id: 'id',
   customerPhone: 'customerPhone',
@@ -1576,6 +1587,16 @@ exports.Prisma.CustomerAgentBlockOrderByRelevanceFieldEnum = {
   reason: 'reason'
 };
 
+exports.Prisma.PartnerChangeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  requestId: 'requestId',
+  agentId: 'agentId',
+  customerName: 'customerName',
+  summary: 'summary',
+  reason: 'reason'
+};
+
 exports.Prisma.AgentSwitchLogOrderByRelevanceFieldEnum = {
   id: 'id',
   customerPhone: 'customerPhone',
@@ -2070,6 +2091,7 @@ exports.Prisma.ModelName = {
   AgentRating: 'AgentRating',
   AgentWarning: 'AgentWarning',
   CustomerAgentBlock: 'CustomerAgentBlock',
+  PartnerChange: 'PartnerChange',
   AgentSwitchLog: 'AgentSwitchLog',
   DocumentVaultItem: 'DocumentVaultItem',
   CustomerInvestorAgreement: 'CustomerInvestorAgreement',

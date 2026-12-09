@@ -1259,6 +1259,21 @@ model CustomerAgentBlock {
 // Abuse-guardrail ledger — §3.9: max 3 switch/buzzer actions per customer
 // per day, 1-2hr cooldown between uses, mandatory reason before the switch
 // button is even clickable.
+// A customer (owner or buyer) asked for another partner after one had accepted their buzzer request.
+// The partner sees the reason in their app.
+model PartnerChange {
+  id           String   @id @default(cuid())
+  kind         String // OWNER or BUYER
+  requestId    String
+  agentId      String
+  customerName String?
+  summary      String?  @db.VarChar(255)
+  reason       String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+
+  @@index([agentId, createdAt])
+}
+
 model AgentSwitchLog {
   id            String   @id @default(cuid())
   customerPhone String

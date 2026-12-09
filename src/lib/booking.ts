@@ -10,7 +10,10 @@ export const BOOKING_PERCENT = 10;
 
 export class BookingError extends Error {}
 
-export const bookingAmount = (price: number) => Math.max(1, Math.round((price * BOOKING_PERCENT) / 100));
+/** ...but never more than this, however costly the property is. */
+export const BOOKING_MAX = 50000;
+
+export const bookingAmount = (price: number) => Math.min(BOOKING_MAX, Math.max(1, Math.round((price * BOOKING_PERCENT) / 100)));
 
 export async function bookingOrigin() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://pronesto.in").replace(/\/$/, "");

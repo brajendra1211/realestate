@@ -76,6 +76,15 @@ class BuyerDispatchService {
     }
   }
 
+  /// The buyer wants another partner: the request goes back to searching and the old partner is told [reason].
+  Future<void> changePartner(String id, String reason) async {
+    try {
+      await _dio.post(Endpoints.dispatchChangePartner(id), data: {'reason': reason});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   Future<void> cancel(String id) async {
     try {
       await _dio.post(Endpoints.dispatchCancel(id));

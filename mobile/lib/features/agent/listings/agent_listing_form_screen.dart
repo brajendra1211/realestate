@@ -24,7 +24,6 @@ import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/amenity_picker.dart';
 import '../../../core/widgets/nearby_places_card.dart';
 import '../../../core/widgets/photo_tag_tile.dart';
 
@@ -53,7 +52,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
   final TypeFieldsValues _typeValues = TypeFieldsValues();
   final _priceController = TextEditingController();
-  final Set<String> _amenities = {};
   final Map<String, String> _photoTags = {}; // by picked file path
   final List<TextEditingController> _videoControllers = [TextEditingController()];
 
@@ -153,7 +151,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         typeFields: _typeValues.toPayload(),
         price: int.parse(_priceController.text.trim()),
         exactAddress: _addressController.text.trim(),
-        amenities: _amenities.isEmpty ? null : _amenities.join(', '),
         videoUrl: _videoControllers
             .map((c) => c.text.trim())
             .where((u) => u.isNotEmpty)
@@ -380,7 +377,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 ),
                 validator: (v) => Validators.required(v, label: 'Price'),
               ),
-              AmenityPicker(propertyType: _propertyType, selected: _amenities),
               if (_dedupResult != null) NearbyPlacesCard(latitude: _dedupResult!.latitude, longitude: _dedupResult!.longitude),
               const SizedBox(height: AppSpacing.sm),
               Row(

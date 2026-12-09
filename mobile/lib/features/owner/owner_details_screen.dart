@@ -20,7 +20,6 @@ import '../../services/agent_work_service.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/property_type_field.dart';
-import '../../core/widgets/amenity_picker.dart';
 import '../../core/widgets/nearby_places_card.dart';
 import '../../core/widgets/photo_tag_tile.dart';
 
@@ -48,7 +47,8 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _address = TextEditingController();
   final _locality = TextEditingController();
   final _rent = TextEditingController();
-  final Set<String> _amenities = {};
+  final _token = TextEditingController();
+  bool _tokenEdited = false; // once the partner types a token it is no longer filled from the price
   final Map<String, String> _photoTags = {};
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
@@ -77,6 +77,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     final o = widget.owner;
     _locality.text = o['locality'] ?? '';
     _rent.text = o['price'] ?? '';
+    _syncToken();
     _typeValues.set('bedrooms', o['bhk'] ?? '');
     _typeValues.set('areaSqft', o['area'] ?? '');
     final land = (o['land'] ?? '').split(' ');
@@ -88,7 +89,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _address, _locality, _rent]) {
+    for (final c in [_title, _desc, _address, _locality, _rent, _token]) {
       c.dispose();
     }
     super.dispose();
@@ -126,6 +127,15 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     }
   }
 
+  /// The booking token is 10% of the expected price (never above ₹50,000) until the partner changes it.
+  void _syncToken() {
+    if (_tokenEdited) return;
+    final price = _int(_rent) ?? 0;
+    _token.text = price > 0 ? (price / 10).round().clamp(1, 50000).toString() : '';
+  }
+
+  bool get _showToken => _sell && _typeValues.spec.fields.contains('securityDeposit');
+
   int? _int(TextEditingController c) => int.tryParse(c.text.trim().replaceAll(',', ''));
   String? _txt(String s) => s.trim().isEmpty ? null : s.trim();
 
@@ -135,6 +145,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
       setState(() { _error = 'Please add at least one photo of the property.'; });
       return;
     }
+    if (_showToken) _typeValues.set('securityDeposit', _token.text.trim().replaceAll(',', ''));
     setState(() {
       _busy = true;
       _error = null;
@@ -148,7 +159,6 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'price': _int(_rent) ?? 0,
         'locality': _txt(_locality.text),
         'exactAddress': _address.text.trim(),
-        'amenities': _amenities.isEmpty ? null : _amenities.join(', '),
         'latitude': _lat,
         'longitude': _lng,
         'videoUrl': null,
@@ -203,7 +213,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Title', hintText: 'e.g. 2 BHK in Sector 62'),
                     validator: (v) => Validators.required(v, label: 'Title'),
                   ),
-                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT'),
+                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: _sell ? const {'securityDeposit'} : const {}),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,
@@ -218,7 +228,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 children: [
                   TextFormField(
                     controller: _rent,
-                    onChanged: (_) => setState(() {}),
+                    onChanged: (_) => setState(_syncToken),
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
                     decoration: InputDecoration(
@@ -228,6 +238,18 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     ),
                     validator: (v) => (_int(_rent) ?? 0) > 0 ? null : (_sell ? 'Enter the price' : 'Enter the monthly rent'),
                   ),
+                  if (_showToken)
+                    TextFormField(
+                      controller: _token,
+                      onChanged: (_) => _tokenEdited = true,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                      decoration: InputDecoration(
+                        labelText: 'Token amount (₹)',
+                        helperText: (_int(_token) ?? 0) > 0 ? '${amountInWords(_int(_token)!)} · 10% of the price (max ₹50,000), you can change it' : '10% of the price (max ₹50,000) is filled in, you can change it',
+                        helperMaxLines: 2,
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
@@ -242,7 +264,6 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
                   TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
-                  AmenityPicker(propertyType: _type, selected: _amenities),
                   if (widget.asAgent && _lat != null && _lng != null) NearbyPlacesCard(latitude: _lat!, longitude: _lng!),
                 ],
               ),

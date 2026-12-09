@@ -77,6 +77,8 @@ class Endpoints {
   static String dispatchDetail(String id) => '/api/dispatch/$id';
   static String dispatchAccept(String id) => '/api/dispatch/$id/accept';
   static String dispatchCancel(String id) => '/api/dispatch/$id/cancel';
+  static String dispatchChangePartner(String id) => '/api/dispatch/$id/change-partner';
+  static const agentPartnerChanges = '/api/agent/partner-changes';
 
   // --- Geo (all but `nearest` require a logged-in session of any role) ---
   static const geoCountries = '/api/geo/countries';

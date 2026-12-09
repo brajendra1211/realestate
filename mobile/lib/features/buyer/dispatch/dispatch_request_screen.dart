@@ -10,7 +10,10 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/budget_options.dart';
 import '../../../core/utils/location_helper.dart';
 import '../../../core/utils/property_type_options.dart';
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/change_partner_dialog.dart';
 import '../../../models/dispatch_status.dart';
 import '../../../services/buyer_dispatch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
@@ -40,6 +43,7 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
   String? _errorMessage;
   String? _dispatchId;
   DispatchStatus? _status;
+  bool _changing = false;
   bool _sentToTeam = false; // BUY: handed to the admin team, no partner search
   int? _bhk;
   late String? _propertyType = widget.initialPropertyType;
@@ -112,6 +116,26 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
       if (status.status != 'SEARCHING') _pollTimer?.cancel();
     } catch (_) {
       // Silently retried on the next tick.
+    }
+  }
+
+  Future<void> _changePartner() async {
+    final id = _dispatchId;
+    if (id == null) return;
+    final reason = await askChangePartnerReason(context);
+    if (reason == null || !mounted) return;
+    setState(() { _changing = true; });
+    try {
+      await _service.changePartner(id, reason);
+      if (!mounted) return;
+      // Back to searching: poll again until another partner accepts.
+      _pollTimer?.cancel();
+      _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) => _pollStatus());
+      await _pollStatus();
+    } on ApiException catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
+    } finally {
+      if (mounted) setState(() { _changing = false; });
     }
   }
 
@@ -270,8 +294,29 @@ class _DispatchRequestScreenState extends State<DispatchRequestScreen> {
               if (agent.phone != null) Text(agent.phone!),
             ],
             const SizedBox(height: AppSpacing.xl),
+            if (agent?.phone != null) ...[
+              AppButton(
+                label: 'Call partner',
+                icon: Icons.call_outlined,
+                expand: true,
+                onPressed: () => launchUrl(Uri(scheme: 'tel', path: agent!.phone)),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
+            // The partner accepted but is not coming or not answering: ask for another one (a reason is needed).
+            AppButton(
+              label: 'Change partner',
+              icon: Icons.person_search_outlined,
+              variant: AppButtonVariant.secondary,
+              expand: true,
+              loading: _changing,
+              onPressed: _changing ? null : _changePartner,
+            ),
+            const SizedBox(height: AppSpacing.sm),
             AppButton(
               label: 'Done',
+              variant: AppButtonVariant.secondary,
+              expand: true,
               onPressed: () => Navigator.of(context).pop(),
             ),
           ],

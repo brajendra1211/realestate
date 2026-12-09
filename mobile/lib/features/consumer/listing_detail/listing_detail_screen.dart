@@ -261,27 +261,29 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            spacing: AppSpacing.sm,
+                            runSpacing: AppSpacing.xs,
                             children: [
                               StatusBadge(
                                 label: EnumLabels.listingType(listing.listingType),
                                 kind: isRent ? BadgeKind.rent : BadgeKind.sale,
                               ),
-                              const SizedBox(width: AppSpacing.sm),
                               StatusBadge(
                                 label: EnumLabels.propertyType(listing.propertyType),
                                 kind: BadgeKind.neutral,
                               ),
-                              if (listing.isBooked) ...[
-                                const SizedBox(width: AppSpacing.sm),
-                                const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
-                              ],
+                              if (listing.isBooked) const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Text(
-                            Formatters.price(listing.price, perMonth: isRent),
-                            style: AppTextStyles.h1.copyWith(color: AppColors.primaryDark),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              Formatters.price(listing.price, perMonth: isRent),
+                              style: AppTextStyles.h1.copyWith(color: AppColors.primaryDark),
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(listing.title, style: Theme.of(context).textTheme.headlineMedium),
@@ -291,16 +293,19 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               const Icon(Icons.place_outlined,
                                   size: 16, color: AppColors.textSecondary),
                               const SizedBox(width: AppSpacing.xs),
-                              Text(
-                                listing.locality != null
-                                    ? '${listing.locality}, ${listing.city}'
-                                    : listing.city,
-                                style: Theme.of(context).textTheme.bodyMedium,
+                              Expanded(
+                                child: Text(
+                                  listing.locality != null
+                                      ? '${listing.locality}, ${listing.city}'
+                                      : listing.city,
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
                               ),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
-                          Row(
+                          Wrap(
+                            runSpacing: AppSpacing.xs,
                             children: [
                               if (listing.bedrooms != null)
                                 _Meta(
@@ -410,7 +415,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                         ],
                                       ),
                                     ),
-                                    Text('${place.distanceKm} km', style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark)),
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: AppSpacing.sm),
+                                      child: Text('${place.distanceKm} km', style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark)),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -732,18 +740,23 @@ class _VideoToursCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  const Icon(Icons.video_library_rounded, color: AppColors.primary, size: 24),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    'Videos & Virtual Tours',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                ],
+              Expanded(
+                child: Row(
+                  children: [
+                    const Icon(Icons.video_library_rounded, color: AppColors.primary, size: 24),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        'Videos & Virtual Tours',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
+              const SizedBox(width: AppSpacing.sm),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
                 decoration: BoxDecoration(

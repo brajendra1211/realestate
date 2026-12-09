@@ -16,6 +16,8 @@ export type PlanCard = {
   title: string;
   lines: string[];
   action?: { label: string; to: "agentPlan" | "myProperty" | "payments" | "search" | "link"; path?: string };
+  /** A payment page anybody can open and pay on: the app offers "Share payment link" for it. */
+  share?: { path: string; message: string };
 };
 
 const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -73,6 +75,9 @@ async function ownerCards(userId: string): Promise<PlanCard[]> {
       ...p,
       title: r.agentListing?.title ?? `${r.purpose === "SELL" ? "Sell" : "Rent out"}: ${[r.locality, r.city].filter(Boolean).join(", ")}`,
       action: { label: p.state === "PAY" ? "Pay now" : "Open my property", to: "myProperty" as const },
+      ...(p.state === "PAY"
+        ? { share: { path: `/pay/${r.id}?k=${r.statusToken}`, message: `Please pay the listing fee for my property (${[r.locality, r.city].filter(Boolean).join(", ")}) here:` } }
+        : {}),
     };
   });
 }
@@ -124,6 +129,7 @@ async function buyerCards(userId: string): Promise<PlanCard[]> {
               title: `Booking: ${b.agentListing.title}`,
               lines: [`Booking amount ${rupees(b.amount)} is waiting for your payment.`],
               action: { label: `Pay ${rupees(b.amount)}`, to: "link", path: `/book/${b.token}` },
+              share: { path: `/book/${b.token}`, message: `Please pay the booking amount of ${rupees(b.amount)} for "${b.agentListing.title}" here:` },
             }
           : {
               state: "ACTIVE",

@@ -15,12 +15,15 @@ import 'gaj_converter.dart';
 /// When the parent changes the property type it must call `values.setType(...)` and rebuild; the widget is keyed by
 /// type so it starts clean.
 class TypeSpecificFields extends StatefulWidget {
-  TypeSpecificFields({required this.values, this.listingType = 'RENT'}) : super(key: ValueKey(values.type));
+  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}}) : super(key: ValueKey(values.type));
 
   final TypeFieldsValues values;
 
   /// For a sale the deposit becomes a booking token and "bachelors allowed" is not asked.
   final String listingType;
+
+  /// Standard fields the parent form shows itself (for example the booking token, placed under the price).
+  final Set<String> hiddenFields;
 
   @override
   State<TypeSpecificFields> createState() => _TypeSpecificFieldsState();
@@ -170,7 +173,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final f in spec.fields) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-$f'), child: _std(spec, f)),
+        for (final f in spec.fields.where((f) => !widget.hiddenFields.contains(f))) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-$f'), child: _std(spec, f)),
         if (spec.extras.isNotEmpty)
           Material(
             // A Material (not a decorated Container) so the switches inside show their ink.

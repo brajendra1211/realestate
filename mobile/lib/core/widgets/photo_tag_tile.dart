@@ -19,12 +19,15 @@ const kPhotoTags = <String, String>{
 
 /// One chosen photo with a remove button and, under it, the room it shows.
 class PhotoTagTile extends StatelessWidget {
-  const PhotoTagTile({super.key, required this.image, required this.tag, required this.onTag, required this.onRemove});
+  const PhotoTagTile({super.key, required this.image, required this.tag, required this.onTag, required this.onRemove, this.askRoom = true});
 
   final ImageProvider image;
   final String? tag;
   final ValueChanged<String> onTag;
   final VoidCallback onRemove;
+
+  /// Rooms only make sense for a home (BHK); a plot, shop or warehouse photo gets no "which room?" choice.
+  final bool askRoom;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +51,7 @@ class PhotoTagTile extends StatelessWidget {
               ),
             ],
           ),
+          if (askRoom)
           DropdownButton<String>(
             value: tag,
             isExpanded: true,

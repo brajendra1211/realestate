@@ -5,15 +5,19 @@ import { sendWhatsAppText, isWhatsAppConfigured } from "@/lib/whatsapp";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { normalizePhone, isValidMobile } from "@/lib/validators";
 
-/** Booking (token) amount as a share of the monthly rent / sale price. */
+/** Rent: the booking (token) amount is this share of the monthly rent, but never more than TOKEN_MAX. */
 export const BOOKING_PERCENT = 10;
+/** Sale: the booking (token) amount is this fixed sum. Rent: the most it can ever be (a rent above ₹5,00,000). */
+export const SALE_TOKEN = 50000;
 
 export class BookingError extends Error {}
 
-/** ...but never more than this, however costly the property is. */
-export const BOOKING_MAX = 50000;
+export const bookingAmount = (price: number, listingType: string) =>
+  listingType === "SALE" ? SALE_TOKEN : Math.min(SALE_TOKEN, Math.max(1, Math.round((price * BOOKING_PERCENT) / 100)));
 
-export const bookingAmount = (price: number) => Math.min(BOOKING_MAX, Math.max(1, Math.round((price * BOOKING_PERCENT) / 100)));
+/** The share to show next to the amount: 0 means a fixed sum (a sale, or a rent so high that the cap applies). */
+export const bookingPercent = (price: number, listingType: string) =>
+  listingType === "SALE" || (price * BOOKING_PERCENT) / 100 > SALE_TOKEN ? 0 : BOOKING_PERCENT;
 
 export async function bookingOrigin() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://pronesto.in").replace(/\/$/, "");
@@ -43,8 +47,8 @@ export async function createBooking(input: { agentId: string; agentListingId: st
       buyerName: name,
       buyerPhone: phone,
       listingPrice: listing.price,
-      percent: BOOKING_PERCENT,
-      amount: bookingAmount(listing.price),
+      percent: bookingPercent(listing.price, listing.listingType), // 0 = a fixed sum
+      amount: bookingAmount(listing.price, listing.listingType),
     },
   });
   const url = `${await bookingOrigin()}/book/${booking.token}`;

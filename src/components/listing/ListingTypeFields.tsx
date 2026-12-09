@@ -9,6 +9,8 @@ import {
   fieldLabel,
   gajOfSqft,
   showsGaj,
+  acreOfBigha,
+  bighaOfAcre,
   sqftOfGaj,
   specFor,
   type ExtraField,
@@ -116,10 +118,12 @@ export function ListingTypeFields({
     if (field === "pgGender") options = PG_GENDER;
     if (field === "pgSharing") options = PG_SHARING;
     if (field === "commercialSubtype") options = COMMERCIAL_SUBTYPES;
+    if (field === "bedrooms") options = [1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: n === 6 ? "6+ BHK" : `${n} BHK` }));
 
     if (options) {
       const fallback = field === "furnishing" ? furnishingDefault ?? options[Math.min(1, options.length - 1)].value : field === "commercialSubtype" ? "OFFICE" : field === "pgGender" ? "UNISEX" : field === "pgSharing" ? "DOUBLE" : "";
-      const current = values[field] ?? fallback;
+      let current = values[field] ?? fallback;
+      if (field === "bedrooms" && current) current = String(Math.min(6, Math.max(1, Number(current) || 1))); // a saved 8 shows as 6+
       return (
         <div key={field}>
           <label className="text-sm font-medium text-slate-700">
@@ -128,6 +132,7 @@ export function ListingTypeFields({
           </label>
           <select className={inputClass} value={current} onChange={(e) => set(field, e.target.value)}>
             {field === "facingDirection" && <option value="">Not sure</option>}
+            {field === "bedrooms" && <option value="">{required ? "Select…" : "Not applicable"}</option>}
             {options.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -229,7 +234,8 @@ export function ListingTypeFields({
   }
 
   const boolExtras = spec.extras.filter((e) => e.kind === "bool");
-  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)));
+  const isLand = type === "LAND";
+  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)) && !(isLand && e.key.startsWith("land")));
 
   return (
     <>
@@ -245,6 +251,24 @@ export function ListingTypeFields({
       {spec.extras.length > 0 && (
         <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
           <p className="text-sm font-semibold text-slate-800">More about this {spec.label.toLowerCase()}</p>
+          {isLand && (
+            <div className="mt-3">
+              <label className="text-sm font-medium text-slate-700">Land area</label>
+              <div className="flex items-center gap-2">
+                <div className="flex-1">
+                  <input type="number" min={0} step="any" aria-label="Bigha" placeholder="Bigha" className={inputClass} value={values.td_landBigha ?? bighaOfAcre(values.td_landAcre ?? "")}
+                    onChange={(e) => { set("td_landBigha", e.target.value); set("td_landAcre", acreOfBigha(e.target.value)); }} />
+                  <span className="text-xs text-slate-500">Bigha</span>
+                </div>
+                <span className="pb-4 text-lg font-bold text-slate-500">=</span>
+                <div className="flex-1">
+                  <input type="number" min={0} step="any" aria-label="Acre" placeholder="Acre" className={inputClass} value={values.td_landAcre ?? acreOfBigha(values.td_landBigha ?? "")}
+                    onChange={(e) => { set("td_landAcre", e.target.value); set("td_landBigha", bighaOfAcre(e.target.value)); }} />
+                  <span className="text-xs text-slate-500">Acre</span>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">{otherExtras.map(renderExtra)}</div>
           {boolExtras.length > 0 && <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{boolExtras.map(renderExtra)}</div>}
         </div>

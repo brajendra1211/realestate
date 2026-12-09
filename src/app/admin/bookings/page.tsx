@@ -53,7 +53,7 @@ export default async function AdminBookingsPage() {
                   <td className="px-4 py-3">{r.agent.user.name} <span className="text-slate-400">({r.agent.agentCode ?? "—"})</span></td>
                   <td className="px-4 py-3"><Link href={`/listings/${r.agentListing.slug}`} className="hover:underline">{r.agentListing.title}</Link></td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{r.agentListing.id}</td>
-                  <td className="px-4 py-3 font-semibold">₹{r.amount.toLocaleString("en-IN")} <span className="text-xs text-slate-400">({r.percent}%)</span></td>
+                  <td className="px-4 py-3 font-semibold">₹{r.amount.toLocaleString("en-IN")} <span className="text-xs text-slate-400">{r.percent > 0 ? `(${r.percent}%)` : "(fixed)"}</span></td>
                   <td className="px-4 py-3">
                     <Pill tone={r.status === "PAID" ? "green" : r.status === "PENDING" ? "amber" : "red"}>{r.status}</Pill>
                   </td>

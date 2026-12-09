@@ -48,7 +48,6 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _locality = TextEditingController();
   final _rent = TextEditingController();
   final _token = TextEditingController();
-  bool _tokenEdited = false; // once the partner types a token it is no longer filled from the price
   final Map<String, String> _photoTags = {};
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
@@ -80,11 +79,9 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     _syncToken();
     _typeValues.set('bedrooms', o['bhk'] ?? '');
     _typeValues.set('areaSqft', o['area'] ?? '');
-    final land = (o['land'] ?? '').split(' ');
-    if (land.length == 2) {
-      _typeValues.set('td_landArea', land[0]);
-      _typeValues.set('td_landUnit', land[1].toUpperCase());
-    }
+    final land = o['land'] ?? '';
+    _typeValues.set('td_landBigha', RegExp(r'([\d.]+)\s*Bigha').firstMatch(land)?.group(1) ?? '');
+    _typeValues.set('td_landAcre', RegExp(r'([\d.]+)\s*Acre').firstMatch(land)?.group(1) ?? '');
   }
 
   @override
@@ -127,14 +124,17 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     }
   }
 
-  /// The booking token is 10% of the expected price (never above ₹50,000) until the partner changes it.
+  /// The token is fixed: ₹50,000 for a sale; 10% of the monthly rent for a rental, but at most ₹50,000 (a rent above ₹5,00,000).
   void _syncToken() {
-    if (_tokenEdited) return;
+    if (_sell) {
+      _token.text = '50000';
+      return;
+    }
     final price = _int(_rent) ?? 0;
     _token.text = price > 0 ? (price / 10).round().clamp(1, 50000).toString() : '';
   }
 
-  bool get _showToken => _sell && _typeValues.spec.fields.contains('securityDeposit');
+  bool get _showToken => _typeValues.spec.fields.contains('securityDeposit');
 
   int? _int(TextEditingController c) => int.tryParse(c.text.trim().replaceAll(',', ''));
   String? _txt(String s) => s.trim().isEmpty ? null : s.trim();
@@ -163,7 +163,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'longitude': _lng,
         'videoUrl': null,
         'images': _photos,
-        'imageTags': _photoTags,
+        'imageTags': propertyTypeHasBhk(_typeValues.type) ? _photoTags : <String, String>{},
       };
       if (widget.asAgent) {
         await _agentService.submitRequestDetails(widget.requestId!, payload);
@@ -213,7 +213,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Title', hintText: 'e.g. 2 BHK in Sector 62'),
                     validator: (v) => Validators.required(v, label: 'Title'),
                   ),
-                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: _sell ? const {'securityDeposit'} : const {}),
+                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: const {'securityDeposit', 'societyName'}, hiddenExtras: const {'pinCode'}),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,
@@ -241,12 +241,10 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                   if (_showToken)
                     TextFormField(
                       controller: _token,
-                      onChanged: (_) => _tokenEdited = true,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+                      readOnly: true,
                       decoration: InputDecoration(
                         labelText: 'Token amount (₹)',
-                        helperText: (_int(_token) ?? 0) > 0 ? '${amountInWords(_int(_token)!)} · 10% of the price (max ₹50,000), you can change it' : '10% of the price (max ₹50,000) is filled in, you can change it',
+                        helperText: (_int(_token) ?? 0) > 0 ? '${amountInWords(_int(_token)!)} · ${_sell ? 'fixed for a sale' : '10% of the monthly rent, at most ₹50,000'}' : (_sell ? 'Fixed ₹50,000 for a sale' : '10% of the monthly rent (at most ₹50,000) is filled in'),
                         helperMaxLines: 2,
                       ),
                     ),
@@ -254,16 +252,19 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
               ),
               const SizedBox(height: AppSpacing.md),
               FormSection(
-                title: 'Address',
+                title: 'Location',
                 subtitle: 'The full address is only shown to the partner who verifies the property.',
                 children: [
+                  // Society / tower name first (only for the types that have it), then area, address and pin code.
+                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {'societyName'}),
+                  TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
                   TextFormField(
                     controller: _address,
                     maxLines: 2,
-                    decoration: const InputDecoration(labelText: 'Full address (house no., street)'),
+                    decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
-                  TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
+                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {}, onlyExtras: const {'pinCode'}),
                   if (widget.asAgent && _lat != null && _lng != null) NearbyPlacesCard(latitude: _lat!, longitude: _lng!),
                 ],
               ),
@@ -280,6 +281,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                         PhotoTagTile(
                           key: ValueKey(url),
                           image: NetworkImage(url.startsWith('http') ? url : '${ApiClient.baseUrl}$url'),
+                          askRoom: propertyTypeHasBhk(_typeValues.type),
                           tag: _photoTags[url],
                           onTag: (t) => setState(() => _photoTags[url] = t),
                           onRemove: () => setState(() {

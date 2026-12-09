@@ -26,7 +26,7 @@ bool propertyTypeHasArea(String? type) =>
     const {'PLOT', 'COMMERCIAL_PLOT', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'FARM_HOUSE'}.contains(type);
 
 /// Kinds whose size is also shown in gaj.
-bool propertyTypeShowsGaj(String? type) => const {'WAREHOUSE', 'SHOP', 'PLOT', 'FARM_HOUSE'}.contains(type);
+bool propertyTypeShowsGaj(String? type) => const {'WAREHOUSE', 'SHOP', 'PLOT', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'VILLA', 'COMMERCIAL_PLOT'}.contains(type);
 
 /// 1 gaj = 9 sq ft. Gaj for a size typed in square feet; empty when nothing is typed.
 String gajOfSqft(String sqft) {
@@ -40,4 +40,21 @@ String sqftOfGaj(String gaj) {
   final value = double.tryParse(gaj) ?? 0;
   if (value <= 0) return '';
   return (value * 9).round().toString();
+}
+
+/// Land is measured in bigha or acre. 1 acre = 1.6 bigha (the usual pucca bigha of UP / Haryana, 0.625 acre).
+const bighaPerAcre = 1.6;
+
+String _trim(double v) => v.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
+
+/// Acre for a size typed in bigha; empty when nothing is typed.
+String acreOfBigha(String bigha) {
+  final v = double.tryParse(bigha) ?? 0;
+  return v > 0 ? _trim(v / bighaPerAcre) : '';
+}
+
+/// Bigha for a size typed in acre; empty when nothing is typed.
+String bighaOfAcre(String acre) {
+  final v = double.tryParse(acre) ?? 0;
+  return v > 0 ? _trim(v * bighaPerAcre) : '';
 }

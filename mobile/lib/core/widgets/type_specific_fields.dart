@@ -7,6 +7,17 @@ import '../theme/app_text_styles.dart';
 import '../utils/property_type_options.dart';
 import '../utils/property_type_spec.dart';
 import 'gaj_converter.dart';
+import 'land_converter.dart';
+
+/// The BHK drop-down: 1 to 5, then "6+" (stored as 6).
+const bhkOptions = [
+  FieldOption('1', '1 BHK'),
+  FieldOption('2', '2 BHK'),
+  FieldOption('3', '3 BHK'),
+  FieldOption('4', '4 BHK'),
+  FieldOption('5', '5 BHK'),
+  FieldOption('6', '6+ BHK'),
+];
 
 /// The type-specific part of every listing form: bedrooms and floor for a flat, gender / sharing / meals for a PG,
 /// plot dimensions for a plot, clear height and loading docks for a warehouse (see property_type_spec.dart).
@@ -15,7 +26,17 @@ import 'gaj_converter.dart';
 /// When the parent changes the property type it must call `values.setType(...)` and rebuild; the widget is keyed by
 /// type so it starts clean.
 class TypeSpecificFields extends StatefulWidget {
-  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}}) : super(key: ValueKey(values.type));
+  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}, this.onlyFields, this.onlyExtras, this.hiddenExtras = const {}}) : super(key: ValueKey('${values.type}|${onlyFields?.join(',')}|${onlyExtras?.join(',')}'));
+
+  /// When set, only these standard fields are drawn (and not the "More about" box), so a parent can place a few of them
+  /// elsewhere, for example the charges next to the price.
+  final Set<String>? onlyFields;
+
+  /// When set (together with onlyFields), these extras are drawn as plain fields too, outside the "More about" box.
+  final Set<String>? onlyExtras;
+
+  /// Extras the parent draws itself (for example the pin code, placed with the address).
+  final Set<String> hiddenExtras;
 
   final TypeFieldsValues values;
 
@@ -76,10 +97,16 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
       case 'commercialSubtype':
         options = commercialSubtypeOptions;
         fallback = 'OFFICE';
+      case 'bedrooms':
+        options = bhkOptions;
     }
     if (options != null) {
       final opts = options;
-      final current = v.get(field) ?? fallback;
+      var current = v.get(field) ?? fallback;
+      if (field == 'bedrooms' && current != null && !opts.any((o) => o.value == current)) {
+        final n = int.tryParse(current);
+        current = n == null || n < 1 ? null : '${n > 6 ? 6 : n}'; // a saved 8 shows as 6+
+      }
       return _gap(
         DropdownButtonFormField<String>(
           initialValue: current,
@@ -87,6 +114,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
           decoration: _decoration(decorated),
           items: [
             if (field == 'facingDirection') const DropdownMenuItem<String>(value: null, child: Text('Not sure')),
+            if (field == 'bedrooms') DropdownMenuItem<String>(value: null, child: Text(required ? 'Select…' : 'Not applicable')),
             for (final o in opts) DropdownMenuItem(value: o.value, child: Text(o.label, overflow: TextOverflow.ellipsis)),
           ],
           onChanged: (x) => setState(() => v.set(field, x ?? '')),
@@ -168,13 +196,18 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
   @override
   Widget build(BuildContext context) {
     final spec = v.spec;
-    final bools = spec.extras.where((e) => e.kind == ExtraKind.boolean).toList();
-    final others = spec.extras.where((e) => e.kind != ExtraKind.boolean && !(e.key == 'areaGaj' && propertyTypeShowsGaj(spec.type))).toList();
+    final shownExtras = spec.extras.where((e) => !widget.hiddenExtras.contains(e.key)).toList();
+    final bools = shownExtras.where((e) => e.kind == ExtraKind.boolean).toList();
+    final others = shownExtras.where((e) => e.kind != ExtraKind.boolean && !(e.key == 'areaGaj' && propertyTypeShowsGaj(spec.type)) && !(spec.type == 'LAND' && e.key.startsWith('land'))).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final f in spec.fields.where((f) => !widget.hiddenFields.contains(f))) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-$f'), child: _std(spec, f)),
-        if (spec.extras.isNotEmpty)
+        for (final f in spec.fields.where((f) => !widget.hiddenFields.contains(f) && (widget.onlyFields?.contains(f) ?? true)))
+          KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-$f'), child: _std(spec, f)),
+        if (widget.onlyExtras != null)
+          for (final e in spec.extras.where((e) => widget.onlyExtras!.contains(e.key)))
+            KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-x-${e.key}'), child: _gap(_extra(e))),
+        if (shownExtras.isNotEmpty && widget.onlyFields == null)
           Material(
             // A Material (not a decorated Container) so the switches inside show their ink.
             color: AppColors.primaryLight,
@@ -189,6 +222,17 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
                 children: [
                   Text('More about this ${spec.label.toLowerCase()}', style: AppTextStyles.bodyBold),
                   const SizedBox(height: AppSpacing.s12),
+                  if (spec.type == 'LAND')
+                    _gap(
+                      LandConverter(
+                        initialBigha: v.get('td_landBigha') ?? '',
+                        initialAcre: v.get('td_landAcre') ?? '',
+                        onChanged: (bigha, acre) {
+                          v.set('td_landBigha', bigha);
+                          v.set('td_landAcre', acre);
+                        },
+                      ),
+                    ),
                   for (final e in others) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                   for (final e in bools) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                 ],

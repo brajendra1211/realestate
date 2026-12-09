@@ -17,6 +17,7 @@ import '../../core/utils/property_type_options.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/gaj_converter.dart';
+import '../../core/widgets/land_converter.dart';
 import '../../core/widgets/property_type_field.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/form_error_banner.dart';
@@ -55,8 +56,8 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   late final _city = TextEditingController(text: widget.city ?? '');
   late final _price = TextEditingController(text: widget.price?.toString() ?? '');
   late final _area = TextEditingController(text: widget.area?.toString() ?? '');
-  late final _land = TextEditingController(text: widget.landSize?.split(' ').first ?? '');
-  late String _landUnit = widget.landSize?.endsWith('Acre') == true ? 'Acre' : 'Bigha';
+  late String _bigha = RegExp(r'([\d.]+)\s*Bigha').firstMatch(widget.landSize ?? '')?.group(1) ?? '';
+  late String _acre = RegExp(r'([\d.]+)\s*Acre').firstMatch(widget.landSize ?? '')?.group(1) ?? '';
   late String? _type = kPropertyTypeOptions.any((t) => t.$2 == widget.propertyType) ? widget.propertyType : null;
   late int? _bhk = widget.bhk != null && widget.bhk! >= 1 && widget.bhk! <= 6 ? widget.bhk : null;
 
@@ -89,7 +90,6 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
     _city.dispose();
     _price.dispose();
     _area.dispose();
-    _land.dispose();
     super.dispose();
   }
 
@@ -177,7 +177,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         propertyType: _type,
         bhk: propertyTypeHasBhk(_type) ? _bhk : null,
         areaSqft: propertyTypeHasArea(_type) ? int.tryParse(_area.text) : null,
-        landSize: _type == 'LAND' && _land.text.isNotEmpty ? '${_land.text} $_landUnit' : null,
+        landSize: _type == 'LAND' && (_bigha.isNotEmpty || _acre.isNotEmpty) ? '$_bigha Bigha = $_acre Acre' : null,
         expectedPrice: int.tryParse(_price.text),
       );
       if (!mounted) return;
@@ -233,28 +233,13 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality, project', prefixIcon: Icon(Icons.place))),
         const SizedBox(height: AppSpacing.sm),
         if (_type == 'LAND') ...[
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _land,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(8)],
-                  decoration: const InputDecoration(labelText: 'Land size'),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  initialValue: _landUnit,
-                  isExpanded: true,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  decoration: const InputDecoration(labelText: 'Unit'),
-                  items: const [DropdownMenuItem(value: 'Bigha', child: Text('Bigha')), DropdownMenuItem(value: 'Acre', child: Text('Acre'))],
-                  onChanged: (v) => setState(() { _landUnit = v!; }),
-                ),
-              ),
-            ],
+          LandConverter(
+            initialBigha: _bigha,
+            initialAcre: _acre,
+            onChanged: (bigha, acre) {
+              _bigha = bigha;
+              _acre = acre;
+            },
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

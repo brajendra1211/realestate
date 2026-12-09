@@ -38,7 +38,7 @@ void main() {
       expect(p['floorNumber'], 7);
       expect(p['societyName'], 'Godrej Woods');
       expect(p.containsKey('pgGender'), isFalse);
-      expect(p['typeDetails'], {'balconies': 2, 'liftAvailable': true});
+      expect(p['typeDetails'], {'balconies': '2', 'liftAvailable': true});
     });
 
     test('a PG has no bedrooms or area but asks for gender, sharing and meals', () {
@@ -46,13 +46,13 @@ void main() {
         ..set('bedrooms', '2')
         ..set('areaSqft', '500')
         ..set('foodIncluded', 'on')
-        ..set('td_totalBeds', '24')
+        ..set('td_wifi', 'on')
         ..set('td_roomType', 'AC');
       final p = v.toPayload();
       expect(p.containsKey('bedrooms'), isFalse);
       expect(p.containsKey('areaSqft'), isFalse);
       expect(p['foodIncluded'], isTrue);
-      expect(p['typeDetails'], {'totalBeds': 24, 'roomType': 'AC'});
+      expect(p['typeDetails'], {'wifi': true, 'roomType': 'AC'});
     });
 
     test('a plot sends its dimensions and no rooms, floors or furnishing', () {
@@ -60,22 +60,23 @@ void main() {
         ..set('areaSqft', '2400')
         ..set('bedrooms', '3')
         ..set('furnishing', 'FURNISHED')
-        ..set('td_plotLengthFt', '60')
-        ..set('td_cornerPlot', 'on');
+        ..set('td_transactionType', 'SALE')
+        ..set('td_boundaryWall', 'on')
+        ..set('td_clearHeightFt', '20');
       final p = v.toPayload();
       expect(p['areaSqft'], 2400);
       expect(p.containsKey('bedrooms'), isFalse);
       expect(p.containsKey('furnishing'), isFalse);
-      expect(p['typeDetails'], {'plotLengthFt': 60, 'cornerPlot': true});
+      expect(p['typeDetails'], {'transactionType': 'SALE', 'boundaryWall': true});
     });
 
-    test('commercial follows its sub-type: a warehouse gets loading docks, an office gets seats', () {
+    test('commercial follows its sub-type: a warehouse gets its shutters, an office gets seats', () {
       final w = TypeFieldsValues(type: 'COMMERCIAL')
         ..set('commercialSubtype', 'WAREHOUSE')
-        ..set('td_loadingDocks', '4')
+        ..set('td_rollingShutter', 'on')
         ..set('td_seats', '20');
-      expect(w.toPayload()['typeDetails'], {'loadingDocks': 4});
-      final o = TypeFieldsValues(type: 'COMMERCIAL')..set('td_seats', '20')..set('td_loadingDocks', '4');
+      expect(w.toPayload()['typeDetails'], {'rollingShutter': true});
+      final o = TypeFieldsValues(type: 'COMMERCIAL')..set('td_seats', '20')..set('td_rollingShutter', 'on');
       expect(o.toPayload()['typeDetails'], {'seats': 20});
     });
 
@@ -87,7 +88,7 @@ void main() {
   });
 
   group('form', () {
-    for (final type in ['APARTMENT', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'INDEPENDENT_HOUSE', 'PG', 'PLOT', 'COMMERCIAL', 'OFFICE', 'SHOP', 'WAREHOUSE']) {
+    for (final type in ['APARTMENT', 'BUILDER_FLOOR', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'PG', 'PLOT', 'LAND', 'COMMERCIAL_PLOT', 'COMMERCIAL', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE']) {
       testWidgets('$type renders without overflow on a 360 px phone and shows only its own fields', (tester) async {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1;
@@ -99,7 +100,7 @@ void main() {
         ));
         expect(tester.takeException(), isNull);
         final bedrooms = find.text('Bedrooms (BHK) *');
-        if (const ['APARTMENT', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'INDEPENDENT_HOUSE'].contains(type)) {
+        if (const ['APARTMENT', 'BUILDER_FLOOR', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'FARM_HOUSE', 'INDEPENDENT_HOUSE'].contains(type)) {
           expect(bedrooms, findsOneWidget);
         } else {
           expect(bedrooms, findsNothing, reason: '$type must not ask for bedrooms');

@@ -13,7 +13,7 @@ import '../../../models/agent_owned_listing.dart';
 import '../../../services/agent_booking_service.dart';
 import '../../../services/agent_listings_service.dart';
 
-/// Property bookings: send a buyer the booking link / QR (10% token money) and see the booking history.
+/// Property bookings: send a buyer the booking link / QR (token money) and see the booking history.
 class AgentBookingsScreen extends StatefulWidget {
   const AgentBookingsScreen({super.key});
 
@@ -95,7 +95,7 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
         children: [
           Text('Book a property for a buyer', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.xs),
-          Text('The buyer pays 10% as token money (max ₹50,000). The property is then tagged Booked and you are notified.', style: Theme.of(context).textTheme.bodySmall),
+          Text('The buyer pays token money (₹50,000 for a sale, 10% of the rent for a rental, at most ₹50,000). The property is then tagged Booked and you are notified.', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppSpacing.md),
           if (_listings.isEmpty)
             const Text('You have no approved listings to book yet.')

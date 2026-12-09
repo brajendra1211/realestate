@@ -24,7 +24,7 @@ export default async function BookPage({ params }: { params: Promise<{ token: st
             {l.listingType === "RENT" ? "Monthly rent" : "Price"}: <b>₹{b.listingPrice.toLocaleString("en-IN")}</b>
           </p>
           <div className="rounded-2xl bg-brand-50 p-4 text-sm text-slate-700">
-            Booking amount ({b.percent}%): <b className="text-lg text-brand-600">₹{b.amount.toLocaleString("en-IN")}</b>
+            Booking amount{b.percent > 0 ? ` (${b.percent}%)` : ""}: <b className="text-lg text-brand-600">₹{b.amount.toLocaleString("en-IN")}</b>
           </div>
           <BookPayClient token={token} status={b.status} amount={b.amount} propertyBooked={l.isBooked && b.status !== "PAID"} />
         </div>

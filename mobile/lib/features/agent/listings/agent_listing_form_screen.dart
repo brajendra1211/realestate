@@ -15,6 +15,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/form_error_banner.dart';
+import '../../../core/utils/property_type_options.dart';
 import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/location_picker_field.dart';
 import '../../../models/agent_profile.dart';
@@ -133,7 +134,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       for (final image in _pickedImages) {
         final url = await _listingsService.uploadImage(image.path);
         imageUrls.add(url);
-        final tag = _photoTags[image.path];
+        final tag = propertyTypeHasBhk(_propertyType) ? _photoTags[image.path] : null;
         if (tag != null) imageTags[url] = tag;
       }
       setState(() { _uploadingImages = false; });
@@ -232,6 +233,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     );
   }
 
+  /// Money fields that belong with the price rather than among the property details.
+  static const _chargeFields = {'maintenanceCharges', 'securityDeposit'};
+
   Widget _buildAddressStep(BuildContext context) {
     return Form(
       key: _addressFormKey,
@@ -243,6 +247,15 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
             subtitle: 'We check this against nearby listings to avoid duplicates.',
             stepNumber: 1,
             children: [
+              // The type comes first so the location can ask for what that type needs (society / tower name, pin code).
+              PropertyTypeField(
+                value: _propertyType,
+                onChanged: (v) => setState(() {
+                  _propertyType = v;
+                  _typeValues.setType(v);
+                }),
+              ),
+              TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {'societyName'}),
               CityPickerField(
                 geoService: _geoService,
                 initialValue: _selectedCity,
@@ -262,9 +275,10 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
               TextFormField(
                 controller: _addressController,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Exact address'),
+                decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
                 validator: (v) => Validators.required(v, label: 'Address'),
               ),
+              TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {}, onlyExtras: const {'pinCode'}),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -344,14 +358,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 decoration: const InputDecoration(labelText: 'Description'),
                 validator: (v) => Validators.required(v, label: 'Description'),
               ),
-              PropertyTypeField(
-                value: _propertyType,
-                onChanged: (v) => setState(() {
-                  _propertyType = v;
-                  _typeValues.setType(v);
-                }),
-              ),
-              const SizedBox(height: AppSpacing.sm),
               Row(
                 children: [
                   Expanded(
@@ -367,16 +373,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   ),
                 ],
               ),
-              TypeSpecificFields(values: _typeValues, listingType: _listingType),
-              TextFormField(
-                controller: _priceController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Price (INR)',
-                  prefixIcon: Icon(Icons.currency_rupee),
-                ),
-                validator: (v) => Validators.required(v, label: 'Price'),
-              ),
+              TypeSpecificFields(values: _typeValues, listingType: _listingType, hiddenFields: {..._chargeFields, 'societyName'}, hiddenExtras: const {'pinCode'}),
               if (_dedupResult != null) NearbyPlacesCard(latitude: _dedupResult!.latitude, longitude: _dedupResult!.longitude),
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -431,8 +428,25 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
           ),
           const SizedBox(height: AppSpacing.lg),
           FormSection(
-            title: 'Photos',
+            title: 'Price & charges',
             stepNumber: 3,
+            children: [
+              TextFormField(
+                controller: _priceController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: _listingType == 'RENT' ? 'Monthly rent (INR)' : 'Price (INR)',
+                  prefixIcon: const Icon(Icons.currency_rupee),
+                ),
+                validator: (v) => Validators.required(v, label: 'Price'),
+              ),
+              TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: _chargeFields),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          FormSection(
+            title: 'Photos',
+            stepNumber: 4,
             children: [
               Wrap(
                 spacing: AppSpacing.sm,
@@ -442,6 +456,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                     PhotoTagTile(
                       key: ValueKey(img.path),
                       image: FileImage(File(img.path)),
+                      askRoom: propertyTypeHasBhk(_propertyType),
                       tag: _photoTags[img.path],
                       onTag: (t) => setState(() => _photoTags[img.path] = t),
                       onRemove: () => setState(() {

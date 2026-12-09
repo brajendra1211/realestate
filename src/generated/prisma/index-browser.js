@@ -1136,6 +1136,11 @@ exports.Prisma.PropertyBookingScalarFieldEnum = {
   razorpayPaymentId: 'razorpayPaymentId',
   paidAt: 'paidAt',
   note: 'note',
+  buyerCity: 'buyerCity',
+  buyerEmail: 'buyerEmail',
+  visitPreference: 'visitPreference',
+  buyerLatitude: 'buyerLatitude',
+  buyerLongitude: 'buyerLongitude',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1807,7 +1812,10 @@ exports.Prisma.PropertyBookingOrderByRelevanceFieldEnum = {
   status: 'status',
   razorpayOrderId: 'razorpayOrderId',
   razorpayPaymentId: 'razorpayPaymentId',
-  note: 'note'
+  note: 'note',
+  buyerCity: 'buyerCity',
+  buyerEmail: 'buyerEmail',
+  visitPreference: 'visitPreference'
 };
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',

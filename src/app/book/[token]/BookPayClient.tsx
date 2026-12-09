@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 declare global {
   interface Window {
@@ -19,6 +20,7 @@ function loadScript(): Promise<void> {
 }
 
 export function BookPayClient({ token, status, amount, propertyBooked }: { token: string; status: string; amount: number; propertyBooked: boolean }) {
+  const router = useRouter();
   const [state, setState] = useState(status);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -48,7 +50,10 @@ export function BookPayClient({ token, status, amount, propertyBooked }: { token
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ razorpayOrderId: res.razorpay_order_id, razorpayPaymentId: res.razorpay_payment_id, razorpaySignature: res.razorpay_signature }),
           });
-          if (v.ok) setState("PAID");
+          if (v.ok) {
+            setState("PAID");
+            router.refresh(); // the page now shows the property location
+          }
           else setMsg((await v.json().catch(() => ({}))).error || "Payment could not be verified.");
           setBusy(false);
         },

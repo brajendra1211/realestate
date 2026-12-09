@@ -1799,6 +1799,12 @@ model PropertyBooking {
   razorpayPaymentId String?
   paidAt          DateTime?
   note            String?      @db.Text
+  // What the buyer tells us on the booking page, so the partner knows who is coming and when.
+  buyerCity       String?
+  buyerEmail      String?
+  visitPreference String?
+  buyerLatitude   Float?
+  buyerLongitude  Float?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 

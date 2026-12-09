@@ -67,7 +67,7 @@ export async function getBookingByToken(token: string) {
     where: { token },
     include: {
       agentListing: { include: { images: { take: 1, orderBy: { order: "asc" } }, masterProperty: true } },
-      agent: { select: { agentCode: true, user: { select: { name: true } } } },
+      agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
     },
   });
 }
@@ -125,3 +125,39 @@ export async function releaseBooking(bookingId: string, status: "CANCELLED" | "R
     ...(b.status === "PAID" ? [prisma.agentListing.update({ where: { id: b.agentListingId }, data: { isBooked: false, bookedAt: null } })] : []),
   ]);
 }
+
+
+/** What the buyer tells us on the booking page (city, email, when they can visit, optionally where they are). */
+export async function saveBuyerDetails(
+  token: string,
+  d: { city?: unknown; email?: unknown; visit?: unknown; latitude?: unknown; longitude?: unknown }
+) {
+  const b = await prisma.propertyBooking.findUnique({ where: { token }, select: { id: true, status: true } });
+  if (!b) throw new BookingError("Booking link not found.");
+  if (b.status !== "PENDING" && b.status !== "PAID") throw new BookingError("This booking link is no longer active.");
+  const text = (v: unknown, max: number) => {
+    const t = typeof v === "string" ? v.trim().slice(0, max) : "";
+    return t || null;
+  };
+  const email = text(d.email, 120);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BookingError("Enter a valid email address.");
+  const coord = (v: unknown, lim: number) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= lim ? v : null);
+  await prisma.propertyBooking.update({
+    where: { id: b.id },
+    data: {
+      buyerCity: text(d.city, 80),
+      buyerEmail: email,
+      visitPreference: text(d.visit, 120),
+      buyerLatitude: coord(d.latitude, 90),
+      buyerLongitude: coord(d.longitude, 180),
+    },
+  });
+}
+
+/** A Google Maps link for a property: its pin when we have one, otherwise a search for the address. */
+export const mapsLink = (lat: number | null | undefined, lng: number | null | undefined, address?: string | null) =>
+  lat != null && lng != null
+    ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+    : address
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
+      : null;

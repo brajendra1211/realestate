@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { mapsLink } from "@/lib/booking";
 import { BookingCreator } from "./BookingCreator";
 
 const dt = (d: Date | null) => (d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—");
@@ -27,7 +28,7 @@ export default async function AgentBookingsPage() {
     prisma.propertyBooking.findMany({
       where: { agentId: agent.id },
       orderBy: { createdAt: "desc" },
-      include: { agentListing: { select: { title: true } } },
+      include: { agentListing: { select: { title: true, exactAddress: true, masterProperty: { select: { latitude: true, longitude: true } } } } },
     }),
   ]);
 
@@ -49,8 +50,24 @@ export default async function AgentBookingsPage() {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="px-4 py-3 whitespace-nowrap">{dt(r.paidAt ?? r.createdAt)}</td>
-                <td className="px-4 py-3"><b className="text-ink">{r.buyerName}</b><br /><span className="text-xs text-slate-500">{r.buyerPhone}</span></td>
-                <td className="px-4 py-3">{r.agentListing.title}</td>
+                <td className="px-4 py-3">
+                  <b className="text-ink">{r.buyerName}</b>
+                  <br />
+                  <a href={`tel:${r.buyerPhone}`} className="text-xs text-brand-600">{r.buyerPhone}</a>
+                  {r.buyerCity && <div className="text-xs text-slate-500">City: {r.buyerCity}</div>}
+                  {r.buyerEmail && <div className="text-xs text-slate-500">{r.buyerEmail}</div>}
+                  {r.visitPreference && <div className="text-xs font-medium text-slate-700">Visit: {r.visitPreference}</div>}
+                  {r.buyerLatitude != null && r.buyerLongitude != null && (
+                    <a href={mapsLink(r.buyerLatitude, r.buyerLongitude)!} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand-600">📍 Buyer location</a>
+                  )}
+                </td>
+                <td className="px-4 py-3">
+                  {r.agentListing.title}
+                  <div className="text-xs text-slate-500">{r.agentListing.exactAddress}</div>
+                  {mapsLink(r.agentListing.masterProperty.latitude, r.agentListing.masterProperty.longitude, r.agentListing.exactAddress) && (
+                    <a href={mapsLink(r.agentListing.masterProperty.latitude, r.agentListing.masterProperty.longitude, r.agentListing.exactAddress)!} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand-600">📍 Property location</a>
+                  )}
+                </td>
                 <td className="px-4 py-3 font-semibold">₹{r.amount.toLocaleString("en-IN")}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status] ?? tone.PENDING}`}>{r.status}</span></td>
               </tr>

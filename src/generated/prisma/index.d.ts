@@ -78176,12 +78176,16 @@ export namespace Prisma {
     listingPrice: number | null
     percent: number | null
     amount: number | null
+    buyerLatitude: number | null
+    buyerLongitude: number | null
   }
 
   export type PropertyBookingSumAggregateOutputType = {
     listingPrice: number | null
     percent: number | null
     amount: number | null
+    buyerLatitude: number | null
+    buyerLongitude: number | null
   }
 
   export type PropertyBookingMinAggregateOutputType = {
@@ -78199,6 +78203,11 @@ export namespace Prisma {
     razorpayPaymentId: string | null
     paidAt: Date | null
     note: string | null
+    buyerCity: string | null
+    buyerEmail: string | null
+    visitPreference: string | null
+    buyerLatitude: number | null
+    buyerLongitude: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -78218,6 +78227,11 @@ export namespace Prisma {
     razorpayPaymentId: string | null
     paidAt: Date | null
     note: string | null
+    buyerCity: string | null
+    buyerEmail: string | null
+    visitPreference: string | null
+    buyerLatitude: number | null
+    buyerLongitude: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -78237,6 +78251,11 @@ export namespace Prisma {
     razorpayPaymentId: number
     paidAt: number
     note: number
+    buyerCity: number
+    buyerEmail: number
+    visitPreference: number
+    buyerLatitude: number
+    buyerLongitude: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -78247,12 +78266,16 @@ export namespace Prisma {
     listingPrice?: true
     percent?: true
     amount?: true
+    buyerLatitude?: true
+    buyerLongitude?: true
   }
 
   export type PropertyBookingSumAggregateInputType = {
     listingPrice?: true
     percent?: true
     amount?: true
+    buyerLatitude?: true
+    buyerLongitude?: true
   }
 
   export type PropertyBookingMinAggregateInputType = {
@@ -78270,6 +78293,11 @@ export namespace Prisma {
     razorpayPaymentId?: true
     paidAt?: true
     note?: true
+    buyerCity?: true
+    buyerEmail?: true
+    visitPreference?: true
+    buyerLatitude?: true
+    buyerLongitude?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -78289,6 +78317,11 @@ export namespace Prisma {
     razorpayPaymentId?: true
     paidAt?: true
     note?: true
+    buyerCity?: true
+    buyerEmail?: true
+    visitPreference?: true
+    buyerLatitude?: true
+    buyerLongitude?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -78308,6 +78341,11 @@ export namespace Prisma {
     razorpayPaymentId?: true
     paidAt?: true
     note?: true
+    buyerCity?: true
+    buyerEmail?: true
+    visitPreference?: true
+    buyerLatitude?: true
+    buyerLongitude?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -78414,6 +78452,11 @@ export namespace Prisma {
     razorpayPaymentId: string | null
     paidAt: Date | null
     note: string | null
+    buyerCity: string | null
+    buyerEmail: string | null
+    visitPreference: string | null
+    buyerLatitude: number | null
+    buyerLongitude: number | null
     createdAt: Date
     updatedAt: Date
     _count: PropertyBookingCountAggregateOutputType | null
@@ -78452,6 +78495,11 @@ export namespace Prisma {
     razorpayPaymentId?: boolean
     paidAt?: boolean
     note?: boolean
+    buyerCity?: boolean
+    buyerEmail?: boolean
+    visitPreference?: boolean
+    buyerLatitude?: boolean
+    buyerLongitude?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
@@ -78475,11 +78523,16 @@ export namespace Prisma {
     razorpayPaymentId?: boolean
     paidAt?: boolean
     note?: boolean
+    buyerCity?: boolean
+    buyerEmail?: boolean
+    visitPreference?: boolean
+    buyerLatitude?: boolean
+    buyerLongitude?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
+  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "buyerCity" | "buyerEmail" | "visitPreference" | "buyerLatitude" | "buyerLongitude" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
   export type PropertyBookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
@@ -78506,6 +78559,11 @@ export namespace Prisma {
       razorpayPaymentId: string | null
       paidAt: Date | null
       note: string | null
+      buyerCity: string | null
+      buyerEmail: string | null
+      visitPreference: string | null
+      buyerLatitude: number | null
+      buyerLongitude: number | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["propertyBooking"]>
@@ -78893,6 +78951,11 @@ export namespace Prisma {
     readonly razorpayPaymentId: FieldRef<"PropertyBooking", 'String'>
     readonly paidAt: FieldRef<"PropertyBooking", 'DateTime'>
     readonly note: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerCity: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerEmail: FieldRef<"PropertyBooking", 'String'>
+    readonly visitPreference: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerLatitude: FieldRef<"PropertyBooking", 'Float'>
+    readonly buyerLongitude: FieldRef<"PropertyBooking", 'Float'>
     readonly createdAt: FieldRef<"PropertyBooking", 'DateTime'>
     readonly updatedAt: FieldRef<"PropertyBooking", 'DateTime'>
   }
@@ -80486,6 +80549,11 @@ export namespace Prisma {
     razorpayPaymentId: 'razorpayPaymentId',
     paidAt: 'paidAt',
     note: 'note',
+    buyerCity: 'buyerCity',
+    buyerEmail: 'buyerEmail',
+    visitPreference: 'visitPreference',
+    buyerLatitude: 'buyerLatitude',
+    buyerLongitude: 'buyerLongitude',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -81370,7 +81438,10 @@ export namespace Prisma {
     status: 'status',
     razorpayOrderId: 'razorpayOrderId',
     razorpayPaymentId: 'razorpayPaymentId',
-    note: 'note'
+    note: 'note',
+    buyerCity: 'buyerCity',
+    buyerEmail: 'buyerEmail',
+    visitPreference: 'visitPreference'
   };
 
   export type PropertyBookingOrderByRelevanceFieldEnum = (typeof PropertyBookingOrderByRelevanceFieldEnum)[keyof typeof PropertyBookingOrderByRelevanceFieldEnum]
@@ -88124,6 +88195,11 @@ export namespace Prisma {
     razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
     paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
     note?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
@@ -88145,6 +88221,11 @@ export namespace Prisma {
     razorpayPaymentId?: SortOrderInput | SortOrder
     paidAt?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
+    buyerCity?: SortOrderInput | SortOrder
+    buyerEmail?: SortOrderInput | SortOrder
+    visitPreference?: SortOrderInput | SortOrder
+    buyerLatitude?: SortOrderInput | SortOrder
+    buyerLongitude?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     agentListing?: AgentListingOrderByWithRelationInput
@@ -88170,6 +88251,11 @@ export namespace Prisma {
     razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
     paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
     note?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
@@ -88191,6 +88277,11 @@ export namespace Prisma {
     razorpayPaymentId?: SortOrderInput | SortOrder
     paidAt?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
+    buyerCity?: SortOrderInput | SortOrder
+    buyerEmail?: SortOrderInput | SortOrder
+    visitPreference?: SortOrderInput | SortOrder
+    buyerLatitude?: SortOrderInput | SortOrder
+    buyerLongitude?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: PropertyBookingCountOrderByAggregateInput
@@ -88218,6 +88309,11 @@ export namespace Prisma {
     razorpayPaymentId?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     paidAt?: DateTimeNullableWithAggregatesFilter<"PropertyBooking"> | Date | string | null
     note?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    buyerCity?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    buyerEmail?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    visitPreference?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    buyerLatitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
+    buyerLongitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
     createdAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
   }
@@ -95508,6 +95604,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agentListing: AgentListingCreateNestedOneWithoutBookingsInput
@@ -95529,6 +95630,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -95546,6 +95652,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
@@ -95567,6 +95678,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -95586,6 +95702,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -95603,6 +95724,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -95622,6 +95748,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -101143,6 +101274,11 @@ export namespace Prisma {
     razorpayPaymentId?: SortOrder
     paidAt?: SortOrder
     note?: SortOrder
+    buyerCity?: SortOrder
+    buyerEmail?: SortOrder
+    visitPreference?: SortOrder
+    buyerLatitude?: SortOrder
+    buyerLongitude?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101151,6 +101287,8 @@ export namespace Prisma {
     listingPrice?: SortOrder
     percent?: SortOrder
     amount?: SortOrder
+    buyerLatitude?: SortOrder
+    buyerLongitude?: SortOrder
   }
 
   export type PropertyBookingMaxOrderByAggregateInput = {
@@ -101168,6 +101306,11 @@ export namespace Prisma {
     razorpayPaymentId?: SortOrder
     paidAt?: SortOrder
     note?: SortOrder
+    buyerCity?: SortOrder
+    buyerEmail?: SortOrder
+    visitPreference?: SortOrder
+    buyerLatitude?: SortOrder
+    buyerLongitude?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101187,6 +101330,11 @@ export namespace Prisma {
     razorpayPaymentId?: SortOrder
     paidAt?: SortOrder
     note?: SortOrder
+    buyerCity?: SortOrder
+    buyerEmail?: SortOrder
+    visitPreference?: SortOrder
+    buyerLatitude?: SortOrder
+    buyerLongitude?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101195,6 +101343,8 @@ export namespace Prisma {
     listingPrice?: SortOrder
     percent?: SortOrder
     amount?: SortOrder
+    buyerLatitude?: SortOrder
+    buyerLongitude?: SortOrder
   }
 
   export type PropertyCreateNestedManyWithoutOwnerInput = {
@@ -112893,6 +113043,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agentListing: AgentListingCreateNestedOneWithoutBookingsInput
@@ -112912,6 +113067,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -114730,6 +114890,11 @@ export namespace Prisma {
     razorpayPaymentId?: StringNullableFilter<"PropertyBooking"> | string | null
     paidAt?: DateTimeNullableFilter<"PropertyBooking"> | Date | string | null
     note?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
   }
@@ -118353,6 +118518,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
     agent: AgentProfileCreateNestedOneWithoutPropertyBookingsInput
@@ -118372,6 +118542,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -136253,6 +136428,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -136800,6 +136980,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
@@ -136819,6 +137004,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -136837,6 +137027,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139125,6 +139320,11 @@ export namespace Prisma {
     razorpayPaymentId?: string | null
     paidAt?: Date | string | null
     note?: string | null
+    buyerCity?: string | null
+    buyerEmail?: string | null
+    visitPreference?: string | null
+    buyerLatitude?: number | null
+    buyerLongitude?: number | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -139216,6 +139416,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agent?: AgentProfileUpdateOneRequiredWithoutPropertyBookingsNestedInput
@@ -139235,6 +139440,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139253,6 +139463,11 @@ export namespace Prisma {
     razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

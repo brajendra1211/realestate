@@ -71,6 +71,8 @@ class ListingDetail {
     this.isBooked = false,
     this.unlockFee = 9,
     this.exactAddress,
+    this.latitude,
+    this.longitude,
     this.agentCode,
     this.agentName,
     this.agentPhone,
@@ -113,6 +115,10 @@ class ListingDetail {
   final bool isBooked;
   final int unlockFee;
   final String? exactAddress;
+
+  /// The property's pin; only sent once the listing is unlocked.
+  final double? latitude;
+  final double? longitude;
   final String? agentCode;
   final String? agentName;
   final String? agentPhone;
@@ -182,6 +188,8 @@ class ListingDetail {
       isBooked: json['isBooked'] as bool? ?? false,
       unlockFee: (json['unlockFee'] as num?)?.toInt() ?? 9,
       exactAddress: json['exactAddress'] as String?,
+      latitude: (json['latitude'] as num?)?.toDouble(),
+      longitude: (json['longitude'] as num?)?.toDouble(),
       agentCode: json['agentCode'] as String?,
       agentName: json['agentName'] as String?,
       agentPhone: json['agentPhone'] as String?,

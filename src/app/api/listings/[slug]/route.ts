@@ -83,7 +83,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     (session?.user?.role === "BUYER" || session?.user?.role === "OWNER") &&
     !buzz?.acceptedBy.length &&
     !(listing.agent && (await ownerOwnsListing(session.user.id, listing.id)));
-  const unlockedExtras = { partners, buzz, canBuzz: mayRing };
+  const unlockedExtras = { partners, buzz, canBuzz: mayRing, latitude: listing.masterProperty.latitude, longitude: listing.masterProperty.longitude };
 
   // §3.4: a Gold self-listing with no referring agent shows the company's
   // contact and the society's location instead of any specific agent's.

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_text_styles.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -487,6 +488,20 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                               label: 'Address',
                               value: listing.exactAddress ?? '—',
                             ),
+                            if (listing.latitude != null && listing.longitude != null || (listing.exactAddress ?? '').isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                                child: OutlinedButton.icon(
+                                  onPressed: () => launchUrl(
+                                    Uri.parse(listing.latitude != null && listing.longitude != null
+                                        ? 'https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}'
+                                        : 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(listing.exactAddress!)}'),
+                                    mode: LaunchMode.externalApplication,
+                                  ),
+                                  icon: const Icon(Icons.place_outlined, size: 18),
+                                  label: const Text('Get directions'),
+                                ),
+                              ),
                             if (listing.partners.isNotEmpty)
                               for (final p in listing.partners) ...[
                                 _ContactRow(

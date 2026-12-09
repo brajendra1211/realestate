@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
@@ -86,6 +87,12 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
         _ => BadgeKind.danger,
       };
 
+  Future<void> _open(Uri uri) async {
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open it on this phone.')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -162,11 +169,53 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
           else
             for (final b in _history!)
               Card(
-                child: ListTile(
-                  title: Text(b.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('${b.buyerName} · ${b.buyerPhone}\n₹${b.amount}${b.when != null ? ' · ${b.when!.toLocal().toString().substring(0, 16)}' : ''}'),
-                  isThreeLine: true,
-                  trailing: StatusBadge(label: b.status, kind: _kind(b.status)),
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: Text(b.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall)),
+                          StatusBadge(label: b.status, kind: _kind(b.status)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text('₹${b.amount}${b.when != null ? ' · ${b.when!.toLocal().toString().substring(0, 16)}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+                      const Divider(height: AppSpacing.lg),
+                      Text('Buyer', style: Theme.of(context).textTheme.labelLarge),
+                      Text('${b.buyerName} · ${b.buyerPhone}'),
+                      if ((b.buyerCity ?? '').isNotEmpty) Text('City: ${b.buyerCity}'),
+                      if ((b.buyerEmail ?? '').isNotEmpty) Text(b.buyerEmail!),
+                      if ((b.visitPreference ?? '').isNotEmpty) Text('Can visit: ${b.visitPreference}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text('Property', style: Theme.of(context).textTheme.labelLarge),
+                      Text(b.propertyAddress.isEmpty ? '—' : b.propertyAddress),
+                      const SizedBox(height: AppSpacing.sm),
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: () => _open(Uri.parse('tel:${b.buyerPhone}')),
+                            icon: const Icon(Icons.call_outlined, size: 18),
+                            label: const Text('Call buyer'),
+                          ),
+                          if (b.propertyMapUrl != null)
+                            OutlinedButton.icon(
+                              onPressed: () => _open(Uri.parse(b.propertyMapUrl!)),
+                              icon: const Icon(Icons.place_outlined, size: 18),
+                              label: const Text('Property location'),
+                            ),
+                          if (b.buyerMapUrl != null)
+                            OutlinedButton.icon(
+                              onPressed: () => _open(Uri.parse(b.buyerMapUrl!)),
+                              icon: const Icon(Icons.person_outline, size: 18),
+                              label: const Text('Buyer location'),
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
         ],

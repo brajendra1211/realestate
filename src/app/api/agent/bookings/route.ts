@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAgentApi, fail } from "@/lib/agentApi";
 import { prisma } from "@/lib/prisma";
-import { BookingError, createBooking } from "@/lib/booking";
+import { BookingError, createBooking, mapsLink } from "@/lib/booking";
 import { generateQrDataUrl } from "@/lib/qr";
 
 // The partner's booking history (all token-money bookings made through them) and "book this property for a buyer".
@@ -12,7 +12,7 @@ export async function GET() {
     where: { agentId: g.agent.id },
     orderBy: { createdAt: "desc" },
     take: 200,
-    include: { agentListing: { select: { title: true, slug: true } } },
+    include: { agentListing: { select: { title: true, slug: true, exactAddress: true, masterProperty: { select: { latitude: true, longitude: true, city: true, locality: true } } } } },
   });
   return NextResponse.json({
     bookings: rows.map((b) => ({
@@ -25,6 +25,13 @@ export async function GET() {
       amount: b.amount,
       percent: b.percent,
       status: b.status,
+      propertyAddress: b.agentListing.exactAddress,
+      propertyArea: [b.agentListing.masterProperty.locality, b.agentListing.masterProperty.city].filter(Boolean).join(", "),
+      propertyMapUrl: mapsLink(b.agentListing.masterProperty.latitude, b.agentListing.masterProperty.longitude, b.agentListing.exactAddress),
+      buyerCity: b.buyerCity,
+      buyerEmail: b.buyerEmail,
+      visitPreference: b.visitPreference,
+      buyerMapUrl: b.buyerLatitude != null && b.buyerLongitude != null ? mapsLink(b.buyerLatitude, b.buyerLongitude) : null,
       paidAt: b.paidAt,
       createdAt: b.createdAt,
     })),

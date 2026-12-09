@@ -9,6 +9,12 @@ class AgentBooking {
         buyerPhone = j['buyerPhone'] as String? ?? '',
         amount = (j['amount'] as num?)?.toInt() ?? 0,
         status = j['status'] as String? ?? 'PENDING',
+        propertyAddress = j['propertyAddress'] as String? ?? '',
+        propertyMapUrl = j['propertyMapUrl'] as String?,
+        buyerCity = j['buyerCity'] as String?,
+        buyerEmail = j['buyerEmail'] as String?,
+        visitPreference = j['visitPreference'] as String?,
+        buyerMapUrl = j['buyerMapUrl'] as String?,
         when = DateTime.tryParse((j['paidAt'] ?? j['createdAt'] ?? '') as String);
 
   final String title;
@@ -17,6 +23,12 @@ class AgentBooking {
   final int amount;
   final String status; // PENDING | PAID | CANCELLED | REFUNDED
   final DateTime? when;
+  final String propertyAddress;
+  final String? propertyMapUrl;
+  final String? buyerCity;
+  final String? buyerEmail;
+  final String? visitPreference;
+  final String? buyerMapUrl;
 }
 
 class BookingLink {

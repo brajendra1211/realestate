@@ -464,6 +464,7 @@ exports.Prisma.AgentProfileScalarFieldEnum = {
   planTier: 'planTier',
   primeStatus: 'primeStatus',
   buzzerAlerts: 'buzzerAlerts',
+  lastSeenAt: 'lastSeenAt',
   listingAlerts: 'listingAlerts',
   brochureCredits: 'brochureCredits',
   visibilityDeprioritized: 'visibilityDeprioritized',
@@ -736,6 +737,7 @@ exports.Prisma.DispatchRequestScalarFieldEnum = {
   staffId: 'staffId',
   staffNote: 'staffNote',
   contactedAt: 'contactedAt',
+  requirementDetails: 'requirementDetails',
   acceptedByAgentId: 'acceptedByAgentId',
   acceptedAt: 'acceptedAt',
   createdAt: 'createdAt'
@@ -1141,6 +1143,10 @@ exports.Prisma.PropertyBookingScalarFieldEnum = {
   visitPreference: 'visitPreference',
   buyerLatitude: 'buyerLatitude',
   buyerLongitude: 'buyerLongitude',
+  buyerId: 'buyerId',
+  selfBooked: 'selfBooked',
+  agentShare: 'agentShare',
+  companyShare: 'companyShare',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1815,7 +1821,8 @@ exports.Prisma.PropertyBookingOrderByRelevanceFieldEnum = {
   note: 'note',
   buyerCity: 'buyerCity',
   buyerEmail: 'buyerEmail',
-  visitPreference: 'visitPreference'
+  visitPreference: 'visitPreference',
+  buyerId: 'buyerId'
 };
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',
@@ -1941,7 +1948,8 @@ exports.CommissionType = exports.$Enums.CommissionType = {
   AGENT_REFERRAL: 'AGENT_REFERRAL',
   CUSTOMER_PROPERTY_UPDATE: 'CUSTOMER_PROPERTY_UPDATE',
   REFERRAL_CUSTOMER_RENEWAL: 'REFERRAL_CUSTOMER_RENEWAL',
-  COMPANY_FIVE_STAR_REWARD: 'COMPANY_FIVE_STAR_REWARD'
+  COMPANY_FIVE_STAR_REWARD: 'COMPANY_FIVE_STAR_REWARD',
+  BOOKING_SPLIT: 'BOOKING_SPLIT'
 };
 
 exports.ListingSource = exports.$Enums.ListingSource = {

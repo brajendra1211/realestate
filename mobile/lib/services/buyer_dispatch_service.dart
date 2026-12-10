@@ -16,6 +16,17 @@ class BuyerDispatchService {
 
   final Dio _dio;
 
+  /// A Buy requirement: no payment, saved for the company desk (it never buzzes a partner).
+  Future<void> submitBuyRequirement(Map<String, dynamic> form) async {
+    try {
+      await _dio.post('/api/dispatch/buy-requirement', data: form);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['error'] is String) throw ApiException(data['error'] as String, e.response?.statusCode);
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   /// Returns the new dispatch request's id. Throws
   /// `ApiException('payment_unavailable')` if the backend ever responds
   /// with the real-payment (non-simulated) branch.

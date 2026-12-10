@@ -16,6 +16,7 @@ type SearchParams = Promise<{
 const COMMISSION_LABELS: Record<string, string> = {
   UNLOCK_SPLIT: "Unlock split (listing / shop QR)",
   GOLD_SPLIT: "Gold Direct Listing Split",
+  BOOKING_SPLIT: "Property booking token share",
   DEAL_PROFIT_SHARE: "5-Stage Deal Profit Split",
   BROKERAGE: "Property Brokerage",
   REGISTRATION_REFERRAL: "Referral Partner Registration",

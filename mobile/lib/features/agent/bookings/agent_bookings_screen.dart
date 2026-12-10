@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -86,6 +87,18 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
         'PENDING' => BadgeKind.warning,
         _ => BadgeKind.danger,
       };
+
+  String _nextStep(AgentBooking b) => switch (b.status) {
+        'PENDING' => 'Waiting for the buyer to pay ₹${b.amount}. Send the payment link again or call the buyer. Do not hand over the property until it is paid.',
+        'PAID' => 'Paid and booked. Call the buyer, fix a visit time and send the location. The property is now closed for other buyers.',
+        _ => 'This booking is ${b.status.toLowerCase()}. The property is free again. No action needed.',
+      };
+
+  Future<void> _whatsApp(AgentBooking b, String text) {
+    final d = b.buyerPhone.replaceAll(RegExp(r'\D'), '');
+    final phone = d.length == 10 ? '91$d' : d;
+    return _open(Uri.parse('https://wa.me/$phone?text=${Uri.encodeComponent(text)}'));
+  }
 
   Future<void> _open(Uri uri) async {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && mounted) {
@@ -182,23 +195,62 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text('₹${b.amount}${b.when != null ? ' · ${b.when!.toLocal().toString().substring(0, 16)}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+                      if (b.status == 'PAID' && b.agentShare > 0)
+                        Text('Your share: ₹${b.agentShare} (added to your wallet)', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success)),
+                      if (b.selfBooked) Text('Booked by the buyer in the app', style: Theme.of(context).textTheme.bodySmall),
                       const Divider(height: AppSpacing.lg),
-                      Text('Buyer', style: Theme.of(context).textTheme.labelLarge),
+                      Text('Buyer', style: AppTextStyles.bodyBold),
                       Text('${b.buyerName} · ${b.buyerPhone}'),
                       if ((b.buyerCity ?? '').isNotEmpty) Text('City: ${b.buyerCity}'),
                       if ((b.buyerEmail ?? '').isNotEmpty) Text(b.buyerEmail!),
                       if ((b.visitPreference ?? '').isNotEmpty) Text('Can visit: ${b.visitPreference}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                      if ((b.buyerCity ?? '').isEmpty && (b.visitPreference ?? '').isEmpty)
+                        Text('The buyer has not shared a city or visit time yet. Ask on the call.', style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: AppSpacing.sm),
-                      Text('Property', style: Theme.of(context).textTheme.labelLarge),
+                      Text('Property', style: AppTextStyles.bodyBold),
                       Text(b.propertyAddress.isEmpty ? '—' : b.propertyAddress),
+                      const SizedBox(height: AppSpacing.sm),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(AppSpacing.sm),
+                        decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(12)),
+                        child: Text(_nextStep(b), style: const TextStyle(fontWeight: FontWeight.w600)),
+                      ),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
                         children: [
+                          if (b.status == 'PENDING' && b.bookingUrl != null) ...[
+                            AppButton(
+                              label: 'Send payment link on WhatsApp',
+                              expand: false,
+                              onPressed: () => _whatsApp(b, 'Hello ${b.buyerName}, please pay the booking amount of ₹${b.amount} for "${b.title}" here: ${b.bookingUrl}'),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Clipboard.setData(ClipboardData(text: b.bookingUrl!));
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Payment link copied')));
+                              },
+                              icon: const Icon(Icons.copy, size: 18),
+                              label: const Text('Copy payment link'),
+                            ),
+                          ],
+                          if (b.status == 'PAID')
+                            AppButton(
+                              label: 'Send location on WhatsApp',
+                              expand: false,
+                              onPressed: () => _whatsApp(b, 'Hello ${b.buyerName}, your booking for "${b.title}" is confirmed. Address: ${b.propertyAddress}${b.propertyMapUrl != null ? '\nDirections: ${b.propertyMapUrl}' : ''}'),
+                            ),
                           OutlinedButton.icon(
                             onPressed: () => _open(Uri.parse('tel:${b.buyerPhone}')),
                             icon: const Icon(Icons.call_outlined, size: 18),
                             label: const Text('Call buyer'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () => _whatsApp(b, 'Hello ${b.buyerName}, this is about your booking for "${b.title}".'),
+                            icon: const Icon(Icons.chat_outlined, size: 18),
+                            label: const Text('WhatsApp buyer'),
                           ),
                           if (b.propertyMapUrl != null)
                             OutlinedButton.icon(

@@ -73,6 +73,48 @@ class PublicListingsService {
     }
   }
 
+  /// The buyer books the property themselves: creates the booking and returns it (token + amount).
+  /// The partner gets their share of the token money once it is paid.
+  Future<SelfBooking> bookListing(String listingId) async {
+    try {
+      final res = await _dio.post('/api/bookings/self', data: {'listingId': listingId});
+      final m = res.data as Map;
+      return SelfBooking(token: m['token'] as String, amount: (m['amount'] as num).toInt(), url: m['url'] as String);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Razorpay order for a booking: the key, order id and amount (paise).
+  Future<({String keyId, String orderId, int amountPaise})> bookingOrder(String token) async {
+    try {
+      final res = await _dio.post('/api/bookings/$token/order');
+      final m = res.data as Map;
+      final o = m['order'] as Map;
+      return (keyId: m['keyId'] as String, orderId: o['id'] as String, amountPaise: (o['amount'] as num).toInt());
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// Tells the server the payment is done: it checks the signature, marks the property Booked and credits the partner.
+  Future<void> verifyBooking(String token, {required String orderId, required String paymentId, required String signature}) async {
+    try {
+      await _dio.post('/api/bookings/$token/verify', data: {'razorpayOrderId': orderId, 'razorpayPaymentId': paymentId, 'razorpaySignature': signature});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// The buyer's city, email and visit time, shown to the partner. All optional.
+  Future<void> saveBookingDetails(String token, {String? city, String? email, String? visit}) async {
+    try {
+      await _dio.post('/api/bookings/$token/details', data: {'city': city, 'email': email, 'visit': visit});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   /// Simulated ₹100 unlock (no payment gateway wired in on the backend yet —
   /// matches what the website itself does today). Idempotent: unlocking an
   /// already-unlocked listing just returns the existing unlock.
@@ -138,4 +180,11 @@ class PublicListingsService {
       throw ApiException.fromDioError(e);
     }
   }
+}
+
+class SelfBooking {
+  const SelfBooking({required this.token, required this.amount, required this.url});
+  final String token;
+  final int amount;
+  final String url;
 }

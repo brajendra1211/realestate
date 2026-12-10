@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAgentApi, fail } from "@/lib/agentApi";
 import { prisma } from "@/lib/prisma";
-import { BookingError, createBooking, mapsLink } from "@/lib/booking";
+import { BookingError, bookingOrigin, createBooking, mapsLink } from "@/lib/booking";
 import { generateQrDataUrl } from "@/lib/qr";
 
 // The partner's booking history (all token-money bookings made through them) and "book this property for a buyer".
@@ -14,10 +14,12 @@ export async function GET() {
     take: 200,
     include: { agentListing: { select: { title: true, slug: true, exactAddress: true, masterProperty: { select: { latitude: true, longitude: true, city: true, locality: true } } } } },
   });
+  const origin = await bookingOrigin();
   return NextResponse.json({
     bookings: rows.map((b) => ({
       id: b.id,
       token: b.token,
+      bookingUrl: `${origin}/book/${b.token}`,
       title: b.agentListing.title,
       slug: b.agentListing.slug,
       buyerName: b.buyerName,
@@ -25,6 +27,9 @@ export async function GET() {
       amount: b.amount,
       percent: b.percent,
       status: b.status,
+      selfBooked: b.selfBooked,
+      agentShare: b.agentShare,
+      companyShare: b.companyShare,
       propertyAddress: b.agentListing.exactAddress,
       propertyArea: [b.agentListing.masterProperty.locality, b.agentListing.masterProperty.city].filter(Boolean).join(", "),
       propertyMapUrl: mapsLink(b.agentListing.masterProperty.latitude, b.agentListing.masterProperty.longitude, b.agentListing.exactAddress),

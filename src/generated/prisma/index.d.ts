@@ -514,7 +514,8 @@ export const CommissionType: {
   AGENT_REFERRAL: 'AGENT_REFERRAL',
   CUSTOMER_PROPERTY_UPDATE: 'CUSTOMER_PROPERTY_UPDATE',
   REFERRAL_CUSTOMER_RENEWAL: 'REFERRAL_CUSTOMER_RENEWAL',
-  COMPANY_FIVE_STAR_REWARD: 'COMPANY_FIVE_STAR_REWARD'
+  COMPANY_FIVE_STAR_REWARD: 'COMPANY_FIVE_STAR_REWARD',
+  BOOKING_SPLIT: 'BOOKING_SPLIT'
 };
 
 export type CommissionType = (typeof CommissionType)[keyof typeof CommissionType]
@@ -28917,6 +28918,7 @@ export namespace Prisma {
     planTier: $Enums.AgentPlanTier | null
     primeStatus: boolean | null
     buzzerAlerts: boolean | null
+    lastSeenAt: Date | null
     listingAlerts: boolean | null
     brochureCredits: number | null
     visibilityDeprioritized: boolean | null
@@ -28967,6 +28969,7 @@ export namespace Prisma {
     planTier: $Enums.AgentPlanTier | null
     primeStatus: boolean | null
     buzzerAlerts: boolean | null
+    lastSeenAt: Date | null
     listingAlerts: boolean | null
     brochureCredits: number | null
     visibilityDeprioritized: boolean | null
@@ -29017,6 +29020,7 @@ export namespace Prisma {
     planTier: number
     primeStatus: number
     buzzerAlerts: number
+    lastSeenAt: number
     listingAlerts: number
     brochureCredits: number
     visibilityDeprioritized: number
@@ -29109,6 +29113,7 @@ export namespace Prisma {
     planTier?: true
     primeStatus?: true
     buzzerAlerts?: true
+    lastSeenAt?: true
     listingAlerts?: true
     brochureCredits?: true
     visibilityDeprioritized?: true
@@ -29159,6 +29164,7 @@ export namespace Prisma {
     planTier?: true
     primeStatus?: true
     buzzerAlerts?: true
+    lastSeenAt?: true
     listingAlerts?: true
     brochureCredits?: true
     visibilityDeprioritized?: true
@@ -29209,6 +29215,7 @@ export namespace Prisma {
     planTier?: true
     primeStatus?: true
     buzzerAlerts?: true
+    lastSeenAt?: true
     listingAlerts?: true
     brochureCredits?: true
     visibilityDeprioritized?: true
@@ -29346,6 +29353,7 @@ export namespace Prisma {
     planTier: $Enums.AgentPlanTier
     primeStatus: boolean
     buzzerAlerts: boolean
+    lastSeenAt: Date | null
     listingAlerts: boolean
     brochureCredits: number
     visibilityDeprioritized: boolean
@@ -29415,6 +29423,7 @@ export namespace Prisma {
     planTier?: boolean
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: boolean
     listingAlerts?: boolean
     brochureCredits?: boolean
     visibilityDeprioritized?: boolean
@@ -29502,6 +29511,7 @@ export namespace Prisma {
     planTier?: boolean
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: boolean
     listingAlerts?: boolean
     brochureCredits?: boolean
     visibilityDeprioritized?: boolean
@@ -29532,7 +29542,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AgentProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "agentCode" | "manualCommissionTypes" | "city" | "shopName" | "shopAddress" | "shopLatitude" | "shopLongitude" | "alternatePhone" | "yearsExperience" | "staffCount" | "reraNumber" | "gstNumber" | "status" | "rejectionReason" | "planTier" | "primeStatus" | "buzzerAlerts" | "listingAlerts" | "brochureCredits" | "visibilityDeprioritized" | "autoPayMandate" | "autoPayActive" | "renewalAlertSentAt" | "walletBalance" | "warningCount" | "ratingAvg" | "verifiedAt" | "cycleStartDate" | "cycleEndDate" | "cycleDaysTarget" | "customTargetEnabled" | "cycleListingsTarget" | "cycleDealsTarget" | "cycleVisitsTarget" | "cycleDirectAgentsTarget" | "cycleCustomerPropertiesTarget" | "cycleInvestorsTarget" | "targetStatus" | "carryForwardScore" | "cycleCompletedCount" | "activeDiscountCoupon" | "couponExpiresAt" | "referringAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["agentProfile"]>
+  export type AgentProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "agentCode" | "manualCommissionTypes" | "city" | "shopName" | "shopAddress" | "shopLatitude" | "shopLongitude" | "alternatePhone" | "yearsExperience" | "staffCount" | "reraNumber" | "gstNumber" | "status" | "rejectionReason" | "planTier" | "primeStatus" | "buzzerAlerts" | "lastSeenAt" | "listingAlerts" | "brochureCredits" | "visibilityDeprioritized" | "autoPayMandate" | "autoPayActive" | "renewalAlertSentAt" | "walletBalance" | "warningCount" | "ratingAvg" | "verifiedAt" | "cycleStartDate" | "cycleEndDate" | "cycleDaysTarget" | "customTargetEnabled" | "cycleListingsTarget" | "cycleDealsTarget" | "cycleVisitsTarget" | "cycleDirectAgentsTarget" | "cycleCustomerPropertiesTarget" | "cycleInvestorsTarget" | "targetStatus" | "carryForwardScore" | "cycleCompletedCount" | "activeDiscountCoupon" | "couponExpiresAt" | "referringAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["agentProfile"]>
   export type AgentProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     propertyBookings?: boolean | AgentProfile$propertyBookingsArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -29629,6 +29639,7 @@ export namespace Prisma {
       planTier: $Enums.AgentPlanTier
       primeStatus: boolean
       buzzerAlerts: boolean
+      lastSeenAt: Date | null
       listingAlerts: boolean
       brochureCredits: number
       visibilityDeprioritized: boolean
@@ -30079,6 +30090,7 @@ export namespace Prisma {
     readonly planTier: FieldRef<"AgentProfile", 'AgentPlanTier'>
     readonly primeStatus: FieldRef<"AgentProfile", 'Boolean'>
     readonly buzzerAlerts: FieldRef<"AgentProfile", 'Boolean'>
+    readonly lastSeenAt: FieldRef<"AgentProfile", 'DateTime'>
     readonly listingAlerts: FieldRef<"AgentProfile", 'Boolean'>
     readonly brochureCredits: FieldRef<"AgentProfile", 'Int'>
     readonly visibilityDeprioritized: FieldRef<"AgentProfile", 'Boolean'>
@@ -47598,6 +47610,7 @@ export namespace Prisma {
     staffId: number
     staffNote: number
     contactedAt: number
+    requirementDetails: number
     acceptedByAgentId: number
     acceptedAt: number
     createdAt: number
@@ -47731,6 +47744,7 @@ export namespace Prisma {
     staffId?: true
     staffNote?: true
     contactedAt?: true
+    requirementDetails?: true
     acceptedByAgentId?: true
     acceptedAt?: true
     createdAt?: true
@@ -47851,6 +47865,7 @@ export namespace Prisma {
     staffId: string | null
     staffNote: string | null
     contactedAt: Date | null
+    requirementDetails: JsonValue | null
     acceptedByAgentId: string | null
     acceptedAt: Date | null
     createdAt: Date
@@ -47903,6 +47918,7 @@ export namespace Prisma {
     staffId?: boolean
     staffNote?: boolean
     contactedAt?: boolean
+    requirementDetails?: boolean
     acceptedByAgentId?: boolean
     acceptedAt?: boolean
     createdAt?: boolean
@@ -47942,12 +47958,13 @@ export namespace Prisma {
     staffId?: boolean
     staffNote?: boolean
     contactedAt?: boolean
+    requirementDetails?: boolean
     acceptedByAgentId?: boolean
     acceptedAt?: boolean
     createdAt?: boolean
   }
 
-  export type DispatchRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "buyerId" | "latitude" | "longitude" | "amount" | "agentSplit" | "companySplit" | "paymentMode" | "razorpayOrderId" | "status" | "currentRadiusKm" | "currentBatch" | "batchStartedAt" | "purpose" | "selectedRadiusKm" | "societyName" | "areaLatitude" | "areaLongitude" | "propertyType" | "bhk" | "budgetMin" | "budgetMax" | "budgetLabel" | "highPriority" | "staffId" | "staffNote" | "contactedAt" | "acceptedByAgentId" | "acceptedAt" | "createdAt", ExtArgs["result"]["dispatchRequest"]>
+  export type DispatchRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "buyerId" | "latitude" | "longitude" | "amount" | "agentSplit" | "companySplit" | "paymentMode" | "razorpayOrderId" | "status" | "currentRadiusKm" | "currentBatch" | "batchStartedAt" | "purpose" | "selectedRadiusKm" | "societyName" | "areaLatitude" | "areaLongitude" | "propertyType" | "bhk" | "budgetMin" | "budgetMax" | "budgetLabel" | "highPriority" | "staffId" | "staffNote" | "contactedAt" | "requirementDetails" | "acceptedByAgentId" | "acceptedAt" | "createdAt", ExtArgs["result"]["dispatchRequest"]>
   export type DispatchRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     buyer?: boolean | UserDefaultArgs<ExtArgs>
     acceptedAgent?: boolean | DispatchRequest$acceptedAgentArgs<ExtArgs>
@@ -47990,6 +48007,7 @@ export namespace Prisma {
       staffId: string | null
       staffNote: string | null
       contactedAt: Date | null
+      requirementDetails: Prisma.JsonValue | null
       acceptedByAgentId: string | null
       acceptedAt: Date | null
       createdAt: Date
@@ -48392,6 +48410,7 @@ export namespace Prisma {
     readonly staffId: FieldRef<"DispatchRequest", 'String'>
     readonly staffNote: FieldRef<"DispatchRequest", 'String'>
     readonly contactedAt: FieldRef<"DispatchRequest", 'DateTime'>
+    readonly requirementDetails: FieldRef<"DispatchRequest", 'Json'>
     readonly acceptedByAgentId: FieldRef<"DispatchRequest", 'String'>
     readonly acceptedAt: FieldRef<"DispatchRequest", 'DateTime'>
     readonly createdAt: FieldRef<"DispatchRequest", 'DateTime'>
@@ -78178,6 +78197,8 @@ export namespace Prisma {
     amount: number | null
     buyerLatitude: number | null
     buyerLongitude: number | null
+    agentShare: number | null
+    companyShare: number | null
   }
 
   export type PropertyBookingSumAggregateOutputType = {
@@ -78186,6 +78207,8 @@ export namespace Prisma {
     amount: number | null
     buyerLatitude: number | null
     buyerLongitude: number | null
+    agentShare: number | null
+    companyShare: number | null
   }
 
   export type PropertyBookingMinAggregateOutputType = {
@@ -78208,6 +78231,10 @@ export namespace Prisma {
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
+    buyerId: string | null
+    selfBooked: boolean | null
+    agentShare: number | null
+    companyShare: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -78232,6 +78259,10 @@ export namespace Prisma {
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
+    buyerId: string | null
+    selfBooked: boolean | null
+    agentShare: number | null
+    companyShare: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -78256,6 +78287,10 @@ export namespace Prisma {
     visitPreference: number
     buyerLatitude: number
     buyerLongitude: number
+    buyerId: number
+    selfBooked: number
+    agentShare: number
+    companyShare: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -78268,6 +78303,8 @@ export namespace Prisma {
     amount?: true
     buyerLatitude?: true
     buyerLongitude?: true
+    agentShare?: true
+    companyShare?: true
   }
 
   export type PropertyBookingSumAggregateInputType = {
@@ -78276,6 +78313,8 @@ export namespace Prisma {
     amount?: true
     buyerLatitude?: true
     buyerLongitude?: true
+    agentShare?: true
+    companyShare?: true
   }
 
   export type PropertyBookingMinAggregateInputType = {
@@ -78298,6 +78337,10 @@ export namespace Prisma {
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
+    buyerId?: true
+    selfBooked?: true
+    agentShare?: true
+    companyShare?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -78322,6 +78365,10 @@ export namespace Prisma {
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
+    buyerId?: true
+    selfBooked?: true
+    agentShare?: true
+    companyShare?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -78346,6 +78393,10 @@ export namespace Prisma {
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
+    buyerId?: true
+    selfBooked?: true
+    agentShare?: true
+    companyShare?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -78457,6 +78508,10 @@ export namespace Prisma {
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
+    buyerId: string | null
+    selfBooked: boolean
+    agentShare: number
+    companyShare: number
     createdAt: Date
     updatedAt: Date
     _count: PropertyBookingCountAggregateOutputType | null
@@ -78500,6 +78555,10 @@ export namespace Prisma {
     visitPreference?: boolean
     buyerLatitude?: boolean
     buyerLongitude?: boolean
+    buyerId?: boolean
+    selfBooked?: boolean
+    agentShare?: boolean
+    companyShare?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
@@ -78528,11 +78587,15 @@ export namespace Prisma {
     visitPreference?: boolean
     buyerLatitude?: boolean
     buyerLongitude?: boolean
+    buyerId?: boolean
+    selfBooked?: boolean
+    agentShare?: boolean
+    companyShare?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "buyerCity" | "buyerEmail" | "visitPreference" | "buyerLatitude" | "buyerLongitude" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
+  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "buyerCity" | "buyerEmail" | "visitPreference" | "buyerLatitude" | "buyerLongitude" | "buyerId" | "selfBooked" | "agentShare" | "companyShare" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
   export type PropertyBookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
@@ -78564,6 +78627,10 @@ export namespace Prisma {
       visitPreference: string | null
       buyerLatitude: number | null
       buyerLongitude: number | null
+      buyerId: string | null
+      selfBooked: boolean
+      agentShare: number
+      companyShare: number
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["propertyBooking"]>
@@ -78956,6 +79023,10 @@ export namespace Prisma {
     readonly visitPreference: FieldRef<"PropertyBooking", 'String'>
     readonly buyerLatitude: FieldRef<"PropertyBooking", 'Float'>
     readonly buyerLongitude: FieldRef<"PropertyBooking", 'Float'>
+    readonly buyerId: FieldRef<"PropertyBooking", 'String'>
+    readonly selfBooked: FieldRef<"PropertyBooking", 'Boolean'>
+    readonly agentShare: FieldRef<"PropertyBooking", 'Int'>
+    readonly companyShare: FieldRef<"PropertyBooking", 'Int'>
     readonly createdAt: FieldRef<"PropertyBooking", 'DateTime'>
     readonly updatedAt: FieldRef<"PropertyBooking", 'DateTime'>
   }
@@ -79739,6 +79810,7 @@ export namespace Prisma {
     planTier: 'planTier',
     primeStatus: 'primeStatus',
     buzzerAlerts: 'buzzerAlerts',
+    lastSeenAt: 'lastSeenAt',
     listingAlerts: 'listingAlerts',
     brochureCredits: 'brochureCredits',
     visibilityDeprioritized: 'visibilityDeprioritized',
@@ -80059,6 +80131,7 @@ export namespace Prisma {
     staffId: 'staffId',
     staffNote: 'staffNote',
     contactedAt: 'contactedAt',
+    requirementDetails: 'requirementDetails',
     acceptedByAgentId: 'acceptedByAgentId',
     acceptedAt: 'acceptedAt',
     createdAt: 'createdAt'
@@ -80554,6 +80627,10 @@ export namespace Prisma {
     visitPreference: 'visitPreference',
     buyerLatitude: 'buyerLatitude',
     buyerLongitude: 'buyerLongitude',
+    buyerId: 'buyerId',
+    selfBooked: 'selfBooked',
+    agentShare: 'agentShare',
+    companyShare: 'companyShare',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -81441,7 +81518,8 @@ export namespace Prisma {
     note: 'note',
     buyerCity: 'buyerCity',
     buyerEmail: 'buyerEmail',
-    visitPreference: 'visitPreference'
+    visitPreference: 'visitPreference',
+    buyerId: 'buyerId'
   };
 
   export type PropertyBookingOrderByRelevanceFieldEnum = (typeof PropertyBookingOrderByRelevanceFieldEnum)[keyof typeof PropertyBookingOrderByRelevanceFieldEnum]
@@ -83784,6 +83862,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFilter<"AgentProfile"> | $Enums.AgentPlanTier
     primeStatus?: BoolFilter<"AgentProfile"> | boolean
     buzzerAlerts?: BoolFilter<"AgentProfile"> | boolean
+    lastSeenAt?: DateTimeNullableFilter<"AgentProfile"> | Date | string | null
     listingAlerts?: BoolFilter<"AgentProfile"> | boolean
     brochureCredits?: IntFilter<"AgentProfile"> | number
     visibilityDeprioritized?: BoolFilter<"AgentProfile"> | boolean
@@ -83868,6 +83947,7 @@ export namespace Prisma {
     planTier?: SortOrder
     primeStatus?: SortOrder
     buzzerAlerts?: SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
     listingAlerts?: SortOrder
     brochureCredits?: SortOrder
     visibilityDeprioritized?: SortOrder
@@ -83956,6 +84036,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFilter<"AgentProfile"> | $Enums.AgentPlanTier
     primeStatus?: BoolFilter<"AgentProfile"> | boolean
     buzzerAlerts?: BoolFilter<"AgentProfile"> | boolean
+    lastSeenAt?: DateTimeNullableFilter<"AgentProfile"> | Date | string | null
     listingAlerts?: BoolFilter<"AgentProfile"> | boolean
     brochureCredits?: IntFilter<"AgentProfile"> | number
     visibilityDeprioritized?: BoolFilter<"AgentProfile"> | boolean
@@ -84040,6 +84121,7 @@ export namespace Prisma {
     planTier?: SortOrder
     primeStatus?: SortOrder
     buzzerAlerts?: SortOrder
+    lastSeenAt?: SortOrderInput | SortOrder
     listingAlerts?: SortOrder
     brochureCredits?: SortOrder
     visibilityDeprioritized?: SortOrder
@@ -84098,6 +84180,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierWithAggregatesFilter<"AgentProfile"> | $Enums.AgentPlanTier
     primeStatus?: BoolWithAggregatesFilter<"AgentProfile"> | boolean
     buzzerAlerts?: BoolWithAggregatesFilter<"AgentProfile"> | boolean
+    lastSeenAt?: DateTimeNullableWithAggregatesFilter<"AgentProfile"> | Date | string | null
     listingAlerts?: BoolWithAggregatesFilter<"AgentProfile"> | boolean
     brochureCredits?: IntWithAggregatesFilter<"AgentProfile"> | number
     visibilityDeprioritized?: BoolWithAggregatesFilter<"AgentProfile"> | boolean
@@ -85578,6 +85661,7 @@ export namespace Prisma {
     staffId?: StringNullableFilter<"DispatchRequest"> | string | null
     staffNote?: StringNullableFilter<"DispatchRequest"> | string | null
     contactedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
+    requirementDetails?: JsonNullableFilter<"DispatchRequest">
     acceptedByAgentId?: StringNullableFilter<"DispatchRequest"> | string | null
     acceptedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
     createdAt?: DateTimeFilter<"DispatchRequest"> | Date | string
@@ -85614,6 +85698,7 @@ export namespace Prisma {
     staffId?: SortOrderInput | SortOrder
     staffNote?: SortOrderInput | SortOrder
     contactedAt?: SortOrderInput | SortOrder
+    requirementDetails?: SortOrderInput | SortOrder
     acceptedByAgentId?: SortOrderInput | SortOrder
     acceptedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -85654,6 +85739,7 @@ export namespace Prisma {
     staffId?: StringNullableFilter<"DispatchRequest"> | string | null
     staffNote?: StringNullableFilter<"DispatchRequest"> | string | null
     contactedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
+    requirementDetails?: JsonNullableFilter<"DispatchRequest">
     acceptedByAgentId?: StringNullableFilter<"DispatchRequest"> | string | null
     acceptedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
     createdAt?: DateTimeFilter<"DispatchRequest"> | Date | string
@@ -85690,6 +85776,7 @@ export namespace Prisma {
     staffId?: SortOrderInput | SortOrder
     staffNote?: SortOrderInput | SortOrder
     contactedAt?: SortOrderInput | SortOrder
+    requirementDetails?: SortOrderInput | SortOrder
     acceptedByAgentId?: SortOrderInput | SortOrder
     acceptedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -85731,6 +85818,7 @@ export namespace Prisma {
     staffId?: StringNullableWithAggregatesFilter<"DispatchRequest"> | string | null
     staffNote?: StringNullableWithAggregatesFilter<"DispatchRequest"> | string | null
     contactedAt?: DateTimeNullableWithAggregatesFilter<"DispatchRequest"> | Date | string | null
+    requirementDetails?: JsonNullableWithAggregatesFilter<"DispatchRequest">
     acceptedByAgentId?: StringNullableWithAggregatesFilter<"DispatchRequest"> | string | null
     acceptedAt?: DateTimeNullableWithAggregatesFilter<"DispatchRequest"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"DispatchRequest"> | Date | string
@@ -88200,6 +88288,10 @@ export namespace Prisma {
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerId?: StringNullableFilter<"PropertyBooking"> | string | null
+    selfBooked?: BoolFilter<"PropertyBooking"> | boolean
+    agentShare?: IntFilter<"PropertyBooking"> | number
+    companyShare?: IntFilter<"PropertyBooking"> | number
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
@@ -88226,6 +88318,10 @@ export namespace Prisma {
     visitPreference?: SortOrderInput | SortOrder
     buyerLatitude?: SortOrderInput | SortOrder
     buyerLongitude?: SortOrderInput | SortOrder
+    buyerId?: SortOrderInput | SortOrder
+    selfBooked?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     agentListing?: AgentListingOrderByWithRelationInput
@@ -88256,6 +88352,10 @@ export namespace Prisma {
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerId?: StringNullableFilter<"PropertyBooking"> | string | null
+    selfBooked?: BoolFilter<"PropertyBooking"> | boolean
+    agentShare?: IntFilter<"PropertyBooking"> | number
+    companyShare?: IntFilter<"PropertyBooking"> | number
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
@@ -88282,6 +88382,10 @@ export namespace Prisma {
     visitPreference?: SortOrderInput | SortOrder
     buyerLatitude?: SortOrderInput | SortOrder
     buyerLongitude?: SortOrderInput | SortOrder
+    buyerId?: SortOrderInput | SortOrder
+    selfBooked?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: PropertyBookingCountOrderByAggregateInput
@@ -88314,6 +88418,10 @@ export namespace Prisma {
     visitPreference?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
+    buyerId?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    selfBooked?: BoolWithAggregatesFilter<"PropertyBooking"> | boolean
+    agentShare?: IntWithAggregatesFilter<"PropertyBooking"> | number
+    companyShare?: IntWithAggregatesFilter<"PropertyBooking"> | number
     createdAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
   }
@@ -90706,6 +90814,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -90789,6 +90898,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -90870,6 +90980,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -90953,6 +91064,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -91035,6 +91147,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -91084,6 +91197,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -91133,6 +91247,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -92740,6 +92855,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
     buyer: UserCreateNestedOneWithoutDispatchRequestsInput
@@ -92775,6 +92891,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: string | null
     acceptedAt?: Date | string | null
     createdAt?: Date | string
@@ -92808,6 +92925,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     buyer?: UserUpdateOneRequiredWithoutDispatchRequestsNestedInput
@@ -92843,6 +92961,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -92877,6 +92996,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: string | null
     acceptedAt?: Date | string | null
     createdAt?: Date | string
@@ -92909,6 +93029,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -92941,6 +93062,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95609,6 +95731,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agentListing: AgentListingCreateNestedOneWithoutBookingsInput
@@ -95635,6 +95761,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -95657,6 +95787,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
@@ -95683,6 +95817,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -95707,6 +95845,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -95729,6 +95871,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -95753,6 +95899,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -98053,6 +98203,7 @@ export namespace Prisma {
     planTier?: SortOrder
     primeStatus?: SortOrder
     buzzerAlerts?: SortOrder
+    lastSeenAt?: SortOrder
     listingAlerts?: SortOrder
     brochureCredits?: SortOrder
     visibilityDeprioritized?: SortOrder
@@ -98123,6 +98274,7 @@ export namespace Prisma {
     planTier?: SortOrder
     primeStatus?: SortOrder
     buzzerAlerts?: SortOrder
+    lastSeenAt?: SortOrder
     listingAlerts?: SortOrder
     brochureCredits?: SortOrder
     visibilityDeprioritized?: SortOrder
@@ -98173,6 +98325,7 @@ export namespace Prisma {
     planTier?: SortOrder
     primeStatus?: SortOrder
     buzzerAlerts?: SortOrder
+    lastSeenAt?: SortOrder
     listingAlerts?: SortOrder
     brochureCredits?: SortOrder
     visibilityDeprioritized?: SortOrder
@@ -99430,6 +99583,7 @@ export namespace Prisma {
     staffId?: SortOrder
     staffNote?: SortOrder
     contactedAt?: SortOrder
+    requirementDetails?: SortOrder
     acceptedByAgentId?: SortOrder
     acceptedAt?: SortOrder
     createdAt?: SortOrder
@@ -101279,6 +101433,10 @@ export namespace Prisma {
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
+    buyerId?: SortOrder
+    selfBooked?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101289,6 +101447,8 @@ export namespace Prisma {
     amount?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
   }
 
   export type PropertyBookingMaxOrderByAggregateInput = {
@@ -101311,6 +101471,10 @@ export namespace Prisma {
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
+    buyerId?: SortOrder
+    selfBooked?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101335,6 +101499,10 @@ export namespace Prisma {
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
+    buyerId?: SortOrder
+    selfBooked?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -101345,6 +101513,8 @@ export namespace Prisma {
     amount?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
+    agentShare?: SortOrder
+    companyShare?: SortOrder
   }
 
   export type PropertyCreateNestedManyWithoutOwnerInput = {
@@ -107506,6 +107676,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -107587,6 +107758,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -107760,6 +107932,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
     acceptedAgent?: AgentProfileCreateNestedOneWithoutDispatchesAcceptedInput
@@ -107793,6 +107966,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: string | null
     acceptedAt?: Date | string | null
     createdAt?: Date | string
@@ -108301,6 +108475,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -108382,6 +108557,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -108570,6 +108746,7 @@ export namespace Prisma {
     staffId?: StringNullableFilter<"DispatchRequest"> | string | null
     staffNote?: StringNullableFilter<"DispatchRequest"> | string | null
     contactedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
+    requirementDetails?: JsonNullableFilter<"DispatchRequest">
     acceptedByAgentId?: StringNullableFilter<"DispatchRequest"> | string | null
     acceptedAt?: DateTimeNullableFilter<"DispatchRequest"> | Date | string | null
     createdAt?: DateTimeFilter<"DispatchRequest"> | Date | string
@@ -110562,6 +110739,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -110644,6 +110822,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -111022,6 +111201,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -111104,6 +111284,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -113048,6 +113229,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agentListing: AgentListingCreateNestedOneWithoutBookingsInput
@@ -113072,6 +113257,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -113286,6 +113475,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -113368,6 +113558,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -113453,6 +113644,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -113535,6 +113727,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -114291,6 +114484,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
     buyer: UserCreateNestedOneWithoutDispatchRequestsInput
@@ -114325,6 +114519,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
     notifications?: DispatchNotificationUncheckedCreateNestedManyWithoutDispatchRequestInput
@@ -114895,6 +115090,10 @@ export namespace Prisma {
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
+    buyerId?: StringNullableFilter<"PropertyBooking"> | string | null
+    selfBooked?: BoolFilter<"PropertyBooking"> | boolean
+    agentShare?: IntFilter<"PropertyBooking"> | number
+    companyShare?: IntFilter<"PropertyBooking"> | number
     createdAt?: DateTimeFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeFilter<"PropertyBooking"> | Date | string
   }
@@ -115116,6 +115315,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -115198,6 +115398,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -115298,6 +115499,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFilter<"AgentProfile"> | $Enums.AgentPlanTier
     primeStatus?: BoolFilter<"AgentProfile"> | boolean
     buzzerAlerts?: BoolFilter<"AgentProfile"> | boolean
+    lastSeenAt?: DateTimeNullableFilter<"AgentProfile"> | Date | string | null
     listingAlerts?: BoolFilter<"AgentProfile"> | boolean
     brochureCredits?: IntFilter<"AgentProfile"> | number
     visibilityDeprioritized?: BoolFilter<"AgentProfile"> | boolean
@@ -116184,6 +116386,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -116266,6 +116469,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -116362,6 +116566,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -116444,6 +116649,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -116524,6 +116730,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -116606,6 +116813,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -116702,6 +116910,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -116784,6 +116993,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -116985,6 +117195,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -117067,6 +117278,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -117428,6 +117640,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -117510,6 +117723,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -117686,6 +117900,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -117768,6 +117983,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -117864,6 +118080,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -117946,6 +118163,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -118357,6 +118575,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -118439,6 +118658,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -118523,6 +118743,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     agent: AgentProfileCreateNestedOneWithoutPropertyBookingsInput
@@ -118547,6 +118771,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -118972,6 +119200,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -119054,6 +119283,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -120959,6 +121189,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -121041,6 +121272,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -121464,6 +121696,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -121546,6 +121779,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -122250,6 +122484,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -122332,6 +122567,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -122417,6 +122653,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -122499,6 +122736,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -122640,6 +122878,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -122722,6 +122961,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -122813,6 +123053,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -122895,6 +123136,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -123014,6 +123256,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -123096,6 +123339,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -123237,6 +123481,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -123319,6 +123564,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -123483,6 +123729,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -123565,6 +123812,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -123661,6 +123909,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -123743,6 +123992,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -123944,6 +124194,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -124026,6 +124277,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -124273,6 +124525,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -124355,6 +124608,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -124459,6 +124713,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
     buyer: UserCreateNestedOneWithoutDispatchRequestsInput
@@ -124493,6 +124748,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: string | null
     acceptedAt?: Date | string | null
     createdAt?: Date | string
@@ -124522,6 +124778,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -124604,6 +124861,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -124708,6 +124966,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     buyer?: UserUpdateOneRequiredWithoutDispatchRequestsNestedInput
@@ -124742,6 +125001,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -124777,6 +125037,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -124859,6 +125120,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -124939,6 +125201,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -125021,6 +125284,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -125225,6 +125489,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -125307,6 +125572,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -125474,6 +125740,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -125556,6 +125823,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -125697,6 +125965,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -125779,6 +126048,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -125898,6 +126168,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -125980,6 +126251,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -126065,6 +126337,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -126147,6 +126420,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -126288,6 +126562,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -126370,6 +126645,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -126461,6 +126737,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -126543,6 +126820,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -126654,6 +126932,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -126736,6 +127015,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -126869,6 +127149,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -126951,6 +127232,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127031,6 +127313,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127113,6 +127396,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127209,6 +127493,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127291,6 +127576,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127371,6 +127657,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127453,6 +127740,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127549,6 +127837,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127631,6 +127920,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127711,6 +128001,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127793,6 +128084,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -127889,6 +128181,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -127971,6 +128264,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -128082,6 +128376,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -128164,6 +128459,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -128336,6 +128632,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -128418,6 +128715,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -128748,6 +129046,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -128830,6 +129129,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -129084,6 +129384,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -129166,6 +129467,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -130457,6 +130759,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -130539,6 +130842,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -130756,6 +131060,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -130838,6 +131143,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -131293,6 +131599,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -131375,6 +131682,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -131602,6 +131910,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -131684,6 +131993,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -131936,6 +132246,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -132018,6 +132329,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -132177,6 +132489,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -132259,6 +132572,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -132486,6 +132800,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -132568,6 +132883,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -132801,6 +133117,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -132883,6 +133200,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -133026,6 +133344,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133108,6 +133427,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133273,6 +133593,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -133355,6 +133676,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -133435,6 +133757,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133517,6 +133840,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133613,6 +133937,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -133695,6 +134020,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -133775,6 +134101,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133857,6 +134184,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -133953,6 +134281,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -134035,6 +134364,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -134366,6 +134696,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -134448,6 +134779,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -134681,6 +135013,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -134763,6 +135096,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -134953,6 +135287,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: string | null
     acceptedAt?: Date | string | null
     createdAt?: Date | string
@@ -135394,6 +135729,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     acceptedAgent?: AgentProfileUpdateOneWithoutDispatchesAcceptedNestedInput
@@ -135427,6 +135763,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -135460,6 +135797,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -136433,6 +136771,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -136477,6 +136819,7 @@ export namespace Prisma {
     planTier?: $Enums.AgentPlanTier
     primeStatus?: boolean
     buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
     listingAlerts?: boolean
     brochureCredits?: number
     visibilityDeprioritized?: boolean
@@ -136783,6 +137126,7 @@ export namespace Prisma {
     staffId?: string | null
     staffNote?: string | null
     contactedAt?: Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: Date | string | null
     createdAt?: Date | string
   }
@@ -136985,6 +137329,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agentListing?: AgentListingUpdateOneRequiredWithoutBookingsNestedInput
@@ -137009,6 +137357,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -137032,6 +137384,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -137115,6 +137471,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -137197,6 +137554,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -137278,6 +137636,7 @@ export namespace Prisma {
     planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
     primeStatus?: BoolFieldUpdateOperationsInput | boolean
     buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     listingAlerts?: BoolFieldUpdateOperationsInput | boolean
     brochureCredits?: IntFieldUpdateOperationsInput | number
     visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
@@ -138111,6 +138470,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     buyer?: UserUpdateOneRequiredWithoutDispatchRequestsNestedInput
@@ -138145,6 +138505,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     notifications?: DispatchNotificationUncheckedUpdateManyWithoutDispatchRequestNestedInput
@@ -138178,6 +138539,7 @@ export namespace Prisma {
     staffId?: NullableStringFieldUpdateOperationsInput | string | null
     staffNote?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    requirementDetails?: NullableJsonNullValueInput | InputJsonValue
     acceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139325,6 +139687,10 @@ export namespace Prisma {
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
+    buyerId?: string | null
+    selfBooked?: boolean
+    agentShare?: number
+    companyShare?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -139421,6 +139787,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     agent?: AgentProfileUpdateOneRequiredWithoutPropertyBookingsNestedInput
@@ -139445,6 +139815,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -139468,6 +139842,10 @@ export namespace Prisma {
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    buyerId?: NullableStringFieldUpdateOperationsInput | string | null
+    selfBooked?: BoolFieldUpdateOperationsInput | boolean
+    agentShare?: IntFieldUpdateOperationsInput | number
+    companyShare?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

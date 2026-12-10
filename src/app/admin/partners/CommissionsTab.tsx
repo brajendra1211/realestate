@@ -15,6 +15,7 @@ const COMMISSION_TYPE_META: Record<string, { label: string; badge: string }> = {
   BROKERAGE: { label: "Deal brokerage", badge: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   UNLOCK_SPLIT: { label: "Contact unlock split", badge: "bg-blue-50 text-blue-800 border-blue-200" },
   GOLD_SPLIT: { label: "Gold listing split", badge: "bg-amber-50 text-amber-800 border-amber-200" },
+  BOOKING_SPLIT: { label: "Booking token share", badge: "bg-sky-50 text-sky-800 border-sky-200" },
   DEAL_PROFIT_SHARE: { label: "Referral Partner deal profit", badge: "bg-purple-50 text-purple-800 border-purple-200" },
   REGISTRATION_REFERRAL: { label: "Referral Partner joining referral", badge: "bg-indigo-50 text-indigo-800 border-indigo-200" },
   AGENT_REFERRAL: { label: "Partner referral", badge: "bg-teal-50 text-teal-800 border-teal-200" },

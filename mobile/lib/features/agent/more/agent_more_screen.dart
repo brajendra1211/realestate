@@ -117,6 +117,11 @@ class AgentMoreScreen extends StatelessWidget {
             onTap: () => context.push(RoutePaths.agentDigest),
           ),
           _MoreTile(
+            icon: Icons.receipt_long_outlined,
+            label: 'Requirement board',
+            onTap: () => context.push(RoutePaths.agentRequirementBoard),
+          ),
+          _MoreTile(
             icon: Icons.campaign_outlined,
             label: 'B2B Broadcast',
             onTap: () => context.push(RoutePaths.agentBroadcast),

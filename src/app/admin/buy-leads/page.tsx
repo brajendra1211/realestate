@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnPrimary, inputCls } from "@/components/admin/ui";
-import { updateBuyLeadAction } from "./actions";
+import { updateBuyLeadAction, postCompanyRequirementAction, setRequirementFulfilledAction } from "./actions";
 
 type SearchParams = Promise<{ f?: string }>;
 
@@ -17,6 +17,26 @@ const FILTERS = [
 ] as const;
 
 const dt = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+
+const LABELS: Record<string, Record<string, string>> = {
+  buyingFor: { SELF_USE: "Self use", INVESTMENT: "Investment" },
+  timeline: { IMMEDIATE: "Immediately", "1_MONTH": "Within 1 month", "3_MONTHS": "1 to 3 months", "6_MONTHS": "3 to 6 months", EXPLORING: "Just exploring" },
+  loan: { YES: "Yes", NO: "No" },
+  furnishing: { ANY: "Any", FURNISHED: "Furnished", SEMI_FURNISHED: "Semi-furnished", UNFURNISHED: "Unfurnished" },
+  parking: { YES: "Needed", NO: "Not needed" },
+  contactTime: { MORNING: "Morning", AFTERNOON: "Afternoon", EVENING: "Evening", ANYTIME: "Anytime" },
+};
+const FIELD_NAMES: [string, string][] = [
+  ["name", "Name"], ["city", "City"], ["locality", "Area / sector"], ["society", "Society / project"], ["size", "Size wanted"],
+  ["buyingFor", "Buying for"], ["timeline", "Wants to buy"], ["loan", "Home loan"], ["furnishing", "Furnishing"],
+  ["parking", "Parking"], ["contactTime", "Best time to call"], ["notes", "Other needs"],
+];
+/** The customer's Buy requirement as label / value pairs (empty answers left out). */
+function reqDetails(json: unknown): [string, string][] {
+  if (!json || typeof json !== "object") return [];
+  const d = json as Record<string, string>;
+  return FIELD_NAMES.map(([k, label]) => [label, LABELS[k]?.[d[k]] ?? d[k]] as [string, string]).filter(([, v]) => v);
+}
 
 export default async function AdminBuyLeadsPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth();
@@ -36,7 +56,7 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
       where,
       orderBy: [{ highPriority: "desc" }, { createdAt: "desc" }],
       take: 200,
-      include: { buyer: { select: { id: true, name: true, phone: true } } },
+      include: { buyer: { select: { id: true, name: true, phone: true } }, acceptedAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } },
     }),
     prisma.user.findMany({
       where: { role: { in: ["ADMIN", "SUBADMIN"] } },
@@ -61,6 +81,22 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
         <StatCard label="Not contacted" value={pending} hint={pending ? "Call these first" : "All contacted"} icon={PhoneCall} tone="green" />
       </div>
 
+      <details className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
+        <summary className="cursor-pointer text-sm font-bold text-ink">+ Post a requirement for a client (shows on the partner board)</summary>
+        <form action={postCompanyRequirementAction} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <input name="name" required placeholder="Client name *" className={inputCls} />
+          <input name="phone" required placeholder="Client phone *" className={inputCls} />
+          <input name="city" required placeholder="City *" className={inputCls} />
+          <input name="locality" placeholder="Area / sector" className={inputCls} />
+          <input name="society" placeholder="Society / project" className={inputCls} />
+          <input name="propertyType" placeholder="Property type (e.g. Flat, Plot)" className={inputCls} />
+          <input name="budgetLabel" placeholder="Budget (e.g. 80 L – 1.2 Cr)" className={inputCls} />
+          <input name="size" placeholder="Size wanted" className={inputCls} />
+          <input name="notes" placeholder="Other needs" className={inputCls} />
+          <button type="submit" className={btnPrimary}>Post requirement</button>
+        </form>
+      </details>
+
       <div className="flex flex-wrap gap-2">
         {FILTERS.map((x) => (
           <Link
@@ -79,14 +115,26 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
         <EmptyState icon={ShoppingBag} title="No BUY leads" text="When a customer submits a BUY requirement, it shows up here." />
       ) : (
         <div className="space-y-4">
-          {rows.map((r) => (
+          {rows.map((r) => {
+            const det = (r.requirementDetails ?? {}) as Record<string, string>;
+            const byCompany = det.source === "COMPANY";
+            const clientName = byCompany ? det.name || "Client" : r.buyer.name;
+            const clientPhone = byCompany ? det.phone || null : r.buyer.phone;
+            const fulfilled = r.status === "MATCHED";
+            return (
             <div key={r.id} className={`rounded-3xl border bg-white p-5 shadow-soft ${r.highPriority ? "border-amber-300" : "border-slate-200/80"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-lg font-bold text-ink">
-                    <Link href={`/admin/people/${r.buyer.id}`} className="hover:underline">
-                      {r.buyer.name}
-                    </Link>
+                    {byCompany ? clientName : (
+                      <Link href={`/admin/people/${r.buyer.id}`} className="hover:underline">
+                        {clientName}
+                      </Link>
+                    )}
+                    {byCompany && <span className="ml-2 align-middle"><Pill tone="blue">Posted by company</Pill></span>}
+                    <span className="ml-2 align-middle">
+                      {fulfilled ? <Pill tone="green">Fulfilled{r.acceptedAgent ? ` by ${r.acceptedAgent.user.name ?? r.acceptedAgent.agentCode}` : ""}</Pill> : <Pill tone="slate">Open on partner board</Pill>}
+                    </span>
                     {r.highPriority && (
                       <span className="ml-2 align-middle">
                         <Pill tone="amber">High priority</Pill>
@@ -94,19 +142,30 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
                     )}
                   </p>
                   <p className="text-sm text-slate-500">
-                    {r.propertyType ? r.propertyType.replace(/_/g, " ") : "Any type"} · {r.societyName ?? "Any location"} · {r.bhk ? `${r.bhk} BHK` : "Any size"} · Budget {r.budgetLabel ?? "—"} · within{" "}
-                    {r.selectedRadiusKm} km
+                    {r.propertyType ? r.propertyType.replace(/_/g, " ") : "Any type"} · {r.societyName ?? "Any location"} · {r.bhk ? `${r.bhk} BHK` : "Any size"} · Budget {r.budgetLabel ?? "—"}
+                    {r.requirementDetails ? "" : ` · within ${r.selectedRadiusKm} km`}
                   </p>
                   <p className="text-xs text-slate-400">
-                    Submitted {dt(r.createdAt)} · {r.latitude.toFixed(3)}, {r.longitude.toFixed(3)}
+                    Submitted {dt(r.createdAt)}
+                    {r.latitude !== 0 || r.longitude !== 0 ? ` · ${r.latitude.toFixed(3)}, ${r.longitude.toFixed(3)}` : ""}
                   </p>
+                  {reqDetails(r.requirementDetails).length > 0 && (
+                    <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                      {reqDetails(r.requirementDetails).map(([k, v]) => (
+                        <div key={k}>
+                          <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">{k}</dt>
+                          <dd className="font-semibold text-ink">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
                 </div>
-                {r.buyer.phone && (
+                {clientPhone && (
                   <a
-                    href={`tel:${r.buyer.phone}`}
+                    href={`tel:${clientPhone}`}
                     className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700"
                   >
-                    <PhoneCall className="h-4 w-4" /> Call {r.buyer.phone}
+                    <PhoneCall className="h-4 w-4" /> Call {clientPhone}
                   </a>
                 )}
               </div>
@@ -134,8 +193,16 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
                   </span>
                 )}
               </form>
+              <form action={setRequirementFulfilledAction} className="mt-3">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="fulfilled" value={fulfilled ? "0" : "1"} />
+                <button type="submit" className="text-sm font-semibold text-brand-700 hover:underline">
+                  {fulfilled ? "Reopen on partner board" : "Mark fulfilled (close for partners)"}
+                </button>
+              </form>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </AdminPage>

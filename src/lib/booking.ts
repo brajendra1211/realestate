@@ -4,11 +4,16 @@ import { notifyUser } from "@/lib/notify";
 import { sendWhatsAppText, isWhatsAppConfigured } from "@/lib/whatsapp";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { normalizePhone, isValidMobile } from "@/lib/validators";
+import { computeSplit } from "@/lib/commission";
+import { canAutoCredit } from "@/lib/commissionMode";
 
 /** Rent: the booking (token) amount is this share of the monthly rent, but never more than TOKEN_MAX. */
 export const BOOKING_PERCENT = 10;
 /** Sale: the booking (token) amount is this fixed sum. Rent: the most it can ever be (a rent above ₹5,00,000). */
 export const SALE_TOKEN = 50000;
+
+/** The partner's share of the token money; the rest stays with the company. */
+export const BOOKING_AGENT_SPLIT_PERCENT = 50;
 
 export class BookingError extends Error {}
 
@@ -19,8 +24,52 @@ export const bookingAmount = (price: number, listingType: string) =>
 export const bookingPercent = (price: number, listingType: string) =>
   listingType === "SALE" || (price * BOOKING_PERCENT) / 100 > SALE_TOKEN ? 0 : BOOKING_PERCENT;
 
+const splitFields = (amount: number) => {
+  const { agentSplit, companySplit } = computeSplit(amount, BOOKING_AGENT_SPLIT_PERCENT);
+  return { agentShare: agentSplit, companyShare: companySplit };
+};
+
 export async function bookingOrigin() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://pronesto.in").replace(/\/$/, "");
+}
+
+/**
+ * The buyer books a property from the app themselves. The booking goes to the partner who listed it (they get their
+ * share of the token money once it is paid). Returns the pay link; an unpaid booking by the same buyer is reused.
+ */
+export async function createSelfBooking(input: { buyerUserId: string; agentListingId: string }) {
+  const user = await prisma.user.findUnique({ where: { id: input.buyerUserId }, select: { name: true, phone: true } });
+  if (!user) throw new BookingError("Please sign in to book.");
+  const phone = normalizePhone(user.phone ?? "");
+  if (!isValidMobile(phone)) throw new BookingError("Add your mobile number to your profile first, then book.");
+  const listing = await prisma.agentListing.findUnique({ where: { id: input.agentListingId } });
+  if (!listing || listing.isDelisted) throw new BookingError("Property not found.");
+  if (listing.isBooked) throw new BookingError("This property is already booked.");
+  // A listing with no partner behind it (added by the company itself) has nobody to credit.
+  const partnerId = listing.agentId;
+  if (!partnerId) throw new BookingError("This property cannot be booked online. Please contact us.");
+
+  const existing = await prisma.propertyBooking.findFirst({
+    where: { agentListingId: listing.id, buyerId: input.buyerUserId, status: "PENDING", selfBooked: true },
+  });
+  const booking =
+    existing ??
+    (await prisma.propertyBooking.create({
+      data: {
+        token: randomBytes(16).toString("hex"),
+        agentListingId: listing.id,
+        agentId: partnerId,
+        buyerId: input.buyerUserId,
+        selfBooked: true,
+        buyerName: (user.name ?? "").trim() || "Buyer",
+        buyerPhone: phone,
+        listingPrice: listing.price,
+        percent: bookingPercent(listing.price, listing.listingType),
+        amount: bookingAmount(listing.price, listing.listingType),
+        ...splitFields(bookingAmount(listing.price, listing.listingType)),
+      },
+    }));
+  return { booking, url: `${await bookingOrigin()}/book/${booking.token}` };
 }
 
 /** The partner starts a booking for one of their properties and (if WhatsApp is set up) sends the buyer the pay link. */
@@ -49,6 +98,7 @@ export async function createBooking(input: { agentId: string; agentListingId: st
       listingPrice: listing.price,
       percent: bookingPercent(listing.price, listing.listingType), // 0 = a fixed sum
       amount: bookingAmount(listing.price, listing.listingType),
+      ...splitFields(bookingAmount(listing.price, listing.listingType)),
     },
   });
   const url = `${await bookingOrigin()}/book/${booking.token}`;
@@ -101,17 +151,50 @@ export async function confirmBooking(token: string, ids: { orderId?: string; pay
     receiptPrefix: `booking_${booking.id}`,
   });
   if (!ok) throw new BookingError("Payment could not be verified.");
+  return markBookingPaid(booking, ids);
+}
 
-  const [paid] = await prisma.$transaction([
-    prisma.propertyBooking.update({
-      where: { id: booking.id },
-      data: { status: "PAID", paidAt: new Date(), razorpayOrderId: ids.orderId, razorpayPaymentId: ids.paymentId },
-    }),
-    prisma.agentListing.update({ where: { id: booking.agentListingId }, data: { isBooked: true, bookedAt: new Date() } }),
-  ]);
+type BookingForPaid = NonNullable<Awaited<ReturnType<typeof loadBookingForPaid>>>;
+const loadBookingForPaid = (token: string) =>
+  prisma.propertyBooking.findUnique({
+    where: { token },
+    include: { agentListing: { select: { title: true } }, agent: { include: { user: { select: { phone: true, email: true } } } } },
+  });
+
+/** After a verified payment: mark the booking paid and the property booked, credit the partner's share, tell the partner. */
+export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: string; paymentId?: string; signature?: string }) {
+  // The token money is split: the partner's share goes to their wallet (unless the admin credits this type by hand),
+  // the rest stays with the company. Older bookings made before the split existed get it worked out here.
+  const split = booking.agentShare + booking.companyShare > 0 ? { agentShare: booking.agentShare, companyShare: booking.companyShare } : splitFields(booking.amount);
+  const autoCredit = split.agentShare > 0 && (await canAutoCredit("BOOKING_SPLIT", booking.agentId));
+  const paid = await prisma.$transaction(async (tx) => {
+    // Only the first confirmation counts, so paying twice (or two requests at once) never credits twice.
+    const first = await tx.propertyBooking.updateMany({
+      where: { id: booking.id, status: "PENDING" },
+      data: { status: "PAID", paidAt: new Date(), razorpayOrderId: ids.orderId, razorpayPaymentId: ids.paymentId, ...split },
+    });
+    if (first.count === 0) return null;
+    await tx.agentListing.update({ where: { id: booking.agentListingId }, data: { isBooked: true, bookedAt: new Date() } });
+    if (autoCredit) {
+      await tx.commissionLedgerEntry.create({
+        data: {
+          agentId: booking.agentId,
+          type: "BOOKING_SPLIT",
+          amount: split.agentShare,
+          refId: booking.id,
+          note: `${BOOKING_AGENT_SPLIT_PERCENT}% of the ₹${booking.amount} token for "${booking.agentListing.title}"${booking.selfBooked ? " (booked by the buyer in the app)" : ""}`,
+        },
+      });
+      await tx.agentProfile.update({ where: { id: booking.agentId }, data: { walletBalance: { increment: split.agentShare } } });
+    }
+    return tx.propertyBooking.findUnique({ where: { id: booking.id } });
+  });
+  if (!paid) return booking;
   await notifyUser(
     booking.agent.user,
-    `Payment received: ${booking.buyerName} (${booking.buyerPhone}) paid ₹${booking.amount.toLocaleString("en-IN")} and booked "${booking.agentListing.title}". The property is now marked Booked.`
+    `Payment received: ${booking.buyerName} (${booking.buyerPhone}) paid ₹${booking.amount.toLocaleString("en-IN")} and booked "${booking.agentListing.title}". The property is now marked Booked.${
+      autoCredit ? ` ₹${split.agentShare.toLocaleString("en-IN")} (your ${BOOKING_AGENT_SPLIT_PERCENT}% share) is credited to your wallet.` : ""
+    }`
   ).catch(() => {});
   return paid;
 }
@@ -120,12 +203,21 @@ export async function confirmBooking(token: string, ids: { orderId?: string; pay
 export async function releaseBooking(bookingId: string, status: "CANCELLED" | "REFUNDED") {
   const b = await prisma.propertyBooking.findUnique({ where: { id: bookingId } });
   if (!b) throw new BookingError("Booking not found.");
-  await prisma.$transaction([
-    prisma.propertyBooking.update({ where: { id: b.id }, data: { status } }),
-    ...(b.status === "PAID" ? [prisma.agentListing.update({ where: { id: b.agentListingId }, data: { isBooked: false, bookedAt: null } })] : []),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    await tx.propertyBooking.update({ where: { id: b.id }, data: { status } });
+    if (b.status !== "PAID") return;
+    await tx.agentListing.update({ where: { id: b.agentListingId }, data: { isBooked: false, bookedAt: null } });
+    // The partner's share was paid out of this token; if it was credited, take it back.
+    const credited = await tx.commissionLedgerEntry.aggregate({ where: { refId: b.id, type: "BOOKING_SPLIT" }, _sum: { amount: true } });
+    const net = credited._sum.amount ?? 0;
+    if (net > 0) {
+      await tx.commissionLedgerEntry.create({
+        data: { agentId: b.agentId, type: "BOOKING_SPLIT", amount: -net, refId: b.id, note: `Booking ${status.toLowerCase()}: partner share taken back` },
+      });
+      await tx.agentProfile.update({ where: { id: b.agentId }, data: { walletBalance: { decrement: net } } });
+    }
+  });
 }
-
 
 /** What the buyer tells us on the booking page (city, email, when they can visit, optionally where they are). */
 export async function saveBuyerDetails(

@@ -564,6 +564,7 @@ enum CommissionType {
   CUSTOMER_PROPERTY_UPDATE
   REFERRAL_CUSTOMER_RENEWAL
   COMPANY_FIVE_STAR_REWARD
+  BOOKING_SPLIT
 }
 
 model AgentProfile {
@@ -589,6 +590,8 @@ model AgentProfile {
   planTier                      AgentPlanTier      @default(PRIME)
   primeStatus                   Boolean            @default(false)
   buzzerAlerts                  Boolean            @default(true)
+  // Last time the partner app asked for buzzes: a long gap means it was offline, and the missed leads are counted on return.
+  lastSeenAt                    DateTime?
   listingAlerts                 Boolean            @default(true)
   brochureCredits               Int                @default(0)
   brochures                     Brochure[]
@@ -1094,6 +1097,8 @@ model DispatchRequest {
   staffId          String?
   staffNote        String?         @db.Text
   contactedAt      DateTime?
+  // The full Buy requirement the customer filled in (location, type, budget, timeline, loan...). Only for BUY.
+  requirementDetails Json?
 
   acceptedByAgentId String?
   acceptedAgent     AgentProfile? @relation("DispatchAccepted", fields: [acceptedByAgentId], references: [id])
@@ -1805,6 +1810,12 @@ model PropertyBooking {
   visitPreference String?
   buyerLatitude   Float?
   buyerLongitude  Float?
+  // Set when the buyer books from the app themselves (otherwise the partner created the link).
+  buyerId         String?
+  selfBooked      Boolean      @default(false)
+  // The token money is split between the partner and the company when it is paid.
+  agentShare      Int          @default(0)
+  companyShare    Int          @default(0)
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 

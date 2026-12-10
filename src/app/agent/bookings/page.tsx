@@ -68,7 +68,11 @@ export default async function AgentBookingsPage() {
                     <a href={mapsLink(r.agentListing.masterProperty.latitude, r.agentListing.masterProperty.longitude, r.agentListing.exactAddress)!} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-brand-600">📍 Property location</a>
                   )}
                 </td>
-                <td className="px-4 py-3 font-semibold">₹{r.amount.toLocaleString("en-IN")}</td>
+                <td className="px-4 py-3 font-semibold">
+                  ₹{r.amount.toLocaleString("en-IN")}
+                  {r.status === "PAID" && r.agentShare > 0 && <div className="text-xs font-medium text-emerald-700">Your share ₹{r.agentShare.toLocaleString("en-IN")}</div>}
+                  {r.selfBooked && <div className="text-xs font-normal text-slate-500">Booked by the buyer in the app</div>}
+                </td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status] ?? tone.PENDING}`}>{r.status}</span></td>
               </tr>
             ))}

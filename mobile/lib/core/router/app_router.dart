@@ -8,6 +8,8 @@ import '../../features/agent/auth/agent_login_screen.dart';
 import '../../features/agent/auth/agent_register_screen.dart';
 import '../../features/agent/auth/agent_verify_screen.dart';
 import '../../features/agent/broadcast/agent_broadcast_list_screen.dart';
+import '../../features/agent/requirements/requirement_board_screen.dart';
+import '../../features/buyer/dispatch/my_requirements_screen.dart';
 import '../../features/agent/commissions/agent_commissions_screen.dart';
 import '../../features/agent/cycle/agent_cycle_screen.dart';
 import '../../features/agent/deals/agent_deals_list_screen.dart';
@@ -38,6 +40,7 @@ import '../../features/buyer/auth/buyer_verify_screen.dart';
 import '../../features/buyer/dashboard/buyer_dashboard_screen.dart';
 import '../../features/buyer/direct_visit/direct_visit_screen.dart';
 import '../../features/buyer/dispatch/dispatch_request_screen.dart';
+import '../../features/buyer/dispatch/buy_requirement_screen.dart';
 import '../../features/buyer/gold_listing/gold_listing_screen.dart';
 import '../../features/buyer/payments/buyer_payments_screen.dart';
 import '../../features/consumer/home/home_screen.dart';
@@ -79,6 +82,7 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentDispatch,
   RoutePaths.agentAppointments,
   RoutePaths.agentBroadcast,
+  RoutePaths.agentRequirementBoard,
   RoutePaths.agentVisits,
   RoutePaths.agentSettings,
   RoutePaths.agentPayouts,
@@ -106,6 +110,7 @@ const _buyerAuthRequiredPrefixes = [
   RoutePaths.buyerDirectVisit,
   RoutePaths.buyerGoldListing,
   RoutePaths.buyerDispatch,
+  RoutePaths.buyerMyRequirements,
   RoutePaths.buyerCart,
   RoutePaths.buyerPayments,
 ];
@@ -264,7 +269,8 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             ),
           ),
           GoRoute(path: RoutePaths.buyerGoldListing, builder: (context, state) => const GoldListingScreen()),
-          GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => DispatchRequestScreen(purpose: state.uri.queryParameters['purpose'] ?? 'RENT', initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? ''))),
+  GoRoute(path: RoutePaths.buyerMyRequirements, builder: (context, state) => const MyRequirementsScreen()),
+  GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => state.uri.queryParameters['purpose'] == 'BUY' ? BuyRequirementScreen(initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? '')) : DispatchRequestScreen(purpose: state.uri.queryParameters['purpose'] ?? 'RENT', initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? ''))),
         ],
       ),
       // Investor panel.
@@ -345,6 +351,10 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           GoRoute(
             path: RoutePaths.agentAppointments,
             builder: (context, state) => const AgentAppointmentsScreen(),
+          ),
+          GoRoute(
+            path: RoutePaths.agentRequirementBoard,
+            builder: (context, state) => const RequirementBoardScreen(),
           ),
           GoRoute(
             path: RoutePaths.agentBroadcast,

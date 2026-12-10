@@ -44,6 +44,7 @@ const COMMISSION_TYPES: [string, string][] = [
   ["BROKERAGE", "Deal brokerage"],
   ["UNLOCK_SPLIT", "Contact unlock split"],
   ["GOLD_SPLIT", "Gold listing split"],
+  ["BOOKING_SPLIT", "Booking token share"],
   ["DEAL_PROFIT_SHARE", "Referral Partner deal profit"],
   ["REGISTRATION_REFERRAL", "Referral Partner joining referral"],
   ["AGENT_REFERRAL", "Partner referral"],

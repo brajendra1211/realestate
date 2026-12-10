@@ -31,6 +31,7 @@ class CommissionEntry {
   String get displayTitle => switch (type) {
         'UNLOCK_SPLIT' => 'Property Unlock Split (₹50)',
         'GOLD_SPLIT' => 'Gold Direct Listing Split',
+        'BOOKING_SPLIT' => 'Property booking token share',
         'DEAL_PROFIT_SHARE' => '5-Stage Deal Profit Split',
         'BROKERAGE' => 'Property Brokerage',
         'REGISTRATION_REFERRAL' => 'Referral Partner Registration',

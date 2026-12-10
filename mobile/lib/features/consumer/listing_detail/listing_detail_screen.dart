@@ -21,6 +21,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/listing_detail.dart';
 import '../../../providers/customer_auth_provider.dart';
+import 'booking_sheet.dart';
 import 'listing_verify_card.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../services/public_listings_service.dart';
@@ -36,13 +37,14 @@ class ListingDetailScreen extends StatefulWidget {
   State<ListingDetailScreen> createState() => _ListingDetailScreenState();
 }
 
-class _ListingDetailScreenState extends State<ListingDetailScreen> {
+class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsBindingObserver {
   late final PublicListingsService _service;
   late Future<ListingDetail> _future;
   final _pageController = PageController();
   int _imageIndex = 0;
   bool _unlocking = false;
   bool _buzzing = false;
+  bool _booking = false; // the pay page is open in the browser
   Timer? _refresh;
   // The last loaded listing: kept on screen while a refresh (after Buzzer / unlock) is in flight, so the page never flashes a spinner.
   ListingDetail? _detail;
@@ -52,10 +54,31 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
     super.initState();
     _service = PublicListingsService(ApiClient.instance.dio);
     _future = _service.getListingDetail(widget.slug);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  /// Coming back from the pay page: read the listing again so it shows Booked.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _booking) {
+      _booking = false;
+      setState(() { _future = _service.getListingDetail(widget.slug); });
+    }
+  }
+
+  Future<void> _handleBook(ListingDetail listing) async {
+    final customerAuth = context.read<CustomerAuthProvider>();
+    if (!customerAuth.isBuyer) {
+      context.push('${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug))}');
+      return;
+    }
+    final done = await showBookingSheet(context, service: _service, listing: listing);
+    if (done == true && mounted) setState(() { _future = _service.getListingDetail(widget.slug); });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _refresh?.cancel();
     _pageController.dispose();
     super.dispose();
@@ -490,7 +513,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                             ),
                             if (listing.latitude != null && listing.longitude != null || (listing.exactAddress ?? '').isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                                padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
                                 child: OutlinedButton.icon(
                                   onPressed: () => launchUrl(
                                     Uri.parse(listing.latitude != null && listing.longitude != null
@@ -501,6 +524,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> {
                                   icon: const Icon(Icons.place_outlined, size: 18),
                                   label: const Text('Get directions'),
                                 ),
+                              ),
+                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                                child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
                               ),
                             if (listing.partners.isNotEmpty)
                               for (final p in listing.partners) ...[

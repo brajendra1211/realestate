@@ -1,3 +1,4 @@
+import { Prisma } from "@/generated/prisma";
 import { dbBudget } from "@/lib/dbBudget";
 import { createWatchRequirement } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
@@ -557,4 +558,174 @@ export async function getDispatchWithBuyerContact(dispatchRequestId: string, age
     throw new DispatchServiceError("notFound");
   }
   return dispatch;
+}
+
+// --- Buy requirement: no payment, straight to the company desk (never buzzes a partner) ---
+
+const clean = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const pick = (v: unknown, allowed: string[]) => (typeof v === "string" && allowed.includes(v) ? v : "");
+
+export type BuyRequirementInput = {
+  buyerId: string;
+  name?: unknown; city?: unknown; locality?: unknown; society?: unknown;
+  propertyType?: unknown; bhk?: unknown; budgetMin?: unknown; budgetMax?: unknown; budgetLabel?: unknown;
+  size?: unknown; buyingFor?: unknown; timeline?: unknown; loan?: unknown; furnishing?: unknown;
+  parking?: unknown; contactTime?: unknown; notes?: unknown;
+  latitude?: unknown; longitude?: unknown;
+  /** COMPANY: staff posted it for a client; the client's number is kept with the requirement. */
+  source?: "CLIENT" | "COMPANY"; phone?: unknown;
+};
+
+/** The customer's whole Buy requirement is saved for the company's Buy desk. No payment and no partner buzz. */
+export async function createBuyRequirement(input: BuyRequirementInput) {
+  const city = clean(input.city, 80);
+  const locality = clean(input.locality, 120);
+  if (!city) throw new DispatchServiceError("cityRequired");
+  const name = clean(input.name, 80);
+  if (!name) throw new DispatchServiceError("nameRequired");
+
+  // A few a day is plenty: stops the same person flooding the desk.
+  const today = await prisma.dispatchRequest.count({ where: { buyerId: input.buyerId, purpose: "BUY", createdAt: { gte: new Date(Date.now() - 24 * 3600 * 1000) } } });
+  if (today >= 5 && input.source !== "COMPANY") throw new DispatchServiceError("buyRequirementLimit");
+
+  const num = (v: unknown) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+  const budgetMin = num(input.budgetMin);
+  const budgetMax = num(input.budgetMax);
+  const bhk = num(input.bhk);
+  const details = {
+    name,
+    city,
+    locality,
+    society: clean(input.society, 120),
+    size: clean(input.size, 60),
+    buyingFor: pick(input.buyingFor, ["SELF_USE", "INVESTMENT"]),
+    timeline: pick(input.timeline, ["IMMEDIATE", "1_MONTH", "3_MONTHS", "6_MONTHS", "EXPLORING"]),
+    loan: pick(input.loan, ["YES", "NO"]),
+    furnishing: pick(input.furnishing, ["ANY", "FURNISHED", "SEMI_FURNISHED", "UNFURNISHED"]),
+    parking: pick(input.parking, ["YES", "NO"]),
+    contactTime: pick(input.contactTime, ["MORNING", "AFTERNOON", "EVENING", "ANYTIME"]),
+    notes: clean(input.notes, 1000),
+    source: input.source === "COMPANY" ? "COMPANY" : "CLIENT",
+    phone: input.source === "COMPANY" ? clean(input.phone, 20) : "",
+    propertyType: clean(input.propertyType, 30),
+    budgetLabel: clean(input.budgetLabel, 80),
+  };
+
+  const dispatch = await prisma.dispatchRequest.create({
+    data: {
+      buyerId: input.buyerId,
+      latitude: num(input.latitude) ?? 0,
+      longitude: num(input.longitude) ?? 0,
+      amount: 0,
+      agentSplit: 0,
+      companySplit: 0,
+      purpose: "BUY",
+      status: "COMPANY",
+      societyName: [details.society, locality, city].filter(Boolean).join(", "),
+      propertyType: clean(input.propertyType, 30) || null,
+      bhk,
+      budgetMin: dbBudget(budgetMin),
+      budgetMax: dbBudget(budgetMax),
+      budgetLabel: clean(input.budgetLabel, 80) || null,
+      highPriority: (budgetMax ?? budgetMin ?? 0) >= HIGH_PRIORITY_BUDGET,
+      requirementDetails: details,
+    },
+    include: { buyer: { select: { name: true, phone: true, email: true } } },
+  });
+
+  if (input.source === "COMPANY") return dispatch;
+  await notifyUser(
+    dispatch.buyer,
+    "Thank you for sharing your Buy requirement. Our team will contact you within 24 to 48 hours with the best verified options.",
+    "We have your Buy requirement",
+  ).catch(() => {});
+  return dispatch;
+}
+
+
+// --- Requirement board: every open Buy requirement (client or company) is visible to partners nearby ---
+
+const same = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
+const mentions = (a?: string | null, b?: string | null) => !!a && !!b && (a.toLowerCase().includes(b.trim().toLowerCase()) || b.toLowerCase().includes(a.trim().toLowerCase()));
+
+type ReqDetails = Record<string, string | undefined>;
+const asDetails = (j: unknown): ReqDetails => (j && typeof j === "object" ? (j as ReqDetails) : {});
+
+/** Open requirements in the partner's city (or within 25 km of their shop), the same area first. */
+export async function requirementBoardFor(agentProfileId: string) {
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { city: true, shopLatitude: true, shopLongitude: true } });
+  if (!agent) return [];
+  const rows = await prisma.dispatchRequest.findMany({
+    where: { purpose: "BUY", status: "COMPANY", acceptedByAgentId: null, requirementDetails: { not: Prisma.DbNull } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+    select: { id: true, createdAt: true, propertyType: true, bhk: true, budgetLabel: true, highPriority: true, requirementDetails: true, areaLatitude: true, areaLongitude: true },
+  });
+  const { haversineDistanceKm } = await import("@/lib/geo");
+  const out = rows
+    .map((r) => {
+      const d = asDetails(r.requirementDetails);
+      let distanceKm: number | null = null;
+      if (agent.shopLatitude != null && agent.shopLongitude != null && r.areaLatitude && r.areaLongitude) {
+        distanceKm = haversineDistanceKm({ latitude: agent.shopLatitude, longitude: agent.shopLongitude }, { latitude: r.areaLatitude, longitude: r.areaLongitude });
+      }
+      const inCity = same(agent.city, d.city) || mentions(agent.city, d.city);
+      const near = distanceKm != null && distanceKm <= 25;
+      if (!inCity && !near) return null;
+      const sameArea = distanceKm != null && distanceKm <= 5;
+      return {
+        id: r.id, createdAt: r.createdAt, source: d.source === "COMPANY" ? "COMPANY" : "CLIENT",
+        city: d.city ?? "", locality: d.locality ?? "", society: d.society ?? "", propertyType: r.propertyType, bhk: r.bhk, budget: r.budgetLabel ?? "",
+        size: d.size ?? "", buyingFor: d.buyingFor ?? "", timeline: d.timeline ?? "", loan: d.loan ?? "", furnishing: d.furnishing ?? "", parking: d.parking ?? "", notes: d.notes ?? "",
+        highPriority: r.highPriority, distanceKm, sameArea,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => x != null);
+  return out.sort((a, b) => Number(b.sameArea) - Number(a.sameArea) || b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** "I can fulfil this": the first partner to tap gets the client's contact and the requirement closes for everyone else. */
+export async function fulfilRequirement(id: string, agentProfileId: string) {
+  const dispatch = await prisma.dispatchRequest.findFirst({
+    where: { id, purpose: "BUY", requirementDetails: { not: Prisma.DbNull } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
+  });
+  if (!dispatch) throw new DispatchServiceError("notFound");
+  const claimed = await prisma.dispatchRequest.updateMany({
+    where: { id, status: "COMPANY", acceptedByAgentId: null },
+    data: { status: "MATCHED", acceptedByAgentId: agentProfileId, acceptedAt: new Date() },
+  });
+  if (claimed.count === 0) throw new DispatchServiceError("alreadyTaken");
+  const d = asDetails(dispatch.requirementDetails);
+  const company = d.source === "COMPANY";
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true, email: true } } } });
+  const clientName = d.name || dispatch.buyer.name || "Client";
+  const clientPhone = company ? d.phone || null : dispatch.buyer.phone;
+  if (!company && agent) {
+    await notifyUser(
+      dispatch.buyer,
+      `Good news: a verified partner (${agent.user.name ?? agent.agentCode}${agent.user.phone ? `, ${agent.user.phone}` : ""}) can fulfil your Buy requirement and will call you shortly.`,
+      "Your Buy requirement is being fulfilled",
+    ).catch(() => {});
+  }
+  return { clientName, clientPhone, city: d.city ?? "", locality: d.locality ?? "" };
+}
+
+/** What the customer sees for each requirement they posted. */
+export async function myRequirements(buyerId: string) {
+  const rows = await prisma.dispatchRequest.findMany({
+    where: { buyerId, purpose: "BUY", requirementDetails: { not: Prisma.DbNull } },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+    include: { acceptedAgent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } } },
+  });
+  return rows.map((r) => {
+    const d = asDetails(r.requirementDetails);
+    return {
+      id: r.id, createdAt: r.createdAt, city: d.city ?? "", locality: d.locality ?? "", propertyType: r.propertyType, budget: r.budgetLabel ?? "",
+      fulfilled: r.status === "MATCHED",
+      partnerName: r.acceptedAgent?.user.name ?? r.acceptedAgent?.agentCode ?? null,
+      partnerPhone: r.acceptedAgent?.user.phone ?? null,
+    };
+  });
 }

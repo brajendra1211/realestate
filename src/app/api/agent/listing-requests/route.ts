@@ -7,6 +7,8 @@ import { visibleInterestsForAgent } from "@/lib/buyerInterest";
 import { advanceDueDispatches, dispatchSummary, DISPATCH_LIVE_MS } from "@/lib/dispatch";
 
 const FRESH_MS = 10 * 60 * 1000;
+const MISSED_GAP_MS = 3 * 60 * 1000;
+const MISSED_LOOKBACK_MS = 24 * 60 * 60 * 1000;
 
 // Polled by the buzzer in the partner panel: requests that were alerted to this
 // partner and are still waiting for someone to accept. No owner contact is
@@ -18,6 +20,22 @@ export async function GET() {
   }
   const agent = await prisma.agentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true, status: true, primeStatus: true, shopLatitude: true, shopLongitude: true, user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } } } });
   if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) return NextResponse.json({ pending: [], interests: [], dispatches: [] });
+
+  // "While your internet was off": this poll runs every few seconds while the app is open, so a long gap since the
+  // last one means the partner was offline. Count the leads that rang for them in that gap; nothing else is shared.
+  const nowAt = new Date();
+  const prev = await prisma.agentProfile.findUnique({ where: { id: agent.id }, select: { lastSeenAt: true } });
+  await prisma.agentProfile.update({ where: { id: agent.id }, data: { lastSeenAt: nowAt } }).catch(() => {});
+  let missed: { count: number; since: Date } | null = null;
+  if (prev?.lastSeenAt && nowAt.getTime() - prev.lastSeenAt.getTime() >= MISSED_GAP_MS) {
+    const since = new Date(Math.max(prev.lastSeenAt.getTime(), nowAt.getTime() - MISSED_LOOKBACK_MS));
+    const [a, b, c] = await Promise.all([
+      prisma.listingRequest.count({ where: { alertedAgentIds: { contains: agent.id }, createdAt: { gte: since } } }),
+      prisma.buyerInterest.count({ where: { notifiedAgentIds: { contains: agent.id }, cycleStartedAt: { gte: since } } }),
+      prisma.dispatchNotification.count({ where: { agentId: agent.id, createdAt: { gte: since } } }),
+    ]).catch(() => [0, 0, 0]);
+    if (a + b + c > 0) missed = { count: a + b + c, since };
+  }
 
   await advanceListingRequestsThrottled().catch(() => 0);
   const rows = await prisma.listingRequest.findMany({
@@ -63,5 +81,5 @@ export async function GET() {
       fresh: Date.now() - n.createdAt.getTime() < FRESH_MS,
     };
   });
-  return NextResponse.json({ pending, interests, dispatches });
+  return NextResponse.json({ pending, interests, dispatches, missed });
 }

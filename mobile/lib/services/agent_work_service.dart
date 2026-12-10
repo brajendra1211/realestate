@@ -211,13 +211,14 @@ class AgentWorkService {
   }
 
   /// Buzzer poll: owner requests and buyers waiting for a partner.
-  Future<({List<OwnerBuzz> owners, List<BuyerBuzz> buyers, List<DispatchBuzz> dispatches})> poll() => _call(() async {
+  Future<({List<OwnerBuzz> owners, List<BuyerBuzz> buyers, List<DispatchBuzz> dispatches, int missed})> poll() => _call(() async {
         final res = await _dio.get('/api/agent/listing-requests');
         final d = res.data as Map;
         return (
           owners: ((d['pending'] as List?) ?? []).map((e) => OwnerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           buyers: ((d['interests'] as List?) ?? []).map((e) => BuyerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           dispatches: ((d['dispatches'] as List?) ?? []).map((e) => DispatchBuzz(Map<String, dynamic>.from(e as Map))).toList(),
+          missed: ((d['missed'] as Map?)?['count'] as num?)?.toInt() ?? 0,
         );
       });
 

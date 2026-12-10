@@ -49,6 +49,7 @@ const COMMISSION_LABELS: Record<string, string> = {
   REFERRAL_CUSTOMER_RENEWAL: "Customer renewal income",
   BROKERAGE: "Property sale & buying brokerage",
   GOLD_SPLIT: "Direct customer Gold listing income",
+  BOOKING_SPLIT: "Property booking token share",
   COMPANY_FIVE_STAR_REWARD: "5-star performance reward",
 };
 

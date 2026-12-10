@@ -48,6 +48,23 @@ function phaseIndex(ageMs: number) {
   return idx;
 }
 
+/**
+ * A buyer who wants to BUY (a sale listing) is a company lead: no partner is buzzed. The admin sees it in Buyer leads and
+ * chooses which partners get it and how many. Rent and owner buzzes still go out to partners as before.
+ */
+export const isCompanyLead = (i: { listingType: string; requesterRole: string }) => i.listingType === "SALE" && i.requesterRole === "BUYER";
+
+/** Tells the buyer the company has the request. */
+async function tellBuyerCompanyHasIt(buyerId: string, listingTitle: string) {
+  const buyer = await prisma.user.findUnique({ where: { id: buyerId }, select: { phone: true, email: true } });
+  if (!buyer) return;
+  await notifyUser(
+    buyer,
+    `Thank you for your interest in "${listingTitle}". Our team will contact you within 24 to 48 hours.`,
+    "We have your request",
+  ).catch(() => {});
+}
+
 const ids = (csv: string | null | undefined) => (csv ?? "").split(",").filter(Boolean);
 
 export const shopLink = (agentCode: string) => absoluteUrl(`/shop/${agentCode}`);
@@ -80,6 +97,10 @@ export async function createBuyerInterest(unlockId: string) {
       },
     });
 
+    if (isCompanyLead(interest)) {
+      await tellBuyerCompanyHasIt(interest.buyerId, interest.listingTitle);
+      return interest;
+    }
     await runPhase(interest.id, 0);
     scheduleEscalations(interest.id);
     return interest;
@@ -149,9 +170,11 @@ async function audienceFor(interest: BuyerInterest, phase: number): Promise<stri
 }
 
 /** Buzz the partners that became eligible at this step (and weren't buzzed before). */
-export async function runPhase(interestId: string, phase: number) {
+export async function runPhase(interestId: string, phase: number, force = false) {
   const interest = await prisma.buyerInterest.findUnique({ where: { id: interestId }, include: { _count: { select: { acceptances: true } } } });
   if (!interest || interest.status === "CLOSED" || interest._count.acceptances > 0) return 0;
+  // Buy leads stay with the company until the admin sends them to partners.
+  if (!force && isCompanyLead(interest)) return 0;
 
   const already = new Set(ids(interest.notifiedAgentIds));
   const taken = new Set((await prisma.buyerInterestAcceptance.findMany({ where: { interestId }, select: { agentId: true } })).map((a) => a.agentId));
@@ -268,6 +291,8 @@ function canSee(
   agent: Parameters<typeof agentPoint>[0],
   now = Date.now(),
 ) {
+  // A Buy lead is only visible to the partners the admin chose.
+  if (isCompanyLead(i)) return ids(i.notifiedAgentIds).includes(agentProfileId);
   if (i.primaryAgentId === agentProfileId) return true;
   // Partners the admin buzzed on purpose (or an earlier phase already buzzed) can always see it.
   if (ids(i.notifiedAgentIds).includes(agentProfileId)) return true;
@@ -319,7 +344,7 @@ export async function adminRebuzzInterest(interestId: string) {
   const interest = await prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
   if (interest.status === "CLOSED") throw new BuyerInterestError("This request is closed.");
   await prisma.buyerInterest.update({ where: { id: interestId }, data: { notifiedAgentIds: null } });
-  return runPhase(interestId, PHASES.length - 1);
+  return runPhase(interestId, PHASES.length - 1, true);
 }
 
 /**
@@ -447,6 +472,10 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
         status: "OPEN",
       },
     });
+    if (isCompanyLead(existing)) {
+      await tellBuyerCompanyHasIt(existing.buyerId, existing.listingTitle);
+      return existing.id;
+    }
     await runPhase(existing.id, 0);
     scheduleEscalations(existing.id);
     return existing.id;
@@ -469,6 +498,10 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
       bedrooms: l.bedrooms ?? null,
     },
   });
+  if (isCompanyLead(created)) {
+    await tellBuyerCompanyHasIt(created.buyerId, created.listingTitle);
+    return created.id;
+  }
   await runPhase(created.id, 0);
   scheduleEscalations(created.id);
   return created.id;

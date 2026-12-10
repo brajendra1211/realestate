@@ -42,6 +42,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   String? _busyId;
   String? _message;
   bool _ringing = false;
+  int _missed = 0; // leads that rang while the phone had no internet
   bool _foreground = true;
 
   @override
@@ -93,6 +94,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
         _shownAt.putIfAbsent(k, DateTime.now);
       }
       setState(() {
+        if (r.missed > 0) _missed = r.missed;
         _owners = r.owners;
         _buyers = r.buyers;
         _dispatches = r.dispatches;
@@ -226,6 +228,35 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.9),
                   child: sheet,
+                ),
+              ),
+            ),
+          ),
+        if (_missed > 0 && sheet == null)
+          Positioned.fill(
+            child: Material(
+              color: AppColors.textSecondary,
+              child: Center(
+                child: Container(
+                  margin: const EdgeInsets.all(AppSpacing.xl),
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.notifications_active, size: 40, color: AppColors.primary),
+                      const SizedBox(height: AppSpacing.md),
+                      Text('Your internet was off', style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        _missed == 1 ? '1 new lead came in while you were offline.' : '$_missed new leads came in while you were offline.',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
+                      SizedBox(width: double.infinity, child: ElevatedButton(onPressed: () => setState(() { _missed = 0; }), child: const Text('OK'))),
+                    ],
+                  ),
                 ),
               ),
             ),

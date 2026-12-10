@@ -328,6 +328,7 @@ export async function getAgentCommissionSummary(agentProfileId: string) {
     BROKERAGE: 0,
     UNLOCK_SPLIT: 0,
     GOLD_SPLIT: 0,
+    BOOKING_SPLIT: 0,
     AGENT_REFERRAL: 0,
     CUSTOMER_PROPERTY_UPDATE: 0,
     REFERRAL_CUSTOMER_RENEWAL: 0,

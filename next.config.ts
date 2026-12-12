@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   experimental: {
     webpackMemoryOptimizations: true,
     serverSourceMaps: false,
+    // One build worker at a time: lower peak memory on the memory-limited live server.
+    cpus: 1,
   },
   images: {
     // User-uploaded images are already resized/compressed to webp at upload

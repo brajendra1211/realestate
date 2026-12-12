@@ -9,25 +9,14 @@ class BuyerDispatchService {
 
   final Dio _dio;
 
-  /// A Buy requirement: no payment, saved for the company desk (it never buzzes a partner).
-  Future<void> submitBuyRequirement(Map<String, dynamic> form) async {
-    try {
-      await _dio.post('/api/dispatch/buy-requirement', data: form);
-    } on DioException catch (e) {
-      final data = e.response?.data;
-      if (data is Map && data['error'] is String) throw ApiException(data['error'] as String, e.response?.statusCode);
-      throw ApiException.fromDioError(e);
-    }
-  }
-
   ApiException _error(DioException e) {
     final data = e.response?.data;
     if (data is Map && data['error'] is String) return ApiException(data['error'] as String, e.response?.statusCode);
     return ApiException.fromDioError(e);
   }
 
-  /// What one Rent requirement costs, in rupees.
-  Future<int> rentFee() async {
+  /// What one requirement (Buy or Rent) costs, in rupees.
+  Future<int> fee() async {
     try {
       final res = await _dio.get('/api/dispatch/rent-requirement');
       return ((res.data as Map)['fee'] as num).toInt();
@@ -36,17 +25,19 @@ class BuyerDispatchService {
     }
   }
 
+  static String _path(bool rent) => rent ? '/api/dispatch/rent-requirement' : '/api/dispatch/buy-requirement';
+
   /// Opens the payment for this requirement. Null when the customer closed Razorpay without paying.
-  Future<RazorpayResult?> payForRentRequirement(Map<String, dynamic> form) async {
+  Future<RazorpayResult?> payForRequirement(Map<String, dynamic> form, {required bool rent}) async {
     try {
-      final res = await _dio.post('/api/dispatch/rent-requirement', data: form);
+      final res = await _dio.post(_path(rent), data: {...form, 'pay': true});
       final data = res.data as Map;
       final order = data['order'] as Map;
       return await openRazorpayCheckout(
         keyId: data['keyId'] as String,
         orderId: order['id'] as String,
         amountPaise: (order['amount'] as num).toInt(),
-        description: 'Rent requirement',
+        description: rent ? 'Rent requirement' : 'Buy requirement',
       );
     } on DioException catch (e) {
       throw _error(e);
@@ -55,11 +46,12 @@ class BuyerDispatchService {
     }
   }
 
-  /// Saves the paid requirement; nearby partners then see it under Daily Task.
-  Future<void> saveRentRequirement(Map<String, dynamic> form, RazorpayResult paid) async {
+  /// Saves the paid requirement. Rent goes to nearby partners' Daily Task, Buy to the company's desk.
+  Future<void> saveRequirement(Map<String, dynamic> form, RazorpayResult paid, {required bool rent}) async {
     try {
-      await _dio.post('/api/dispatch/rent-requirement', data: {
+      await _dio.post(_path(rent), data: {
         ...form,
+        'pay': true,
         'razorpayOrderId': paid.orderId,
         'razorpayPaymentId': paid.paymentId,
         'razorpaySignature': paid.signature,

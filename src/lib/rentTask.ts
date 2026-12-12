@@ -9,7 +9,7 @@ import { sendPushToUser } from "@/lib/push";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { getSiteSettings } from "@/lib/site-settings";
 import { buildSpecRows, isPropertyType, stdFieldsFromJson } from "@/lib/propertyTypeSpec";
-import { DispatchServiceError } from "@/lib/dispatch";
+import { assertBuyRequirement, createBuyRequirement, DispatchServiceError, type BuyRequirementInput } from "@/lib/dispatch";
 
 /**
  * "Post my Rent requirement": the customer fills the whole form and pays once (the fee is the company's).
@@ -91,6 +91,7 @@ async function assertDailyLimit(buyerId: string) {
   if (today >= MAX_PER_DAY) throw new DispatchServiceError("rentRequirementLimit");
 }
 
+/** One fee for every Buy or Rent requirement. */
 export async function rentRequirementFee() {
   return (await getSiteSettings()).unlockPassAmount;
 }
@@ -189,6 +190,25 @@ async function alertPartners(
       sendPushToUser(p.userId, { title: "New task", body: `A customer wants a property on rent in ${where}. Open Daily Task to see the details.` }, { type: "task", taskId }).catch(() => {}),
     ),
   );
+}
+
+// --- Buy requirement: the same fee, every time; it still goes to the company's Buy desk ---
+
+export async function createBuyRequirementOrder(input: BuyRequirementInput) {
+  await assertBuyRequirement(input);
+  if (!isRazorpayConfigured()) throw new DispatchServiceError("paymentUnavailable");
+  const order = await createRazorpayOrder(await rentRequirementFee(), `buyreq_${input.buyerId}_${Date.now()}`);
+  if (!order) throw new DispatchServiceError("paymentUnavailable");
+  return { order, keyId: process.env.RAZORPAY_KEY_ID ?? null };
+}
+
+export async function confirmBuyRequirement(input: BuyRequirementInput, payment: { orderId: string; paymentId: string; signature: string }) {
+  const fee = await rentRequirementFee();
+  const valid = await verifyPaidOrder({ ...payment, amountRupees: fee, receiptPrefix: `buyreq_${input.buyerId}_` });
+  if (!valid) throw new DispatchServiceError("invalidSignature");
+  const already = await prisma.dispatchRequest.findFirst({ where: { razorpayOrderId: payment.orderId } });
+  if (already) return already;
+  return createBuyRequirement(input, { amount: fee, orderId: payment.orderId });
 }
 
 /** A partner's Daily Task list: new ones sent to them (no contact), and the ones they accepted (with contact). */

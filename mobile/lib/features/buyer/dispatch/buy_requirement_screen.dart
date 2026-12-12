@@ -26,7 +26,7 @@ import '../../../services/buyer_dispatch_service.dart';
 
 /// "Post my Buy requirement" and "Post my Rent requirement": one form, no login page. The mobile number is verified
 /// by OTP right here, which signs the customer in.
-/// Buy: free, goes to the company's Buy desk. Rent: paid every time, then partners get it as a Daily Task (no buzzer).
+/// Both are paid every time. Buy goes to the company's Buy desk; Rent reaches partners as a Daily Task (no buzzer).
 class BuyRequirementScreen extends StatefulWidget {
   const BuyRequirementScreen({super.key, this.rent = false, this.initialPropertyType, this.initialMin, this.initialMax});
   final bool rent;
@@ -74,12 +74,12 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
     final known = context.read<CustomerAuthProvider>();
     if (known.isBuyer && known.name != null && known.name != 'Buyer') _name.text = known.name!;
     if (_propertyType != null) _fields.setType(_propertyType!);
-    if (widget.rent) _loadFee();
+    _loadFee();
   }
 
   Future<void> _loadFee() async {
     try {
-      final fee = await _service.rentFee();
+      final fee = await _service.fee();
       if (mounted) setState(() { _fee = fee; });
     } on ApiException catch (_) {
       // The button just shows no amount; Razorpay shows it before paying.
@@ -147,11 +147,26 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
       setState(() => _error = 'Please tell us the city you want to ${widget.rent ? 'rent' : 'buy'} in.');
       return;
     }
-    if (widget.rent) return _submitRent(needsPhone ? _phone.text.trim() : null);
+    final phone = needsPhone ? _phone.text.trim() : null;
     setState(() { _busy = true; _error = null; });
     try {
-      await _service.submitBuyRequirement({
+      final form = widget.rent ? await _rentForm(phone) : _buyForm(phone);
+      _paid ??= await _service.payForRequirement(form, rent: widget.rent);
+      if (_paid == null) {
+        if (mounted) setState(() { _busy = false; _error = 'Payment was not completed.'; });
+        return;
+      }
+      await _service.saveRequirement(form, _paid!, rent: widget.rent);
+      _paid = null;
+      if (mounted) setState(() { _done = true; _busy = false; });
+    } on ApiException catch (e) {
+      if (mounted) setState(() { _busy = false; _error = _message(e); });
+    }
+  }
+
+  Map<String, dynamic> _buyForm(String? phone) => {
         'name': _name.text.trim(),
+        if (phone != null) 'phone': phone,
         'city': _city.text.trim(),
         'locality': _locality.text.trim(),
         'society': _society.text.trim(),
@@ -168,45 +183,27 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
         'parking': _parking,
         'contactTime': _contactTime,
         'notes': _notes.text.trim(),
-      });
-      if (mounted) setState(() { _done = true; _busy = false; });
-    } on ApiException catch (e) {
-      if (mounted) setState(() { _busy = false; _error = e.code.contains(' ') ? e.code : errorMessageFor(e); });
-    }
-  }
-
-  Future<void> _submitRent(String? phone) async {
-    setState(() { _busy = true; _error = null; });
-    try {
-      final position = await getCurrentLocation();
-      final form = <String, dynamic>{
-        'name': _name.text.trim(),
-        if (phone != null) 'phone': phone,
-        'city': _city.text.trim(),
-        'locality': _locality.text.trim(),
-        'society': _society.text.trim(),
-        'propertyType': _propertyType,
-        if (_propertyType != null) 'fields': _fields.toPayload(),
-        'budgetMin': _min,
-        'budgetMax': _max,
-        'budgetLabel': budgetLabelFor(_min, _max, rent: true),
-        'timeline': _timeline,
-        'contactTime': _contactTime,
-        'notes': _notes.text.trim(),
-        if (position != null) 'latitude': position.latitude,
-        if (position != null) 'longitude': position.longitude,
       };
-      _paid ??= await _service.payForRentRequirement(form);
-      if (_paid == null) {
-        if (mounted) setState(() { _busy = false; _error = 'Payment was not completed.'; });
-        return;
-      }
-      await _service.saveRentRequirement(form, _paid!);
-      _paid = null;
-      if (mounted) setState(() { _done = true; _busy = false; });
-    } on ApiException catch (e) {
-      if (mounted) setState(() { _busy = false; _error = _message(e); });
-    }
+
+  Future<Map<String, dynamic>> _rentForm(String? phone) async {
+    final position = await getCurrentLocation();
+    return {
+      'name': _name.text.trim(),
+      if (phone != null) 'phone': phone,
+      'city': _city.text.trim(),
+      'locality': _locality.text.trim(),
+      'society': _society.text.trim(),
+      'propertyType': _propertyType,
+      if (_propertyType != null) 'fields': _fields.toPayload(),
+      'budgetMin': _min,
+      'budgetMax': _max,
+      'budgetLabel': budgetLabelFor(_min, _max, rent: true),
+      'timeline': _timeline,
+      'contactTime': _contactTime,
+      'notes': _notes.text.trim(),
+      if (position != null) 'latitude': position.latitude,
+      if (position != null) 'longitude': position.longitude,
+    };
   }
 
   Widget _gap() => const SizedBox(height: AppSpacing.md);
@@ -276,7 +273,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             Text(
               widget.rent
                   ? 'Payment received. A verified partner near the area will call you.'
-                  : 'Our team will contact you within 24 to 48 hours with the best verified options.',
+                  : 'Payment received. Our team will contact you within 24 to 48 hours with the best verified options.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -330,7 +327,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
         Text(
           widget.rent
               ? 'Tell us what you want on rent. A verified partner near the area calls you. A small fee is paid for each requirement.'
-              : 'Tell us what you want to buy. The more you share, the better the options we find. No payment needed.',
+              : 'Tell us what you want to buy. The more you share, the better the options we find. A small fee is paid for each requirement.',
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         _gap(),
@@ -460,14 +457,14 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
         ],
         const SizedBox(height: AppSpacing.lg),
         AppButton(
-          label: !widget.rent ? 'Submit Buy requirement' : (_paid != null ? 'Submit requirement' : (_fee == null ? 'Pay & submit' : 'Pay ₹$_fee & submit')),
+          label: _paid != null ? 'Submit requirement' : (_fee == null ? 'Pay & submit' : 'Pay ₹$_fee & submit'),
           loading: _busy,
           expand: true,
           onPressed: _busy ? null : _submit,
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          widget.rent ? 'Every requirement is paid separately.' : 'Our team will contact you within 24 to 48 hours.',
+          widget.rent ? 'Every requirement is paid separately.' : 'Every requirement is paid separately. Our team contacts you within 24 to 48 hours.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),

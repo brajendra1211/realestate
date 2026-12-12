@@ -166,7 +166,7 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
             const det = (r.requirementDetails ?? {}) as Record<string, string>;
             const byCompany = det.source === "COMPANY";
             const clientName = byCompany ? det.name || "Client" : r.buyer.name;
-            const clientPhone = byCompany ? det.phone || null : r.buyer.phone;
+            const clientPhone = byCompany ? det.phone || null : r.buyer.phone || det.phone || null;
             const fulfilled = r.status === "MATCHED";
             return (
             <div key={r.id} className={`rounded-3xl border bg-white p-5 shadow-soft ${r.highPriority ? "border-amber-300" : "border-slate-200/80"}`}>

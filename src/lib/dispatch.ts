@@ -577,17 +577,25 @@ export type BuyRequirementInput = {
   source?: "CLIENT" | "COMPANY"; phone?: unknown;
 };
 
-/** The customer's whole Buy requirement is saved for the company's Buy desk. No payment and no partner buzz. */
-export async function createBuyRequirement(input: BuyRequirementInput) {
-  const city = clean(input.city, 80);
-  const locality = clean(input.locality, 120);
-  if (!city) throw new DispatchServiceError("cityRequired");
-  const name = clean(input.name, 80);
-  if (!name) throw new DispatchServiceError("nameRequired");
-
+/** Refuses an unusable or one-too-many requirement. Also used before the payment, so nobody pays for a refusal. */
+export async function assertBuyRequirement(input: BuyRequirementInput) {
+  if (!clean(input.name, 80)) throw new DispatchServiceError("nameRequired");
+  if (!clean(input.city, 80)) throw new DispatchServiceError("cityRequired");
   // A few a day is plenty: stops the same person flooding the desk.
   const today = await prisma.dispatchRequest.count({ where: { buyerId: input.buyerId, purpose: "BUY", createdAt: { gte: new Date(Date.now() - 24 * 3600 * 1000) } } });
   if (today >= 5 && input.source !== "COMPANY") throw new DispatchServiceError("buyRequirementLimit");
+}
+
+/**
+ * The customer's whole Buy requirement is saved for the company's Buy desk, never with a partner buzz.
+ * `payment` is the fee already taken for it (all of it the company's).
+ */
+export async function createBuyRequirement(input: BuyRequirementInput, payment?: { amount: number; orderId: string }) {
+  // Once paid, the requirement is always saved: the checks ran before the money was taken.
+  if (!payment) await assertBuyRequirement(input);
+  const city = clean(input.city, 80);
+  const locality = clean(input.locality, 120);
+  const name = clean(input.name, 80);
 
   const num = (v: unknown) => (v != null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
   const budgetMin = num(input.budgetMin);
@@ -607,7 +615,8 @@ export async function createBuyRequirement(input: BuyRequirementInput) {
     contactTime: pick(input.contactTime, ["MORNING", "AFTERNOON", "EVENING", "ANYTIME"]),
     notes: clean(input.notes, 1000),
     source: input.source === "COMPANY" ? "COMPANY" : "CLIENT",
-    phone: input.source === "COMPANY" ? clean(input.phone, 20) : "",
+    // Staff post the client's number; a customer signed in by email has none on the account and types one.
+    phone: clean(input.phone, 20),
     propertyType: clean(input.propertyType, 30),
     budgetLabel: clean(input.budgetLabel, 80),
   };
@@ -617,9 +626,10 @@ export async function createBuyRequirement(input: BuyRequirementInput) {
       buyerId: input.buyerId,
       latitude: num(input.latitude) ?? 0,
       longitude: num(input.longitude) ?? 0,
-      amount: 0,
+      amount: payment?.amount ?? 0,
       agentSplit: 0,
-      companySplit: 0,
+      companySplit: payment?.amount ?? 0,
+      razorpayOrderId: payment?.orderId,
       purpose: "BUY",
       status: "COMPANY",
       societyName: [details.society, locality, city].filter(Boolean).join(", "),
@@ -701,7 +711,7 @@ export async function fulfilRequirement(id: string, agentProfileId: string) {
   const company = d.source === "COMPANY";
   const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true, email: true } } } });
   const clientName = d.name || dispatch.buyer.name || "Client";
-  const clientPhone = company ? d.phone || null : dispatch.buyer.phone;
+  const clientPhone = company ? d.phone || null : dispatch.buyer.phone || d.phone || null;
   if (!company && agent) {
     await notifyUser(
       dispatch.buyer,

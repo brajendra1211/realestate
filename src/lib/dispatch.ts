@@ -60,7 +60,8 @@ function normalizeRadius(value: number | undefined) {
 export async function assertBuzzerAllowed(buyerId: string, latitude: number, longitude: number) {
   const now = Date.now();
   const recent = await prisma.dispatchRequest.findMany({
-    where: { buyerId, amount: { gt: 0 }, createdAt: { gte: new Date(now - WEEK_MS) } },
+    // A paid Rent requirement (Daily Task) is not a buzz.
+    where: { buyerId, amount: { gt: 0 }, requirementDetails: { equals: Prisma.DbNull }, createdAt: { gte: new Date(now - WEEK_MS) } },
     orderBy: { createdAt: "asc" },
     select: { createdAt: true, latitude: true, longitude: true },
   });
@@ -714,7 +715,7 @@ export async function fulfilRequirement(id: string, agentProfileId: string) {
 /** What the customer sees for each requirement they posted. */
 export async function myRequirements(buyerId: string) {
   const rows = await prisma.dispatchRequest.findMany({
-    where: { buyerId, purpose: "BUY", requirementDetails: { not: Prisma.DbNull } },
+    where: { buyerId, purpose: { in: ["BUY", "RENT"] }, requirementDetails: { not: Prisma.DbNull } },
     orderBy: { createdAt: "desc" },
     take: 30,
     include: { acceptedAgent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } } },
@@ -722,7 +723,7 @@ export async function myRequirements(buyerId: string) {
   return rows.map((r) => {
     const d = asDetails(r.requirementDetails);
     return {
-      id: r.id, createdAt: r.createdAt, city: d.city ?? "", locality: d.locality ?? "", propertyType: r.propertyType, budget: r.budgetLabel ?? "",
+      id: r.id, createdAt: r.createdAt, purpose: r.purpose, city: d.city ?? "", locality: d.locality ?? "", propertyType: r.propertyType, budget: r.budgetLabel ?? "",
       fulfilled: r.status === "MATCHED",
       partnerName: r.acceptedAgent?.user.name ?? r.acceptedAgent?.agentCode ?? null,
       partnerPhone: r.acceptedAgent?.user.phone ?? null,

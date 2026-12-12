@@ -28,6 +28,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _identifierController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _nameController = TextEditingController();
   bool _usePassword = false;
   bool _obscure = true;
   bool _submitting = false;
@@ -41,6 +42,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
   void dispose() {
     _passwordController.dispose();
     _identifierController.dispose();
+    _nameController.dispose();
     super.dispose();
   }
 
@@ -89,6 +91,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
       context.push(
         '${RoutePaths.buyerVerify}?identifier=${Uri.encodeComponent(result.identifier)}'
         '&channel=${result.channel}'
+        '&name=${Uri.encodeComponent(_nameController.text.trim())}'
         '${from != null ? '&from=${Uri.encodeComponent(from)}' : ''}',
       );
     } on ApiException catch (e) {
@@ -138,6 +141,13 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
                         FormSection(
                           title: 'Sign in',
                           children: [
+                            if (!_usePassword)
+                              TextFormField(
+                                controller: _nameController,
+                                textCapitalization: TextCapitalization.words,
+                                decoration: const InputDecoration(labelText: 'Your name', prefixIcon: Icon(Icons.badge_outlined)),
+                                validator: (v) => Validators.required(v, label: 'Name'),
+                              ),
                             BlinkError(
                               trigger: _tick,
                               child: TextFormField(

@@ -12,7 +12,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/requirement_board_service.dart';
 
-/// The customer's own Buy requirements and whether a partner has taken them up.
+/// The customer's own Buy and Rent requirements and whether a partner has taken them up.
 class MyRequirementsScreen extends StatefulWidget {
   const MyRequirementsScreen({super.key});
 
@@ -27,14 +27,14 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const BackAppBar(title: Text('My Buy requirements')),
+      appBar: const BackAppBar(title: Text('My requirements')),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
           if (snap.hasError) return ErrorView(message: snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : "Could not load. Try again.", onRetry: () => setState(() { _future = _service.mine(); }));
           final items = snap.data ?? [];
-          if (items.isEmpty) return const EmptyState(message: 'You have not posted a Buy requirement yet.', icon: Icons.receipt_long_outlined);
+          if (items.isEmpty) return const EmptyState(message: 'You have not posted a requirement yet.', icon: Icons.receipt_long_outlined);
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
@@ -46,7 +46,7 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text([r['propertyType'] ?? 'Any type', r['locality'], r['city']].where((e) => e != null && '$e'.isNotEmpty).join(' · ').replaceAll('_', ' '), style: AppTextStyles.bodyBold),
+                        Text([r['purpose'] == 'RENT' ? 'On rent' : 'To buy', r['propertyType'] ?? 'Any type', r['locality'], r['city']].where((e) => e != null && '$e'.isNotEmpty).join(' · ').replaceAll('_', ' '), style: AppTextStyles.bodyBold),
                         if ((r['budget'] as String?)?.isNotEmpty ?? false) Text('Budget ${r['budget']}', style: Theme.of(context).textTheme.bodyMedium),
                         const SizedBox(height: AppSpacing.sm),
                         if (r['fulfilled'] == true) ...[
@@ -55,7 +55,7 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
                           if (r['partnerPhone'] != null)
                             TextButton(onPressed: () => launchUrl(Uri.parse('tel:${r['partnerPhone']}')), child: const Text('Call partner')),
                         ] else
-                          const Text('Waiting. Our team will contact you within 24 to 48 hours.', style: TextStyle(fontWeight: FontWeight.w600)),
+                          Text(r['purpose'] == 'RENT' ? 'Waiting for a partner to accept.' : 'Waiting. Our team will contact you within 24 to 48 hours.', style: const TextStyle(fontWeight: FontWeight.w600)),
                       ],
                     ),
                   ),

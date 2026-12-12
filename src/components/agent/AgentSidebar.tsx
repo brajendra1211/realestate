@@ -39,6 +39,7 @@ const GROUPS: NavGroup[] = [
   {
     title: "Work",
     items: [
+      { href: "/agent/tasks", label: "Daily Task", icon: CalendarClock },
       { href: "/agent/owner-requests", label: "Owner Requests", icon: BellRing },
       { href: "/agent/buyer-leads", label: "Buyer Leads", icon: UserSearch },
       { href: "/agent/listings", label: "My Listings", icon: Building2 },

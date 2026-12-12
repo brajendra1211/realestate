@@ -35,7 +35,7 @@ Map<String, String>? _parseRingPayload(String? raw) {
   if (raw == null || raw.isEmpty) return null;
   try {
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
-    if (decoded['type'] != 'property-ring') return null;
+    if (decoded['type'] != 'property-ring' && decoded['type'] != 'task') return null;
     return decoded.map((key, value) => MapEntry(key, value.toString()));
   } catch (_) {
     return null;
@@ -46,6 +46,7 @@ Map<String, String>? _parseRingPayload(String? raw) {
 /// shared by the cold-start path (splash screen) and the live-tap path
 /// (app.dart), so both navigate identically.
 String incomingRingLocation(Map<String, String> data) {
+  if (data['type'] == 'task') return '/agent/tasks';
   final params = <String, String>{
     'propertyId': data['propertyId'] ?? '',
     'propertyTitle': data['propertyTitle'] ?? '',
@@ -105,7 +106,7 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
   // instead. Jumping straight to the incoming-ring screen here covers that
   // case the same way a real call would.
   final ringPayload = _parseRingPayload(jsonEncode(data));
-  if (ringPayload != null) ringTapped.add(ringPayload);
+  if (ringPayload != null && isRing) ringTapped.add(ringPayload);
 
   await _localNotifications.show(
     message.hashCode,

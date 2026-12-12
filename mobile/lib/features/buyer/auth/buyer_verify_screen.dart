@@ -31,7 +31,11 @@ class BuyerVerifyScreen extends StatefulWidget {
     required this.channel,
     this.from,
     this.panel = 'buyer',
+    this.name,
   });
+
+  /// Typed on the sign-in screen; saved on the account if it has no name yet.
+  final String? name;
 
   final String identifier;
   final String channel;
@@ -97,6 +101,7 @@ class _BuyerVerifyScreenState extends State<BuyerVerifyScreen> {
         panel: widget.panel,
         identifier: widget.identifier,
         otp: _otpController.text.trim(),
+        name: widget.name,
       );
       if (!mounted) return;
 

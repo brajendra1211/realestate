@@ -47,6 +47,7 @@ class RoutePaths {
   static const agentAppointments = '/agent/appointments';
   static const agentBroadcast = '/agent/broadcast';
   static const agentRequirementBoard = '/agent/requirement-board';
+  static const agentTasks = '/agent/tasks';
   static const buyerMyRequirements = '/buyer/my-requirements';
   static const agentVisits = '/agent/visits';
   static const agentSettings = '/agent/settings';

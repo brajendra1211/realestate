@@ -27,6 +27,11 @@ class AgentMoreScreen extends StatelessWidget {
             onTap: () => context.go(RoutePaths.home),
           ),
           _MoreTile(
+            icon: Icons.event_available_outlined,
+            label: 'Daily Task',
+            onTap: () => context.push(RoutePaths.agentTasks),
+          ),
+          _MoreTile(
             icon: Icons.support_agent_rounded,
             label: 'Help & Support',
             onTap: () => context.push(RoutePaths.support),

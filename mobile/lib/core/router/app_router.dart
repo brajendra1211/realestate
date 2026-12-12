@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/account/account_screen.dart';
+import '../../features/agent/tasks/daily_task_screen.dart';
 import '../../features/agent/prospects/agent_prospects_screen.dart';
 import '../../features/agent/self_listing/agent_self_listing_screen.dart';
 import '../../features/agent/appointments/agent_appointments_screen.dart';
@@ -41,7 +42,6 @@ import '../../features/buyer/auth/buyer_login_screen.dart';
 import '../../features/buyer/auth/buyer_verify_screen.dart';
 import '../../features/buyer/dashboard/buyer_dashboard_screen.dart';
 import '../../features/buyer/direct_visit/direct_visit_screen.dart';
-import '../../features/buyer/dispatch/dispatch_request_screen.dart';
 import '../../features/buyer/dispatch/buy_requirement_screen.dart';
 import '../../features/buyer/gold_listing/gold_listing_screen.dart';
 import '../../features/buyer/payments/buyer_payments_screen.dart';
@@ -85,6 +85,7 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentAppointments,
   RoutePaths.agentBroadcast,
   RoutePaths.agentRequirementBoard,
+  RoutePaths.agentTasks,
   RoutePaths.agentVisits,
   RoutePaths.agentSettings,
   RoutePaths.agentPayouts,
@@ -113,7 +114,6 @@ const _buyerAuthRequiredPrefixes = [
   RoutePaths.buyerDashboard,
   RoutePaths.buyerDirectVisit,
   RoutePaths.buyerGoldListing,
-  RoutePaths.buyerDispatch,
   RoutePaths.buyerMyRequirements,
   RoutePaths.buyerCart,
   RoutePaths.buyerPayments,
@@ -164,9 +164,20 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           channel: state.uri.queryParameters['channel'] ?? 'EMAIL',
           from: state.uri.queryParameters['from'],
           panel: state.uri.queryParameters['panel'] ?? 'buyer',
+          name: state.uri.queryParameters['name'],
         ),
       ),
       GoRoute(path: RoutePaths.support, builder: (context, state) => const SupportScreen()),
+      // Buy / Rent requirement: open to everyone, the number is verified on the form itself.
+      GoRoute(
+        path: RoutePaths.buyerDispatch,
+        builder: (context, state) => BuyRequirementScreen(
+          rent: state.uri.queryParameters['purpose'] != 'BUY',
+          initialPropertyType: state.uri.queryParameters['propertyType'],
+          initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''),
+          initialMax: int.tryParse(state.uri.queryParameters['max'] ?? ''),
+        ),
+      ),
       GoRoute(path: RoutePaths.ownerLogin, builder: (context, state) => const OwnerLoginScreen()),
       GoRoute(
         path: RoutePaths.investorLogin,
@@ -274,7 +285,6 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           ),
           GoRoute(path: RoutePaths.buyerGoldListing, builder: (context, state) => const GoldListingScreen()),
   GoRoute(path: RoutePaths.buyerMyRequirements, builder: (context, state) => const MyRequirementsScreen()),
-  GoRoute(path: RoutePaths.buyerDispatch, builder: (context, state) => state.uri.queryParameters['purpose'] == 'BUY' ? BuyRequirementScreen(initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? '')) : DispatchRequestScreen(purpose: state.uri.queryParameters['purpose'] ?? 'RENT', initialPropertyType: state.uri.queryParameters['propertyType'], initialMin: int.tryParse(state.uri.queryParameters['min'] ?? ''), initialMax: int.tryParse(state.uri.queryParameters['max'] ?? ''))),
         ],
       ),
       // Investor panel.
@@ -359,6 +369,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             path: RoutePaths.agentAppointments,
             builder: (context, state) => const AgentAppointmentsScreen(),
           ),
+          GoRoute(path: RoutePaths.agentTasks, builder: (context, state) => const DailyTaskScreen()),
           GoRoute(
             path: RoutePaths.agentRequirementBoard,
             builder: (context, state) => const RequirementBoardScreen(),

@@ -17,8 +17,9 @@ export default async function DispatchStatusPage({ params }: { params: Promise<{
       <div className="mx-auto max-w-lg px-4 py-16 text-center sm:px-6">
         <h1 className="font-display text-2xl font-semibold text-ink">Requirement registered</h1>
         <p className="mt-3 text-sm text-slate-600">
-          Your BUY requirement has been assigned to our Headquarters Deal Team. A Property Expert will call you
-          shortly with the best verified options.
+          {dispatch.purpose === "RENT"
+            ? "A verified partner near the area will call you."
+            : "Your BUY requirement has been assigned to our Headquarters Deal Team. A Property Expert will call you shortly with the best verified options."}
         </p>
       </div>
     );

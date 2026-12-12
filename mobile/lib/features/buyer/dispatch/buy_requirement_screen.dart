@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/payments/razorpay_checkout.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -10,16 +12,24 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/area_units.dart';
 import '../../../core/utils/budget_options.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../core/utils/input_formats.dart';
+import '../../../core/utils/location_helper.dart';
 import '../../../core/utils/property_type_options.dart';
+import '../../../core/utils/property_type_spec.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/area_converter.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/type_specific_fields.dart';
+import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_dispatch_service.dart';
 
-/// "Post my Buy requirement": the customer tells us everything they want. No payment and no buzzer: it goes to the
-/// company's Buy desk (admin panel), and the team calls the customer within 24 to 48 hours.
+/// "Post my Buy requirement" and "Post my Rent requirement": one form, no login page. The mobile number is verified
+/// by OTP right here, which signs the customer in.
+/// Buy: free, goes to the company's Buy desk. Rent: paid every time, then partners get it as a Daily Task (no buzzer).
 class BuyRequirementScreen extends StatefulWidget {
-  const BuyRequirementScreen({super.key, this.initialPropertyType, this.initialMin, this.initialMax});
+  const BuyRequirementScreen({super.key, this.rent = false, this.initialPropertyType, this.initialMin, this.initialMax});
+  final bool rent;
   final String? initialPropertyType;
   final int? initialMin;
   final int? initialMax;
@@ -36,6 +46,14 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   final _society = TextEditingController();
   final _size = TextEditingController();
   final _notes = TextEditingController();
+  final _phone = TextEditingController();
+  final _otp = TextEditingController();
+  final _fields = TypeFieldsValues();
+  bool _otpSent = false;
+  bool _otpBusy = false;
+  int? _fee;
+  // A payment already made whose requirement was not saved yet (network dropped): submitting again must not charge twice.
+  RazorpayResult? _paid;
   late String? _propertyType = widget.initialPropertyType;
   late int? _min = widget.initialMin;
   late int? _max = widget.initialMax;
@@ -51,8 +69,60 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   String? _error;
 
   @override
+  void initState() {
+    super.initState();
+    final known = context.read<CustomerAuthProvider>();
+    if (known.isBuyer && known.name != null && known.name != 'Buyer') _name.text = known.name!;
+    if (_propertyType != null) _fields.setType(_propertyType!);
+    if (widget.rent) _loadFee();
+  }
+
+  Future<void> _loadFee() async {
+    try {
+      final fee = await _service.rentFee();
+      if (mounted) setState(() { _fee = fee; });
+    } on ApiException catch (_) {
+      // The button just shows no amount; Razorpay shows it before paying.
+    }
+  }
+
+  String _message(ApiException e) => e.code.contains(' ') ? e.code : errorMessageFor(e);
+
+  Future<void> _sendOtp() async {
+    final bad = Validators.required(_name.text, label: 'Name') ?? Validators.mobile10(_phone.text);
+    if (bad != null) {
+      setState(() => _error = bad);
+      return;
+    }
+    setState(() { _otpBusy = true; _error = null; });
+    try {
+      await context.read<CustomerAuthProvider>().requestOtpFor('buyer', _phone.text.trim());
+      if (mounted) setState(() => _otpSent = true);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = _message(e));
+    } finally {
+      if (mounted) setState(() => _otpBusy = false);
+    }
+  }
+
+  Future<void> _verifyOtp() async {
+    if (_otp.text.trim().length != 6) {
+      setState(() => _error = 'Enter the 6-digit OTP.');
+      return;
+    }
+    setState(() { _otpBusy = true; _error = null; });
+    try {
+      await context.read<CustomerAuthProvider>().verifyOtpFor(panel: 'buyer', identifier: _phone.text.trim(), otp: _otp.text.trim(), name: _name.text.trim());
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.code == 'invalid_otp' ? 'That OTP is not correct or has expired.' : _message(e));
+    } finally {
+      if (mounted) setState(() => _otpBusy = false);
+    }
+  }
+
+  @override
   void dispose() {
-    for (final c in [_name, _city, _locality, _society, _size, _notes]) {
+    for (final c in [_name, _city, _locality, _society, _size, _notes, _phone, _otp]) {
       c.dispose();
     }
     super.dispose();
@@ -63,10 +133,21 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
       setState(() => _error = 'Please enter your name.');
       return;
     }
-    if (_city.text.trim().isEmpty) {
-      setState(() => _error = 'Please tell us the city you want to buy in.');
+    final auth = context.read<CustomerAuthProvider>();
+    if (!auth.isBuyer) {
+      setState(() => _error = 'Please verify your mobile number first.');
       return;
     }
+    final needsPhone = (auth.phone ?? '').isEmpty;
+    if (needsPhone && Validators.mobile10(_phone.text) != null) {
+      setState(() => _error = Validators.mobile10(_phone.text));
+      return;
+    }
+    if (_city.text.trim().isEmpty) {
+      setState(() => _error = 'Please tell us the city you want to ${widget.rent ? 'rent' : 'buy'} in.');
+      return;
+    }
+    if (widget.rent) return _submitRent(needsPhone ? _phone.text.trim() : null);
     setState(() { _busy = true; _error = null; });
     try {
       await _service.submitBuyRequirement({
@@ -91,6 +172,40 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
       if (mounted) setState(() { _done = true; _busy = false; });
     } on ApiException catch (e) {
       if (mounted) setState(() { _busy = false; _error = e.code.contains(' ') ? e.code : errorMessageFor(e); });
+    }
+  }
+
+  Future<void> _submitRent(String? phone) async {
+    setState(() { _busy = true; _error = null; });
+    try {
+      final position = await getCurrentLocation();
+      final form = <String, dynamic>{
+        'name': _name.text.trim(),
+        if (phone != null) 'phone': phone,
+        'city': _city.text.trim(),
+        'locality': _locality.text.trim(),
+        'society': _society.text.trim(),
+        'propertyType': _propertyType,
+        if (_propertyType != null) 'fields': _fields.toPayload(),
+        'budgetMin': _min,
+        'budgetMax': _max,
+        'budgetLabel': budgetLabelFor(_min, _max, rent: true),
+        'timeline': _timeline,
+        'contactTime': _contactTime,
+        'notes': _notes.text.trim(),
+        if (position != null) 'latitude': position.latitude,
+        if (position != null) 'longitude': position.longitude,
+      };
+      _paid ??= await _service.payForRentRequirement(form);
+      if (_paid == null) {
+        if (mounted) setState(() { _busy = false; _error = 'Payment was not completed.'; });
+        return;
+      }
+      await _service.saveRentRequirement(form, _paid!);
+      _paid = null;
+      if (mounted) setState(() { _done = true; _busy = false; });
+    } on ApiException catch (e) {
+      if (mounted) setState(() { _busy = false; _error = _message(e); });
     }
   }
 
@@ -119,15 +234,15 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   }
 
   Widget _budgetField(String label, int? value, void Function(int?) set, bool Function(int) allowed) {
-    final options = budgetSteps(rent: false).where(allowed).toList();
+    final options = budgetSteps(rent: widget.rent).where(allowed).toList();
     return DropdownButtonFormField<int?>(
       key: ValueKey('$label-$value-${options.length}'),
       initialValue: options.contains(value) ? value : null,
       isExpanded: true,
-      decoration: InputDecoration(labelText: '$label budget'),
+      decoration: InputDecoration(labelText: widget.rent ? '$label rent / month' : '$label budget'),
       items: [
         DropdownMenuItem<int?>(value: null, child: Text(label == 'Min' ? 'No min' : 'No max')),
-        for (final o in options) DropdownMenuItem<int?>(value: o, child: Text(formatBudget(o, rent: false))),
+        for (final o in options) DropdownMenuItem<int?>(value: o, child: Text(formatBudget(o, rent: widget.rent))),
       ],
       onChanged: (v) => setState(() { set(v); }),
     );
@@ -137,8 +252,11 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BackAppBar(
-        title: const Text('Post your Buy requirement'),
-        actions: [TextButton(onPressed: () => context.push(RoutePaths.buyerMyRequirements), child: const Text('My requirements'))],
+        title: Text(widget.rent ? 'Post your Rent requirement' : 'Post your Buy requirement'),
+        actions: [
+          if (context.watch<CustomerAuthProvider>().isBuyer)
+            TextButton(onPressed: () => context.push(RoutePaths.buyerMyRequirements), child: const Text('My requirements')),
+        ],
       ),
       body: SafeArea(child: _done ? _success(context) : _form(context)),
     );
@@ -156,7 +274,9 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             Text('Requirement registered', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Our team will contact you within 24 to 48 hours with the best verified options.',
+              widget.rent
+                  ? 'Payment received. A verified partner near the area will call you.'
+                  : 'Our team will contact you within 24 to 48 hours with the best verified options.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
@@ -169,14 +289,53 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
     );
   }
 
+  /// Name is above; here the mobile number and its OTP. A signed-in buyer skips it.
+  List<Widget> _numberStep(BuildContext context, CustomerAuthProvider auth) {
+    final signedIn = auth.isBuyer;
+    final number = auth.phone ?? '';
+    if (signedIn && number.isNotEmpty) {
+      return [
+        const SizedBox(height: AppSpacing.sm),
+        Text('Mobile number verified: $number', style: AppTextStyles.body.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
+      ];
+    }
+    return [
+      const SizedBox(height: AppSpacing.sm),
+      TextField(
+        controller: _phone,
+        keyboardType: TextInputType.phone,
+        inputFormatters: phoneFormatters,
+        decoration: const InputDecoration(labelText: 'Mobile number *', prefixIcon: Icon(Icons.call_outlined)),
+      ),
+      if (!signedIn) ...[
+        const SizedBox(height: AppSpacing.sm),
+        if (_otpSent) ...[
+          TextField(controller: _otp, keyboardType: TextInputType.number, maxLength: 6, decoration: const InputDecoration(labelText: 'OTP', counterText: '')),
+          const SizedBox(height: AppSpacing.sm),
+          AppButton(label: 'Verify OTP', icon: Icons.verified_outlined, expand: true, loading: _otpBusy, onPressed: _otpBusy ? null : _verifyOtp),
+          TextButton(onPressed: _otpBusy ? null : _sendOtp, child: const Text('Send the OTP again')),
+        ] else
+          AppButton(label: 'Send OTP on WhatsApp', icon: Icons.sms_outlined, expand: true, loading: _otpBusy, onPressed: _otpBusy ? null : _sendOtp),
+      ],
+    ];
+  }
+
   Widget _form(BuildContext context) {
-    final hasBhk = propertyTypeHasBhk(_propertyType);
+    // Rent asks BHK, size and furnishing through the type's own fields below.
+    final hasBhk = !widget.rent && propertyTypeHasBhk(_propertyType);
+    final auth = context.watch<CustomerAuthProvider>();
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
-        Text('Tell us what you want to buy. The more you share, the better the options we find. No payment needed.', style: Theme.of(context).textTheme.bodyMedium),
+        Text(
+          widget.rent
+              ? 'Tell us what you want on rent. A verified partner near the area calls you. A small fee is paid for each requirement.'
+              : 'Tell us what you want to buy. The more you share, the better the options we find. No payment needed.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
         _gap(),
         TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Your name *', prefixIcon: Icon(Icons.person_outline))),
+        ..._numberStep(context, auth),
         _gap(),
         Text('Where', style: AppTextStyles.bodyBold),
         const SizedBox(height: AppSpacing.xs),
@@ -197,7 +356,11 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
           ],
           // A size typed for another type does not carry over into the converter's units.
-          onChanged: (v) => setState(() { _propertyType = v; _size.clear(); }),
+          onChanged: (v) => setState(() {
+            _propertyType = v;
+            _size.clear();
+            if (v != null) _fields.setType(v);
+          }),
         ),
         if (hasBhk) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -217,7 +380,15 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        if (propertyTypeUsesAreaConverter(_propertyType))
+        if (widget.rent) ...[
+          if (_propertyType != null)
+            TypeSpecificFields(
+              values: _fields,
+              noDefaults: true,
+              hiddenFields: const {'societyName', 'securityDeposit', 'maintenanceCharges', 'bachelorFriendly'},
+              hiddenExtras: const {'usableAsPg', 'usableAsAirbnb', 'propertyStatus', 'pinCode'},
+            ),
+        ] else if (propertyTypeUsesAreaConverter(_propertyType))
           // Plots and land: any Indian unit; the lead carries it with its sq ft so every agent can read it.
           AreaConverter(
             key: ValueKey('buy-area-$_propertyType'),
@@ -238,28 +409,38 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             Expanded(child: _budgetField('Max', _max, (v) => _max = v, (o) => _min == null || o > _min!)),
           ],
         ),
-        _gap(),
-        _choice('Buying for', const [('SELF_USE', 'Self use'), ('INVESTMENT', 'Investment')], _buyingFor, (v) => _buyingFor = v),
-        _gap(),
-        _choice(
-          'When do you want to buy',
-          const [('IMMEDIATE', 'Immediately'), ('1_MONTH', 'Within 1 month'), ('3_MONTHS', '1 to 3 months'), ('6_MONTHS', '3 to 6 months'), ('EXPLORING', 'Just exploring')],
-          _timeline,
-          (v) => _timeline = v,
-        ),
-        _gap(),
-        _choice('Will you take a home loan', const [('YES', 'Yes'), ('NO', 'No')], _loan, (v) => _loan = v),
-        if (hasBhk) ...[
+        if (widget.rent) ...[
           _gap(),
           _choice(
-            'Furnishing',
-            const [('ANY', 'Any'), ('FURNISHED', 'Furnished'), ('SEMI_FURNISHED', 'Semi-furnished'), ('UNFURNISHED', 'Unfurnished')],
-            _furnishing,
-            (v) => _furnishing = v,
+            'When do you want to move in',
+            const [('IMMEDIATE', 'Immediately'), ('15_DAYS', 'Within 15 days'), ('1_MONTH', 'Within 1 month'), ('EXPLORING', 'Just exploring')],
+            _timeline,
+            (v) => _timeline = v,
           ),
+        ] else ...[
+          _gap(),
+          _choice('Buying for', const [('SELF_USE', 'Self use'), ('INVESTMENT', 'Investment')], _buyingFor, (v) => _buyingFor = v),
+          _gap(),
+          _choice(
+            'When do you want to buy',
+            const [('IMMEDIATE', 'Immediately'), ('1_MONTH', 'Within 1 month'), ('3_MONTHS', '1 to 3 months'), ('6_MONTHS', '3 to 6 months'), ('EXPLORING', 'Just exploring')],
+            _timeline,
+            (v) => _timeline = v,
+          ),
+          _gap(),
+          _choice('Will you take a home loan', const [('YES', 'Yes'), ('NO', 'No')], _loan, (v) => _loan = v),
+          if (hasBhk) ...[
+            _gap(),
+            _choice(
+              'Furnishing',
+              const [('ANY', 'Any'), ('FURNISHED', 'Furnished'), ('SEMI_FURNISHED', 'Semi-furnished'), ('UNFURNISHED', 'Unfurnished')],
+              _furnishing,
+              (v) => _furnishing = v,
+            ),
+          ],
+          _gap(),
+          _choice('Parking', const [('YES', 'Needed'), ('NO', 'Not needed')], _parking, (v) => _parking = v),
         ],
-        _gap(),
-        _choice('Parking', const [('YES', 'Needed'), ('NO', 'Not needed')], _parking, (v) => _parking = v),
         _gap(),
         _choice(
           'Best time to call you',
@@ -278,9 +459,18 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
           Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),
         ],
         const SizedBox(height: AppSpacing.lg),
-        AppButton(label: 'Submit Buy requirement', loading: _busy, expand: true, onPressed: _busy ? null : _submit),
+        AppButton(
+          label: !widget.rent ? 'Submit Buy requirement' : (_paid != null ? 'Submit requirement' : (_fee == null ? 'Pay & submit' : 'Pay ₹$_fee & submit')),
+          loading: _busy,
+          expand: true,
+          onPressed: _busy ? null : _submit,
+        ),
         const SizedBox(height: AppSpacing.sm),
-        Text('Our team will contact you within 24 to 48 hours.', textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
+        Text(
+          widget.rent ? 'Every requirement is paid separately.' : 'Our team will contact you within 24 to 48 hours.',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
       ],
     );
   }

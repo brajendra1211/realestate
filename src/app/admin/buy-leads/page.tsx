@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Flame, PhoneCall, ShoppingBag } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnPrimary, inputCls } from "@/components/admin/ui";
 import { updateBuyLeadAction, postCompanyRequirementAction, setRequirementFulfilledAction } from "./actions";
@@ -51,6 +52,17 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
     ...(filter === "NEW" ? { contactedAt: null } : {}),
     ...(filter === "DONE" ? { contactedAt: { not: null } } : {}),
   };
+  // Paid Rent requirements: partners take them from Daily Task; the desk follows up the ones nobody took.
+  const rentTasks = await prisma.dispatchRequest.findMany({
+    where: { purpose: "RENT", requirementDetails: { not: Prisma.DbNull } },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: {
+      buyer: { select: { name: true, phone: true } },
+      acceptedAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
+      _count: { select: { notifications: true } },
+    },
+  });
   const [rows, staff, total, high, pending] = await Promise.all([
     prisma.dispatchRequest.findMany({
       where,
@@ -110,6 +122,41 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
           </Link>
         ))}
       </div>
+
+      {rentTasks.length > 0 && (
+        <details className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
+          <summary className="cursor-pointer text-sm font-bold text-ink">
+            Rent requirements (paid) · {rentTasks.filter((r) => r.status === "COMPANY").length} waiting for a partner
+          </summary>
+          <div className="mt-4 space-y-3">
+            {rentTasks.map((r) => {
+              const d = (r.requirementDetails ?? {}) as { name?: string; phone?: string; rows?: [string, string][]; notes?: string };
+              return (
+                <div key={r.id} className="rounded-2xl border border-slate-200 p-4 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold text-ink">
+                      {d.name || r.buyer.name} · {r.buyer.phone || d.phone || "no number"}
+                    </p>
+                    {r.acceptedAgent ? (
+                      <Pill tone="green">
+                        {r.acceptedAgent.user.name ?? r.acceptedAgent.agentCode} · {r.acceptedAgent.user.phone}
+                      </Pill>
+                    ) : (
+                      <Pill tone="red">{r._count.notifications ? `Waiting · ${r._count.notifications} partners told` : "No partner nearby: call the customer"}</Pill>
+                    )}
+                  </div>
+                  <p className="text-slate-600">
+                    {(r.propertyType ?? "Any property").replace(/_/g, " ")} · {r.societyName}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {[...(d.rows ?? []).map(([k, v]) => `${k}: ${v}`), d.notes, `Paid ₹${r.amount}`, dt(r.createdAt)].filter(Boolean).join(" · ")}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
 
       {rows.length === 0 ? (
         <EmptyState icon={ShoppingBag} title="No BUY leads" text="When a customer submits a BUY requirement, it shows up here." />

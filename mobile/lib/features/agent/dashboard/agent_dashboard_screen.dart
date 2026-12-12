@@ -248,6 +248,13 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                 Text('Today\'s work', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 _QuickLink(
+                  icon: Icons.event_available_outlined,
+                  label: 'Daily Task',
+                  hint: 'New rent customers in your area',
+                  color: AppColors.warning,
+                  onTap: () => context.push(RoutePaths.agentTasks),
+                ),
+                _QuickLink(
                   icon: Icons.add_home_work_rounded,
                   label: 'Self Property Sell & Rent Out',
                   hint: 'List any property yourself, pay and go live',

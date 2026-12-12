@@ -391,7 +391,7 @@ class _DispatchCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Find a channel partner now',
+                    'Post my Rent requirement',
                     style: Theme.of(context)
                         .textTheme
                         .titleMedium
@@ -399,7 +399,7 @@ class _DispatchCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Get matched with the nearest available channel partner instantly.',
+                    'Tell us what you want on rent. A verified partner calls you.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],

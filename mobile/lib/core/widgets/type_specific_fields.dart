@@ -27,7 +27,7 @@ const bhkOptions = [
 /// When the parent changes the property type it must call `values.setType(...)` and rebuild; the widget is keyed by
 /// type so it starts clean.
 class TypeSpecificFields extends StatefulWidget {
-  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}, this.onlyFields, this.onlyExtras, this.hiddenExtras = const {}}) : super(key: ValueKey('${values.type}|${onlyFields?.join(',')}|${onlyExtras?.join(',')}'));
+  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}, this.onlyFields, this.onlyExtras, this.hiddenExtras = const {}, this.noDefaults = false}) : super(key: ValueKey('${values.type}|${onlyFields?.join(',')}|${onlyExtras?.join(',')}'));
 
   /// When set, only these standard fields are drawn (and not the "More about" box), so a parent can place a few of them
   /// elsewhere, for example the charges next to the price.
@@ -40,6 +40,9 @@ class TypeSpecificFields extends StatefulWidget {
   final Set<String> hiddenExtras;
 
   final TypeFieldsValues values;
+
+  /// A customer's requirement: nothing is pre-picked, so only what they choose is sent.
+  final bool noDefaults;
 
   /// For a sale the deposit becomes a booking token and "bachelors allowed" is not asked.
   final String listingType;
@@ -103,7 +106,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
     }
     if (options != null) {
       final opts = options;
-      var current = v.get(field) ?? fallback;
+      var current = v.get(field) ?? (widget.noDefaults ? null : fallback);
       if (field == 'bedrooms' && current != null && !opts.any((o) => o.value == current)) {
         final n = int.tryParse(current);
         current = n == null || n < 1 ? null : '${n > 6 ? 6 : n}'; // a saved 8 shows as 6+

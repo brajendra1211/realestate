@@ -9,7 +9,9 @@ OPT = {
  'PARK_BO': O(('BASEMENT','Basement'),('OPEN','Open')),
  'VIEW': O(('PARK','Park view'),('GOLF','Golf course view'),('CITY','City skyline view'),('POOL','Pool view'),('NONE','None')),
  'TITLE': O(('FREEHOLD','Freehold'),('LOAN_AVAILABLE','Bank loan available'),('LOAN_PENDING','Loan pending')),
- 'CONSTRUCTION': O(('READY','Ready to move'),('UNDER_CONSTRUCTION','Under construction'),('RESALE','Resale'),('NEW_BUILT','Newly built')),
+ # Replaces the PDF's 'Construction status' (Ready / Under construction / Resale / Newly built); old values are mapped in
+ # propertyStatusOf / cleanTypeDetails (src/lib/propertyTypeSpec.ts).
+ 'PROP_STATUS': O(('READY_TO_MOVE','Ready to move'),('UNDER_CONSTRUCTION','Under construction'),('NEW_LAUNCH','New launch')),
  'WATER': O(('MUNICIPAL','Municipal / authority'),('BOREWELL','Borewell'),('BOTH','Both')),
  'KITCHEN': O(('SEMI_FURNISHED','Semi-furnished'),('FURNISHED','Furnished'),('MODULAR','Modular kitchen')),
  'PANTRY': O(('COVERED','Covered'),('UNCOVERED','Uncovered')),
@@ -26,6 +28,8 @@ OPT = {
  'OWNERSHIP': O(('FREEHOLD','Freehold'),('LEASEHOLD','Leasehold (authority allotted)')),
  'TENURE': O(('11M','11 months'),('1Y','1 year'),('3Y','3 years'),('5Y','5 years'),('9Y','9 years'),('15Y','15 years'),('30Y','30 years'),('99Y','99 years')),
  'LAND_UNIT': O(('BIGHA','Bigha'),('ACRE','Acre')),
+ # The area converter's units, labelled with the states that use them. Factors live in AREA_UNIT_SQFT (hand-written, outside the generated block).
+ 'AREA_UNIT': O(('SQFT','Sq. Ft. (Square Feet)'),('GAJ','Gaj (Sq. Yards)'),('SQM','Sq. Meters (sq.m)'),('ACRE','Acre'),('HECTARE','Hectare'),('GUNTHA','Guntha (MH / KA / TS)'),('CENT','Cent (KL / TN / KA)'),('GROUND','Ground (Tamil Nadu)'),('BIGHA_UP','Bigha (UP / MP Pucca)'),('BIGHA_WB','Bigha (WB / Bihar)'),('KANAL','Kanal (Punjab / HR)'),('MARLA','Marla (North India)'),('KATTHA','Kattha / Biswa')),
  'TENANTS': O(('STUDENTS','Students'),('PROFESSIONALS','Working professionals'),('BOTH','Both')),
  'MEAL': O(('BREAKFAST_DINNER','Breakfast + dinner'),('BREAKFAST_LUNCH_DINNER','Breakfast + lunch + dinner (3 times)')),
  'ROOMAC': O(('AC','AC'),('NON_AC','Non-AC')),
@@ -43,6 +47,7 @@ s = lambda k, l, o: ('s', k, l, o)
 t = lambda k, l, ph=None: ('t', k, l, ph)
 c = lambda k, l, m: ('c', k, l, m)
 GAJ = n('areaGaj', 'Area in gaj (if not in sqft)', 'gaj')
+AREA = [n('areaValue', 'Area as listed'), s('areaUnit', 'Area unit', 'AREA_UNIT')]
 BELT = t('beltName', 'Belt name (sector / colony / village)')
 SOC_AMEN = [b('liftAvailable','Lift available'), b('clubhouse','Clubhouse'), b('swimmingPool','Swimming pool'), b('gym','Gym'), b('park','Park / green belt'), b('security24x7','24x7 security'), b('gatedCommunity','Gated entry')]
 MONEY = ['maintenanceCharges', 'securityDeposit']
@@ -99,18 +104,18 @@ SPECS = [
   labels={'totalFloors':'Total floors in the building','societyName':'Builder apartment / society name','floorNumber':'Floor number (ground = 0)'}, required=['pgGender','pgSharing'], amen='PG', maint=False),
  spec('PLOT', 'Plot / land',
   ['areaSqft','facingDirection'],
-  [s('plotType','Land type','LAND_TYPE'), s('transactionType','Transaction type','TX_LEASE'), GAJ, b('boundaryWall','Boundary wall'), s('ownershipType','Ownership & approval','OWNERSHIP'),
+  [s('plotType','Land type','LAND_TYPE'), s('transactionType','Transaction type','TX_LEASE'), GAJ] + AREA + [b('boundaryWall','Boundary wall'), s('ownershipType','Ownership & approval','OWNERSHIP'),
    b('bankLoan','Bank loan available'), s('titleStatus','Bank loan / title','TITLE'), s('leaseTenure','Lease tenure','TENURE')],
   labels={'areaSqft':'Total plot area'}, required=['areaSqft'], amen='PLOT', maint=False),
  spec('LAND', 'Agricultural land',
   ['facingDirection'],
-  [s('plotType','Land type','LAND_TYPE'), s('transactionType','Transaction type','TX_LEASE'), n('landBigha','Land area in bigha','bigha'), n('landAcre','Land area in acre','acre'), b('tubewell','Water source (tubewell)'),
+  [s('plotType','Land type','LAND_TYPE'), s('transactionType','Transaction type','TX_LEASE'), n('landBigha','Land area in bigha','bigha'), n('landAcre','Land area in acre','acre')] + AREA + [b('tubewell','Water source (tubewell)'),
    b('electricity','Electricity connection'), b('boundaryWall','Boundary wall'), s('ownershipType','Title & approval','OWNERSHIP'), b('bankLoan','Bank loan available'),
    s('titleStatus','Bank loan / title','TITLE'), b('leaseStatus','Lease status (on lease)'), s('leaseTenure','Lease tenure','TENURE')],
   labels={}, required=[], amen='PLOT', maint=False),
  spec('COMMERCIAL_PLOT', 'Commercial plot',
   ['areaSqft','facingDirection'],
-  [s('plotFormat','Plot format','PLOT_FORMAT'), GAJ, b('boundaryWall','Boundary wall'), s('ownershipType','Title & approval','OWNERSHIP'), b('bankLoan','Bank loan available'),
+  [s('plotFormat','Plot format','PLOT_FORMAT'), GAJ] + AREA + [b('boundaryWall','Boundary wall'), s('ownershipType','Title & approval','OWNERSHIP'), b('bankLoan','Bank loan available'),
    s('titleStatus','Bank loan / title','TITLE'), b('leaseStatus','Lease status (on lease)'), b('waterConnection','Water source'), s('transactionType','Transaction type','TX_LEASE'), s('leaseTenure','Lease tenure','TENURE')],
   labels={'societyName':'Sector / colony / village belt','areaSqft':'Total plot area'}, required=['areaSqft'], amen='PLOT', maint=False),
  spec('OFFICE', 'Office space',
@@ -136,12 +141,27 @@ SPECS = [
   labels={'areaSqft':'Super built-up area (sqft)'}, required=['areaSqft'], furn='COMMERCIAL', amen='COMMERCIAL'),
  spec('WAREHOUSE', 'Warehouse / godown',
   ['areaSqft','facingDirection'],
-  [s('warehouseFormat','Warehouse format','WH_FORMAT'), GAJ, n('landAreaSqft','Total land area','sqft'), b('rollingShutter','Shutters / entry gates (rolling shutters)'), b('openParking','Open parking'),
+  [s('warehouseFormat','Warehouse format','WH_FORMAT'), GAJ] + AREA + [n('landAreaSqft','Total land area','sqft'), b('rollingShutter','Shutters / entry gates (rolling shutters)'), b('openParking','Open parking'),
    b('fireNoc','Fire NOC'), s('transactionType','Transaction type','TX_WH'), s('floorLevel','Floor level','FLOOR_LEVEL_WH'), s('position','Position','POS_SHOP'), b('washroom','Washroom'),
    b('waterConnection','Water connection'), b('commercialElectricity','Commercial electricity'), b('powerBackup','Power load & backup'), s('shopUse','For use','WH_USE'),
    b('security24x7','24x7 security'), b('cctv','CCTV'), b('officeCabin','Office cabin'), s('leaseTenure','Lease tenure','TENURE')],
   labels={'areaSqft':'Covered shed / built-up area'}, required=['areaSqft'], amen='COMMERCIAL', maint=False),
 ]
+
+
+# Property status (Buy and Sell): homes and commercial units, asked first among the extras.
+STATUS_TYPES = {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX', 'CAFE_RESTAURANT', 'OFFICE', 'SHOP'}
+for _sp in SPECS:
+    if _sp['type'] in STATUS_TYPES:
+        _sp['extras'] = [s('propertyStatus', 'Property status', 'PROP_STATUS')] + [e for e in _sp['extras'] if e[1] != 'constructionStatus']
+
+
+# Rent Out only: homes that can also be run as a PG or an Airbnb / short stay. Shown to renters on the listing, and
+# hidden by the forms for Sell listings.
+PG_AIRBNB_TYPES = {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX'}
+for _sp in SPECS:
+    if _sp['type'] in PG_AIRBNB_TYPES:
+        _sp['extras'] = [b('usableAsPg', 'Can also be used as PG'), b('usableAsAirbnb', 'Can also be used as Airbnb / short stay')] + _sp['extras']
 
 
 def jq(x):

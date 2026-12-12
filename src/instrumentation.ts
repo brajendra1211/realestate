@@ -20,4 +20,12 @@ export async function register() {
   const { startBillingWorker, scheduleDailyBillingCheck } = await import("@/lib/queues/billingQueue");
   startBillingWorker();
   await scheduleDailyBillingCheck();
+
+  // Channel Partner prospect board: sends the admin's scheduled messages once a minute, with no outside cron or
+  // Redis needed (the cron route /api/cron/listing-requests also sends them, the sender guards against overlap).
+  const g = globalThis as { __prospectTimer?: ReturnType<typeof setInterval> };
+  if (!g.__prospectTimer) {
+    const { sendDueProspectMessages } = await import("@/lib/prospects");
+    g.__prospectTimer = setInterval(() => void sendDueProspectMessages().catch(() => 0), 60_000);
+  }
 }

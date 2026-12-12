@@ -292,7 +292,7 @@ void main() {
       Column(
         children: [
           const SearchPillField(
-            hintText: 'Search city, locality, project…',
+            hintText: 'Search project, city, locality…',
             onFilterTap: _noopVoid,
           ),
           const SizedBox(height: 16),

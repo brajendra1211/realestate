@@ -20,6 +20,7 @@ import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/location_picker_field.dart';
 import '../../../models/agent_profile.dart';
 import '../../../models/geo_option.dart';
+import '../../../services/self_listing_service.dart';
 import '../../../services/agent_listings_service.dart';
 import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
@@ -29,7 +30,11 @@ import '../../../core/widgets/nearby_places_card.dart';
 import '../../../core/widgets/photo_tag_tile.dart';
 
 class AgentListingFormScreen extends StatefulWidget {
-  const AgentListingFormScreen({super.key});
+  const AgentListingFormScreen({super.key, this.selfPlans});
+
+  /// Set for a "Self Property Sell & Rent Out" listing: the plan to pay is picked here, and the screen pops with the
+  /// new listing's id so the caller can take the payment.
+  final List<SelfListingPlan>? selfPlans;
 
   @override
   State<AgentListingFormScreen> createState() => _AgentListingFormScreenState();
@@ -57,6 +62,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   final List<TextEditingController> _videoControllers = [TextEditingController()];
 
   String _listingType = 'SALE';
+  String _selfPlan = 'BASIC';
   String _propertyType = 'APARTMENT';
 
   DedupSearchResult? _dedupResult;
@@ -119,6 +125,16 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     setState(() => _pickedImages.addAll(images));
   }
 
+  /// PG / Airbnb is a Rent Out choice: a box ticked before switching to Sell is not sent.
+  Map<String, dynamic> _payloadForListingType() {
+    final out = _typeValues.toPayload();
+    final details = out['typeDetails'];
+    if (_listingType != 'RENT' && details is Map) {
+      out['typeDetails'] = Map<String, dynamic>.from(details)..remove('usableAsPg')..remove('usableAsAirbnb');
+    }
+    return out;
+  }
+
   Future<void> _submit() async {
     if (!_detailsFormKey.currentState!.validate()) return;
     if (_dedupResult == null) return;
@@ -139,7 +155,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       }
       setState(() { _uploadingImages = false; });
 
-      await _listingsService.createListing(
+      final newId = await _listingsService.createListing(
+        self: widget.selfPlans != null,
+        listingPlan: widget.selfPlans != null ? _selfPlan : null,
         masterPropertyId: _selectedMasterId,
         city: _selectedCity!.name,
         locality: _selectedLocality?.name,
@@ -149,7 +167,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         description: _descriptionController.text.trim(),
         listingType: _listingType,
         propertyType: _propertyType,
-        typeFields: _typeValues.toPayload(),
+        typeFields: _payloadForListingType(),
         price: int.parse(_priceController.text.trim()),
         exactAddress: _addressController.text.trim(),
         videoUrl: _videoControllers
@@ -169,7 +187,11 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       );
 
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      if (widget.selfPlans != null) {
+        Navigator.of(context).pop(newId);
+      } else {
+        Navigator.of(context).pop(true);
+      }
     } on ApiException catch (e) {
       setState(() { _errorMessage = errorMessageFor(e); });
     } finally {
@@ -185,7 +207,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: const Text('New Listing')),
+      appBar: BackAppBar(title: Text(widget.selfPlans != null ? 'Self Property: Sell or Rent Out' : 'New Listing')),
       body: FutureBuilder<AgentProfile>(
         future: _profileFuture,
         builder: (context, snapshot) {
@@ -483,9 +505,43 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
               ),
             ],
           ),
+          if (widget.selfPlans != null) ...[
+            const SizedBox(height: AppSpacing.lg),
+            Text('Payment plan', style: Theme.of(context).textTheme.titleSmall),
+            Text('The property goes live as soon as this plan is paid. No owner or OTP needed.', style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                for (final p in widget.selfPlans!) ...[
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      onTap: () => setState(() { _selfPlan = p.id; }),
+                      child: Container(
+                        padding: const EdgeInsets.all(AppSpacing.s12),
+                        decoration: BoxDecoration(
+                          color: _selfPlan == p.id ? AppColors.primaryLight : AppColors.surface,
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(color: _selfPlan == p.id ? AppColors.primary : AppColors.border),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${p.name} · ₹${p.price}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            Text(p.note, style: Theme.of(context).textTheme.bodySmall),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (p != widget.selfPlans!.last) const SizedBox(width: AppSpacing.sm),
+                ],
+              ],
+            ),
+          ],
           const SizedBox(height: AppSpacing.xl),
           AppButton(
-            label: _uploadingImages ? 'Uploading photos...' : 'Submit listing',
+            label: _uploadingImages ? 'Uploading photos...' : widget.selfPlans != null ? 'Save & pay to go live' : 'Submit listing',
             expand: true,
             loading: _submitting,
             onPressed: _submit,

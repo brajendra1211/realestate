@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getPublicListings } from "@/lib/listing";
 import { getWebsiteListings } from "@/lib/websiteListings";
+import { propertyStatusOf } from "@/lib/propertyTypeSpec";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -12,5 +13,7 @@ export async function GET(request: Request) {
     getPublicListings({ city, listingType }),
     getWebsiteListings({ city, listingType }),
   ]);
-  return NextResponse.json([...agentListings, ...websiteListings]);
+  // propertyStatus (READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH) lets the app filter Buy results by it.
+  const withStatus = agentListings.map((l) => ({ ...l, propertyStatus: propertyStatusOf((l as { typeDetails?: unknown }).typeDetails) }));
+  return NextResponse.json([...withStatus, ...websiteListings]);
 }

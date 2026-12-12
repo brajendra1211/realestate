@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { getSiteSettings } from "@/lib/site-settings";
+import { linkProspectReferrer, markPartnerJoinedByPayment } from "@/lib/prospects";
 import { approveAgent, activateAgentPrime, AgentServiceError } from "@/lib/agent";
 import { getAgentPlans } from "@/lib/agentPlans";
 import {
@@ -84,7 +86,16 @@ export async function confirmPlanPayment(
   }
 
   if (agent.status !== "APPROVED") await approveAgent(agentId);
-  return activateAgentPrime(agentId, planId, paymentId);
+  // A partner who had this mobile on their "Channel Partner Joining" board becomes the referrer (if the new partner
+  // came without a referral code), so the referral commission below is theirs.
+  const referrerId = mode === "register" ? await linkProspectReferrer(agentId).catch(() => null) : null;
+  const result = await activateAgentPrime(agentId, planId, paymentId);
+  if (mode === "register") {
+    const linked = referrerId ?? (await prisma.agentProfile.findUnique({ where: { id: agentId }, select: { referringAgentId: true } }))?.referringAgentId;
+    const split = (await getSiteSettings()).agentPlanSplitPercent ?? 50;
+    void markPartnerJoinedByPayment(agentId, linked ? Math.round(plan.price * (split / 100)) : undefined).catch(() => 0);
+  }
+  return result;
 }
 
 // Back-compat names used by the registration form.

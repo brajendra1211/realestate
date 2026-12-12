@@ -43,6 +43,7 @@ class PublicListingSummary {
     this.agreementExpiryDate,
     this.agentVerified = false,
     this.isBooked = false,
+    this.propertyStatus,
   });
 
   final String id;
@@ -68,6 +69,8 @@ class PublicListingSummary {
   // flat `agentVerified` field on the real API response.
   final bool agentVerified;
   final bool isBooked;
+  // READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH, or null when the listing does not say.
+  final String? propertyStatus;
 
   String get coverImageUrl => images.isNotEmpty
       ? (images..sort((a, b) => a.order.compareTo(b.order))).first.url
@@ -105,6 +108,7 @@ class PublicListingSummary {
           : null,
       agentVerified: agent?['verifiedAt'] != null,
       isBooked: json['isBooked'] as bool? ?? false,
+      propertyStatus: json['propertyStatus'] as String?,
     );
   }
 }

@@ -9,10 +9,15 @@ import {
   fieldLabel,
   gajOfSqft,
   showsGaj,
-  acreOfBigha,
-  bighaOfAcre,
   sqftOfGaj,
   specFor,
+  usesAreaConverter,
+  sqftOfArea,
+  areaInUnit,
+  formatArea,
+  AREA_UNIT_OPTIONS,
+  AREA_UNIT_SHORT,
+  propertyStatusOf,
   type ExtraField,
   type Option,
   type StdField,
@@ -75,11 +80,13 @@ export function ListingTypeFields({
     for (const f of spec.fields) if (values[f] !== undefined && values[f] !== "") out[f] = values[f];
     for (const e of spec.extras) {
       const k = `td_${e.key}`;
+      // PG / Airbnb is a Rent Out choice: a ticked box is dropped if the listing is switched to Sell.
+      if (listingType !== "RENT" && (e.key === "usableAsPg" || e.key === "usableAsAirbnb")) continue;
       if (values[k] !== undefined && values[k] !== "") out[k] = values[k];
     }
     if (type === "COMMERCIAL" && !out.commercialSubtype) out.commercialSubtype = "OFFICE";
     return out;
-  }, [values, spec, type]);
+  }, [values, spec, type, listingType]);
 
   useEffect(() => {
     onChange?.(visible);
@@ -95,8 +102,91 @@ export function ListingTypeFields({
     });
   }
 
+  const hasConverter = usesAreaConverter(type);
+
+  /** The unit and quantity shown in the converter; a listing saved before it existed starts from what it has. */
+  function converterStart(): { qty: string; unit: string } {
+    if (values.td_areaUnit) return { qty: values.td_areaValue ?? "", unit: values.td_areaUnit };
+    if (type === "LAND") {
+      if (values.td_landBigha) return { qty: values.td_landBigha, unit: "BIGHA_UP" };
+      if (values.td_landAcre) return { qty: values.td_landAcre, unit: "ACRE" };
+      return { qty: "", unit: "BIGHA_UP" };
+    }
+    return { qty: values.areaSqft ?? sqftOfGaj(values.td_areaGaj ?? ""), unit: "SQFT" };
+  }
+
+  /** Stores what was typed plus the derived columns (sq ft, gaj, bigha, acre) the rest of the site searches on. */
+  function applyArea(qty: string, unit: string) {
+    set("td_areaValue", qty);
+    set("td_areaUnit", unit);
+    const sqft = sqftOfArea(qty, unit);
+    const put = (k: string, v: number | null) => set(k, v === null ? "" : String(v));
+    if (spec.fields.includes("areaSqft")) put("areaSqft", sqft === null ? null : Math.round(sqft));
+    if (spec.extras.some((e) => e.key === "areaGaj")) put("td_areaGaj", sqft === null ? null : areaInUnit(sqft, "GAJ"));
+    if (spec.extras.some((e) => e.key === "landBigha")) put("td_landBigha", sqft === null ? null : areaInUnit(sqft, "BIGHA_UP"));
+    if (spec.extras.some((e) => e.key === "landAcre")) put("td_landAcre", sqft === null ? null : areaInUnit(sqft, "ACRE"));
+  }
+
+  function renderConverter() {
+    const { qty, unit } = converterStart();
+    const sqft = sqftOfArea(qty, unit);
+    const must = spec.required?.includes("areaSqft");
+    const label = spec.labels?.areaSqft ?? (type === "LAND" ? "Land area" : "Total area");
+    const others = AREA_UNIT_OPTIONS.filter((o) => o.value !== "SQFT" && o.value !== "GAJ" && o.value !== unit);
+    return (
+      <div key="area-converter" className="sm:col-span-2 rounded-2xl border border-slate-200 bg-white p-4">
+        <label className="text-sm font-medium text-slate-700">
+          {label}
+          {must ? <span className="text-red-500"> *</span> : null}
+        </label>
+        <div className="mt-1 flex gap-2">
+          <div className="relative flex-1">
+            <input type="number" min={0} step="any" required={must} aria-label="Area quantity" placeholder="e.g. 1000" className={`${inputClass} mt-0 pr-9`}
+              value={qty} onChange={(e) => applyArea(e.target.value, unit)} />
+            {qty !== "" && (
+              // Clears the area (and the results below) in one click.
+              <button type="button" aria-label="Clear area" title="Clear" onClick={() => applyArea("", unit)}
+                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-lg leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+                ×
+              </button>
+            )}
+          </div>
+          <select aria-label="Area unit" className={`${inputClass} mt-0 w-auto sm:min-w-56`} value={unit} onChange={(e) => applyArea(qty, e.target.value)}>
+            {AREA_UNIT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        {sqft !== null && (
+          <div className="mt-3 rounded-xl bg-blue-600 p-4 text-white">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <p className="text-xs text-blue-100">Square Feet (Sq. Ft.)</p>
+                <p className="text-2xl font-bold">{formatArea(areaInUnit(sqft, "SQFT"))}</p>
+              </div>
+              <div>
+                <p className="text-xs text-blue-100">Gaj (Square Yards)</p>
+                <p className="text-2xl font-bold text-emerald-300">{formatArea(areaInUnit(sqft, "GAJ"))}</p>
+              </div>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-blue-400/60 pt-3 text-sm sm:grid-cols-3">
+              {others.map((o) => (
+                <p key={o.value}>
+                  <span className="font-semibold">{formatArea(areaInUnit(sqft, o.value))}</span> <span className="text-blue-100">{AREA_UNIT_SHORT[o.value]}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   function renderStd(field: StdField) {
     if (field === "bachelorFriendly" && listingType === "SALE") return null;
+    if (field === "areaSqft" && hasConverter) return renderConverter();
     const label = field === "securityDeposit" && listingType === "SALE" ? "Booking token (₹)" : fieldLabel(spec, field);
     // Where gaj is offered, either unit will do.
     const required = spec.required?.includes(field) && !(field === "areaSqft" && spec.extras.some((e) => e.key === "areaGaj"));
@@ -233,9 +323,13 @@ export function ListingTypeFields({
     );
   }
 
-  const boolExtras = spec.extras.filter((e) => e.kind === "bool");
-  const isLand = type === "LAND";
-  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)) && !(isLand && e.key.startsWith("land")));
+  // Rent Out only: tick when the home can also be run as a PG or an Airbnb / short stay. Shown in its own box.
+  const PG_AIRBNB_KEYS = ["usableAsPg", "usableAsAirbnb"];
+  const pgAirbnb = listingType === "RENT" ? spec.extras.filter((e) => PG_AIRBNB_KEYS.includes(e.key)) : [];
+  const boolExtras = spec.extras.filter((e) => e.kind === "bool" && !PG_AIRBNB_KEYS.includes(e.key));
+  // The converter covers these: they are filled from it, not typed separately.
+  const CONVERTER_KEYS = ["areaGaj", "landBigha", "landAcre", "areaValue", "areaUnit"];
+  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)) && !(hasConverter && CONVERTER_KEYS.includes(e.key)) && !(listingType === "RENT" && e.key === "propertyStatus"));
 
   return (
     <>
@@ -246,29 +340,20 @@ export function ListingTypeFields({
       {/* A checkbox that is unchecked must still tell the server "off" for the default-on fields. */}
       {spec.fields.includes("bachelorFriendly") && listingType === "RENT" && values.bachelorFriendly === undefined && <input type="hidden" name="bachelorFriendly" value="on" />}
 
+      {hasConverter && !spec.fields.includes("areaSqft") && renderConverter()}
       {spec.fields.map(renderStd)}
+
+      {pgAirbnb.length > 0 && (
+        <div className="sm:col-span-2 rounded-2xl border border-violet-200 bg-violet-50/70 p-4">
+          <p className="text-sm font-semibold text-slate-800">Also usable as PG or Airbnb?</p>
+          <p className="mt-0.5 text-xs text-slate-500">Tick what this property allows, so renters and other partners know it can be used that way too.</p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">{pgAirbnb.map(renderExtra)}</div>
+        </div>
+      )}
 
       {spec.extras.length > 0 && (
         <div className="sm:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
           <p className="text-sm font-semibold text-slate-800">More about this {spec.label.toLowerCase()}</p>
-          {isLand && (
-            <div className="mt-3">
-              <label className="text-sm font-medium text-slate-700">Land area</label>
-              <div className="flex items-center gap-2">
-                <div className="flex-1">
-                  <input type="number" min={0} step="any" aria-label="Bigha" placeholder="Bigha" className={inputClass} value={values.td_landBigha ?? bighaOfAcre(values.td_landAcre ?? "")}
-                    onChange={(e) => { set("td_landBigha", e.target.value); set("td_landAcre", acreOfBigha(e.target.value)); }} />
-                  <span className="text-xs text-slate-500">Bigha</span>
-                </div>
-                <span className="pb-4 text-lg font-bold text-slate-500">=</span>
-                <div className="flex-1">
-                  <input type="number" min={0} step="any" aria-label="Acre" placeholder="Acre" className={inputClass} value={values.td_landAcre ?? acreOfBigha(values.td_landBigha ?? "")}
-                    onChange={(e) => { set("td_landAcre", e.target.value); set("td_landBigha", bighaOfAcre(e.target.value)); }} />
-                  <span className="text-xs text-slate-500">Acre</span>
-                </div>
-              </div>
-            </div>
-          )}
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">{otherExtras.map(renderExtra)}</div>
           {boolExtras.length > 0 && <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{boolExtras.map(renderExtra)}</div>}
         </div>
@@ -294,6 +379,9 @@ export function typeFieldInitialValues(saved: Record<string, unknown> | null | u
       else if (v === false) continue;
       else if (v !== null && v !== undefined && v !== "") out[`td_${k}`] = String(v);
     }
+    // An older listing's "Construction status" opens as its property status.
+    const status = propertyStatusOf(details);
+    if (status && !out.td_propertyStatus) out.td_propertyStatus = status;
   }
   return out;
 }

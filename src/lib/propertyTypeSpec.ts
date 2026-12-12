@@ -118,7 +118,7 @@ const OPT_PARK_TYPE: Option[] = [{ value: "COVERED", label: "Covered" }, { value
 const OPT_PARK_BO: Option[] = [{ value: "BASEMENT", label: "Basement" }, { value: "OPEN", label: "Open" }];
 const OPT_VIEW: Option[] = [{ value: "PARK", label: "Park view" }, { value: "GOLF", label: "Golf course view" }, { value: "CITY", label: "City skyline view" }, { value: "POOL", label: "Pool view" }, { value: "NONE", label: "None" }];
 const OPT_TITLE: Option[] = [{ value: "FREEHOLD", label: "Freehold" }, { value: "LOAN_AVAILABLE", label: "Bank loan available" }, { value: "LOAN_PENDING", label: "Loan pending" }];
-const OPT_CONSTRUCTION: Option[] = [{ value: "READY", label: "Ready to move" }, { value: "UNDER_CONSTRUCTION", label: "Under construction" }, { value: "RESALE", label: "Resale" }, { value: "NEW_BUILT", label: "Newly built" }];
+const OPT_PROP_STATUS: Option[] = [{ value: "READY_TO_MOVE", label: "Ready to move" }, { value: "UNDER_CONSTRUCTION", label: "Under construction" }, { value: "NEW_LAUNCH", label: "New launch" }];
 const OPT_WATER: Option[] = [{ value: "MUNICIPAL", label: "Municipal / authority" }, { value: "BOREWELL", label: "Borewell" }, { value: "BOTH", label: "Both" }];
 const OPT_KITCHEN: Option[] = [{ value: "SEMI_FURNISHED", label: "Semi-furnished" }, { value: "FURNISHED", label: "Furnished" }, { value: "MODULAR", label: "Modular kitchen" }];
 const OPT_PANTRY: Option[] = [{ value: "COVERED", label: "Covered" }, { value: "UNCOVERED", label: "Uncovered" }];
@@ -135,6 +135,7 @@ const OPT_LAND_TYPE: Option[] = [{ value: "RESIDENTIAL", label: "Residential plo
 const OPT_OWNERSHIP: Option[] = [{ value: "FREEHOLD", label: "Freehold" }, { value: "LEASEHOLD", label: "Leasehold (authority allotted)" }];
 const OPT_TENURE: Option[] = [{ value: "11M", label: "11 months" }, { value: "1Y", label: "1 year" }, { value: "3Y", label: "3 years" }, { value: "5Y", label: "5 years" }, { value: "9Y", label: "9 years" }, { value: "15Y", label: "15 years" }, { value: "30Y", label: "30 years" }, { value: "99Y", label: "99 years" }];
 const OPT_LAND_UNIT: Option[] = [{ value: "BIGHA", label: "Bigha" }, { value: "ACRE", label: "Acre" }];
+const OPT_AREA_UNIT: Option[] = [{ value: "SQFT", label: "Sq. Ft. (Square Feet)" }, { value: "GAJ", label: "Gaj (Sq. Yards)" }, { value: "SQM", label: "Sq. Meters (sq.m)" }, { value: "ACRE", label: "Acre" }, { value: "HECTARE", label: "Hectare" }, { value: "GUNTHA", label: "Guntha (MH / KA / TS)" }, { value: "CENT", label: "Cent (KL / TN / KA)" }, { value: "GROUND", label: "Ground (Tamil Nadu)" }, { value: "BIGHA_UP", label: "Bigha (UP / MP Pucca)" }, { value: "BIGHA_WB", label: "Bigha (WB / Bihar)" }, { value: "KANAL", label: "Kanal (Punjab / HR)" }, { value: "MARLA", label: "Marla (North India)" }, { value: "KATTHA", label: "Kattha / Biswa" }];
 const OPT_TENANTS: Option[] = [{ value: "STUDENTS", label: "Students" }, { value: "PROFESSIONALS", label: "Working professionals" }, { value: "BOTH", label: "Both" }];
 const OPT_MEAL: Option[] = [{ value: "BREAKFAST_DINNER", label: "Breakfast + dinner" }, { value: "BREAKFAST_LUNCH_DINNER", label: "Breakfast + lunch + dinner (3 times)" }];
 const OPT_ROOMAC: Option[] = [{ value: "AC", label: "AC" }, { value: "NON_AC", label: "Non-AC" }];
@@ -159,6 +160,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_LUXURY,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       cnt("balconies", "Balconies", 5),
       yesNo("studyRoom", "Study room"),
@@ -190,6 +194,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       yesNo("studyRoom", "Study room"),
       yesNo("servantRoom", "Servant room"),
@@ -217,12 +224,14 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       sel("kitchenType", "Kitchen", OPT_KITCHEN),
       yesNo("bankLoan", "Bank loan available"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
-      sel("constructionStatus", "Construction status", OPT_CONSTRUCTION),
     ],
     amenityPattern: HOME_AMENITIES,
     otherRooms: false,
@@ -235,6 +244,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       yesNo("studyRoom", "Study room"),
@@ -243,7 +255,6 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("gasPipeline", "Gas pipeline"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
       yesNo("basement", "Basement"),
-      sel("constructionStatus", "Construction status", OPT_CONSTRUCTION),
       yesNo("clubhouse", "Clubhouse"),
       yesNo("swimmingPool", "Swimming pool"),
       yesNo("gym", "Gym"),
@@ -265,6 +276,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       yesNo("greenLawn", "Open green park / lawn area"),
@@ -273,7 +287,6 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("bankLoan", "Bank loan available"),
       yesNo("gasPipeline", "Gas pipeline"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
-      sel("constructionStatus", "Construction status", OPT_CONSTRUCTION),
       yesNo("security24x7", "24x7 security"),
       yesNo("powerBackup", "Power backup"),
       sel("waterSupply", "Water supply", OPT_WATER),
@@ -293,6 +306,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_LUXURY,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       yesNo("studyRoom", "Study room"),
       yesNo("servantRoom", "Servant room"),
@@ -326,6 +342,9 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["bedrooms", "areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
+      yesNo("usableAsPg", "Can also be used as PG"),
+      yesNo("usableAsAirbnb", "Can also be used as Airbnb / short stay"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       txt("pinCode", "Pin code", "6-digit pin code"),
       yesNo("studyRoom", "Study room"),
       yesNo("servantRoom", "Servant room"),
@@ -333,7 +352,6 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("gasPipeline", "Gas pipeline"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
       yesNo("basement", "Basement"),
-      sel("constructionStatus", "Construction status", OPT_CONSTRUCTION),
       yesNo("powerBackup", "Power backup"),
       sel("parkingType", "Car parking", OPT_PARK_TYPE),
       yesNo("liftAvailable", "Lift available"),
@@ -383,6 +401,8 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       sel("plotType", "Land type", OPT_LAND_TYPE),
       sel("transactionType", "Transaction type", OPT_TX_LEASE),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
+      num("areaValue", "Area as listed"),
+      sel("areaUnit", "Area unit", OPT_AREA_UNIT),
       yesNo("boundaryWall", "Boundary wall"),
       sel("ownershipType", "Ownership & approval", OPT_OWNERSHIP),
       yesNo("bankLoan", "Bank loan available"),
@@ -403,6 +423,8 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       sel("transactionType", "Transaction type", OPT_TX_LEASE),
       num("landBigha", "Land area in bigha", "bigha"),
       num("landAcre", "Land area in acre", "acre"),
+      num("areaValue", "Area as listed"),
+      sel("areaUnit", "Area unit", OPT_AREA_UNIT),
       yesNo("tubewell", "Water source (tubewell)"),
       yesNo("electricity", "Electricity connection"),
       yesNo("boundaryWall", "Boundary wall"),
@@ -425,6 +447,8 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     extras: [
       sel("plotFormat", "Plot format", OPT_PLOT_FORMAT),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
+      num("areaValue", "Area as listed"),
+      sel("areaUnit", "Area unit", OPT_AREA_UNIT),
       yesNo("boundaryWall", "Boundary wall"),
       sel("ownershipType", "Title & approval", OPT_OWNERSHIP),
       yesNo("bankLoan", "Bank loan available"),
@@ -445,6 +469,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_COMMERCIAL,
     extras: [
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       cnt("cabins", "Cabins", 5),
       num("seats", "Work stations"),
       cnt("directorCabins", "Director cabins", 3),
@@ -474,6 +499,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_COMMERCIAL,
     extras: [
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       sel("shopType", "Shop title", OPT_SHOP_TYPE),
       sel("floorLevel", "Floor level", OPT_FLOOR_LEVEL),
@@ -501,6 +527,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_COMMERCIAL,
     extras: [
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       sel("spaceFormat", "Space format", OPT_SPACE),
       sel("locationType", "Location type", OPT_LOCTYPE),
       sel("position", "Position & visibility", OPT_POS_CAFE),
@@ -525,7 +552,6 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       sel("transactionType", "Transaction type", OPT_TX_RENT),
       yesNo("waterConnection", "Water supply"),
       txt("customerParking", "Parking (customer car / two-wheeler / valet)"),
-      sel("constructionStatus", "Construction status", OPT_CONSTRUCTION),
       sel("leaseTenure", "Lease tenure", OPT_TENURE),
     ],
     amenityPattern: COMMERCIAL_AMENITIES,
@@ -541,6 +567,8 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     extras: [
       sel("warehouseFormat", "Warehouse format", OPT_WH_FORMAT),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
+      num("areaValue", "Area as listed"),
+      sel("areaUnit", "Area unit", OPT_AREA_UNIT),
       num("landAreaSqft", "Total land area", "sqft"),
       yesNo("rollingShutter", "Shutters / entry gates (rolling shutters)"),
       yesNo("openParking", "Open parking"),
@@ -638,7 +666,11 @@ export function amenitiesForType<T extends { name: string }>(spec: TypeSpec, all
 /** Cleans the type-specific extras: only the keys this type defines, with numbers, yes/no and options validated. */
 export function cleanTypeDetails(spec: TypeSpec, raw: unknown): Record<string, string | number | boolean> | null {
   if (!raw || typeof raw !== "object") return null;
-  const src = raw as Record<string, unknown>;
+  let src = raw as Record<string, unknown>;
+  // A listing saved with the old "Construction status" keeps it as the property status.
+  if (!src.propertyStatus && src.constructionStatus && spec.extras.some((e) => e.key === "propertyStatus")) {
+    src = { ...src, propertyStatus: LEGACY_STATUS[String(src.constructionStatus)] };
+  }
   const out: Record<string, string | number | boolean> = {};
   for (const f of spec.extras) {
     const v = src[f.key];
@@ -692,6 +724,14 @@ export function normalizeForType<T extends StdValues>(type: string, input: T): T
   }
   const details = cleanTypeDetails(spec, input.typeDetails);
   out.typeDetails = details;
+  // The converter's own entry wins when the form did not also send the derived values (an older app, for example).
+  const convSqft = sqftOfArea(details?.areaValue, details?.areaUnit);
+  if (convSqft && details) {
+    if (!out.areaSqft && spec.fields.includes("areaSqft")) out.areaSqft = Math.round(convSqft);
+    if (details.areaGaj === undefined && spec.extras.some((e) => e.key === "areaGaj")) details.areaGaj = Math.round((convSqft / 9) * 100) / 100;
+    if (details.landBigha === undefined && spec.extras.some((e) => e.key === "landBigha")) details.landBigha = areaInUnit(convSqft, "BIGHA_UP");
+    if (details.landAcre === undefined && spec.extras.some((e) => e.key === "landAcre")) details.landAcre = areaInUnit(convSqft, "ACRE");
+  }
   if (!out.areaSqft && spec.fields.includes("areaSqft") && typeof details?.areaGaj === "number") out.areaSqft = Math.round(details.areaGaj * 9);
   return out as T & { typeDetails: Record<string, string | number | boolean> | null };
 }
@@ -702,9 +742,24 @@ export function describeTypeDetails(type: string, details: unknown, commercialSu
   const clean = cleanTypeDetails(spec, details);
   if (!clean) return [];
   const rows: { label: string; value: string }[] = [];
+  const convSqft = sqftOfArea(clean.areaValue, clean.areaUnit);
+  // Rent Out homes that can also run as a PG or an Airbnb: one line, shown only when ticked.
+  const alsoUsable = [clean.usableAsPg === true ? "PG" : "", clean.usableAsAirbnb === true ? "Airbnb / short stay" : ""].filter(Boolean);
+  if (alsoUsable.length) rows.push({ label: "Can also be used as", value: alsoUsable.join(" · ") });
   for (const f of spec.extras) {
     const v = clean[f.key];
     if (v === undefined) continue;
+    if (f.key === "usableAsPg" || f.key === "usableAsAirbnb") continue;
+    // "5 Bigha (UP / MP Pucca) = 1,36,125 sq ft · 15,125 gaj · 3.125 acre" instead of two bare rows.
+    if (f.key === "areaUnit") continue;
+    if (f.key === "areaValue") {
+      if (!convSqft) continue;
+      const unit = String(clean.areaUnit);
+      const label = AREA_UNIT_OPTIONS.find((o) => o.value === unit)?.label ?? unit;
+      const others = ["SQFT", "GAJ", "ACRE", "BIGHA_UP"].filter((u) => u !== unit).map((u) => `${formatArea(areaInUnit(convSqft, u))} ${AREA_UNIT_SHORT[u]}`);
+      rows.push({ label: "Area", value: `${formatArea(Number(v))} ${label} = ${others.join(" · ")}` });
+      continue;
+    }
     let value: string;
     if (f.kind === "bool") value = v ? "Yes" : "No";
     else if (f.kind === "select") value = f.options?.find((o) => o.value === v)?.label ?? String(v);
@@ -830,3 +885,58 @@ export const BIGHA_PER_ACRE = 1.6;
 const trimNum = (n: number) => String(Math.round(n * 100) / 100);
 export const acreOfBigha = (bigha: string) => (Number(bigha) > 0 ? trimNum(Number(bigha) / BIGHA_PER_ACRE) : "");
 export const bighaOfAcre = (acre: string) => (Number(acre) > 0 ? trimNum(Number(acre) * BIGHA_PER_ACRE) : "");
+
+/**
+ * The multi-unit area converter for plots, commercial plots, land and warehouses: the area is entered in whatever
+ * unit the seller uses (labelled with the states that use it) and stored as typeDetails.areaValue + areaUnit, while
+ * areaSqft / areaGaj / landBigha / landAcre are filled from it so search and sorting keep working.
+ * Mirrored in mobile/lib/core/utils/area_units.dart: keep the factors identical.
+ */
+export const AREA_UNIT_OPTIONS = OPT_AREA_UNIT;
+export const AREA_UNIT_SQFT: Record<string, number> = {
+  SQFT: 1,
+  GAJ: 9,
+  SQM: 10.7639,
+  ACRE: 43560,
+  HECTARE: 107639.1,
+  GUNTHA: 1089,
+  CENT: 435.6,
+  GROUND: 2400,
+  BIGHA_UP: 43560 / BIGHA_PER_ACRE, // 27,225 sq ft: the same pucca bigha as the Bigha = Acre boxes
+  BIGHA_WB: 14400,
+  KANAL: 5445,
+  MARLA: 272.25,
+  KATTHA: 43560 / BIGHA_PER_ACRE / 20, // 1/20 of a pucca bigha
+};
+/** Short names for the converted results. */
+export const AREA_UNIT_SHORT: Record<string, string> = {
+  SQFT: "sq ft", GAJ: "gaj", SQM: "sq m", ACRE: "acre", HECTARE: "hectare", GUNTHA: "guntha", CENT: "cent", GROUND: "ground",
+  BIGHA_UP: "bigha (UP/MP)", BIGHA_WB: "bigha (WB/Bihar)", KANAL: "kanal", MARLA: "marla", KATTHA: "kattha",
+};
+export const usesAreaConverter = (type: string) => ["PLOT", "COMMERCIAL_PLOT", "LAND", "WAREHOUSE"].includes(type);
+/** Square feet in `value` of `unit`, or null when either is missing. */
+export function sqftOfArea(value: unknown, unit: unknown): number | null {
+  const n = Number(value);
+  const f = AREA_UNIT_SQFT[String(unit)];
+  return Number.isFinite(n) && n > 0 && f ? n * f : null;
+}
+/** `sqft` expressed in `unit`, rounded for display (4 significant places for big units). */
+export function areaInUnit(sqft: number, unit: string): number {
+  const v = sqft / (AREA_UNIT_SQFT[unit] ?? 1);
+  return v >= 100 ? Math.round(v * 100) / 100 : Math.round(v * 10000) / 10000;
+}
+/** Property status (Buy and Sell): homes and commercial units. Kept in typeDetails.propertyStatus. */
+export const PROPERTY_STATUS_OPTIONS = OPT_PROP_STATUS;
+export const usesPropertyStatus = (type: string | null | undefined) =>
+  ["APARTMENT", "BUILDER_FLOOR", "INDEPENDENT_HOUSE", "VILLA", "FARM_HOUSE", "PENTHOUSE", "DUPLEX", "CAFE_RESTAURANT", "OFFICE", "SHOP"].includes(type ?? "");
+/** The old "Construction status" values, read as a property status. */
+const LEGACY_STATUS: Record<string, string> = { READY: "READY_TO_MOVE", UNDER_CONSTRUCTION: "UNDER_CONSTRUCTION", RESALE: "READY_TO_MOVE", NEW_BUILT: "READY_TO_MOVE" };
+/** READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH from a listing's typeDetails, or null. */
+export function propertyStatusOf(details: unknown): string | null {
+  if (!details || typeof details !== "object") return null;
+  const d = details as Record<string, unknown>;
+  const v = d.propertyStatus ?? (d.constructionStatus ? LEGACY_STATUS[String(d.constructionStatus)] : undefined);
+  return typeof v === "string" && OPT_PROP_STATUS.some((o) => o.value === v) ? v : null;
+}
+
+export const formatArea = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 4 });

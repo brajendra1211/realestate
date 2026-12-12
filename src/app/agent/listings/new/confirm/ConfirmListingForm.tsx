@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
-import { submitAgentListing, type SubmitAgentListingState } from "./actions";
+import { submitAgentListing, submitSelfListing, type SubmitAgentListingState } from "./actions";
+import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { amenitiesForType, specFor } from "@/lib/propertyTypeSpec";
@@ -43,6 +44,8 @@ export function ConfirmListingForm({
   longitude,
   candidates,
   amenityOptions,
+  mode,
+  plans = [],
 }: {
   city: string;
   locality?: string;
@@ -51,8 +54,15 @@ export function ConfirmListingForm({
   longitude: number;
   candidates: Candidate[];
   amenityOptions: { id: string; name: string }[];
+  /** "self": the partner's own Sell / Rent Out listing (any type), paid by plan before it goes live. */
+  mode?: "self";
+  plans?: { id: "BASIC" | "GOLD"; name: string; price: number; days: number; note: string }[];
 }) {
-  const [state, formAction, pending] = useActionState(submitAgentListing, initialState);
+  const self = mode === "self";
+  const [state, formAction, pending] = useActionState(self ? submitSelfListing : submitAgentListing, initialState);
+  const [listingType, setListingType] = useState<"SALE" | "RENT">("SALE");
+  const [plan, setPlan] = useState<"BASIC" | "GOLD">("BASIC");
+  const typeChoices = Object.entries(PROPERTY_TYPE_LABELS).filter(([v]) => v !== "COMMERCIAL" && (v !== "PG" || listingType === "RENT"));
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
   const [propertyType, setPropertyType] = useState<string>("APARTMENT");
   const spec = specFor(propertyType);
@@ -93,7 +103,7 @@ export function ConfirmListingForm({
 
       {state.error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {ERROR_MESSAGES[state.error] ?? "Something went wrong. Please try again."}
+          {ERROR_MESSAGES[state.error] ?? state.error}
         </p>
       )}
 
@@ -154,21 +164,45 @@ export function ConfirmListingForm({
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
         </div>
+        {self ? (
+          <div className="sm:col-span-2">
+            <label className="text-sm font-medium text-slate-700">I want to</label>
+            <input type="hidden" name="listingType" value={listingType} />
+            <div className="mt-1 grid grid-cols-2 gap-2">
+              {(["SALE", "RENT"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => {
+                    setListingType(t);
+                    if (t === "SALE" && propertyType === "PG") setPropertyType("APARTMENT");
+                  }}
+                  className={`rounded-xl border px-3 py-2 text-sm font-semibold transition ${listingType === t ? "border-blue-500 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-600 hover:border-blue-300"}`}
+                >
+                  {t === "SALE" ? "Sell" : "Rent Out"}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <>
         <div className="sm:col-span-2 rounded-xl border border-blue-200 bg-blue-50/80 p-3.5 flex items-start gap-3">
           <span className="text-xl shrink-0">🛡️</span>
           <div className="text-xs text-blue-900 leading-relaxed">
             <strong className="font-bold text-blue-950">Channel Partner Policy:</strong> Buy listings are exclusively registered &amp; title-verified by Platform Admin. Channel Partners can register all <strong>Rent</strong> properties (Flats, PG / Co-Living, Commercial Offices/Shops/Warehouses, Luxury Villas, and Houses).
           </div>
-        </div>
+          </div>
 
-        <div>
+          <div>
           <label className="text-sm font-medium text-slate-700">Listing Type</label>
           <input type="hidden" name="listingType" value="RENT" />
           <div className="mt-1 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 font-semibold">
             <span>For Rent</span>
             <span className="rounded bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-800">Rental Market</span>
           </div>
-        </div>
+          </div>
+          </>
+        )}
 
         <div>
           <label className="text-sm font-medium text-slate-700">Property Category</label>
@@ -178,35 +212,45 @@ export function ConfirmListingForm({
             onChange={(e) => setPropertyType(e.target.value)}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           >
-            <option value="APARTMENT">Flat</option>
-            <option value="PENTHOUSE">Penthouse</option>
-            <option value="DUPLEX">Duplex</option>
-            <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
-            <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
-            <option value="VILLA">Luxury Villa</option>
-            <option value="INDEPENDENT_HOUSE">Independent House</option>
-            <option value="BUILDER_FLOOR">Builder Apartment</option>
-            <option value="FARM_HOUSE">Farm House</option>
-            <option value="LAND">Land</option>
-            <option value="COMMERCIAL_PLOT">Commercial Plot</option>
-            <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
+            {self
+              ? typeChoices.map(([v, label]) => (
+                  <option key={v} value={v}>
+                    {label}
+                  </option>
+                ))
+              : (
+                <>
+                <option value="APARTMENT">Flat</option>
+                <option value="PENTHOUSE">Penthouse</option>
+                <option value="DUPLEX">Duplex</option>
+                <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
+                <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
+                <option value="VILLA">Luxury Villa</option>
+                <option value="INDEPENDENT_HOUSE">Independent House</option>
+                <option value="BUILDER_FLOOR">Builder Apartment</option>
+                <option value="FARM_HOUSE">Farm House</option>
+                <option value="LAND">Land</option>
+                <option value="COMMERCIAL_PLOT">Commercial Plot</option>
+                <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
+                </>
+              )}
           </select>
         </div>
 
         <div>
-          <label className="text-sm font-medium text-slate-700">Monthly Rent (₹)</label>
+          <label className="text-sm font-medium text-slate-700">{self && listingType === "SALE" ? "Expected Price (₹)" : "Monthly Rent (₹)"}</label>
           <input
             type="number"
             name="price"
             required
             min={1}
-            placeholder="e.g. 25000"
+            placeholder={self && listingType === "SALE" ? "e.g. 7500000" : "e.g. 25000"}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
         </div>
 
         {/* Only the fields this property type needs: bedrooms and floor for a flat, sharing and meals for a PG, ... */}
-        <ListingTypeFields type={propertyType} />
+        <ListingTypeFields type={propertyType} listingType={self ? listingType : "RENT"} />
         {spec.otherRooms && (
           <div className="sm:col-span-2">
             <label className="text-sm font-medium text-slate-700">Other rooms</label>
@@ -297,12 +341,33 @@ export function ConfirmListingForm({
 
       <AgentListingImagesField name="imageUrls" />
 
+      {self && (
+        <div>
+          <label className="text-sm font-semibold text-slate-800">Payment plan</label>
+          <p className="text-xs text-slate-500">The property goes live as soon as this plan is paid. No owner or OTP needed.</p>
+          <input type="hidden" name="listingPlan" value={plan} />
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {plans.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => setPlan(p.id)}
+                className={`rounded-xl border p-3 text-left transition ${plan === p.id ? "border-blue-500 bg-blue-50" : "border-slate-200 hover:border-blue-300"}`}
+              >
+                <span className="block text-sm font-bold text-slate-900">{p.name} · ₹{p.price.toLocaleString("en-IN")}</span>
+                <span className="block text-xs text-slate-500">{p.note}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <button
         type="submit"
         disabled={pending}
         className="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
       >
-        {pending ? "Publishing…" : "Publish listing"}
+        {self ? (pending ? "Saving…" : "Save & pay to go live") : pending ? "Publishing…" : "Publish listing"}
       </button>
     </form>
   );

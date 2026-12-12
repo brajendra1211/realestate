@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ProspectBoard } from "@/components/agent/ProspectBoard";
+import { prospectRowsFor } from "@/lib/prospectRows";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId, getAgentCommissionSummary } from "@/lib/agent";
@@ -93,6 +95,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
     siteSettings,
     ringAlerts,
     officeVisit,
+    prospectRows,
   ] = await Promise.all([
     getAgentCommissionSummary(agent.id),
     getPayoutsForAgent(agent.id),
@@ -104,6 +107,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
     getSiteSettings(),
     getRingAlertsForAgent(agent.id),
     getOfficeVisitSummary(agent.id).catch(() => ({ last: null, total: 0 })),
+    prospectRowsFor(agent.id),
   ]);
 
   const { siteName } = siteSettings;
@@ -557,6 +561,20 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
           )}
         </div>
       )}
+
+      {/* Leads & invites: Channel Partner Joining / Property Rent Out / Property Sale */}
+      <ProspectBoard rows={prospectRows} compact />
+
+      {/* Self Property Sell & Rent Out */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4">
+        <div>
+          <p className="font-bold text-ink">Self Property Sell &amp; Rent Out</p>
+          <p className="text-sm text-slate-600">List any property yourself. Pay the plan and it is live at once, no owner or OTP needed.</p>
+        </div>
+        <Link href="/agent/self-listing" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
+          Open
+        </Link>
+      </div>
 
       {/* Last office visit */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm shadow-soft">

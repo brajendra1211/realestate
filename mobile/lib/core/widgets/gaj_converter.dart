@@ -8,12 +8,13 @@ import '../utils/property_type_options.dart';
 /// Area calculator: square feet on the left, gaj on the right. Typing in either box fills the other.
 /// The value that is saved is always the square feet.
 class GajConverter extends StatefulWidget {
-  const GajConverter({super.key, this.controller, this.initialSqft, this.sqftLabel = 'Sq ft', this.onChanged, this.validator});
+  const GajConverter({super.key, this.controller, this.initialSqft, this.sqftLabel = 'Sq ft', this.gajLabel = 'Gaj', this.onChanged, this.validator});
 
   /// The square feet box. Without one, [initialSqft] fills a box of its own.
   final TextEditingController? controller;
   final String? initialSqft;
   final String sqftLabel;
+  final String gajLabel;
 
   /// Called with the square feet after either box changes.
   final ValueChanged<String>? onChanged;
@@ -61,7 +62,7 @@ class _GajConverterState extends State<GajConverter> {
             controller: _gaj,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(9)],
-            decoration: const InputDecoration(labelText: 'Gaj'),
+            decoration: InputDecoration(labelText: widget.gajLabel),
             onChanged: (gaj) {
               _sqft.text = sqftOfGaj(gaj);
               widget.onChanged?.call(_sqft.text);

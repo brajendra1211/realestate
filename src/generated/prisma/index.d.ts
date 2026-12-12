@@ -343,6 +343,21 @@ export type WatchRequirement = $Result.DefaultSelection<Prisma.$WatchRequirement
  * 
  */
 export type PropertyBooking = $Result.DefaultSelection<Prisma.$PropertyBookingPayload>
+/**
+ * Model PartnerProspect
+ * 
+ */
+export type PartnerProspect = $Result.DefaultSelection<Prisma.$PartnerProspectPayload>
+/**
+ * Model ProspectMessage
+ * 
+ */
+export type ProspectMessage = $Result.DefaultSelection<Prisma.$ProspectMessagePayload>
+/**
+ * Model ProspectScheduleStep
+ * 
+ */
+export type ProspectScheduleStep = $Result.DefaultSelection<Prisma.$ProspectScheduleStepPayload>
 
 /**
  * Enums
@@ -1584,6 +1599,36 @@ export class PrismaClient<
     * ```
     */
   get propertyBooking(): Prisma.PropertyBookingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.partnerProspect`: Exposes CRUD operations for the **PartnerProspect** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerProspects
+    * const partnerProspects = await prisma.partnerProspect.findMany()
+    * ```
+    */
+  get partnerProspect(): Prisma.PartnerProspectDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.prospectMessage`: Exposes CRUD operations for the **ProspectMessage** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProspectMessages
+    * const prospectMessages = await prisma.prospectMessage.findMany()
+    * ```
+    */
+  get prospectMessage(): Prisma.ProspectMessageDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.prospectScheduleStep`: Exposes CRUD operations for the **ProspectScheduleStep** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ProspectScheduleSteps
+    * const prospectScheduleSteps = await prisma.prospectScheduleStep.findMany()
+    * ```
+    */
+  get prospectScheduleStep(): Prisma.ProspectScheduleStepDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2096,7 +2141,10 @@ export namespace Prisma {
     CartItem: 'CartItem',
     CartShare: 'CartShare',
     WatchRequirement: 'WatchRequirement',
-    PropertyBooking: 'PropertyBooking'
+    PropertyBooking: 'PropertyBooking',
+    PartnerProspect: 'PartnerProspect',
+    ProspectMessage: 'ProspectMessage',
+    ProspectScheduleStep: 'ProspectScheduleStep'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2112,7 +2160,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking"
+      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6472,6 +6520,204 @@ export namespace Prisma {
           }
         }
       }
+      PartnerProspect: {
+        payload: Prisma.$PartnerProspectPayload<ExtArgs>
+        fields: Prisma.PartnerProspectFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerProspectFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerProspectFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerProspectFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerProspectFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          findMany: {
+            args: Prisma.PartnerProspectFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>[]
+          }
+          create: {
+            args: Prisma.PartnerProspectCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          createMany: {
+            args: Prisma.PartnerProspectCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PartnerProspectDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          update: {
+            args: Prisma.PartnerProspectUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerProspectDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerProspectUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PartnerProspectUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerProspectPayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerProspectAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerProspect>
+          }
+          groupBy: {
+            args: Prisma.PartnerProspectGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProspectGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerProspectCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerProspectCountAggregateOutputType> | number
+          }
+        }
+      }
+      ProspectMessage: {
+        payload: Prisma.$ProspectMessagePayload<ExtArgs>
+        fields: Prisma.ProspectMessageFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProspectMessageFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProspectMessageFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          findFirst: {
+            args: Prisma.ProspectMessageFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProspectMessageFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          findMany: {
+            args: Prisma.ProspectMessageFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>[]
+          }
+          create: {
+            args: Prisma.ProspectMessageCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          createMany: {
+            args: Prisma.ProspectMessageCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ProspectMessageDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          update: {
+            args: Prisma.ProspectMessageUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          deleteMany: {
+            args: Prisma.ProspectMessageDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProspectMessageUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ProspectMessageUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectMessagePayload>
+          }
+          aggregate: {
+            args: Prisma.ProspectMessageAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProspectMessage>
+          }
+          groupBy: {
+            args: Prisma.ProspectMessageGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProspectMessageGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProspectMessageCountArgs<ExtArgs>
+            result: $Utils.Optional<ProspectMessageCountAggregateOutputType> | number
+          }
+        }
+      }
+      ProspectScheduleStep: {
+        payload: Prisma.$ProspectScheduleStepPayload<ExtArgs>
+        fields: Prisma.ProspectScheduleStepFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ProspectScheduleStepFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ProspectScheduleStepFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          findFirst: {
+            args: Prisma.ProspectScheduleStepFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ProspectScheduleStepFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          findMany: {
+            args: Prisma.ProspectScheduleStepFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>[]
+          }
+          create: {
+            args: Prisma.ProspectScheduleStepCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          createMany: {
+            args: Prisma.ProspectScheduleStepCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.ProspectScheduleStepDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          update: {
+            args: Prisma.ProspectScheduleStepUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          deleteMany: {
+            args: Prisma.ProspectScheduleStepDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ProspectScheduleStepUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.ProspectScheduleStepUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ProspectScheduleStepPayload>
+          }
+          aggregate: {
+            args: Prisma.ProspectScheduleStepAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateProspectScheduleStep>
+          }
+          groupBy: {
+            args: Prisma.ProspectScheduleStepGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ProspectScheduleStepGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ProspectScheduleStepCountArgs<ExtArgs>
+            result: $Utils.Optional<ProspectScheduleStepCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -6661,6 +6907,9 @@ export namespace Prisma {
     cartShare?: CartShareOmit
     watchRequirement?: WatchRequirementOmit
     propertyBooking?: PropertyBookingOmit
+    partnerProspect?: PartnerProspectOmit
+    prospectMessage?: ProspectMessageOmit
+    prospectScheduleStep?: ProspectScheduleStepOmit
   }
 
   /* Types for Logging */
@@ -7223,6 +7472,7 @@ export namespace Prisma {
     assignedUnlocks: number
     shopUnlocks: number
     assignedProperties: number
+    prospects: number
   }
 
   export type AgentProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7258,6 +7508,7 @@ export namespace Prisma {
     assignedUnlocks?: boolean | AgentProfileCountOutputTypeCountAssignedUnlocksArgs
     shopUnlocks?: boolean | AgentProfileCountOutputTypeCountShopUnlocksArgs
     assignedProperties?: boolean | AgentProfileCountOutputTypeCountAssignedPropertiesArgs
+    prospects?: boolean | AgentProfileCountOutputTypeCountProspectsArgs
   }
 
   // Custom InputTypes
@@ -7493,6 +7744,13 @@ export namespace Prisma {
    */
   export type AgentProfileCountOutputTypeCountAssignedPropertiesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyWhereInput
+  }
+
+  /**
+   * AgentProfileCountOutputType without action
+   */
+  export type AgentProfileCountOutputTypeCountProspectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProspectWhereInput
   }
 
 
@@ -7876,6 +8134,37 @@ export namespace Prisma {
    */
   export type AgentOfficeVisitCountOutputTypeCountVisitorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OfficeVisitorWhereInput
+  }
+
+
+  /**
+   * Count Type PartnerProspectCountOutputType
+   */
+
+  export type PartnerProspectCountOutputType = {
+    messages: number
+  }
+
+  export type PartnerProspectCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    messages?: boolean | PartnerProspectCountOutputTypeCountMessagesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PartnerProspectCountOutputType without action
+   */
+  export type PartnerProspectCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspectCountOutputType
+     */
+    select?: PartnerProspectCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PartnerProspectCountOutputType without action
+   */
+  export type PartnerProspectCountOutputTypeCountMessagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProspectMessageWhereInput
   }
 
 
@@ -29486,6 +29775,7 @@ export namespace Prisma {
     assignedUnlocks?: boolean | AgentProfile$assignedUnlocksArgs<ExtArgs>
     shopUnlocks?: boolean | AgentProfile$shopUnlocksArgs<ExtArgs>
     assignedProperties?: boolean | AgentProfile$assignedPropertiesArgs<ExtArgs>
+    prospects?: boolean | AgentProfile$prospectsArgs<ExtArgs>
     _count?: boolean | AgentProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["agentProfile"]>
 
@@ -29578,6 +29868,7 @@ export namespace Prisma {
     assignedUnlocks?: boolean | AgentProfile$assignedUnlocksArgs<ExtArgs>
     shopUnlocks?: boolean | AgentProfile$shopUnlocksArgs<ExtArgs>
     assignedProperties?: boolean | AgentProfile$assignedPropertiesArgs<ExtArgs>
+    prospects?: boolean | AgentProfile$prospectsArgs<ExtArgs>
     _count?: boolean | AgentProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -29618,6 +29909,7 @@ export namespace Prisma {
       assignedUnlocks: Prisma.$PropertyUnlockPayload<ExtArgs>[]
       shopUnlocks: Prisma.$AgentShopUnlockPayload<ExtArgs>[]
       assignedProperties: Prisma.$PropertyPayload<ExtArgs>[]
+      prospects: Prisma.$PartnerProspectPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -30042,6 +30334,7 @@ export namespace Prisma {
     assignedUnlocks<T extends AgentProfile$assignedUnlocksArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$assignedUnlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     shopUnlocks<T extends AgentProfile$shopUnlocksArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$shopUnlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentShopUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assignedProperties<T extends AgentProfile$assignedPropertiesArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$assignedPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    prospects<T extends AgentProfile$prospectsArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$prospectsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -31251,6 +31544,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PropertyScalarFieldEnum | PropertyScalarFieldEnum[]
+  }
+
+  /**
+   * AgentProfile.prospects
+   */
+  export type AgentProfile$prospectsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    where?: PartnerProspectWhereInput
+    orderBy?: PartnerProspectOrderByWithRelationInput | PartnerProspectOrderByWithRelationInput[]
+    cursor?: PartnerProspectWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerProspectScalarFieldEnum | PartnerProspectScalarFieldEnum[]
   }
 
   /**
@@ -36476,6 +36793,11 @@ export namespace Prisma {
     bookedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
+    selfListed: boolean | null
+    paymentStatus: string | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
   }
 
   export type AgentListingMaxAggregateOutputType = {
@@ -36529,6 +36851,11 @@ export namespace Prisma {
     bookedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
+    selfListed: boolean | null
+    paymentStatus: string | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
   }
 
   export type AgentListingCountAggregateOutputType = {
@@ -36583,6 +36910,11 @@ export namespace Prisma {
     bookedAt: number
     createdAt: number
     updatedAt: number
+    selfListed: number
+    paymentStatus: number
+    razorpayOrderId: number
+    razorpayPaymentId: number
+    paidAt: number
     _all: number
   }
 
@@ -36672,6 +37004,11 @@ export namespace Prisma {
     bookedAt?: true
     createdAt?: true
     updatedAt?: true
+    selfListed?: true
+    paymentStatus?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
   }
 
   export type AgentListingMaxAggregateInputType = {
@@ -36725,6 +37062,11 @@ export namespace Prisma {
     bookedAt?: true
     createdAt?: true
     updatedAt?: true
+    selfListed?: true
+    paymentStatus?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
   }
 
   export type AgentListingCountAggregateInputType = {
@@ -36779,6 +37121,11 @@ export namespace Prisma {
     bookedAt?: true
     createdAt?: true
     updatedAt?: true
+    selfListed?: true
+    paymentStatus?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    paidAt?: true
     _all?: true
   }
 
@@ -36920,6 +37267,11 @@ export namespace Prisma {
     bookedAt: Date | null
     createdAt: Date
     updatedAt: Date
+    selfListed: boolean
+    paymentStatus: string | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    paidAt: Date | null
     _count: AgentListingCountAggregateOutputType | null
     _avg: AgentListingAvgAggregateOutputType | null
     _sum: AgentListingSumAggregateOutputType | null
@@ -36993,6 +37345,11 @@ export namespace Prisma {
     bookedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    selfListed?: boolean
+    paymentStatus?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    paidAt?: boolean
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
     bookings?: boolean | AgentListing$bookingsArgs<ExtArgs>
@@ -37062,9 +37419,14 @@ export namespace Prisma {
     bookedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    selfListed?: boolean
+    paymentStatus?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    paidAt?: boolean
   }
 
-  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["agentListing"]>
+  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt" | "selfListed" | "paymentStatus" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt", ExtArgs["result"]["agentListing"]>
   export type AgentListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
@@ -37149,6 +37511,11 @@ export namespace Prisma {
       bookedAt: Date | null
       createdAt: Date
       updatedAt: Date
+      selfListed: boolean
+      paymentStatus: string | null
+      razorpayOrderId: string | null
+      razorpayPaymentId: string | null
+      paidAt: Date | null
     }, ExtArgs["result"]["agentListing"]>
     composites: {}
   }
@@ -37581,6 +37948,11 @@ export namespace Prisma {
     readonly bookedAt: FieldRef<"AgentListing", 'DateTime'>
     readonly createdAt: FieldRef<"AgentListing", 'DateTime'>
     readonly updatedAt: FieldRef<"AgentListing", 'DateTime'>
+    readonly selfListed: FieldRef<"AgentListing", 'Boolean'>
+    readonly paymentStatus: FieldRef<"AgentListing", 'String'>
+    readonly razorpayOrderId: FieldRef<"AgentListing", 'String'>
+    readonly razorpayPaymentId: FieldRef<"AgentListing", 'String'>
+    readonly paidAt: FieldRef<"AgentListing", 'DateTime'>
   }
     
 
@@ -65849,6 +66221,7 @@ export namespace Prisma {
     areaSqft: number | null
     landSize: string | null
     expectedPrice: number | null
+    propertyStatus: string | null
     latitude: number | null
     longitude: number | null
     ownerLatitude: number | null
@@ -65896,6 +66269,7 @@ export namespace Prisma {
     areaSqft: number | null
     landSize: string | null
     expectedPrice: number | null
+    propertyStatus: string | null
     latitude: number | null
     longitude: number | null
     ownerLatitude: number | null
@@ -65943,6 +66317,7 @@ export namespace Prisma {
     areaSqft: number
     landSize: number
     expectedPrice: number
+    propertyStatus: number
     latitude: number
     longitude: number
     ownerLatitude: number
@@ -66022,6 +66397,7 @@ export namespace Prisma {
     areaSqft?: true
     landSize?: true
     expectedPrice?: true
+    propertyStatus?: true
     latitude?: true
     longitude?: true
     ownerLatitude?: true
@@ -66069,6 +66445,7 @@ export namespace Prisma {
     areaSqft?: true
     landSize?: true
     expectedPrice?: true
+    propertyStatus?: true
     latitude?: true
     longitude?: true
     ownerLatitude?: true
@@ -66116,6 +66493,7 @@ export namespace Prisma {
     areaSqft?: true
     landSize?: true
     expectedPrice?: true
+    propertyStatus?: true
     latitude?: true
     longitude?: true
     ownerLatitude?: true
@@ -66250,6 +66628,7 @@ export namespace Prisma {
     areaSqft: number | null
     landSize: string | null
     expectedPrice: number | null
+    propertyStatus: string | null
     latitude: number | null
     longitude: number | null
     ownerLatitude: number | null
@@ -66316,6 +66695,7 @@ export namespace Prisma {
     areaSqft?: boolean
     landSize?: boolean
     expectedPrice?: boolean
+    propertyStatus?: boolean
     latitude?: boolean
     longitude?: boolean
     ownerLatitude?: boolean
@@ -66367,6 +66747,7 @@ export namespace Prisma {
     areaSqft?: boolean
     landSize?: boolean
     expectedPrice?: boolean
+    propertyStatus?: boolean
     latitude?: boolean
     longitude?: boolean
     ownerLatitude?: boolean
@@ -66400,7 +66781,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "areaSqft" | "landSize" | "expectedPrice" | "latitude" | "longitude" | "ownerLatitude" | "ownerLongitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
+  export type ListingRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "ownerName" | "ownerPhone" | "ownerEmail" | "city" | "locality" | "propertyType" | "societyName" | "bhk" | "areaSqft" | "landSize" | "expectedPrice" | "propertyStatus" | "latitude" | "longitude" | "ownerLatitude" | "ownerLongitude" | "plan" | "purpose" | "amount" | "agentSplit" | "companySplit" | "referredByAgentCode" | "razorpayOrderId" | "status" | "statusToken" | "formToken" | "alertedAgentIds" | "buzzCount" | "lastBuzzAt" | "acceptedByAgentId" | "acceptedAt" | "linkSentAt" | "paidAt" | "agentListingId" | "adminNote" | "detailsJson" | "detailsAt" | "verifiedAt" | "buzzRadiusKm" | "searchStartedAt" | "skippedAgentIds" | "createdAt" | "updatedAt", ExtArgs["result"]["listingRequest"]>
   export type ListingRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     acceptedAgent?: boolean | ListingRequest$acceptedAgentArgs<ExtArgs>
     agentListing?: boolean | ListingRequest$agentListingArgs<ExtArgs>
@@ -66426,6 +66807,7 @@ export namespace Prisma {
       areaSqft: number | null
       landSize: string | null
       expectedPrice: number | null
+      propertyStatus: string | null
       latitude: number | null
       longitude: number | null
       ownerLatitude: number | null
@@ -66841,6 +67223,7 @@ export namespace Prisma {
     readonly areaSqft: FieldRef<"ListingRequest", 'Int'>
     readonly landSize: FieldRef<"ListingRequest", 'String'>
     readonly expectedPrice: FieldRef<"ListingRequest", 'Int'>
+    readonly propertyStatus: FieldRef<"ListingRequest", 'String'>
     readonly latitude: FieldRef<"ListingRequest", 'Float'>
     readonly longitude: FieldRef<"ListingRequest", 'Float'>
     readonly ownerLatitude: FieldRef<"ListingRequest", 'Float'>
@@ -79396,6 +79779,3035 @@ export namespace Prisma {
 
 
   /**
+   * Model PartnerProspect
+   */
+
+  export type AggregatePartnerProspect = {
+    _count: PartnerProspectCountAggregateOutputType | null
+    _min: PartnerProspectMinAggregateOutputType | null
+    _max: PartnerProspectMaxAggregateOutputType | null
+  }
+
+  export type PartnerProspectMinAggregateOutputType = {
+    id: string | null
+    agentId: string | null
+    kind: string | null
+    name: string | null
+    phone: string | null
+    status: string | null
+    joinedAt: Date | null
+    stoppedAt: Date | null
+    stopReason: string | null
+    joinedUserId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PartnerProspectMaxAggregateOutputType = {
+    id: string | null
+    agentId: string | null
+    kind: string | null
+    name: string | null
+    phone: string | null
+    status: string | null
+    joinedAt: Date | null
+    stoppedAt: Date | null
+    stopReason: string | null
+    joinedUserId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type PartnerProspectCountAggregateOutputType = {
+    id: number
+    agentId: number
+    kind: number
+    name: number
+    phone: number
+    status: number
+    joinedAt: number
+    stoppedAt: number
+    stopReason: number
+    joinedUserId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type PartnerProspectMinAggregateInputType = {
+    id?: true
+    agentId?: true
+    kind?: true
+    name?: true
+    phone?: true
+    status?: true
+    joinedAt?: true
+    stoppedAt?: true
+    stopReason?: true
+    joinedUserId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PartnerProspectMaxAggregateInputType = {
+    id?: true
+    agentId?: true
+    kind?: true
+    name?: true
+    phone?: true
+    status?: true
+    joinedAt?: true
+    stoppedAt?: true
+    stopReason?: true
+    joinedUserId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type PartnerProspectCountAggregateInputType = {
+    id?: true
+    agentId?: true
+    kind?: true
+    name?: true
+    phone?: true
+    status?: true
+    joinedAt?: true
+    stoppedAt?: true
+    stopReason?: true
+    joinedUserId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type PartnerProspectAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProspect to aggregate.
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProspects to fetch.
+     */
+    orderBy?: PartnerProspectOrderByWithRelationInput | PartnerProspectOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerProspectWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProspects from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProspects.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerProspects
+    **/
+    _count?: true | PartnerProspectCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerProspectMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerProspectMaxAggregateInputType
+  }
+
+  export type GetPartnerProspectAggregateType<T extends PartnerProspectAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerProspect]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerProspect[P]>
+      : GetScalarType<T[P], AggregatePartnerProspect[P]>
+  }
+
+
+
+
+  export type PartnerProspectGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerProspectWhereInput
+    orderBy?: PartnerProspectOrderByWithAggregationInput | PartnerProspectOrderByWithAggregationInput[]
+    by: PartnerProspectScalarFieldEnum[] | PartnerProspectScalarFieldEnum
+    having?: PartnerProspectScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerProspectCountAggregateInputType | true
+    _min?: PartnerProspectMinAggregateInputType
+    _max?: PartnerProspectMaxAggregateInputType
+  }
+
+  export type PartnerProspectGroupByOutputType = {
+    id: string
+    agentId: string
+    kind: string
+    name: string
+    phone: string
+    status: string
+    joinedAt: Date | null
+    stoppedAt: Date | null
+    stopReason: string | null
+    joinedUserId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: PartnerProspectCountAggregateOutputType | null
+    _min: PartnerProspectMinAggregateOutputType | null
+    _max: PartnerProspectMaxAggregateOutputType | null
+  }
+
+  type GetPartnerProspectGroupByPayload<T extends PartnerProspectGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerProspectGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerProspectGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerProspectGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerProspectGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerProspectSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    agentId?: boolean
+    kind?: boolean
+    name?: boolean
+    phone?: boolean
+    status?: boolean
+    joinedAt?: boolean
+    stoppedAt?: boolean
+    stopReason?: boolean
+    joinedUserId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+    messages?: boolean | PartnerProspect$messagesArgs<ExtArgs>
+    _count?: boolean | PartnerProspectCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerProspect"]>
+
+
+
+  export type PartnerProspectSelectScalar = {
+    id?: boolean
+    agentId?: boolean
+    kind?: boolean
+    name?: boolean
+    phone?: boolean
+    status?: boolean
+    joinedAt?: boolean
+    stoppedAt?: boolean
+    stopReason?: boolean
+    joinedUserId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
+  export type PartnerProspectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+    messages?: boolean | PartnerProspect$messagesArgs<ExtArgs>
+    _count?: boolean | PartnerProspectCountOutputTypeDefaultArgs<ExtArgs>
+  }
+
+  export type $PartnerProspectPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerProspect"
+    objects: {
+      agent: Prisma.$AgentProfilePayload<ExtArgs>
+      messages: Prisma.$ProspectMessagePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      agentId: string
+      kind: string
+      name: string
+      phone: string
+      status: string
+      joinedAt: Date | null
+      stoppedAt: Date | null
+      stopReason: string | null
+      joinedUserId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["partnerProspect"]>
+    composites: {}
+  }
+
+  type PartnerProspectGetPayload<S extends boolean | null | undefined | PartnerProspectDefaultArgs> = $Result.GetResult<Prisma.$PartnerProspectPayload, S>
+
+  type PartnerProspectCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerProspectFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerProspectCountAggregateInputType | true
+    }
+
+  export interface PartnerProspectDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerProspect'], meta: { name: 'PartnerProspect' } }
+    /**
+     * Find zero or one PartnerProspect that matches the filter.
+     * @param {PartnerProspectFindUniqueArgs} args - Arguments to find a PartnerProspect
+     * @example
+     * // Get one PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerProspectFindUniqueArgs>(args: SelectSubset<T, PartnerProspectFindUniqueArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerProspect that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerProspectFindUniqueOrThrowArgs} args - Arguments to find a PartnerProspect
+     * @example
+     * // Get one PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerProspectFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerProspectFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProspect that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectFindFirstArgs} args - Arguments to find a PartnerProspect
+     * @example
+     * // Get one PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerProspectFindFirstArgs>(args?: SelectSubset<T, PartnerProspectFindFirstArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerProspect that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectFindFirstOrThrowArgs} args - Arguments to find a PartnerProspect
+     * @example
+     * // Get one PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerProspectFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerProspectFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerProspects that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerProspects
+     * const partnerProspects = await prisma.partnerProspect.findMany()
+     * 
+     * // Get first 10 PartnerProspects
+     * const partnerProspects = await prisma.partnerProspect.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerProspectWithIdOnly = await prisma.partnerProspect.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerProspectFindManyArgs>(args?: SelectSubset<T, PartnerProspectFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerProspect.
+     * @param {PartnerProspectCreateArgs} args - Arguments to create a PartnerProspect.
+     * @example
+     * // Create one PartnerProspect
+     * const PartnerProspect = await prisma.partnerProspect.create({
+     *   data: {
+     *     // ... data to create a PartnerProspect
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerProspectCreateArgs>(args: SelectSubset<T, PartnerProspectCreateArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerProspects.
+     * @param {PartnerProspectCreateManyArgs} args - Arguments to create many PartnerProspects.
+     * @example
+     * // Create many PartnerProspects
+     * const partnerProspect = await prisma.partnerProspect.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerProspectCreateManyArgs>(args?: SelectSubset<T, PartnerProspectCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PartnerProspect.
+     * @param {PartnerProspectDeleteArgs} args - Arguments to delete one PartnerProspect.
+     * @example
+     * // Delete one PartnerProspect
+     * const PartnerProspect = await prisma.partnerProspect.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerProspect
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerProspectDeleteArgs>(args: SelectSubset<T, PartnerProspectDeleteArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerProspect.
+     * @param {PartnerProspectUpdateArgs} args - Arguments to update one PartnerProspect.
+     * @example
+     * // Update one PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerProspectUpdateArgs>(args: SelectSubset<T, PartnerProspectUpdateArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerProspects.
+     * @param {PartnerProspectDeleteManyArgs} args - Arguments to filter PartnerProspects to delete.
+     * @example
+     * // Delete a few PartnerProspects
+     * const { count } = await prisma.partnerProspect.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerProspectDeleteManyArgs>(args?: SelectSubset<T, PartnerProspectDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerProspects.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerProspects
+     * const partnerProspect = await prisma.partnerProspect.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerProspectUpdateManyArgs>(args: SelectSubset<T, PartnerProspectUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PartnerProspect.
+     * @param {PartnerProspectUpsertArgs} args - Arguments to update or create a PartnerProspect.
+     * @example
+     * // Update or create a PartnerProspect
+     * const partnerProspect = await prisma.partnerProspect.upsert({
+     *   create: {
+     *     // ... data to create a PartnerProspect
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerProspect we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerProspectUpsertArgs>(args: SelectSubset<T, PartnerProspectUpsertArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerProspects.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectCountArgs} args - Arguments to filter PartnerProspects to count.
+     * @example
+     * // Count the number of PartnerProspects
+     * const count = await prisma.partnerProspect.count({
+     *   where: {
+     *     // ... the filter for the PartnerProspects we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerProspectCountArgs>(
+      args?: Subset<T, PartnerProspectCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerProspectCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerProspect.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerProspectAggregateArgs>(args: Subset<T, PartnerProspectAggregateArgs>): Prisma.PrismaPromise<GetPartnerProspectAggregateType<T>>
+
+    /**
+     * Group by PartnerProspect.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerProspectGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerProspectGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerProspectGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerProspectGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerProspectGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerProspectGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerProspect model
+   */
+  readonly fields: PartnerProspectFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerProspect.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerProspectClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    agent<T extends AgentProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfileDefaultArgs<ExtArgs>>): Prisma__AgentProfileClient<$Result.GetResult<Prisma.$AgentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    messages<T extends PartnerProspect$messagesArgs<ExtArgs> = {}>(args?: Subset<T, PartnerProspect$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerProspect model
+   */
+  interface PartnerProspectFieldRefs {
+    readonly id: FieldRef<"PartnerProspect", 'String'>
+    readonly agentId: FieldRef<"PartnerProspect", 'String'>
+    readonly kind: FieldRef<"PartnerProspect", 'String'>
+    readonly name: FieldRef<"PartnerProspect", 'String'>
+    readonly phone: FieldRef<"PartnerProspect", 'String'>
+    readonly status: FieldRef<"PartnerProspect", 'String'>
+    readonly joinedAt: FieldRef<"PartnerProspect", 'DateTime'>
+    readonly stoppedAt: FieldRef<"PartnerProspect", 'DateTime'>
+    readonly stopReason: FieldRef<"PartnerProspect", 'String'>
+    readonly joinedUserId: FieldRef<"PartnerProspect", 'String'>
+    readonly createdAt: FieldRef<"PartnerProspect", 'DateTime'>
+    readonly updatedAt: FieldRef<"PartnerProspect", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerProspect findUnique
+   */
+  export type PartnerProspectFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProspect to fetch.
+     */
+    where: PartnerProspectWhereUniqueInput
+  }
+
+  /**
+   * PartnerProspect findUniqueOrThrow
+   */
+  export type PartnerProspectFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProspect to fetch.
+     */
+    where: PartnerProspectWhereUniqueInput
+  }
+
+  /**
+   * PartnerProspect findFirst
+   */
+  export type PartnerProspectFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProspect to fetch.
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProspects to fetch.
+     */
+    orderBy?: PartnerProspectOrderByWithRelationInput | PartnerProspectOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProspects.
+     */
+    cursor?: PartnerProspectWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProspects from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProspects.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProspects.
+     */
+    distinct?: PartnerProspectScalarFieldEnum | PartnerProspectScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProspect findFirstOrThrow
+   */
+  export type PartnerProspectFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProspect to fetch.
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProspects to fetch.
+     */
+    orderBy?: PartnerProspectOrderByWithRelationInput | PartnerProspectOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerProspects.
+     */
+    cursor?: PartnerProspectWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProspects from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProspects.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProspects.
+     */
+    distinct?: PartnerProspectScalarFieldEnum | PartnerProspectScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProspect findMany
+   */
+  export type PartnerProspectFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerProspects to fetch.
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerProspects to fetch.
+     */
+    orderBy?: PartnerProspectOrderByWithRelationInput | PartnerProspectOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerProspects.
+     */
+    cursor?: PartnerProspectWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerProspects from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerProspects.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerProspects.
+     */
+    distinct?: PartnerProspectScalarFieldEnum | PartnerProspectScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProspect create
+   */
+  export type PartnerProspectCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerProspect.
+     */
+    data: XOR<PartnerProspectCreateInput, PartnerProspectUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerProspect createMany
+   */
+  export type PartnerProspectCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerProspects.
+     */
+    data: PartnerProspectCreateManyInput | PartnerProspectCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PartnerProspect update
+   */
+  export type PartnerProspectUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerProspect.
+     */
+    data: XOR<PartnerProspectUpdateInput, PartnerProspectUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerProspect to update.
+     */
+    where: PartnerProspectWhereUniqueInput
+  }
+
+  /**
+   * PartnerProspect updateMany
+   */
+  export type PartnerProspectUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerProspects.
+     */
+    data: XOR<PartnerProspectUpdateManyMutationInput, PartnerProspectUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerProspects to update
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * Limit how many PartnerProspects to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProspect upsert
+   */
+  export type PartnerProspectUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerProspect to update in case it exists.
+     */
+    where: PartnerProspectWhereUniqueInput
+    /**
+     * In case the PartnerProspect found by the `where` argument doesn't exist, create a new PartnerProspect with this data.
+     */
+    create: XOR<PartnerProspectCreateInput, PartnerProspectUncheckedCreateInput>
+    /**
+     * In case the PartnerProspect was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerProspectUpdateInput, PartnerProspectUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerProspect delete
+   */
+  export type PartnerProspectDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+    /**
+     * Filter which PartnerProspect to delete.
+     */
+    where: PartnerProspectWhereUniqueInput
+  }
+
+  /**
+   * PartnerProspect deleteMany
+   */
+  export type PartnerProspectDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerProspects to delete
+     */
+    where?: PartnerProspectWhereInput
+    /**
+     * Limit how many PartnerProspects to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerProspect.messages
+   */
+  export type PartnerProspect$messagesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    where?: ProspectMessageWhereInput
+    orderBy?: ProspectMessageOrderByWithRelationInput | ProspectMessageOrderByWithRelationInput[]
+    cursor?: ProspectMessageWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ProspectMessageScalarFieldEnum | ProspectMessageScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerProspect without action
+   */
+  export type PartnerProspectDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerProspect
+     */
+    select?: PartnerProspectSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerProspect
+     */
+    omit?: PartnerProspectOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerProspectInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ProspectMessage
+   */
+
+  export type AggregateProspectMessage = {
+    _count: ProspectMessageCountAggregateOutputType | null
+    _avg: ProspectMessageAvgAggregateOutputType | null
+    _sum: ProspectMessageSumAggregateOutputType | null
+    _min: ProspectMessageMinAggregateOutputType | null
+    _max: ProspectMessageMaxAggregateOutputType | null
+  }
+
+  export type ProspectMessageAvgAggregateOutputType = {
+    step: number | null
+  }
+
+  export type ProspectMessageSumAggregateOutputType = {
+    step: number | null
+  }
+
+  export type ProspectMessageMinAggregateOutputType = {
+    id: string | null
+    prospectId: string | null
+    step: number | null
+    sendAt: Date | null
+    body: string | null
+    templateName: string | null
+    status: string | null
+    sentAt: Date | null
+    error: string | null
+    createdAt: Date | null
+  }
+
+  export type ProspectMessageMaxAggregateOutputType = {
+    id: string | null
+    prospectId: string | null
+    step: number | null
+    sendAt: Date | null
+    body: string | null
+    templateName: string | null
+    status: string | null
+    sentAt: Date | null
+    error: string | null
+    createdAt: Date | null
+  }
+
+  export type ProspectMessageCountAggregateOutputType = {
+    id: number
+    prospectId: number
+    step: number
+    sendAt: number
+    body: number
+    templateName: number
+    status: number
+    sentAt: number
+    error: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ProspectMessageAvgAggregateInputType = {
+    step?: true
+  }
+
+  export type ProspectMessageSumAggregateInputType = {
+    step?: true
+  }
+
+  export type ProspectMessageMinAggregateInputType = {
+    id?: true
+    prospectId?: true
+    step?: true
+    sendAt?: true
+    body?: true
+    templateName?: true
+    status?: true
+    sentAt?: true
+    error?: true
+    createdAt?: true
+  }
+
+  export type ProspectMessageMaxAggregateInputType = {
+    id?: true
+    prospectId?: true
+    step?: true
+    sendAt?: true
+    body?: true
+    templateName?: true
+    status?: true
+    sentAt?: true
+    error?: true
+    createdAt?: true
+  }
+
+  export type ProspectMessageCountAggregateInputType = {
+    id?: true
+    prospectId?: true
+    step?: true
+    sendAt?: true
+    body?: true
+    templateName?: true
+    status?: true
+    sentAt?: true
+    error?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ProspectMessageAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProspectMessage to aggregate.
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectMessages to fetch.
+     */
+    orderBy?: ProspectMessageOrderByWithRelationInput | ProspectMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProspectMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProspectMessages
+    **/
+    _count?: true | ProspectMessageCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProspectMessageAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProspectMessageSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProspectMessageMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProspectMessageMaxAggregateInputType
+  }
+
+  export type GetProspectMessageAggregateType<T extends ProspectMessageAggregateArgs> = {
+        [P in keyof T & keyof AggregateProspectMessage]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProspectMessage[P]>
+      : GetScalarType<T[P], AggregateProspectMessage[P]>
+  }
+
+
+
+
+  export type ProspectMessageGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProspectMessageWhereInput
+    orderBy?: ProspectMessageOrderByWithAggregationInput | ProspectMessageOrderByWithAggregationInput[]
+    by: ProspectMessageScalarFieldEnum[] | ProspectMessageScalarFieldEnum
+    having?: ProspectMessageScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProspectMessageCountAggregateInputType | true
+    _avg?: ProspectMessageAvgAggregateInputType
+    _sum?: ProspectMessageSumAggregateInputType
+    _min?: ProspectMessageMinAggregateInputType
+    _max?: ProspectMessageMaxAggregateInputType
+  }
+
+  export type ProspectMessageGroupByOutputType = {
+    id: string
+    prospectId: string
+    step: number
+    sendAt: Date
+    body: string
+    templateName: string | null
+    status: string
+    sentAt: Date | null
+    error: string | null
+    createdAt: Date
+    _count: ProspectMessageCountAggregateOutputType | null
+    _avg: ProspectMessageAvgAggregateOutputType | null
+    _sum: ProspectMessageSumAggregateOutputType | null
+    _min: ProspectMessageMinAggregateOutputType | null
+    _max: ProspectMessageMaxAggregateOutputType | null
+  }
+
+  type GetProspectMessageGroupByPayload<T extends ProspectMessageGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProspectMessageGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProspectMessageGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProspectMessageGroupByOutputType[P]>
+            : GetScalarType<T[P], ProspectMessageGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProspectMessageSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    prospectId?: boolean
+    step?: boolean
+    sendAt?: boolean
+    body?: boolean
+    templateName?: boolean
+    status?: boolean
+    sentAt?: boolean
+    error?: boolean
+    createdAt?: boolean
+    prospect?: boolean | PartnerProspectDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["prospectMessage"]>
+
+
+
+  export type ProspectMessageSelectScalar = {
+    id?: boolean
+    prospectId?: boolean
+    step?: boolean
+    sendAt?: boolean
+    body?: boolean
+    templateName?: boolean
+    status?: boolean
+    sentAt?: boolean
+    error?: boolean
+    createdAt?: boolean
+  }
+
+  export type ProspectMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "prospectId" | "step" | "sendAt" | "body" | "templateName" | "status" | "sentAt" | "error" | "createdAt", ExtArgs["result"]["prospectMessage"]>
+  export type ProspectMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    prospect?: boolean | PartnerProspectDefaultArgs<ExtArgs>
+  }
+
+  export type $ProspectMessagePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProspectMessage"
+    objects: {
+      prospect: Prisma.$PartnerProspectPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      prospectId: string
+      step: number
+      sendAt: Date
+      body: string
+      templateName: string | null
+      status: string
+      sentAt: Date | null
+      error: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["prospectMessage"]>
+    composites: {}
+  }
+
+  type ProspectMessageGetPayload<S extends boolean | null | undefined | ProspectMessageDefaultArgs> = $Result.GetResult<Prisma.$ProspectMessagePayload, S>
+
+  type ProspectMessageCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProspectMessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProspectMessageCountAggregateInputType | true
+    }
+
+  export interface ProspectMessageDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProspectMessage'], meta: { name: 'ProspectMessage' } }
+    /**
+     * Find zero or one ProspectMessage that matches the filter.
+     * @param {ProspectMessageFindUniqueArgs} args - Arguments to find a ProspectMessage
+     * @example
+     * // Get one ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProspectMessageFindUniqueArgs>(args: SelectSubset<T, ProspectMessageFindUniqueArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProspectMessage that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProspectMessageFindUniqueOrThrowArgs} args - Arguments to find a ProspectMessage
+     * @example
+     * // Get one ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProspectMessageFindUniqueOrThrowArgs>(args: SelectSubset<T, ProspectMessageFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProspectMessage that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageFindFirstArgs} args - Arguments to find a ProspectMessage
+     * @example
+     * // Get one ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProspectMessageFindFirstArgs>(args?: SelectSubset<T, ProspectMessageFindFirstArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProspectMessage that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageFindFirstOrThrowArgs} args - Arguments to find a ProspectMessage
+     * @example
+     * // Get one ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProspectMessageFindFirstOrThrowArgs>(args?: SelectSubset<T, ProspectMessageFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProspectMessages that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProspectMessages
+     * const prospectMessages = await prisma.prospectMessage.findMany()
+     * 
+     * // Get first 10 ProspectMessages
+     * const prospectMessages = await prisma.prospectMessage.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const prospectMessageWithIdOnly = await prisma.prospectMessage.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProspectMessageFindManyArgs>(args?: SelectSubset<T, ProspectMessageFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProspectMessage.
+     * @param {ProspectMessageCreateArgs} args - Arguments to create a ProspectMessage.
+     * @example
+     * // Create one ProspectMessage
+     * const ProspectMessage = await prisma.prospectMessage.create({
+     *   data: {
+     *     // ... data to create a ProspectMessage
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProspectMessageCreateArgs>(args: SelectSubset<T, ProspectMessageCreateArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProspectMessages.
+     * @param {ProspectMessageCreateManyArgs} args - Arguments to create many ProspectMessages.
+     * @example
+     * // Create many ProspectMessages
+     * const prospectMessage = await prisma.prospectMessage.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProspectMessageCreateManyArgs>(args?: SelectSubset<T, ProspectMessageCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ProspectMessage.
+     * @param {ProspectMessageDeleteArgs} args - Arguments to delete one ProspectMessage.
+     * @example
+     * // Delete one ProspectMessage
+     * const ProspectMessage = await prisma.prospectMessage.delete({
+     *   where: {
+     *     // ... filter to delete one ProspectMessage
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProspectMessageDeleteArgs>(args: SelectSubset<T, ProspectMessageDeleteArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProspectMessage.
+     * @param {ProspectMessageUpdateArgs} args - Arguments to update one ProspectMessage.
+     * @example
+     * // Update one ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProspectMessageUpdateArgs>(args: SelectSubset<T, ProspectMessageUpdateArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProspectMessages.
+     * @param {ProspectMessageDeleteManyArgs} args - Arguments to filter ProspectMessages to delete.
+     * @example
+     * // Delete a few ProspectMessages
+     * const { count } = await prisma.prospectMessage.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProspectMessageDeleteManyArgs>(args?: SelectSubset<T, ProspectMessageDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProspectMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProspectMessages
+     * const prospectMessage = await prisma.prospectMessage.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProspectMessageUpdateManyArgs>(args: SelectSubset<T, ProspectMessageUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ProspectMessage.
+     * @param {ProspectMessageUpsertArgs} args - Arguments to update or create a ProspectMessage.
+     * @example
+     * // Update or create a ProspectMessage
+     * const prospectMessage = await prisma.prospectMessage.upsert({
+     *   create: {
+     *     // ... data to create a ProspectMessage
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProspectMessage we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProspectMessageUpsertArgs>(args: SelectSubset<T, ProspectMessageUpsertArgs<ExtArgs>>): Prisma__ProspectMessageClient<$Result.GetResult<Prisma.$ProspectMessagePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProspectMessages.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageCountArgs} args - Arguments to filter ProspectMessages to count.
+     * @example
+     * // Count the number of ProspectMessages
+     * const count = await prisma.prospectMessage.count({
+     *   where: {
+     *     // ... the filter for the ProspectMessages we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProspectMessageCountArgs>(
+      args?: Subset<T, ProspectMessageCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProspectMessageCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProspectMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProspectMessageAggregateArgs>(args: Subset<T, ProspectMessageAggregateArgs>): Prisma.PrismaPromise<GetProspectMessageAggregateType<T>>
+
+    /**
+     * Group by ProspectMessage.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectMessageGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProspectMessageGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProspectMessageGroupByArgs['orderBy'] }
+        : { orderBy?: ProspectMessageGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProspectMessageGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProspectMessageGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProspectMessage model
+   */
+  readonly fields: ProspectMessageFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProspectMessage.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProspectMessageClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    prospect<T extends PartnerProspectDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PartnerProspectDefaultArgs<ExtArgs>>): Prisma__PartnerProspectClient<$Result.GetResult<Prisma.$PartnerProspectPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProspectMessage model
+   */
+  interface ProspectMessageFieldRefs {
+    readonly id: FieldRef<"ProspectMessage", 'String'>
+    readonly prospectId: FieldRef<"ProspectMessage", 'String'>
+    readonly step: FieldRef<"ProspectMessage", 'Int'>
+    readonly sendAt: FieldRef<"ProspectMessage", 'DateTime'>
+    readonly body: FieldRef<"ProspectMessage", 'String'>
+    readonly templateName: FieldRef<"ProspectMessage", 'String'>
+    readonly status: FieldRef<"ProspectMessage", 'String'>
+    readonly sentAt: FieldRef<"ProspectMessage", 'DateTime'>
+    readonly error: FieldRef<"ProspectMessage", 'String'>
+    readonly createdAt: FieldRef<"ProspectMessage", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProspectMessage findUnique
+   */
+  export type ProspectMessageFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProspectMessage to fetch.
+     */
+    where: ProspectMessageWhereUniqueInput
+  }
+
+  /**
+   * ProspectMessage findUniqueOrThrow
+   */
+  export type ProspectMessageFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProspectMessage to fetch.
+     */
+    where: ProspectMessageWhereUniqueInput
+  }
+
+  /**
+   * ProspectMessage findFirst
+   */
+  export type ProspectMessageFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProspectMessage to fetch.
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectMessages to fetch.
+     */
+    orderBy?: ProspectMessageOrderByWithRelationInput | ProspectMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProspectMessages.
+     */
+    cursor?: ProspectMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectMessages.
+     */
+    distinct?: ProspectMessageScalarFieldEnum | ProspectMessageScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectMessage findFirstOrThrow
+   */
+  export type ProspectMessageFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProspectMessage to fetch.
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectMessages to fetch.
+     */
+    orderBy?: ProspectMessageOrderByWithRelationInput | ProspectMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProspectMessages.
+     */
+    cursor?: ProspectMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectMessages.
+     */
+    distinct?: ProspectMessageScalarFieldEnum | ProspectMessageScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectMessage findMany
+   */
+  export type ProspectMessageFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter, which ProspectMessages to fetch.
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectMessages to fetch.
+     */
+    orderBy?: ProspectMessageOrderByWithRelationInput | ProspectMessageOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProspectMessages.
+     */
+    cursor?: ProspectMessageWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectMessages from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectMessages.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectMessages.
+     */
+    distinct?: ProspectMessageScalarFieldEnum | ProspectMessageScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectMessage create
+   */
+  export type ProspectMessageCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ProspectMessage.
+     */
+    data: XOR<ProspectMessageCreateInput, ProspectMessageUncheckedCreateInput>
+  }
+
+  /**
+   * ProspectMessage createMany
+   */
+  export type ProspectMessageCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProspectMessages.
+     */
+    data: ProspectMessageCreateManyInput | ProspectMessageCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProspectMessage update
+   */
+  export type ProspectMessageUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ProspectMessage.
+     */
+    data: XOR<ProspectMessageUpdateInput, ProspectMessageUncheckedUpdateInput>
+    /**
+     * Choose, which ProspectMessage to update.
+     */
+    where: ProspectMessageWhereUniqueInput
+  }
+
+  /**
+   * ProspectMessage updateMany
+   */
+  export type ProspectMessageUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProspectMessages.
+     */
+    data: XOR<ProspectMessageUpdateManyMutationInput, ProspectMessageUncheckedUpdateManyInput>
+    /**
+     * Filter which ProspectMessages to update
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * Limit how many ProspectMessages to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProspectMessage upsert
+   */
+  export type ProspectMessageUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ProspectMessage to update in case it exists.
+     */
+    where: ProspectMessageWhereUniqueInput
+    /**
+     * In case the ProspectMessage found by the `where` argument doesn't exist, create a new ProspectMessage with this data.
+     */
+    create: XOR<ProspectMessageCreateInput, ProspectMessageUncheckedCreateInput>
+    /**
+     * In case the ProspectMessage was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProspectMessageUpdateInput, ProspectMessageUncheckedUpdateInput>
+  }
+
+  /**
+   * ProspectMessage delete
+   */
+  export type ProspectMessageDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+    /**
+     * Filter which ProspectMessage to delete.
+     */
+    where: ProspectMessageWhereUniqueInput
+  }
+
+  /**
+   * ProspectMessage deleteMany
+   */
+  export type ProspectMessageDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProspectMessages to delete
+     */
+    where?: ProspectMessageWhereInput
+    /**
+     * Limit how many ProspectMessages to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProspectMessage without action
+   */
+  export type ProspectMessageDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectMessage
+     */
+    select?: ProspectMessageSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectMessage
+     */
+    omit?: ProspectMessageOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ProspectMessageInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ProspectScheduleStep
+   */
+
+  export type AggregateProspectScheduleStep = {
+    _count: ProspectScheduleStepCountAggregateOutputType | null
+    _avg: ProspectScheduleStepAvgAggregateOutputType | null
+    _sum: ProspectScheduleStepSumAggregateOutputType | null
+    _min: ProspectScheduleStepMinAggregateOutputType | null
+    _max: ProspectScheduleStepMaxAggregateOutputType | null
+  }
+
+  export type ProspectScheduleStepAvgAggregateOutputType = {
+    dayOffset: number | null
+  }
+
+  export type ProspectScheduleStepSumAggregateOutputType = {
+    dayOffset: number | null
+  }
+
+  export type ProspectScheduleStepMinAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    dayOffset: number | null
+    sendTime: string | null
+    message: string | null
+    templateName: string | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ProspectScheduleStepMaxAggregateOutputType = {
+    id: string | null
+    kind: string | null
+    dayOffset: number | null
+    sendTime: string | null
+    message: string | null
+    templateName: string | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ProspectScheduleStepCountAggregateOutputType = {
+    id: number
+    kind: number
+    dayOffset: number
+    sendTime: number
+    message: number
+    templateName: number
+    active: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ProspectScheduleStepAvgAggregateInputType = {
+    dayOffset?: true
+  }
+
+  export type ProspectScheduleStepSumAggregateInputType = {
+    dayOffset?: true
+  }
+
+  export type ProspectScheduleStepMinAggregateInputType = {
+    id?: true
+    kind?: true
+    dayOffset?: true
+    sendTime?: true
+    message?: true
+    templateName?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ProspectScheduleStepMaxAggregateInputType = {
+    id?: true
+    kind?: true
+    dayOffset?: true
+    sendTime?: true
+    message?: true
+    templateName?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ProspectScheduleStepCountAggregateInputType = {
+    id?: true
+    kind?: true
+    dayOffset?: true
+    sendTime?: true
+    message?: true
+    templateName?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ProspectScheduleStepAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProspectScheduleStep to aggregate.
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectScheduleSteps to fetch.
+     */
+    orderBy?: ProspectScheduleStepOrderByWithRelationInput | ProspectScheduleStepOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ProspectScheduleStepWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectScheduleSteps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectScheduleSteps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ProspectScheduleSteps
+    **/
+    _count?: true | ProspectScheduleStepCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ProspectScheduleStepAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ProspectScheduleStepSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ProspectScheduleStepMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ProspectScheduleStepMaxAggregateInputType
+  }
+
+  export type GetProspectScheduleStepAggregateType<T extends ProspectScheduleStepAggregateArgs> = {
+        [P in keyof T & keyof AggregateProspectScheduleStep]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateProspectScheduleStep[P]>
+      : GetScalarType<T[P], AggregateProspectScheduleStep[P]>
+  }
+
+
+
+
+  export type ProspectScheduleStepGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ProspectScheduleStepWhereInput
+    orderBy?: ProspectScheduleStepOrderByWithAggregationInput | ProspectScheduleStepOrderByWithAggregationInput[]
+    by: ProspectScheduleStepScalarFieldEnum[] | ProspectScheduleStepScalarFieldEnum
+    having?: ProspectScheduleStepScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ProspectScheduleStepCountAggregateInputType | true
+    _avg?: ProspectScheduleStepAvgAggregateInputType
+    _sum?: ProspectScheduleStepSumAggregateInputType
+    _min?: ProspectScheduleStepMinAggregateInputType
+    _max?: ProspectScheduleStepMaxAggregateInputType
+  }
+
+  export type ProspectScheduleStepGroupByOutputType = {
+    id: string
+    kind: string
+    dayOffset: number
+    sendTime: string
+    message: string
+    templateName: string | null
+    active: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: ProspectScheduleStepCountAggregateOutputType | null
+    _avg: ProspectScheduleStepAvgAggregateOutputType | null
+    _sum: ProspectScheduleStepSumAggregateOutputType | null
+    _min: ProspectScheduleStepMinAggregateOutputType | null
+    _max: ProspectScheduleStepMaxAggregateOutputType | null
+  }
+
+  type GetProspectScheduleStepGroupByPayload<T extends ProspectScheduleStepGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ProspectScheduleStepGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ProspectScheduleStepGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ProspectScheduleStepGroupByOutputType[P]>
+            : GetScalarType<T[P], ProspectScheduleStepGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ProspectScheduleStepSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    kind?: boolean
+    dayOffset?: boolean
+    sendTime?: boolean
+    message?: boolean
+    templateName?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["prospectScheduleStep"]>
+
+
+
+  export type ProspectScheduleStepSelectScalar = {
+    id?: boolean
+    kind?: boolean
+    dayOffset?: boolean
+    sendTime?: boolean
+    message?: boolean
+    templateName?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ProspectScheduleStepOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "kind" | "dayOffset" | "sendTime" | "message" | "templateName" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["prospectScheduleStep"]>
+
+  export type $ProspectScheduleStepPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ProspectScheduleStep"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      kind: string
+      dayOffset: number
+      sendTime: string
+      message: string
+      templateName: string | null
+      active: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["prospectScheduleStep"]>
+    composites: {}
+  }
+
+  type ProspectScheduleStepGetPayload<S extends boolean | null | undefined | ProspectScheduleStepDefaultArgs> = $Result.GetResult<Prisma.$ProspectScheduleStepPayload, S>
+
+  type ProspectScheduleStepCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ProspectScheduleStepFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ProspectScheduleStepCountAggregateInputType | true
+    }
+
+  export interface ProspectScheduleStepDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ProspectScheduleStep'], meta: { name: 'ProspectScheduleStep' } }
+    /**
+     * Find zero or one ProspectScheduleStep that matches the filter.
+     * @param {ProspectScheduleStepFindUniqueArgs} args - Arguments to find a ProspectScheduleStep
+     * @example
+     * // Get one ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ProspectScheduleStepFindUniqueArgs>(args: SelectSubset<T, ProspectScheduleStepFindUniqueArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ProspectScheduleStep that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ProspectScheduleStepFindUniqueOrThrowArgs} args - Arguments to find a ProspectScheduleStep
+     * @example
+     * // Get one ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ProspectScheduleStepFindUniqueOrThrowArgs>(args: SelectSubset<T, ProspectScheduleStepFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProspectScheduleStep that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepFindFirstArgs} args - Arguments to find a ProspectScheduleStep
+     * @example
+     * // Get one ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ProspectScheduleStepFindFirstArgs>(args?: SelectSubset<T, ProspectScheduleStepFindFirstArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ProspectScheduleStep that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepFindFirstOrThrowArgs} args - Arguments to find a ProspectScheduleStep
+     * @example
+     * // Get one ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ProspectScheduleStepFindFirstOrThrowArgs>(args?: SelectSubset<T, ProspectScheduleStepFindFirstOrThrowArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ProspectScheduleSteps that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ProspectScheduleSteps
+     * const prospectScheduleSteps = await prisma.prospectScheduleStep.findMany()
+     * 
+     * // Get first 10 ProspectScheduleSteps
+     * const prospectScheduleSteps = await prisma.prospectScheduleStep.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const prospectScheduleStepWithIdOnly = await prisma.prospectScheduleStep.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ProspectScheduleStepFindManyArgs>(args?: SelectSubset<T, ProspectScheduleStepFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ProspectScheduleStep.
+     * @param {ProspectScheduleStepCreateArgs} args - Arguments to create a ProspectScheduleStep.
+     * @example
+     * // Create one ProspectScheduleStep
+     * const ProspectScheduleStep = await prisma.prospectScheduleStep.create({
+     *   data: {
+     *     // ... data to create a ProspectScheduleStep
+     *   }
+     * })
+     * 
+     */
+    create<T extends ProspectScheduleStepCreateArgs>(args: SelectSubset<T, ProspectScheduleStepCreateArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ProspectScheduleSteps.
+     * @param {ProspectScheduleStepCreateManyArgs} args - Arguments to create many ProspectScheduleSteps.
+     * @example
+     * // Create many ProspectScheduleSteps
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ProspectScheduleStepCreateManyArgs>(args?: SelectSubset<T, ProspectScheduleStepCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a ProspectScheduleStep.
+     * @param {ProspectScheduleStepDeleteArgs} args - Arguments to delete one ProspectScheduleStep.
+     * @example
+     * // Delete one ProspectScheduleStep
+     * const ProspectScheduleStep = await prisma.prospectScheduleStep.delete({
+     *   where: {
+     *     // ... filter to delete one ProspectScheduleStep
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ProspectScheduleStepDeleteArgs>(args: SelectSubset<T, ProspectScheduleStepDeleteArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ProspectScheduleStep.
+     * @param {ProspectScheduleStepUpdateArgs} args - Arguments to update one ProspectScheduleStep.
+     * @example
+     * // Update one ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ProspectScheduleStepUpdateArgs>(args: SelectSubset<T, ProspectScheduleStepUpdateArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ProspectScheduleSteps.
+     * @param {ProspectScheduleStepDeleteManyArgs} args - Arguments to filter ProspectScheduleSteps to delete.
+     * @example
+     * // Delete a few ProspectScheduleSteps
+     * const { count } = await prisma.prospectScheduleStep.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ProspectScheduleStepDeleteManyArgs>(args?: SelectSubset<T, ProspectScheduleStepDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ProspectScheduleSteps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ProspectScheduleSteps
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ProspectScheduleStepUpdateManyArgs>(args: SelectSubset<T, ProspectScheduleStepUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one ProspectScheduleStep.
+     * @param {ProspectScheduleStepUpsertArgs} args - Arguments to update or create a ProspectScheduleStep.
+     * @example
+     * // Update or create a ProspectScheduleStep
+     * const prospectScheduleStep = await prisma.prospectScheduleStep.upsert({
+     *   create: {
+     *     // ... data to create a ProspectScheduleStep
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ProspectScheduleStep we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ProspectScheduleStepUpsertArgs>(args: SelectSubset<T, ProspectScheduleStepUpsertArgs<ExtArgs>>): Prisma__ProspectScheduleStepClient<$Result.GetResult<Prisma.$ProspectScheduleStepPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ProspectScheduleSteps.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepCountArgs} args - Arguments to filter ProspectScheduleSteps to count.
+     * @example
+     * // Count the number of ProspectScheduleSteps
+     * const count = await prisma.prospectScheduleStep.count({
+     *   where: {
+     *     // ... the filter for the ProspectScheduleSteps we want to count
+     *   }
+     * })
+    **/
+    count<T extends ProspectScheduleStepCountArgs>(
+      args?: Subset<T, ProspectScheduleStepCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ProspectScheduleStepCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ProspectScheduleStep.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ProspectScheduleStepAggregateArgs>(args: Subset<T, ProspectScheduleStepAggregateArgs>): Prisma.PrismaPromise<GetProspectScheduleStepAggregateType<T>>
+
+    /**
+     * Group by ProspectScheduleStep.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ProspectScheduleStepGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ProspectScheduleStepGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ProspectScheduleStepGroupByArgs['orderBy'] }
+        : { orderBy?: ProspectScheduleStepGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ProspectScheduleStepGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetProspectScheduleStepGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ProspectScheduleStep model
+   */
+  readonly fields: ProspectScheduleStepFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ProspectScheduleStep.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ProspectScheduleStepClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ProspectScheduleStep model
+   */
+  interface ProspectScheduleStepFieldRefs {
+    readonly id: FieldRef<"ProspectScheduleStep", 'String'>
+    readonly kind: FieldRef<"ProspectScheduleStep", 'String'>
+    readonly dayOffset: FieldRef<"ProspectScheduleStep", 'Int'>
+    readonly sendTime: FieldRef<"ProspectScheduleStep", 'String'>
+    readonly message: FieldRef<"ProspectScheduleStep", 'String'>
+    readonly templateName: FieldRef<"ProspectScheduleStep", 'String'>
+    readonly active: FieldRef<"ProspectScheduleStep", 'Boolean'>
+    readonly createdAt: FieldRef<"ProspectScheduleStep", 'DateTime'>
+    readonly updatedAt: FieldRef<"ProspectScheduleStep", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ProspectScheduleStep findUnique
+   */
+  export type ProspectScheduleStepFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter, which ProspectScheduleStep to fetch.
+     */
+    where: ProspectScheduleStepWhereUniqueInput
+  }
+
+  /**
+   * ProspectScheduleStep findUniqueOrThrow
+   */
+  export type ProspectScheduleStepFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter, which ProspectScheduleStep to fetch.
+     */
+    where: ProspectScheduleStepWhereUniqueInput
+  }
+
+  /**
+   * ProspectScheduleStep findFirst
+   */
+  export type ProspectScheduleStepFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter, which ProspectScheduleStep to fetch.
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectScheduleSteps to fetch.
+     */
+    orderBy?: ProspectScheduleStepOrderByWithRelationInput | ProspectScheduleStepOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProspectScheduleSteps.
+     */
+    cursor?: ProspectScheduleStepWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectScheduleSteps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectScheduleSteps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectScheduleSteps.
+     */
+    distinct?: ProspectScheduleStepScalarFieldEnum | ProspectScheduleStepScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectScheduleStep findFirstOrThrow
+   */
+  export type ProspectScheduleStepFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter, which ProspectScheduleStep to fetch.
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectScheduleSteps to fetch.
+     */
+    orderBy?: ProspectScheduleStepOrderByWithRelationInput | ProspectScheduleStepOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ProspectScheduleSteps.
+     */
+    cursor?: ProspectScheduleStepWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectScheduleSteps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectScheduleSteps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectScheduleSteps.
+     */
+    distinct?: ProspectScheduleStepScalarFieldEnum | ProspectScheduleStepScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectScheduleStep findMany
+   */
+  export type ProspectScheduleStepFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter, which ProspectScheduleSteps to fetch.
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ProspectScheduleSteps to fetch.
+     */
+    orderBy?: ProspectScheduleStepOrderByWithRelationInput | ProspectScheduleStepOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ProspectScheduleSteps.
+     */
+    cursor?: ProspectScheduleStepWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ProspectScheduleSteps from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ProspectScheduleSteps.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ProspectScheduleSteps.
+     */
+    distinct?: ProspectScheduleStepScalarFieldEnum | ProspectScheduleStepScalarFieldEnum[]
+  }
+
+  /**
+   * ProspectScheduleStep create
+   */
+  export type ProspectScheduleStepCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ProspectScheduleStep.
+     */
+    data: XOR<ProspectScheduleStepCreateInput, ProspectScheduleStepUncheckedCreateInput>
+  }
+
+  /**
+   * ProspectScheduleStep createMany
+   */
+  export type ProspectScheduleStepCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ProspectScheduleSteps.
+     */
+    data: ProspectScheduleStepCreateManyInput | ProspectScheduleStepCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ProspectScheduleStep update
+   */
+  export type ProspectScheduleStepUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ProspectScheduleStep.
+     */
+    data: XOR<ProspectScheduleStepUpdateInput, ProspectScheduleStepUncheckedUpdateInput>
+    /**
+     * Choose, which ProspectScheduleStep to update.
+     */
+    where: ProspectScheduleStepWhereUniqueInput
+  }
+
+  /**
+   * ProspectScheduleStep updateMany
+   */
+  export type ProspectScheduleStepUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ProspectScheduleSteps.
+     */
+    data: XOR<ProspectScheduleStepUpdateManyMutationInput, ProspectScheduleStepUncheckedUpdateManyInput>
+    /**
+     * Filter which ProspectScheduleSteps to update
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * Limit how many ProspectScheduleSteps to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProspectScheduleStep upsert
+   */
+  export type ProspectScheduleStepUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ProspectScheduleStep to update in case it exists.
+     */
+    where: ProspectScheduleStepWhereUniqueInput
+    /**
+     * In case the ProspectScheduleStep found by the `where` argument doesn't exist, create a new ProspectScheduleStep with this data.
+     */
+    create: XOR<ProspectScheduleStepCreateInput, ProspectScheduleStepUncheckedCreateInput>
+    /**
+     * In case the ProspectScheduleStep was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ProspectScheduleStepUpdateInput, ProspectScheduleStepUncheckedUpdateInput>
+  }
+
+  /**
+   * ProspectScheduleStep delete
+   */
+  export type ProspectScheduleStepDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+    /**
+     * Filter which ProspectScheduleStep to delete.
+     */
+    where: ProspectScheduleStepWhereUniqueInput
+  }
+
+  /**
+   * ProspectScheduleStep deleteMany
+   */
+  export type ProspectScheduleStepDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ProspectScheduleSteps to delete
+     */
+    where?: ProspectScheduleStepWhereInput
+    /**
+     * Limit how many ProspectScheduleSteps to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ProspectScheduleStep without action
+   */
+  export type ProspectScheduleStepDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ProspectScheduleStep
+     */
+    select?: ProspectScheduleStepSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ProspectScheduleStep
+     */
+    omit?: ProspectScheduleStepOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -79959,7 +83371,12 @@ export namespace Prisma {
     isBooked: 'isBooked',
     bookedAt: 'bookedAt',
     createdAt: 'createdAt',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    selfListed: 'selfListed',
+    paymentStatus: 'paymentStatus',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId',
+    paidAt: 'paidAt'
   };
 
   export type AgentListingScalarFieldEnum = (typeof AgentListingScalarFieldEnum)[keyof typeof AgentListingScalarFieldEnum]
@@ -80399,6 +83816,7 @@ export namespace Prisma {
     areaSqft: 'areaSqft',
     landSize: 'landSize',
     expectedPrice: 'expectedPrice',
+    propertyStatus: 'propertyStatus',
     latitude: 'latitude',
     longitude: 'longitude',
     ownerLatitude: 'ownerLatitude',
@@ -80636,6 +84054,55 @@ export namespace Prisma {
   };
 
   export type PropertyBookingScalarFieldEnum = (typeof PropertyBookingScalarFieldEnum)[keyof typeof PropertyBookingScalarFieldEnum]
+
+
+  export const PartnerProspectScalarFieldEnum: {
+    id: 'id',
+    agentId: 'agentId',
+    kind: 'kind',
+    name: 'name',
+    phone: 'phone',
+    status: 'status',
+    joinedAt: 'joinedAt',
+    stoppedAt: 'stoppedAt',
+    stopReason: 'stopReason',
+    joinedUserId: 'joinedUserId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type PartnerProspectScalarFieldEnum = (typeof PartnerProspectScalarFieldEnum)[keyof typeof PartnerProspectScalarFieldEnum]
+
+
+  export const ProspectMessageScalarFieldEnum: {
+    id: 'id',
+    prospectId: 'prospectId',
+    step: 'step',
+    sendAt: 'sendAt',
+    body: 'body',
+    templateName: 'templateName',
+    status: 'status',
+    sentAt: 'sentAt',
+    error: 'error',
+    createdAt: 'createdAt'
+  };
+
+  export type ProspectMessageScalarFieldEnum = (typeof ProspectMessageScalarFieldEnum)[keyof typeof ProspectMessageScalarFieldEnum]
+
+
+  export const ProspectScheduleStepScalarFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    dayOffset: 'dayOffset',
+    sendTime: 'sendTime',
+    message: 'message',
+    templateName: 'templateName',
+    active: 'active',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ProspectScheduleStepScalarFieldEnum = (typeof ProspectScheduleStepScalarFieldEnum)[keyof typeof ProspectScheduleStepScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -81041,7 +84508,10 @@ export namespace Prisma {
     pgSharing: 'pgSharing',
     furnishing: 'furnishing',
     facingDirection: 'facingDirection',
-    societyName: 'societyName'
+    societyName: 'societyName',
+    paymentStatus: 'paymentStatus',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId'
   };
 
   export type AgentListingOrderByRelevanceFieldEnum = (typeof AgentListingOrderByRelevanceFieldEnum)[keyof typeof AgentListingOrderByRelevanceFieldEnum]
@@ -81356,6 +84826,7 @@ export namespace Prisma {
     propertyType: 'propertyType',
     societyName: 'societyName',
     landSize: 'landSize',
+    propertyStatus: 'propertyStatus',
     referredByAgentCode: 'referredByAgentCode',
     razorpayOrderId: 'razorpayOrderId',
     statusToken: 'statusToken',
@@ -81523,6 +84994,43 @@ export namespace Prisma {
   };
 
   export type PropertyBookingOrderByRelevanceFieldEnum = (typeof PropertyBookingOrderByRelevanceFieldEnum)[keyof typeof PropertyBookingOrderByRelevanceFieldEnum]
+
+
+  export const PartnerProspectOrderByRelevanceFieldEnum: {
+    id: 'id',
+    agentId: 'agentId',
+    kind: 'kind',
+    name: 'name',
+    phone: 'phone',
+    status: 'status',
+    stopReason: 'stopReason',
+    joinedUserId: 'joinedUserId'
+  };
+
+  export type PartnerProspectOrderByRelevanceFieldEnum = (typeof PartnerProspectOrderByRelevanceFieldEnum)[keyof typeof PartnerProspectOrderByRelevanceFieldEnum]
+
+
+  export const ProspectMessageOrderByRelevanceFieldEnum: {
+    id: 'id',
+    prospectId: 'prospectId',
+    body: 'body',
+    templateName: 'templateName',
+    status: 'status',
+    error: 'error'
+  };
+
+  export type ProspectMessageOrderByRelevanceFieldEnum = (typeof ProspectMessageOrderByRelevanceFieldEnum)[keyof typeof ProspectMessageOrderByRelevanceFieldEnum]
+
+
+  export const ProspectScheduleStepOrderByRelevanceFieldEnum: {
+    id: 'id',
+    kind: 'kind',
+    sendTime: 'sendTime',
+    message: 'message',
+    templateName: 'templateName'
+  };
+
+  export type ProspectScheduleStepOrderByRelevanceFieldEnum = (typeof ProspectScheduleStepOrderByRelevanceFieldEnum)[keyof typeof ProspectScheduleStepOrderByRelevanceFieldEnum]
 
 
   /**
@@ -83925,6 +87433,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockListRelationFilter
     shopUnlocks?: AgentShopUnlockListRelationFilter
     assignedProperties?: PropertyListRelationFilter
+    prospects?: PartnerProspectListRelationFilter
   }
 
   export type AgentProfileOrderByWithRelationInput = {
@@ -84010,6 +87519,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockOrderByRelationAggregateInput
     shopUnlocks?: AgentShopUnlockOrderByRelationAggregateInput
     assignedProperties?: PropertyOrderByRelationAggregateInput
+    prospects?: PartnerProspectOrderByRelationAggregateInput
     _relevance?: AgentProfileOrderByRelevanceInput
   }
 
@@ -84099,6 +87609,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockListRelationFilter
     shopUnlocks?: AgentShopUnlockListRelationFilter
     assignedProperties?: PropertyListRelationFilter
+    prospects?: PartnerProspectListRelationFilter
   }, "id" | "userId" | "agentCode">
 
   export type AgentProfileOrderByWithAggregationInput = {
@@ -84622,6 +88133,11 @@ export namespace Prisma {
     bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
+    selfListed?: BoolFilter<"AgentListing"> | boolean
+    paymentStatus?: StringNullableFilter<"AgentListing"> | string | null
+    razorpayOrderId?: StringNullableFilter<"AgentListing"> | string | null
+    razorpayPaymentId?: StringNullableFilter<"AgentListing"> | string | null
+    paidAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     masterProperty?: XOR<MasterPropertyScalarRelationFilter, MasterPropertyWhereInput>
     agent?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
     bookings?: PropertyBookingListRelationFilter
@@ -84688,6 +88204,11 @@ export namespace Prisma {
     bookedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    selfListed?: SortOrder
+    paymentStatus?: SortOrderInput | SortOrder
+    razorpayOrderId?: SortOrderInput | SortOrder
+    razorpayPaymentId?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
     masterProperty?: MasterPropertyOrderByWithRelationInput
     agent?: AgentProfileOrderByWithRelationInput
     bookings?: PropertyBookingOrderByRelationAggregateInput
@@ -84706,6 +88227,7 @@ export namespace Prisma {
   export type AgentListingWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     slug?: string
+    razorpayPaymentId?: string
     AND?: AgentListingWhereInput | AgentListingWhereInput[]
     OR?: AgentListingWhereInput[]
     NOT?: AgentListingWhereInput | AgentListingWhereInput[]
@@ -84758,6 +88280,10 @@ export namespace Prisma {
     bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
+    selfListed?: BoolFilter<"AgentListing"> | boolean
+    paymentStatus?: StringNullableFilter<"AgentListing"> | string | null
+    razorpayOrderId?: StringNullableFilter<"AgentListing"> | string | null
+    paidAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     masterProperty?: XOR<MasterPropertyScalarRelationFilter, MasterPropertyWhereInput>
     agent?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
     bookings?: PropertyBookingListRelationFilter
@@ -84770,7 +88296,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingListRelationFilter
     ringLogs?: AgentListingRingLogListRelationFilter
     attachedAgents?: AgentListingAttachedAgentListRelationFilter
-  }, "id" | "slug">
+  }, "id" | "slug" | "razorpayPaymentId">
 
   export type AgentListingOrderByWithAggregationInput = {
     id?: SortOrder
@@ -84824,6 +88350,11 @@ export namespace Prisma {
     bookedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    selfListed?: SortOrder
+    paymentStatus?: SortOrderInput | SortOrder
+    razorpayOrderId?: SortOrderInput | SortOrder
+    razorpayPaymentId?: SortOrderInput | SortOrder
+    paidAt?: SortOrderInput | SortOrder
     _count?: AgentListingCountOrderByAggregateInput
     _avg?: AgentListingAvgOrderByAggregateInput
     _max?: AgentListingMaxOrderByAggregateInput
@@ -84886,6 +88417,11 @@ export namespace Prisma {
     bookedAt?: DateTimeNullableWithAggregatesFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AgentListing"> | Date | string
+    selfListed?: BoolWithAggregatesFilter<"AgentListing"> | boolean
+    paymentStatus?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
+    razorpayOrderId?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
+    razorpayPaymentId?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
+    paidAt?: DateTimeNullableWithAggregatesFilter<"AgentListing"> | Date | string | null
   }
 
   export type SavedAgentListingWhereInput = {
@@ -87145,6 +90681,7 @@ export namespace Prisma {
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
+    propertyStatus?: StringNullableFilter<"ListingRequest"> | string | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -87194,6 +90731,7 @@ export namespace Prisma {
     areaSqft?: SortOrderInput | SortOrder
     landSize?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
+    propertyStatus?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     ownerLatitude?: SortOrderInput | SortOrder
@@ -87250,6 +90788,7 @@ export namespace Prisma {
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
+    propertyStatus?: StringNullableFilter<"ListingRequest"> | string | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -87296,6 +90835,7 @@ export namespace Prisma {
     areaSqft?: SortOrderInput | SortOrder
     landSize?: SortOrderInput | SortOrder
     expectedPrice?: SortOrderInput | SortOrder
+    propertyStatus?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     ownerLatitude?: SortOrderInput | SortOrder
@@ -87351,6 +90891,7 @@ export namespace Prisma {
     areaSqft?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
     landSize?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableWithAggregatesFilter<"ListingRequest"> | number | null
+    propertyStatus?: StringNullableWithAggregatesFilter<"ListingRequest"> | string | null
     latitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
     ownerLatitude?: FloatNullableWithAggregatesFilter<"ListingRequest"> | number | null
@@ -88424,6 +91965,259 @@ export namespace Prisma {
     companyShare?: IntWithAggregatesFilter<"PropertyBooking"> | number
     createdAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PropertyBooking"> | Date | string
+  }
+
+  export type PartnerProspectWhereInput = {
+    AND?: PartnerProspectWhereInput | PartnerProspectWhereInput[]
+    OR?: PartnerProspectWhereInput[]
+    NOT?: PartnerProspectWhereInput | PartnerProspectWhereInput[]
+    id?: StringFilter<"PartnerProspect"> | string
+    agentId?: StringFilter<"PartnerProspect"> | string
+    kind?: StringFilter<"PartnerProspect"> | string
+    name?: StringFilter<"PartnerProspect"> | string
+    phone?: StringFilter<"PartnerProspect"> | string
+    status?: StringFilter<"PartnerProspect"> | string
+    joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
+    createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+    updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+    messages?: ProspectMessageListRelationFilter
+  }
+
+  export type PartnerProspectOrderByWithRelationInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    kind?: SortOrder
+    name?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    joinedAt?: SortOrderInput | SortOrder
+    stoppedAt?: SortOrderInput | SortOrder
+    stopReason?: SortOrderInput | SortOrder
+    joinedUserId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    agent?: AgentProfileOrderByWithRelationInput
+    messages?: ProspectMessageOrderByRelationAggregateInput
+    _relevance?: PartnerProspectOrderByRelevanceInput
+  }
+
+  export type PartnerProspectWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    agentId_kind_phone?: PartnerProspectAgentIdKindPhoneCompoundUniqueInput
+    AND?: PartnerProspectWhereInput | PartnerProspectWhereInput[]
+    OR?: PartnerProspectWhereInput[]
+    NOT?: PartnerProspectWhereInput | PartnerProspectWhereInput[]
+    agentId?: StringFilter<"PartnerProspect"> | string
+    kind?: StringFilter<"PartnerProspect"> | string
+    name?: StringFilter<"PartnerProspect"> | string
+    phone?: StringFilter<"PartnerProspect"> | string
+    status?: StringFilter<"PartnerProspect"> | string
+    joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
+    createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+    updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+    messages?: ProspectMessageListRelationFilter
+  }, "id" | "agentId_kind_phone">
+
+  export type PartnerProspectOrderByWithAggregationInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    kind?: SortOrder
+    name?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    joinedAt?: SortOrderInput | SortOrder
+    stoppedAt?: SortOrderInput | SortOrder
+    stopReason?: SortOrderInput | SortOrder
+    joinedUserId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: PartnerProspectCountOrderByAggregateInput
+    _max?: PartnerProspectMaxOrderByAggregateInput
+    _min?: PartnerProspectMinOrderByAggregateInput
+  }
+
+  export type PartnerProspectScalarWhereWithAggregatesInput = {
+    AND?: PartnerProspectScalarWhereWithAggregatesInput | PartnerProspectScalarWhereWithAggregatesInput[]
+    OR?: PartnerProspectScalarWhereWithAggregatesInput[]
+    NOT?: PartnerProspectScalarWhereWithAggregatesInput | PartnerProspectScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    agentId?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    kind?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    name?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    phone?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    status?: StringWithAggregatesFilter<"PartnerProspect"> | string
+    joinedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
+    stoppedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
+    stopReason?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
+    joinedUserId?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
+  }
+
+  export type ProspectMessageWhereInput = {
+    AND?: ProspectMessageWhereInput | ProspectMessageWhereInput[]
+    OR?: ProspectMessageWhereInput[]
+    NOT?: ProspectMessageWhereInput | ProspectMessageWhereInput[]
+    id?: StringFilter<"ProspectMessage"> | string
+    prospectId?: StringFilter<"ProspectMessage"> | string
+    step?: IntFilter<"ProspectMessage"> | number
+    sendAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+    body?: StringFilter<"ProspectMessage"> | string
+    templateName?: StringNullableFilter<"ProspectMessage"> | string | null
+    status?: StringFilter<"ProspectMessage"> | string
+    sentAt?: DateTimeNullableFilter<"ProspectMessage"> | Date | string | null
+    error?: StringNullableFilter<"ProspectMessage"> | string | null
+    createdAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+    prospect?: XOR<PartnerProspectScalarRelationFilter, PartnerProspectWhereInput>
+  }
+
+  export type ProspectMessageOrderByWithRelationInput = {
+    id?: SortOrder
+    prospectId?: SortOrder
+    step?: SortOrder
+    sendAt?: SortOrder
+    body?: SortOrder
+    templateName?: SortOrderInput | SortOrder
+    status?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    prospect?: PartnerProspectOrderByWithRelationInput
+    _relevance?: ProspectMessageOrderByRelevanceInput
+  }
+
+  export type ProspectMessageWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ProspectMessageWhereInput | ProspectMessageWhereInput[]
+    OR?: ProspectMessageWhereInput[]
+    NOT?: ProspectMessageWhereInput | ProspectMessageWhereInput[]
+    prospectId?: StringFilter<"ProspectMessage"> | string
+    step?: IntFilter<"ProspectMessage"> | number
+    sendAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+    body?: StringFilter<"ProspectMessage"> | string
+    templateName?: StringNullableFilter<"ProspectMessage"> | string | null
+    status?: StringFilter<"ProspectMessage"> | string
+    sentAt?: DateTimeNullableFilter<"ProspectMessage"> | Date | string | null
+    error?: StringNullableFilter<"ProspectMessage"> | string | null
+    createdAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+    prospect?: XOR<PartnerProspectScalarRelationFilter, PartnerProspectWhereInput>
+  }, "id">
+
+  export type ProspectMessageOrderByWithAggregationInput = {
+    id?: SortOrder
+    prospectId?: SortOrder
+    step?: SortOrder
+    sendAt?: SortOrder
+    body?: SortOrder
+    templateName?: SortOrderInput | SortOrder
+    status?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    error?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: ProspectMessageCountOrderByAggregateInput
+    _avg?: ProspectMessageAvgOrderByAggregateInput
+    _max?: ProspectMessageMaxOrderByAggregateInput
+    _min?: ProspectMessageMinOrderByAggregateInput
+    _sum?: ProspectMessageSumOrderByAggregateInput
+  }
+
+  export type ProspectMessageScalarWhereWithAggregatesInput = {
+    AND?: ProspectMessageScalarWhereWithAggregatesInput | ProspectMessageScalarWhereWithAggregatesInput[]
+    OR?: ProspectMessageScalarWhereWithAggregatesInput[]
+    NOT?: ProspectMessageScalarWhereWithAggregatesInput | ProspectMessageScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ProspectMessage"> | string
+    prospectId?: StringWithAggregatesFilter<"ProspectMessage"> | string
+    step?: IntWithAggregatesFilter<"ProspectMessage"> | number
+    sendAt?: DateTimeWithAggregatesFilter<"ProspectMessage"> | Date | string
+    body?: StringWithAggregatesFilter<"ProspectMessage"> | string
+    templateName?: StringNullableWithAggregatesFilter<"ProspectMessage"> | string | null
+    status?: StringWithAggregatesFilter<"ProspectMessage"> | string
+    sentAt?: DateTimeNullableWithAggregatesFilter<"ProspectMessage"> | Date | string | null
+    error?: StringNullableWithAggregatesFilter<"ProspectMessage"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"ProspectMessage"> | Date | string
+  }
+
+  export type ProspectScheduleStepWhereInput = {
+    AND?: ProspectScheduleStepWhereInput | ProspectScheduleStepWhereInput[]
+    OR?: ProspectScheduleStepWhereInput[]
+    NOT?: ProspectScheduleStepWhereInput | ProspectScheduleStepWhereInput[]
+    id?: StringFilter<"ProspectScheduleStep"> | string
+    kind?: StringFilter<"ProspectScheduleStep"> | string
+    dayOffset?: IntFilter<"ProspectScheduleStep"> | number
+    sendTime?: StringFilter<"ProspectScheduleStep"> | string
+    message?: StringFilter<"ProspectScheduleStep"> | string
+    templateName?: StringNullableFilter<"ProspectScheduleStep"> | string | null
+    active?: BoolFilter<"ProspectScheduleStep"> | boolean
+    createdAt?: DateTimeFilter<"ProspectScheduleStep"> | Date | string
+    updatedAt?: DateTimeFilter<"ProspectScheduleStep"> | Date | string
+  }
+
+  export type ProspectScheduleStepOrderByWithRelationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    dayOffset?: SortOrder
+    sendTime?: SortOrder
+    message?: SortOrder
+    templateName?: SortOrderInput | SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _relevance?: ProspectScheduleStepOrderByRelevanceInput
+  }
+
+  export type ProspectScheduleStepWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ProspectScheduleStepWhereInput | ProspectScheduleStepWhereInput[]
+    OR?: ProspectScheduleStepWhereInput[]
+    NOT?: ProspectScheduleStepWhereInput | ProspectScheduleStepWhereInput[]
+    kind?: StringFilter<"ProspectScheduleStep"> | string
+    dayOffset?: IntFilter<"ProspectScheduleStep"> | number
+    sendTime?: StringFilter<"ProspectScheduleStep"> | string
+    message?: StringFilter<"ProspectScheduleStep"> | string
+    templateName?: StringNullableFilter<"ProspectScheduleStep"> | string | null
+    active?: BoolFilter<"ProspectScheduleStep"> | boolean
+    createdAt?: DateTimeFilter<"ProspectScheduleStep"> | Date | string
+    updatedAt?: DateTimeFilter<"ProspectScheduleStep"> | Date | string
+  }, "id">
+
+  export type ProspectScheduleStepOrderByWithAggregationInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    dayOffset?: SortOrder
+    sendTime?: SortOrder
+    message?: SortOrder
+    templateName?: SortOrderInput | SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ProspectScheduleStepCountOrderByAggregateInput
+    _avg?: ProspectScheduleStepAvgOrderByAggregateInput
+    _max?: ProspectScheduleStepMaxOrderByAggregateInput
+    _min?: ProspectScheduleStepMinOrderByAggregateInput
+    _sum?: ProspectScheduleStepSumOrderByAggregateInput
+  }
+
+  export type ProspectScheduleStepScalarWhereWithAggregatesInput = {
+    AND?: ProspectScheduleStepScalarWhereWithAggregatesInput | ProspectScheduleStepScalarWhereWithAggregatesInput[]
+    OR?: ProspectScheduleStepScalarWhereWithAggregatesInput[]
+    NOT?: ProspectScheduleStepScalarWhereWithAggregatesInput | ProspectScheduleStepScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ProspectScheduleStep"> | string
+    kind?: StringWithAggregatesFilter<"ProspectScheduleStep"> | string
+    dayOffset?: IntWithAggregatesFilter<"ProspectScheduleStep"> | number
+    sendTime?: StringWithAggregatesFilter<"ProspectScheduleStep"> | string
+    message?: StringWithAggregatesFilter<"ProspectScheduleStep"> | string
+    templateName?: StringNullableWithAggregatesFilter<"ProspectScheduleStep"> | string | null
+    active?: BoolWithAggregatesFilter<"ProspectScheduleStep"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"ProspectScheduleStep"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ProspectScheduleStep"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -90876,6 +94670,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateInput = {
@@ -90959,6 +94754,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUpdateInput = {
@@ -91042,6 +94838,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateInput = {
@@ -91125,6 +94922,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateManyInput = {
@@ -91698,6 +95496,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -91764,6 +95567,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -91826,6 +95634,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -91892,6 +95705,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -91956,6 +95774,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
   }
 
   export type AgentListingUpdateManyMutationInput = {
@@ -92008,6 +95831,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AgentListingUncheckedUpdateManyInput = {
@@ -92062,6 +95890,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type SavedAgentListingCreateInput = {
@@ -94428,6 +98261,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -94475,6 +98309,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -94522,6 +98357,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94569,6 +98405,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94616,6 +98453,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -94663,6 +98501,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -94708,6 +98547,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -95903,6 +99743,288 @@ export namespace Prisma {
     selfBooked?: BoolFieldUpdateOperationsInput | boolean
     agentShare?: IntFieldUpdateOperationsInput | number
     companyShare?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProspectCreateInput = {
+    id?: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agent: AgentProfileCreateNestedOneWithoutProspectsInput
+    messages?: ProspectMessageCreateNestedManyWithoutProspectInput
+  }
+
+  export type PartnerProspectUncheckedCreateInput = {
+    id?: string
+    agentId: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: ProspectMessageUncheckedCreateNestedManyWithoutProspectInput
+  }
+
+  export type PartnerProspectUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agent?: AgentProfileUpdateOneRequiredWithoutProspectsNestedInput
+    messages?: ProspectMessageUpdateManyWithoutProspectNestedInput
+  }
+
+  export type PartnerProspectUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: ProspectMessageUncheckedUpdateManyWithoutProspectNestedInput
+  }
+
+  export type PartnerProspectCreateManyInput = {
+    id?: string
+    agentId: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PartnerProspectUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerProspectUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageCreateInput = {
+    id?: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+    prospect: PartnerProspectCreateNestedOneWithoutMessagesInput
+  }
+
+  export type ProspectMessageUncheckedCreateInput = {
+    id?: string
+    prospectId: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ProspectMessageUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    prospect?: PartnerProspectUpdateOneRequiredWithoutMessagesNestedInput
+  }
+
+  export type ProspectMessageUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    prospectId?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageCreateManyInput = {
+    id?: string
+    prospectId: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ProspectMessageUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    prospectId?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectScheduleStepCreateInput = {
+    id?: string
+    kind: string
+    dayOffset: number
+    sendTime?: string
+    message: string
+    templateName?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProspectScheduleStepUncheckedCreateInput = {
+    id?: string
+    kind: string
+    dayOffset: number
+    sendTime?: string
+    message: string
+    templateName?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProspectScheduleStepUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    dayOffset?: IntFieldUpdateOperationsInput | number
+    sendTime?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectScheduleStepUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    dayOffset?: IntFieldUpdateOperationsInput | number
+    sendTime?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectScheduleStepCreateManyInput = {
+    id?: string
+    kind: string
+    dayOffset: number
+    sendTime?: string
+    message: string
+    templateName?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ProspectScheduleStepUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    dayOffset?: IntFieldUpdateOperationsInput | number
+    sendTime?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectScheduleStepUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    dayOffset?: IntFieldUpdateOperationsInput | number
+    sendTime?: StringFieldUpdateOperationsInput | string
+    message?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -98077,6 +102199,12 @@ export namespace Prisma {
     none?: AreaAgentAssignmentWhereInput
   }
 
+  export type PartnerProspectListRelationFilter = {
+    every?: PartnerProspectWhereInput
+    some?: PartnerProspectWhereInput
+    none?: PartnerProspectWhereInput
+  }
+
   export type PropertyBookingOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -98174,6 +102302,10 @@ export namespace Prisma {
   }
 
   export type AreaAgentAssignmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PartnerProspectOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -98813,6 +102945,11 @@ export namespace Prisma {
     bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    selfListed?: SortOrder
+    paymentStatus?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
   }
 
   export type AgentListingAvgOrderByAggregateInput = {
@@ -98883,6 +103020,11 @@ export namespace Prisma {
     bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    selfListed?: SortOrder
+    paymentStatus?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
   }
 
   export type AgentListingMinOrderByAggregateInput = {
@@ -98936,6 +103078,11 @@ export namespace Prisma {
     bookedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    selfListed?: SortOrder
+    paymentStatus?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    paidAt?: SortOrder
   }
 
   export type AgentListingSumOrderByAggregateInput = {
@@ -100603,6 +104750,7 @@ export namespace Prisma {
     areaSqft?: SortOrder
     landSize?: SortOrder
     expectedPrice?: SortOrder
+    propertyStatus?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     ownerLatitude?: SortOrder
@@ -100665,6 +104813,7 @@ export namespace Prisma {
     areaSqft?: SortOrder
     landSize?: SortOrder
     expectedPrice?: SortOrder
+    propertyStatus?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     ownerLatitude?: SortOrder
@@ -100712,6 +104861,7 @@ export namespace Prisma {
     areaSqft?: SortOrder
     landSize?: SortOrder
     expectedPrice?: SortOrder
+    propertyStatus?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     ownerLatitude?: SortOrder
@@ -101515,6 +105665,181 @@ export namespace Prisma {
     buyerLongitude?: SortOrder
     agentShare?: SortOrder
     companyShare?: SortOrder
+  }
+
+  export type ProspectMessageListRelationFilter = {
+    every?: ProspectMessageWhereInput
+    some?: ProspectMessageWhereInput
+    none?: ProspectMessageWhereInput
+  }
+
+  export type ProspectMessageOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PartnerProspectOrderByRelevanceInput = {
+    fields: PartnerProspectOrderByRelevanceFieldEnum | PartnerProspectOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type PartnerProspectAgentIdKindPhoneCompoundUniqueInput = {
+    agentId: string
+    kind: string
+    phone: string
+  }
+
+  export type PartnerProspectCountOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    kind?: SortOrder
+    name?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    joinedAt?: SortOrder
+    stoppedAt?: SortOrder
+    stopReason?: SortOrder
+    joinedUserId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerProspectMaxOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    kind?: SortOrder
+    name?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    joinedAt?: SortOrder
+    stoppedAt?: SortOrder
+    stopReason?: SortOrder
+    joinedUserId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerProspectMinOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    kind?: SortOrder
+    name?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    joinedAt?: SortOrder
+    stoppedAt?: SortOrder
+    stopReason?: SortOrder
+    joinedUserId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type PartnerProspectScalarRelationFilter = {
+    is?: PartnerProspectWhereInput
+    isNot?: PartnerProspectWhereInput
+  }
+
+  export type ProspectMessageOrderByRelevanceInput = {
+    fields: ProspectMessageOrderByRelevanceFieldEnum | ProspectMessageOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type ProspectMessageCountOrderByAggregateInput = {
+    id?: SortOrder
+    prospectId?: SortOrder
+    step?: SortOrder
+    sendAt?: SortOrder
+    body?: SortOrder
+    templateName?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProspectMessageAvgOrderByAggregateInput = {
+    step?: SortOrder
+  }
+
+  export type ProspectMessageMaxOrderByAggregateInput = {
+    id?: SortOrder
+    prospectId?: SortOrder
+    step?: SortOrder
+    sendAt?: SortOrder
+    body?: SortOrder
+    templateName?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProspectMessageMinOrderByAggregateInput = {
+    id?: SortOrder
+    prospectId?: SortOrder
+    step?: SortOrder
+    sendAt?: SortOrder
+    body?: SortOrder
+    templateName?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    error?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ProspectMessageSumOrderByAggregateInput = {
+    step?: SortOrder
+  }
+
+  export type ProspectScheduleStepOrderByRelevanceInput = {
+    fields: ProspectScheduleStepOrderByRelevanceFieldEnum | ProspectScheduleStepOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type ProspectScheduleStepCountOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    dayOffset?: SortOrder
+    sendTime?: SortOrder
+    message?: SortOrder
+    templateName?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProspectScheduleStepAvgOrderByAggregateInput = {
+    dayOffset?: SortOrder
+  }
+
+  export type ProspectScheduleStepMaxOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    dayOffset?: SortOrder
+    sendTime?: SortOrder
+    message?: SortOrder
+    templateName?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProspectScheduleStepMinOrderByAggregateInput = {
+    id?: SortOrder
+    kind?: SortOrder
+    dayOffset?: SortOrder
+    sendTime?: SortOrder
+    message?: SortOrder
+    templateName?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ProspectScheduleStepSumOrderByAggregateInput = {
+    dayOffset?: SortOrder
   }
 
   export type PropertyCreateNestedManyWithoutOwnerInput = {
@@ -103355,6 +107680,13 @@ export namespace Prisma {
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
   }
 
+  export type PartnerProspectCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput> | PartnerProspectCreateWithoutAgentInput[] | PartnerProspectUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutAgentInput | PartnerProspectCreateOrConnectWithoutAgentInput[]
+    createMany?: PartnerProspectCreateManyAgentInputEnvelope
+    connect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+  }
+
   export type PropertyBookingUncheckedCreateNestedManyWithoutAgentInput = {
     create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
     connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
@@ -103577,6 +107909,13 @@ export namespace Prisma {
     connectOrCreate?: PropertyCreateOrConnectWithoutAssignedAgentInput | PropertyCreateOrConnectWithoutAssignedAgentInput[]
     createMany?: PropertyCreateManyAssignedAgentInputEnvelope
     connect?: PropertyWhereUniqueInput | PropertyWhereUniqueInput[]
+  }
+
+  export type PartnerProspectUncheckedCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput> | PartnerProspectCreateWithoutAgentInput[] | PartnerProspectUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutAgentInput | PartnerProspectCreateOrConnectWithoutAgentInput[]
+    createMany?: PartnerProspectCreateManyAgentInputEnvelope
+    connect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
   }
 
   export type EnumAgentPlanTierFieldUpdateOperationsInput = {
@@ -104049,6 +108388,20 @@ export namespace Prisma {
     deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
   }
 
+  export type PartnerProspectUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput> | PartnerProspectCreateWithoutAgentInput[] | PartnerProspectUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutAgentInput | PartnerProspectCreateOrConnectWithoutAgentInput[]
+    upsert?: PartnerProspectUpsertWithWhereUniqueWithoutAgentInput | PartnerProspectUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PartnerProspectCreateManyAgentInputEnvelope
+    set?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    disconnect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    delete?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    connect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    update?: PartnerProspectUpdateWithWhereUniqueWithoutAgentInput | PartnerProspectUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PartnerProspectUpdateManyWithWhereWithoutAgentInput | PartnerProspectUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PartnerProspectScalarWhereInput | PartnerProspectScalarWhereInput[]
+  }
+
   export type PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput = {
     create?: XOR<PropertyBookingCreateWithoutAgentInput, PropertyBookingUncheckedCreateWithoutAgentInput> | PropertyBookingCreateWithoutAgentInput[] | PropertyBookingUncheckedCreateWithoutAgentInput[]
     connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentInput | PropertyBookingCreateOrConnectWithoutAgentInput[]
@@ -104495,6 +108848,20 @@ export namespace Prisma {
     update?: PropertyUpdateWithWhereUniqueWithoutAssignedAgentInput | PropertyUpdateWithWhereUniqueWithoutAssignedAgentInput[]
     updateMany?: PropertyUpdateManyWithWhereWithoutAssignedAgentInput | PropertyUpdateManyWithWhereWithoutAssignedAgentInput[]
     deleteMany?: PropertyScalarWhereInput | PropertyScalarWhereInput[]
+  }
+
+  export type PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput> | PartnerProspectCreateWithoutAgentInput[] | PartnerProspectUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutAgentInput | PartnerProspectCreateOrConnectWithoutAgentInput[]
+    upsert?: PartnerProspectUpsertWithWhereUniqueWithoutAgentInput | PartnerProspectUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PartnerProspectCreateManyAgentInputEnvelope
+    set?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    disconnect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    delete?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    connect?: PartnerProspectWhereUniqueInput | PartnerProspectWhereUniqueInput[]
+    update?: PartnerProspectUpdateWithWhereUniqueWithoutAgentInput | PartnerProspectUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PartnerProspectUpdateManyWithWhereWithoutAgentInput | PartnerProspectUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PartnerProspectScalarWhereInput | PartnerProspectScalarWhereInput[]
   }
 
   export type AgentProfileCreateNestedOneWithoutAreaAssignmentsInput = {
@@ -106617,6 +110984,76 @@ export namespace Prisma {
     update?: XOR<XOR<AgentProfileUpdateToOneWithWhereWithoutPropertyBookingsInput, AgentProfileUpdateWithoutPropertyBookingsInput>, AgentProfileUncheckedUpdateWithoutPropertyBookingsInput>
   }
 
+  export type AgentProfileCreateNestedOneWithoutProspectsInput = {
+    create?: XOR<AgentProfileCreateWithoutProspectsInput, AgentProfileUncheckedCreateWithoutProspectsInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutProspectsInput
+    connect?: AgentProfileWhereUniqueInput
+  }
+
+  export type ProspectMessageCreateNestedManyWithoutProspectInput = {
+    create?: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput> | ProspectMessageCreateWithoutProspectInput[] | ProspectMessageUncheckedCreateWithoutProspectInput[]
+    connectOrCreate?: ProspectMessageCreateOrConnectWithoutProspectInput | ProspectMessageCreateOrConnectWithoutProspectInput[]
+    createMany?: ProspectMessageCreateManyProspectInputEnvelope
+    connect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+  }
+
+  export type ProspectMessageUncheckedCreateNestedManyWithoutProspectInput = {
+    create?: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput> | ProspectMessageCreateWithoutProspectInput[] | ProspectMessageUncheckedCreateWithoutProspectInput[]
+    connectOrCreate?: ProspectMessageCreateOrConnectWithoutProspectInput | ProspectMessageCreateOrConnectWithoutProspectInput[]
+    createMany?: ProspectMessageCreateManyProspectInputEnvelope
+    connect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+  }
+
+  export type AgentProfileUpdateOneRequiredWithoutProspectsNestedInput = {
+    create?: XOR<AgentProfileCreateWithoutProspectsInput, AgentProfileUncheckedCreateWithoutProspectsInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutProspectsInput
+    upsert?: AgentProfileUpsertWithoutProspectsInput
+    connect?: AgentProfileWhereUniqueInput
+    update?: XOR<XOR<AgentProfileUpdateToOneWithWhereWithoutProspectsInput, AgentProfileUpdateWithoutProspectsInput>, AgentProfileUncheckedUpdateWithoutProspectsInput>
+  }
+
+  export type ProspectMessageUpdateManyWithoutProspectNestedInput = {
+    create?: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput> | ProspectMessageCreateWithoutProspectInput[] | ProspectMessageUncheckedCreateWithoutProspectInput[]
+    connectOrCreate?: ProspectMessageCreateOrConnectWithoutProspectInput | ProspectMessageCreateOrConnectWithoutProspectInput[]
+    upsert?: ProspectMessageUpsertWithWhereUniqueWithoutProspectInput | ProspectMessageUpsertWithWhereUniqueWithoutProspectInput[]
+    createMany?: ProspectMessageCreateManyProspectInputEnvelope
+    set?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    disconnect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    delete?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    connect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    update?: ProspectMessageUpdateWithWhereUniqueWithoutProspectInput | ProspectMessageUpdateWithWhereUniqueWithoutProspectInput[]
+    updateMany?: ProspectMessageUpdateManyWithWhereWithoutProspectInput | ProspectMessageUpdateManyWithWhereWithoutProspectInput[]
+    deleteMany?: ProspectMessageScalarWhereInput | ProspectMessageScalarWhereInput[]
+  }
+
+  export type ProspectMessageUncheckedUpdateManyWithoutProspectNestedInput = {
+    create?: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput> | ProspectMessageCreateWithoutProspectInput[] | ProspectMessageUncheckedCreateWithoutProspectInput[]
+    connectOrCreate?: ProspectMessageCreateOrConnectWithoutProspectInput | ProspectMessageCreateOrConnectWithoutProspectInput[]
+    upsert?: ProspectMessageUpsertWithWhereUniqueWithoutProspectInput | ProspectMessageUpsertWithWhereUniqueWithoutProspectInput[]
+    createMany?: ProspectMessageCreateManyProspectInputEnvelope
+    set?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    disconnect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    delete?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    connect?: ProspectMessageWhereUniqueInput | ProspectMessageWhereUniqueInput[]
+    update?: ProspectMessageUpdateWithWhereUniqueWithoutProspectInput | ProspectMessageUpdateWithWhereUniqueWithoutProspectInput[]
+    updateMany?: ProspectMessageUpdateManyWithWhereWithoutProspectInput | ProspectMessageUpdateManyWithWhereWithoutProspectInput[]
+    deleteMany?: ProspectMessageScalarWhereInput | ProspectMessageScalarWhereInput[]
+  }
+
+  export type PartnerProspectCreateNestedOneWithoutMessagesInput = {
+    create?: XOR<PartnerProspectCreateWithoutMessagesInput, PartnerProspectUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutMessagesInput
+    connect?: PartnerProspectWhereUniqueInput
+  }
+
+  export type PartnerProspectUpdateOneRequiredWithoutMessagesNestedInput = {
+    create?: XOR<PartnerProspectCreateWithoutMessagesInput, PartnerProspectUncheckedCreateWithoutMessagesInput>
+    connectOrCreate?: PartnerProspectCreateOrConnectWithoutMessagesInput
+    upsert?: PartnerProspectUpsertWithoutMessagesInput
+    connect?: PartnerProspectWhereUniqueInput
+    update?: XOR<XOR<PartnerProspectUpdateToOneWithWhereWithoutMessagesInput, PartnerProspectUpdateWithoutMessagesInput>, PartnerProspectUncheckedUpdateWithoutMessagesInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -107737,6 +112174,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutUserInput = {
@@ -107819,6 +112257,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutUserInput = {
@@ -108536,6 +112975,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutUserInput = {
@@ -108618,6 +113058,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type InvestorProfileUpsertWithoutUserInput = {
@@ -110800,6 +115241,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAssignedPropertiesInput = {
@@ -110882,6 +115324,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAssignedPropertiesInput = {
@@ -111262,6 +115705,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAssignedPropertiesInput = {
@@ -111344,6 +115788,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type PropertyImageUpsertWithWhereUniqueWithoutPropertyInput = {
@@ -113536,6 +117981,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutReferredAgentsInput = {
@@ -113618,6 +118064,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutReferredAgentsInput = {
@@ -113705,6 +118152,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutReferringAgentInput = {
@@ -113787,6 +118235,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutReferringAgentInput = {
@@ -113945,6 +118394,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
@@ -114009,6 +118463,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -114045,6 +118504,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -114091,6 +118551,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -115051,6 +119512,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PartnerProspectCreateWithoutAgentInput = {
+    id?: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: ProspectMessageCreateNestedManyWithoutProspectInput
+  }
+
+  export type PartnerProspectUncheckedCreateWithoutAgentInput = {
+    id?: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    messages?: ProspectMessageUncheckedCreateNestedManyWithoutProspectInput
+  }
+
+  export type PartnerProspectCreateOrConnectWithoutAgentInput = {
+    where: PartnerProspectWhereUniqueInput
+    create: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PartnerProspectCreateManyAgentInputEnvelope = {
+    data: PartnerProspectCreateManyAgentInput | PartnerProspectCreateManyAgentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PropertyBookingUpsertWithWhereUniqueWithoutAgentInput = {
     where: PropertyBookingWhereUniqueInput
     update: XOR<PropertyBookingUpdateWithoutAgentInput, PropertyBookingUncheckedUpdateWithoutAgentInput>
@@ -115376,6 +119877,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutReferredAgentsInput = {
@@ -115458,6 +119960,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUpsertWithWhereUniqueWithoutReferringAgentInput = {
@@ -115690,6 +120193,11 @@ export namespace Prisma {
     bookedAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
     createdAt?: DateTimeFilter<"AgentListing"> | Date | string
     updatedAt?: DateTimeFilter<"AgentListing"> | Date | string
+    selfListed?: BoolFilter<"AgentListing"> | boolean
+    paymentStatus?: StringNullableFilter<"AgentListing"> | string | null
+    razorpayOrderId?: StringNullableFilter<"AgentListing"> | string | null
+    razorpayPaymentId?: StringNullableFilter<"AgentListing"> | string | null
+    paidAt?: DateTimeNullableFilter<"AgentListing"> | Date | string | null
   }
 
   export type ListingRequestUpsertWithWhereUniqueWithoutAcceptedAgentInput = {
@@ -115725,6 +120233,7 @@ export namespace Prisma {
     areaSqft?: IntNullableFilter<"ListingRequest"> | number | null
     landSize?: StringNullableFilter<"ListingRequest"> | string | null
     expectedPrice?: IntNullableFilter<"ListingRequest"> | number | null
+    propertyStatus?: StringNullableFilter<"ListingRequest"> | string | null
     latitude?: FloatNullableFilter<"ListingRequest"> | number | null
     longitude?: FloatNullableFilter<"ListingRequest"> | number | null
     ownerLatitude?: FloatNullableFilter<"ListingRequest"> | number | null
@@ -116367,6 +120876,40 @@ export namespace Prisma {
     data: XOR<PropertyUpdateManyMutationInput, PropertyUncheckedUpdateManyWithoutAssignedAgentInput>
   }
 
+  export type PartnerProspectUpsertWithWhereUniqueWithoutAgentInput = {
+    where: PartnerProspectWhereUniqueInput
+    update: XOR<PartnerProspectUpdateWithoutAgentInput, PartnerProspectUncheckedUpdateWithoutAgentInput>
+    create: XOR<PartnerProspectCreateWithoutAgentInput, PartnerProspectUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PartnerProspectUpdateWithWhereUniqueWithoutAgentInput = {
+    where: PartnerProspectWhereUniqueInput
+    data: XOR<PartnerProspectUpdateWithoutAgentInput, PartnerProspectUncheckedUpdateWithoutAgentInput>
+  }
+
+  export type PartnerProspectUpdateManyWithWhereWithoutAgentInput = {
+    where: PartnerProspectScalarWhereInput
+    data: XOR<PartnerProspectUpdateManyMutationInput, PartnerProspectUncheckedUpdateManyWithoutAgentInput>
+  }
+
+  export type PartnerProspectScalarWhereInput = {
+    AND?: PartnerProspectScalarWhereInput | PartnerProspectScalarWhereInput[]
+    OR?: PartnerProspectScalarWhereInput[]
+    NOT?: PartnerProspectScalarWhereInput | PartnerProspectScalarWhereInput[]
+    id?: StringFilter<"PartnerProspect"> | string
+    agentId?: StringFilter<"PartnerProspect"> | string
+    kind?: StringFilter<"PartnerProspect"> | string
+    name?: StringFilter<"PartnerProspect"> | string
+    phone?: StringFilter<"PartnerProspect"> | string
+    status?: StringFilter<"PartnerProspect"> | string
+    joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
+    createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+    updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
+  }
+
   export type AgentProfileCreateWithoutAreaAssignmentsInput = {
     id?: string
     agentCode?: string | null
@@ -116447,6 +120990,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAreaAssignmentsInput = {
@@ -116529,6 +121073,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAreaAssignmentsInput = {
@@ -116627,6 +121172,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAreaAssignmentsInput = {
@@ -116709,6 +121255,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutDocumentsInput = {
@@ -116791,6 +121338,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDocumentsInput = {
@@ -116873,6 +121421,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDocumentsInput = {
@@ -116971,6 +121520,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDocumentsInput = {
@@ -117053,6 +121603,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type UserCreateWithoutInvestorProfileInput = {
@@ -117256,6 +121807,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutInvestorsInput = {
@@ -117338,6 +121890,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutInvestorsInput = {
@@ -117701,6 +122254,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutInvestorsInput = {
@@ -117783,6 +122337,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type ProfitDistributionUpsertWithWhereUniqueWithoutInvestorProfileInput = {
@@ -117961,6 +122516,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutCommissionEntriesInput = {
@@ -118043,6 +122599,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutCommissionEntriesInput = {
@@ -118141,6 +122698,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutCommissionEntriesInput = {
@@ -118223,6 +122781,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentListingCreateWithoutMasterPropertyInput = {
@@ -118275,6 +122834,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
@@ -118339,6 +122903,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -118636,6 +123205,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutListingsInput = {
@@ -118718,6 +123288,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutListingsInput = {
@@ -118827,6 +123398,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -118873,6 +123445,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -119261,6 +123834,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutListingsInput = {
@@ -119343,6 +123917,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type PropertyBookingUpsertWithWhereUniqueWithoutAgentListingInput = {
@@ -119413,6 +123988,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -119459,6 +124035,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -119789,6 +124366,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -119854,6 +124436,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -120058,6 +124645,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -120123,6 +124715,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -120305,6 +124902,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -120370,6 +124972,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -120574,6 +125181,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -120639,6 +125251,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -120700,6 +125317,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -120765,6 +125387,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -120842,6 +125469,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -120907,6 +125539,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -120968,6 +125605,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -121033,6 +125675,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -121250,6 +125897,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAssignedUnlocksInput = {
@@ -121332,6 +125980,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAssignedUnlocksInput = {
@@ -121463,6 +126112,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -121528,6 +126182,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -121757,6 +126416,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAssignedUnlocksInput = {
@@ -121839,6 +126499,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type BuyerInterestUpsertWithoutUnlockInput = {
@@ -121960,6 +126621,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -122025,6 +126691,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -122223,6 +126894,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -122288,6 +126964,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -122545,6 +127226,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDealsAsBuyerAgentInput = {
@@ -122627,6 +127309,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDealsAsBuyerAgentInput = {
@@ -122714,6 +127397,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDealsAsSellerAgentInput = {
@@ -122796,6 +127480,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDealsAsSellerAgentInput = {
@@ -122939,6 +127624,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDealsAsBuyerAgentInput = {
@@ -123021,6 +127707,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUpsertWithoutDealsAsSellerAgentInput = {
@@ -123114,6 +127801,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDealsAsSellerAgentInput = {
@@ -123196,6 +127884,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type InvestorProfileCreateWithoutProfitDistributionsInput = {
@@ -123317,6 +128006,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutProfitDistributionsInput = {
@@ -123399,6 +128089,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutProfitDistributionsInput = {
@@ -123542,6 +128233,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutProfitDistributionsInput = {
@@ -123624,6 +128316,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type InvestorProfileCreateWithoutLedgerEntriesInput = {
@@ -123790,6 +128483,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutPayoutRequestsInput = {
@@ -123872,6 +128566,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutPayoutRequestsInput = {
@@ -123970,6 +128665,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutPayoutRequestsInput = {
@@ -124052,6 +128748,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type UserCreateWithoutDispatchRequestsInput = {
@@ -124255,6 +128952,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDispatchesAcceptedInput = {
@@ -124337,6 +129035,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDispatchesAcceptedInput = {
@@ -124586,6 +129285,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDispatchesAcceptedInput = {
@@ -124668,6 +129368,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type DispatchNotificationUpsertWithWhereUniqueWithoutDispatchRequestInput = {
@@ -124839,6 +129540,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDispatchNotificationsInput = {
@@ -124921,6 +129623,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDispatchNotificationsInput = {
@@ -125098,6 +129801,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDispatchNotificationsInput = {
@@ -125180,6 +129884,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutBroadcastsPostedInput = {
@@ -125262,6 +129967,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutBroadcastsPostedInput = {
@@ -125344,6 +130050,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutBroadcastsPostedInput = {
@@ -125550,6 +130257,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutBroadcastsPostedInput = {
@@ -125632,6 +130340,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type BroadcastResponseUpsertWithWhereUniqueWithoutBroadcastInput = {
@@ -125801,6 +130510,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutBroadcastResponsesInput = {
@@ -125883,6 +130593,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutBroadcastResponsesInput = {
@@ -126026,6 +130737,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutBroadcastResponsesInput = {
@@ -126108,6 +130820,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type BroadcastCreateWithoutMessagesInput = {
@@ -126229,6 +130942,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutChatMessagesSentInput = {
@@ -126311,6 +131025,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutChatMessagesSentInput = {
@@ -126398,6 +131113,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutChatMessagesReceivedInput = {
@@ -126480,6 +131196,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutChatMessagesReceivedInput = {
@@ -126623,6 +131340,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutChatMessagesSentInput = {
@@ -126705,6 +131423,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUpsertWithoutChatMessagesReceivedInput = {
@@ -126798,6 +131517,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutChatMessagesReceivedInput = {
@@ -126880,6 +131600,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type MasterPropertyCreateWithoutVisitLogsInput = {
@@ -126993,6 +131714,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutVisitLogsInput = {
@@ -127075,6 +131797,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutVisitLogsInput = {
@@ -127210,6 +131933,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutVisitLogsInput = {
@@ -127292,6 +132016,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutRatingsInput = {
@@ -127374,6 +132099,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutRatingsInput = {
@@ -127456,6 +132182,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutRatingsInput = {
@@ -127554,6 +132281,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutRatingsInput = {
@@ -127636,6 +132364,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutWarningsInput = {
@@ -127718,6 +132447,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutWarningsInput = {
@@ -127800,6 +132530,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutWarningsInput = {
@@ -127898,6 +132629,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutWarningsInput = {
@@ -127980,6 +132712,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutCustomerBlocksInput = {
@@ -128062,6 +132795,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutCustomerBlocksInput = {
@@ -128144,6 +132878,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutCustomerBlocksInput = {
@@ -128242,6 +132977,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutCustomerBlocksInput = {
@@ -128324,6 +133060,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type MasterPropertyCreateWithoutDocumentVaultItemsInput = {
@@ -128437,6 +133174,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutDocumentVaultItemsInput = {
@@ -128519,6 +133257,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutDocumentVaultItemsInput = {
@@ -128693,6 +133432,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutDocumentVaultItemsInput = {
@@ -128775,6 +133515,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type InvestorProfileUpsertWithoutDocumentVaultItemsInput = {
@@ -129107,6 +133848,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutVisitAppointmentsInput = {
@@ -129189,6 +133931,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutVisitAppointmentsInput = {
@@ -129445,6 +134188,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutVisitAppointmentsInput = {
@@ -129527,6 +134271,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type MasterPropertyUpsertWithoutVisitAppointmentsInput = {
@@ -129616,6 +134361,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -129681,6 +134431,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -129929,6 +134684,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -129994,6 +134754,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -130233,6 +134998,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -130298,6 +135068,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -130537,6 +135312,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -130602,6 +135382,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -130820,6 +135605,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutShopUnlocksInput = {
@@ -130902,6 +135688,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutShopUnlocksInput = {
@@ -131121,6 +135908,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutShopUnlocksInput = {
@@ -131203,6 +135991,7 @@ export namespace Prisma {
     areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type UserUpsertWithoutAgentShopUnlocksInput = {
@@ -131660,6 +136449,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAcceptedListingRequestsInput = {
@@ -131742,6 +136532,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAcceptedListingRequestsInput = {
@@ -131799,6 +136590,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -131864,6 +136660,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -131971,6 +136772,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAcceptedListingRequestsInput = {
@@ -132053,6 +136855,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentListingUpsertWithoutListingRequestInput = {
@@ -132116,6 +136919,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -132181,6 +136989,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -132307,6 +137120,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAcceptedBuyerInterestsInput = {
@@ -132389,6 +137203,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAcceptedBuyerInterestsInput = {
@@ -132550,6 +137365,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAcceptedBuyerInterestsInput = {
@@ -132632,6 +137448,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type BuyerInterestAcceptanceUpsertWithWhereUniqueWithoutInterestInput = {
@@ -132700,6 +137517,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
@@ -132765,6 +137587,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
@@ -132861,6 +137688,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutAttachedListingsInput = {
@@ -132943,6 +137771,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutAttachedListingsInput = {
@@ -133011,6 +137840,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
@@ -133076,6 +137910,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -133178,6 +138017,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutAttachedListingsInput = {
@@ -133260,6 +138100,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type BuyerInterestCreateWithoutAcceptancesInput = {
@@ -133405,6 +138246,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutBuyerInterestAcceptancesInput = {
@@ -133487,6 +138329,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutBuyerInterestAcceptancesInput = {
@@ -133654,6 +138497,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutBuyerInterestAcceptancesInput = {
@@ -133736,6 +138580,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutBrochuresInput = {
@@ -133818,6 +138663,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutBrochuresInput = {
@@ -133900,6 +138746,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutBrochuresInput = {
@@ -133998,6 +138845,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutBrochuresInput = {
@@ -134080,6 +138928,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileCreateWithoutBrochureRechargesInput = {
@@ -134162,6 +139011,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutBrochureRechargesInput = {
@@ -134244,6 +139094,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutBrochureRechargesInput = {
@@ -134342,6 +139193,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutBrochureRechargesInput = {
@@ -134424,6 +139276,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type OfficeVisitorCreateWithoutVisitInput = {
@@ -134596,6 +139449,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
     agent?: AgentProfileCreateNestedOneWithoutListingsInput
     images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
@@ -134661,6 +139519,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
     images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
     listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
     unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
@@ -134757,6 +139620,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileUncheckedCreateWithoutPropertyBookingsInput = {
@@ -134839,6 +139703,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
     shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
     assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
   }
 
   export type AgentProfileCreateOrConnectWithoutPropertyBookingsInput = {
@@ -134907,6 +139772,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
@@ -134972,6 +139842,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
     unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
@@ -135074,6 +139949,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutPropertyBookingsInput = {
@@ -135156,6 +140032,497 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
+  }
+
+  export type AgentProfileCreateWithoutProspectsInput = {
+    id?: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
+    user: UserCreateNestedOneWithoutAgentProfileInput
+    brochures?: BrochureCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
+    referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
+    referredAgents?: AgentProfileCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryCreateNestedManyWithoutAgentInput
+    listings?: AgentListingCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+  }
+
+  export type AgentProfileUncheckedCreateWithoutProspectsInput = {
+    id?: string
+    userId: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    referringAgentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
+    brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
+    referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryUncheckedCreateNestedManyWithoutAgentInput
+    listings?: AgentListingUncheckedCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationUncheckedCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastUncheckedCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseUncheckedCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageUncheckedCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageUncheckedCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogUncheckedCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingUncheckedCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningUncheckedCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockUncheckedCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemUncheckedCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentUncheckedCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+  }
+
+  export type AgentProfileCreateOrConnectWithoutProspectsInput = {
+    where: AgentProfileWhereUniqueInput
+    create: XOR<AgentProfileCreateWithoutProspectsInput, AgentProfileUncheckedCreateWithoutProspectsInput>
+  }
+
+  export type ProspectMessageCreateWithoutProspectInput = {
+    id?: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ProspectMessageUncheckedCreateWithoutProspectInput = {
+    id?: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ProspectMessageCreateOrConnectWithoutProspectInput = {
+    where: ProspectMessageWhereUniqueInput
+    create: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput>
+  }
+
+  export type ProspectMessageCreateManyProspectInputEnvelope = {
+    data: ProspectMessageCreateManyProspectInput | ProspectMessageCreateManyProspectInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AgentProfileUpsertWithoutProspectsInput = {
+    update: XOR<AgentProfileUpdateWithoutProspectsInput, AgentProfileUncheckedUpdateWithoutProspectsInput>
+    create: XOR<AgentProfileCreateWithoutProspectsInput, AgentProfileUncheckedCreateWithoutProspectsInput>
+    where?: AgentProfileWhereInput
+  }
+
+  export type AgentProfileUpdateToOneWithWhereWithoutProspectsInput = {
+    where?: AgentProfileWhereInput
+    data: XOR<AgentProfileUpdateWithoutProspectsInput, AgentProfileUncheckedUpdateWithoutProspectsInput>
+  }
+
+  export type AgentProfileUpdateWithoutProspectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
+    user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
+    brochures?: BrochureUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
+    referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
+    referredAgents?: AgentProfileUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+  }
+
+  export type AgentProfileUncheckedUpdateWithoutProspectsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
+    brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
+    referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUncheckedUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUncheckedUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUncheckedUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUncheckedUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUncheckedUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUncheckedUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUncheckedUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUncheckedUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUncheckedUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUncheckedUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUncheckedUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUncheckedUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+  }
+
+  export type ProspectMessageUpsertWithWhereUniqueWithoutProspectInput = {
+    where: ProspectMessageWhereUniqueInput
+    update: XOR<ProspectMessageUpdateWithoutProspectInput, ProspectMessageUncheckedUpdateWithoutProspectInput>
+    create: XOR<ProspectMessageCreateWithoutProspectInput, ProspectMessageUncheckedCreateWithoutProspectInput>
+  }
+
+  export type ProspectMessageUpdateWithWhereUniqueWithoutProspectInput = {
+    where: ProspectMessageWhereUniqueInput
+    data: XOR<ProspectMessageUpdateWithoutProspectInput, ProspectMessageUncheckedUpdateWithoutProspectInput>
+  }
+
+  export type ProspectMessageUpdateManyWithWhereWithoutProspectInput = {
+    where: ProspectMessageScalarWhereInput
+    data: XOR<ProspectMessageUpdateManyMutationInput, ProspectMessageUncheckedUpdateManyWithoutProspectInput>
+  }
+
+  export type ProspectMessageScalarWhereInput = {
+    AND?: ProspectMessageScalarWhereInput | ProspectMessageScalarWhereInput[]
+    OR?: ProspectMessageScalarWhereInput[]
+    NOT?: ProspectMessageScalarWhereInput | ProspectMessageScalarWhereInput[]
+    id?: StringFilter<"ProspectMessage"> | string
+    prospectId?: StringFilter<"ProspectMessage"> | string
+    step?: IntFilter<"ProspectMessage"> | number
+    sendAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+    body?: StringFilter<"ProspectMessage"> | string
+    templateName?: StringNullableFilter<"ProspectMessage"> | string | null
+    status?: StringFilter<"ProspectMessage"> | string
+    sentAt?: DateTimeNullableFilter<"ProspectMessage"> | Date | string | null
+    error?: StringNullableFilter<"ProspectMessage"> | string | null
+    createdAt?: DateTimeFilter<"ProspectMessage"> | Date | string
+  }
+
+  export type PartnerProspectCreateWithoutMessagesInput = {
+    id?: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    agent: AgentProfileCreateNestedOneWithoutProspectsInput
+  }
+
+  export type PartnerProspectUncheckedCreateWithoutMessagesInput = {
+    id?: string
+    agentId: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type PartnerProspectCreateOrConnectWithoutMessagesInput = {
+    where: PartnerProspectWhereUniqueInput
+    create: XOR<PartnerProspectCreateWithoutMessagesInput, PartnerProspectUncheckedCreateWithoutMessagesInput>
+  }
+
+  export type PartnerProspectUpsertWithoutMessagesInput = {
+    update: XOR<PartnerProspectUpdateWithoutMessagesInput, PartnerProspectUncheckedUpdateWithoutMessagesInput>
+    create: XOR<PartnerProspectCreateWithoutMessagesInput, PartnerProspectUncheckedCreateWithoutMessagesInput>
+    where?: PartnerProspectWhereInput
+  }
+
+  export type PartnerProspectUpdateToOneWithWhereWithoutMessagesInput = {
+    where?: PartnerProspectWhereInput
+    data: XOR<PartnerProspectUpdateWithoutMessagesInput, PartnerProspectUncheckedUpdateWithoutMessagesInput>
+  }
+
+  export type PartnerProspectUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agent?: AgentProfileUpdateOneRequiredWithoutProspectsNestedInput
+  }
+
+  export type PartnerProspectUncheckedUpdateWithoutMessagesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PropertyCreateManyOwnerInput = {
@@ -136929,6 +142296,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
   }
 
   export type ListingRequestCreateManyAcceptedAgentInput = {
@@ -136945,6 +142317,7 @@ export namespace Prisma {
     areaSqft?: number | null
     landSize?: string | null
     expectedPrice?: number | null
+    propertyStatus?: string | null
     latitude?: number | null
     longitude?: number | null
     ownerLatitude?: number | null
@@ -137311,6 +142684,20 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PartnerProspectCreateManyAgentInput = {
+    id?: string
+    kind: string
+    name: string
+    phone: string
+    status?: string
+    joinedAt?: Date | string | null
+    stoppedAt?: Date | string | null
+    stopReason?: string | null
+    joinedUserId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PropertyBookingUpdateWithoutAgentInput = {
     id?: StringFieldUpdateOperationsInput | string
     token?: StringFieldUpdateOperationsInput | string
@@ -137532,6 +142919,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateWithoutReferringAgentInput = {
@@ -137614,6 +143002,7 @@ export namespace Prisma {
     assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
     shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
     assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
   }
 
   export type AgentProfileUncheckedUpdateManyWithoutReferringAgentInput = {
@@ -137811,6 +143200,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
@@ -137875,6 +143269,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -137938,6 +143337,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type ListingRequestUpdateWithoutAcceptedAgentInput = {
@@ -137954,6 +143358,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138000,6 +143405,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -138046,6 +143452,7 @@ export namespace Prisma {
     areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
     landSize?: NullableStringFieldUpdateOperationsInput | string | null
     expectedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    propertyStatus?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     ownerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -139100,6 +144507,50 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PartnerProspectUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: ProspectMessageUpdateManyWithoutProspectNestedInput
+  }
+
+  export type PartnerProspectUncheckedUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    messages?: ProspectMessageUncheckedUpdateManyWithoutProspectNestedInput
+  }
+
+  export type PartnerProspectUncheckedUpdateManyWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProfitDistributionCreateManyInvestorProfileInput = {
     id?: string
     agentId: string
@@ -139347,6 +144798,11 @@ export namespace Prisma {
     bookedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
   }
 
   export type PropertyVisitLogCreateManyMasterPropertyInput = {
@@ -139434,6 +144890,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     agent?: AgentProfileUpdateOneWithoutListingsNestedInput
     bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
@@ -139498,6 +144959,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
     images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
     listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
@@ -139561,6 +145027,11 @@ export namespace Prisma {
     bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type PropertyVisitLogUpdateWithoutMasterPropertyInput = {
@@ -140402,6 +145873,54 @@ export namespace Prisma {
     relation?: StringFieldUpdateOperationsInput | string
     interest?: StringFieldUpdateOperationsInput | string
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageCreateManyProspectInput = {
+    id?: string
+    step: number
+    sendAt: Date | string
+    body: string
+    templateName?: string | null
+    status?: string
+    sentAt?: Date | string | null
+    error?: string | null
+    createdAt?: Date | string
+  }
+
+  export type ProspectMessageUpdateWithoutProspectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageUncheckedUpdateWithoutProspectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ProspectMessageUncheckedUpdateManyWithoutProspectInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    step?: IntFieldUpdateOperationsInput | number
+    sendAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    body?: StringFieldUpdateOperationsInput | string
+    templateName?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    error?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

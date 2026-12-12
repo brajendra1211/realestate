@@ -102,6 +102,7 @@ export type StartOwnerInput = {
   areaSqft?: number;
   landSize?: string;
   expectedPrice?: number;
+  propertyStatus?: string;
 };
 
 /**
@@ -179,6 +180,7 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       areaSqft: form.areaSqft,
       landSize: form.landSize,
       expectedPrice: form.expectedPrice,
+      propertyStatus: form.propertyStatus,
     });
     return { ok: true as const, requestId: request.id, statusToken: request.statusToken, existing: request.existing };
   } catch (error) {

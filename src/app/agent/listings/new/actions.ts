@@ -44,5 +44,6 @@ export async function searchMasterProperty(
     lat: String(coords.latitude),
     lng: String(coords.longitude),
   });
-  return { redirectTo: `/agent/listings/new/confirm?${params.toString()}` };
+  const next = formData.get("mode") === "self" ? "/agent/self-listing/new/details" : "/agent/listings/new/confirm";
+  return { redirectTo: `${next}?${params.toString()}` };
 }

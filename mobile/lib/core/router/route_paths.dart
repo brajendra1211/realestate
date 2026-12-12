@@ -69,6 +69,8 @@ class RoutePaths {
       '/agent/owner-requests/$id/details?${Uri(queryParameters: {'token': token, 'purpose': purpose, if (type != null) 'type': type, ...owner}).query}';
   static const agentBuyerLeads = '/agent/buyer-leads';
   static const agentBrochures = '/agent/brochures';
+  static const agentProspects = '/agent/prospects';
+  static const agentSelfListings = '/agent/self-listings';
 
   static String ownerDetailsPath(String token) => '/owner/details/$token';
   static String listingDetailPath(String slug) => '/listing/$slug';

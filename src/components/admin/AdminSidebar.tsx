@@ -71,6 +71,7 @@ const GROUPS: NavGroup[] = [
       { href: "/admin/bookings", label: "Property bookings", icon: Building2 },
       { href: "/admin/office-visits", label: "Office visits & reception", icon: Building2 },
       { href: "/admin/watchlist", label: "Requirement watch-list", icon: UserSearch },
+      { href: "/admin/prospects", label: "Leads & invites automation", icon: UserSearch },
       { href: "/admin/enquiries", label: "Lead inquiries", icon: Mail },
       { href: "/admin/buzzer-control", label: "Buzzer & direct leads", icon: BellRing },
       { href: "/admin/area-routing", label: "Area routing", icon: Route },

@@ -4,10 +4,11 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/area_units.dart';
 import '../utils/property_type_options.dart';
 import '../utils/property_type_spec.dart';
+import 'area_converter.dart';
 import 'gaj_converter.dart';
-import 'land_converter.dart';
 
 /// The BHK drop-down: 1 to 5, then "6+" (stored as 6).
 const bhkOptions = [
@@ -123,6 +124,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
     }
 
     final numeric = numericStdFields.contains(field);
+    if (field == 'areaSqft' && propertyTypeUsesAreaConverter(spec.type)) return _converter(spec);
     if (field == 'areaSqft' && propertyTypeShowsGaj(spec.type)) {
       // A listing saved with gaj only starts from that.
       final sqft = v.get(field) ?? sqftOfGaj(v.get('td_areaGaj') ?? '');
@@ -150,6 +152,44 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
             ? (x) => (x == null || x.trim().isEmpty) && !(field == 'areaSqft' && v.get('td_areaGaj') != null) ? '$label is required' : null
             : null,
         onChanged: (x) => v.set(field, x),
+      ),
+    );
+  }
+
+  /// Plots, commercial plots, land and warehouses: the area in any unit. What was typed is kept (areaValue +
+  /// areaUnit) and the columns the site searches on (sq ft, gaj, bigha, acre) are filled from it.
+  Widget _converter(TypeSpec spec) {
+    var unit = v.get('td_areaUnit');
+    var qty = v.get('td_areaValue') ?? '';
+    if (unit == null) {
+      // A listing saved before the converter starts from what it has.
+      if (spec.type == 'LAND') {
+        final bigha = v.get('td_landBigha'), acre = v.get('td_landAcre');
+        unit = bigha == null && acre != null ? 'ACRE' : 'BIGHA_UP';
+        qty = bigha ?? acre ?? '';
+      } else {
+        unit = 'SQFT';
+        qty = v.get('areaSqft') ?? sqftOfGaj(v.get('td_areaGaj') ?? '');
+      }
+    }
+    final required = spec.required.contains('areaSqft');
+    final label = spec.labels['areaSqft'] ?? (spec.type == 'LAND' ? 'Land area' : 'Total area');
+    final hasExtra = spec.extras.map((e) => e.key).toSet();
+    return _gap(
+      AreaConverter(
+        label: required ? '$label *' : label,
+        initialValue: qty,
+        initialUnit: unit,
+        validator: required ? (x) => (x == null || x.trim().isEmpty) ? '$label is required' : null : null,
+        onChanged: (value, u, sqft) {
+          v.set('td_areaValue', value);
+          v.set('td_areaUnit', u);
+          String put(double Function(double) f) => sqft == null ? '' : areaPlain(f(sqft));
+          if (spec.fields.contains('areaSqft')) v.set('areaSqft', put((x) => x.roundToDouble()));
+          if (hasExtra.contains('areaGaj')) v.set('td_areaGaj', put((x) => areaInUnit(x, 'GAJ')));
+          if (hasExtra.contains('landBigha')) v.set('td_landBigha', put((x) => areaInUnit(x, 'BIGHA_UP')));
+          if (hasExtra.contains('landAcre')) v.set('td_landAcre', put((x) => areaInUnit(x, 'ACRE')));
+        },
       ),
     );
   }
@@ -196,9 +236,16 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
   @override
   Widget build(BuildContext context) {
     final spec = v.spec;
-    final shownExtras = spec.extras.where((e) => !widget.hiddenExtras.contains(e.key)).toList();
-    final bools = shownExtras.where((e) => e.kind == ExtraKind.boolean).toList();
-    final others = shownExtras.where((e) => e.kind != ExtraKind.boolean && !(e.key == 'areaGaj' && propertyTypeShowsGaj(spec.type)) && !(spec.type == 'LAND' && e.key.startsWith('land'))).toList();
+    // Property status (ready / under construction / new launch) is a sale thing; rentals do not ask it.
+    final shownExtras = spec.extras.where((e) => !widget.hiddenExtras.contains(e.key) && !(e.key == 'propertyStatus' && widget.listingType == 'RENT')).toList();
+    // Rent Out only: the home can also run as a PG or an Airbnb / short stay. Shown in its own box, not with the rest.
+    const pgAirbnbKeys = {'usableAsPg', 'usableAsAirbnb'};
+    final pgAirbnb = widget.listingType == 'RENT' ? shownExtras.where((e) => pgAirbnbKeys.contains(e.key)).toList() : const <ExtraField>[];
+    final bools = shownExtras.where((e) => e.kind == ExtraKind.boolean && !pgAirbnbKeys.contains(e.key)).toList();
+    // The converter fills these; they are not typed separately.
+    const converterKeys = {'areaGaj', 'landBigha', 'landAcre', 'areaValue', 'areaUnit'};
+    final conv = propertyTypeUsesAreaConverter(spec.type);
+    final others = shownExtras.where((e) => e.kind != ExtraKind.boolean && !pgAirbnbKeys.contains(e.key) && !(e.key == 'areaGaj' && propertyTypeShowsGaj(spec.type)) && !(conv && converterKeys.contains(e.key))).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -207,6 +254,28 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
         if (widget.onlyExtras != null)
           for (final e in spec.extras.where((e) => widget.onlyExtras!.contains(e.key)))
             KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-x-${e.key}'), child: _gap(_extra(e))),
+        if (pgAirbnb.isNotEmpty && widget.onlyFields == null && widget.onlyExtras == null) ...[
+          Material(
+            color: const Color(0xFFF3EFFF),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              side: const BorderSide(color: Color(0xFFD9CCFF)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Also usable as PG or Airbnb?', style: AppTextStyles.bodyBold),
+                  const SizedBox(height: 2),
+                  Text('Turn on what this property allows, so renters and other partners know it can be used that way too.', style: AppTextStyles.caption),
+                  for (final e in pgAirbnb) KeyedSubtree(key: ValueKey('${spec.type}-${e.key}'), child: _extra(e)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.s12),
+        ],
         if (shownExtras.isNotEmpty && widget.onlyFields == null)
           Material(
             // A Material (not a decorated Container) so the switches inside show their ink.
@@ -222,17 +291,8 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
                 children: [
                   Text('More about this ${spec.label.toLowerCase()}', style: AppTextStyles.bodyBold),
                   const SizedBox(height: AppSpacing.s12),
-                  if (spec.type == 'LAND')
-                    _gap(
-                      LandConverter(
-                        initialBigha: v.get('td_landBigha') ?? '',
-                        initialAcre: v.get('td_landAcre') ?? '',
-                        onChanged: (bigha, acre) {
-                          v.set('td_landBigha', bigha);
-                          v.set('td_landAcre', acre);
-                        },
-                      ),
-                    ),
+                  // Land has no sq ft column, so its converter sits here.
+                  if (spec.type == 'LAND') KeyedSubtree(key: const ValueKey('LAND-area'), child: _converter(spec)),
                   for (final e in others) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                   for (final e in bools) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                 ],

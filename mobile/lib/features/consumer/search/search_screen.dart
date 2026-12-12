@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/utils/property_type_options.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
@@ -57,9 +58,11 @@ class _SearchScreenState extends State<SearchScreen> {
   int? _minBedrooms;
   int? _minPrice;
   int? _maxPrice;
+  String? _propertyStatus;
 
   bool get _hasExtraFilters =>
       _propertyType != null ||
+      _propertyStatus != null ||
       _minBedrooms != null ||
       _minPrice != null ||
       _maxPrice != null;
@@ -101,6 +104,10 @@ class _SearchScreenState extends State<SearchScreen> {
     if (initialMaxPrice != null) {
       _maxPrice = int.tryParse(initialMaxPrice);
     }
+    final initialStatus = params['propertyStatus'];
+    if (kPropertyStatusOptions.any((o) => o.$2 == initialStatus)) {
+      _propertyStatus = initialStatus;
+    }
     _search();
   }
 
@@ -122,6 +129,9 @@ class _SearchScreenState extends State<SearchScreen> {
     if (_minBedrooms != null && (listing.bedrooms ?? 0) < _minBedrooms!) {
       return false;
     }
+    if (_propertyStatus != null && listing.propertyStatus != _propertyStatus) {
+      return false;
+    }
     if (_minPrice != null && listing.price < _minPrice!) return false;
     if (_maxPrice != null && listing.price > _maxPrice!) return false;
     return true;
@@ -138,6 +148,7 @@ class _SearchScreenState extends State<SearchScreen> {
           minBedrooms: _minBedrooms,
           minPrice: _minPrice,
           maxPrice: _maxPrice,
+          propertyStatus: _propertyStatus,
         ),
       ),
     );
@@ -147,6 +158,7 @@ class _SearchScreenState extends State<SearchScreen> {
       _minBedrooms = result.minBedrooms;
       _minPrice = result.minPrice;
       _maxPrice = result.maxPrice;
+      _propertyStatus = result.propertyStatus;
     });
     _search();
   }
@@ -278,8 +290,10 @@ class _ExtraFilters {
     this.minBedrooms,
     this.minPrice,
     this.maxPrice,
+    this.propertyStatus,
   });
 
+  final String? propertyStatus;
   final String? propertyType;
   final int? minBedrooms;
   final int? minPrice;
@@ -298,6 +312,7 @@ class _FilterSheet extends StatefulWidget {
 class _FilterSheetState extends State<_FilterSheet> {
   late String? _propertyType = widget.initial.propertyType;
   late int? _minBedrooms = widget.initial.minBedrooms;
+  late String? _propertyStatus = widget.initial.propertyStatus;
   late final _minPriceController = TextEditingController(
     text: widget.initial.minPrice?.toString() ?? '',
   );
@@ -368,6 +383,18 @@ class _FilterSheetState extends State<_FilterSheet> {
               }),
             ),
             const SizedBox(height: AppSpacing.sm),
+            DropdownButtonFormField<String?>(
+              initialValue: _propertyStatus,
+              decoration: const InputDecoration(labelText: 'Property status'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Any')),
+                for (final o in kPropertyStatusOptions) DropdownMenuItem(value: o.$2, child: Text(o.$1)),
+              ],
+              onChanged: (v) => setState(() {
+                _propertyStatus = v;
+              }),
+            ),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
                 Expanded(
@@ -410,6 +437,7 @@ class _FilterSheetState extends State<_FilterSheet> {
                         minBedrooms: _minBedrooms,
                         minPrice: int.tryParse(_minPriceController.text.trim()),
                         maxPrice: int.tryParse(_maxPriceController.text.trim()),
+                        propertyStatus: _propertyStatus,
                       ),
                     ),
                   ),

@@ -70,8 +70,12 @@ function imageCategory(tag: unknown): PropertyImageCategory {
 export async function createAgentListing(
   agentProfileId: string,
   rawInput: CreateAgentListingInput,
-  options: { needsAdminApproval?: boolean } = {},
+  // selfListed: the partner's own "Self Property Sell & Rent Out" listing. It is hidden until its listing plan is
+  // paid (see src/lib/selfListing.ts), is not counted against the membership's listing limit, and earns no split.
+  options: { needsAdminApproval?: boolean; selfListed?: boolean } = {},
 ) {
+  const self = !!options.selfListed;
+  const hidden = !!options.needsAdminApproval || self;
   // Fields that do not belong to the chosen property type (bedrooms on a plot, a society on a PG, ...) are dropped here,
   // whichever client sent them.
   const input = normalizeForType(rawInput.propertyType, rawInput);
@@ -111,7 +115,7 @@ export async function createAgentListing(
   const isBasic = agent.planTier === "BASIC" || (activeSub?.plan && activeSub.plan.listingLimit < 100);
   const planLimit = activeSub?.plan?.listingLimit ?? (isBasic ? 10 : 999999);
 
-  if (planLimit < 999999) {
+  if (!self && planLimit < 999999) {
     const activeListingsCount = await prisma.agentListing.count({
       where: { agentId: agentProfileId, isDelisted: false },
     });
@@ -145,14 +149,16 @@ export async function createAgentListing(
   const listingExpiresAt = new Date(now.getTime() + validityDays * 24 * 60 * 60 * 1000);
   const agreementExpiryDate = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000); // 6-Month agreement
 
-  const listingAuto = await canAutoCredit(listingPlan === "GOLD" ? "GOLD_SPLIT" : "UNLOCK_SPLIT", agentProfileId);
+  const listingAuto = !self && await canAutoCredit(listingPlan === "GOLD" ? "GOLD_SPLIT" : "UNLOCK_SPLIT", agentProfileId);
   const [listing] = await prisma.$transaction([
     prisma.agentListing.create({
       data: {
         masterPropertyId: masterProperty.id,
         agentId: agentProfileId,
         // Not public until the admin lists it (owner SELL requests).
-        approvalStatus: options.needsAdminApproval ? "PENDING" : "APPROVED",
+        approvalStatus: hidden ? "PENDING" : "APPROVED",
+        selfListed: self,
+        paymentStatus: self ? "PENDING" : null,
         slug: await uniqueListingSlug(title),
         title,
         description: input.description.trim(),
@@ -212,7 +218,7 @@ export async function createAgentListing(
       : []),
   ]);
 
-  if (!options.needsAdminApproval) void matchListingToWatches(listing.id).catch(() => {});
+  if (!hidden) void matchListingToWatches(listing.id).catch(() => {});
   // Mall, school, college, hospital, metro, ... from map data: the listing is saved first, these appear seconds later.
   void fillNearbyForAgentListing(listing.id, input.latitude, input.longitude);
   return listing;

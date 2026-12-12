@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/widgets/my_plan_cards.dart';
 import 'partner_changes_card.dart';
+import '../prospects/prospect_board.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
@@ -240,8 +241,19 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   ),
                 ],
                 const SizedBox(height: AppSpacing.lg),
+                Text('Leads & Invites', style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: AppSpacing.sm),
+                ProspectBoard(compact: true, onSeeAll: () => context.push(RoutePaths.agentProspects)),
+                const SizedBox(height: AppSpacing.lg),
                 Text('Today\'s work', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
+                _QuickLink(
+                  icon: Icons.add_home_work_rounded,
+                  label: 'Self Property Sell & Rent Out',
+                  hint: 'List any property yourself, pay and go live',
+                  color: AppColors.primary,
+                  onTap: () => context.push(RoutePaths.agentSelfListings),
+                ),
                 _QuickLink(
                   icon: Icons.notifications_active_outlined,
                   label: 'Owner Requests',

@@ -595,7 +595,12 @@ exports.Prisma.AgentListingScalarFieldEnum = {
   isBooked: 'isBooked',
   bookedAt: 'bookedAt',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  selfListed: 'selfListed',
+  paymentStatus: 'paymentStatus',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  paidAt: 'paidAt'
 };
 
 exports.Prisma.SavedAgentListingScalarFieldEnum = {
@@ -951,6 +956,7 @@ exports.Prisma.ListingRequestScalarFieldEnum = {
   areaSqft: 'areaSqft',
   landSize: 'landSize',
   expectedPrice: 'expectedPrice',
+  propertyStatus: 'propertyStatus',
   latitude: 'latitude',
   longitude: 'longitude',
   ownerLatitude: 'ownerLatitude',
@@ -1147,6 +1153,46 @@ exports.Prisma.PropertyBookingScalarFieldEnum = {
   selfBooked: 'selfBooked',
   agentShare: 'agentShare',
   companyShare: 'companyShare',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerProspectScalarFieldEnum = {
+  id: 'id',
+  agentId: 'agentId',
+  kind: 'kind',
+  name: 'name',
+  phone: 'phone',
+  status: 'status',
+  joinedAt: 'joinedAt',
+  stoppedAt: 'stoppedAt',
+  stopReason: 'stopReason',
+  joinedUserId: 'joinedUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ProspectMessageScalarFieldEnum = {
+  id: 'id',
+  prospectId: 'prospectId',
+  step: 'step',
+  sendAt: 'sendAt',
+  body: 'body',
+  templateName: 'templateName',
+  status: 'status',
+  sentAt: 'sentAt',
+  error: 'error',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ProspectScheduleStepScalarFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  dayOffset: 'dayOffset',
+  sendTime: 'sendTime',
+  message: 'message',
+  templateName: 'templateName',
+  active: 'active',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1464,7 +1510,10 @@ exports.Prisma.AgentListingOrderByRelevanceFieldEnum = {
   pgSharing: 'pgSharing',
   furnishing: 'furnishing',
   facingDirection: 'facingDirection',
-  societyName: 'societyName'
+  societyName: 'societyName',
+  paymentStatus: 'paymentStatus',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId'
 };
 
 exports.Prisma.SavedAgentListingOrderByRelevanceFieldEnum = {
@@ -1695,6 +1744,7 @@ exports.Prisma.ListingRequestOrderByRelevanceFieldEnum = {
   propertyType: 'propertyType',
   societyName: 'societyName',
   landSize: 'landSize',
+  propertyStatus: 'propertyStatus',
   referredByAgentCode: 'referredByAgentCode',
   razorpayOrderId: 'razorpayOrderId',
   statusToken: 'statusToken',
@@ -1823,6 +1873,34 @@ exports.Prisma.PropertyBookingOrderByRelevanceFieldEnum = {
   buyerEmail: 'buyerEmail',
   visitPreference: 'visitPreference',
   buyerId: 'buyerId'
+};
+
+exports.Prisma.PartnerProspectOrderByRelevanceFieldEnum = {
+  id: 'id',
+  agentId: 'agentId',
+  kind: 'kind',
+  name: 'name',
+  phone: 'phone',
+  status: 'status',
+  stopReason: 'stopReason',
+  joinedUserId: 'joinedUserId'
+};
+
+exports.Prisma.ProspectMessageOrderByRelevanceFieldEnum = {
+  id: 'id',
+  prospectId: 'prospectId',
+  body: 'body',
+  templateName: 'templateName',
+  status: 'status',
+  error: 'error'
+};
+
+exports.Prisma.ProspectScheduleStepOrderByRelevanceFieldEnum = {
+  id: 'id',
+  kind: 'kind',
+  sendTime: 'sendTime',
+  message: 'message',
+  templateName: 'templateName'
 };
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',
@@ -2128,7 +2206,10 @@ exports.Prisma.ModelName = {
   CartItem: 'CartItem',
   CartShare: 'CartShare',
   WatchRequirement: 'WatchRequirement',
-  PropertyBooking: 'PropertyBooking'
+  PropertyBooking: 'PropertyBooking',
+  PartnerProspect: 'PartnerProspect',
+  ProspectMessage: 'ProspectMessage',
+  ProspectScheduleStep: 'ProspectScheduleStep'
 };
 
 /**

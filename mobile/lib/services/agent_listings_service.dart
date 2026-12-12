@@ -102,7 +102,10 @@ class AgentListingsService {
     }
   }
 
-  Future<void> createListing({
+  /// Returns the new listing's id. [self]: a "Self Property Sell & Rent Out" listing, hidden until [listingPlan] is paid.
+  Future<String?> createListing({
+    bool self = false,
+    String? listingPlan,
     String? masterPropertyId,
     required String city,
     String? locality,
@@ -122,9 +125,11 @@ class AgentListingsService {
     Map<String, dynamic> typeFields = const {},
   }) async {
     try {
-      await _dio.post(
+      final res = await _dio.post(
         Endpoints.agentListings,
         data: {
+          if (self) 'self': true,
+          'listingPlan': ?listingPlan,
           'masterPropertyId': ?masterPropertyId,
           'city': city,
           'locality': ?locality,
@@ -143,6 +148,8 @@ class AgentListingsService {
           'imageTags': imageTags,
         },
       );
+      final data = res.data;
+      return data is Map ? data['id'] as String? : null;
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createSelfListing, SelfListingError } from "@/lib/selfListing";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import {
@@ -36,7 +37,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const listing = await createAgentListing(agent.id, {
+    // self: true = "Self Property Sell & Rent Out" (hidden until its plan is paid, see /api/agent/self-listings).
+    const create = body.self === true ? createSelfListing : createAgentListing;
+    const listing = await create(agent.id, {
       masterPropertyId: body.masterPropertyId || null,
       city: String(body.city ?? ""),
       locality: body.locality ? String(body.locality) : null,
@@ -57,7 +60,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json(listing, { status: 201 });
   } catch (error) {
-    if (error instanceof ListingServiceError) {
+    if (error instanceof ListingServiceError || error instanceof SelfListingError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
     console.error("Channel Partner listing creation failed", error);

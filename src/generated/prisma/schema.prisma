@@ -657,6 +657,7 @@ model AgentProfile {
   assignedUnlocks          PropertyUnlock[]
   shopUnlocks              AgentShopUnlock[]
   assignedProperties       Property[]                  @relation("PropertyAssignedAgent")
+  prospects                PartnerProspect[]
 
   @@index([status])
   @@index([referringAgentId])
@@ -824,6 +825,14 @@ model AgentListing {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // "Self Property Sell & Rent Out": the partner lists any property on their own (no owner, no OTP) and it goes
+  // live only once the listing plan is paid. Unpaid self listings stay approvalStatus PENDING, hidden from the public.
+  selfListed        Boolean   @default(false)
+  paymentStatus     String? // PENDING | PAID (self listings only)
+  razorpayOrderId   String?
+  razorpayPaymentId String?   @unique
+  paidAt            DateTime?
 
   bookings             PropertyBooking[]
   images               AgentListingImage[]
@@ -1513,6 +1522,8 @@ model ListingRequest {
   areaSqft            Int? // size of a plot, office, shop or warehouse
   landSize            String? // land is measured in bigha / acre
   expectedPrice       Int?
+  // On a Sell request for a home or commercial unit: READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH.
+  propertyStatus      String?
   latitude            Float?
   longitude           Float?
   // The owner's phone when they asked (they may not be at the property). Partners near it are rung too.
@@ -1822,4 +1833,64 @@ model PropertyBooking {
   @@index([agentId, createdAt])
   @@index([agentListingId])
   @@index([status, createdAt])
+}
+
+// Channel Partner prospect board: the partner adds a name + mobile under one of three columns, and the company
+// sends that number the admin's message schedule until the person joins (or the partner stops it).
+//   kind:   CP_JOINING (a would-be channel partner) | RENT_OUT (owner renting out) | SALE (owner selling)
+//   status: ACTIVE (messages going) | JOINED (matched or marked joined) | STOPPED (partner stopped the shoot)
+model PartnerProspect {
+  id           String            @id @default(cuid())
+  agentId      String
+  agent        AgentProfile      @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  kind         String
+  name         String
+  phone        String // always +91XXXXXXXXXX
+  status       String            @default("ACTIVE")
+  joinedAt     DateTime?
+  stoppedAt    DateTime?
+  stopReason   String? // AUTO_MATCH (payment / owner request matched the number) | MANUAL (partner pressed the button)
+  joinedUserId String?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  messages     ProspectMessage[]
+
+  @@unique([agentId, kind, phone])
+  @@index([phone, kind, status])
+  @@index([agentId, kind, createdAt])
+}
+
+// One scheduled message to a prospect. The text is copied from the admin's schedule when the prospect is added,
+// so later schedule edits only affect new prospects.
+//   status: PENDING | SENT | FAILED | AUTO_STOPPED (the person joined) | STOPPED (partner stopped it)
+model ProspectMessage {
+  id           String          @id @default(cuid())
+  prospectId   String
+  prospect     PartnerProspect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+  step         Int
+  sendAt       DateTime
+  body         String          @db.Text
+  templateName String?
+  status       String          @default("PENDING")
+  sentAt       DateTime?
+  error        String?         @db.Text
+  createdAt    DateTime        @default(now())
+
+  @@index([status, sendAt])
+  @@index([prospectId])
+}
+
+// The admin's message calendar per column: send `message` dayOffset days after the prospect was added, at sendTime (IST).
+model ProspectScheduleStep {
+  id           String   @id @default(cuid())
+  kind         String
+  dayOffset    Int
+  sendTime     String   @default("10:00") // HH:MM, India time
+  message      String   @db.Text
+  templateName String? // approved WhatsApp template; its body gets {{1}} = prospect name, {{2}} = partner name
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([kind, active])
 }

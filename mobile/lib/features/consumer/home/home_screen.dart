@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,9 +12,12 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/area_units.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
+import '../../../core/widgets/area_converter.dart';
+import '../calculators/property_calculators_card.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/gaj_converter.dart';
 import '../../../core/widgets/property_type_field.dart';
@@ -56,10 +58,12 @@ class _HomeScreenState extends State<HomeScreen> {
   final _ownerCity = TextEditingController();
   final _ownerLocality = TextEditingController(); // sector
   final _ownerPrice = TextEditingController();
-  final _ownerArea = TextEditingController(); // size in sq ft (plot, office, shop, warehouse)
+  final _ownerArea = TextEditingController(); // size in sq ft (homes, plots, office, shop, warehouse)
   final _ownerLand = TextEditingController();
   String _ownerLandUnit = 'Bigha';
   int? _ownerBhk;
+  String? _ownerStatus; // Sell only: Ready to move / Under construction / New launch
+  String? _heroStatus; // Buy only: same filter
   String? _selectedBudgetLabel;
   double? _selectedMinPrice;
   double? _selectedMaxPrice;
@@ -108,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
     int? bedrooms,
     double? minPrice,
     double? maxPrice,
+    String? propertyStatus,
   }) {
     final params = <String, String>{
       if (city != null && city.isNotEmpty) 'city': city,
@@ -116,6 +121,7 @@ class _HomeScreenState extends State<HomeScreen> {
       if (bedrooms != null) 'bedrooms': bedrooms.toString(),
       if (minPrice != null) 'minPrice': minPrice.toString(),
       if (maxPrice != null) 'maxPrice': maxPrice.toString(),
+      if (propertyStatus != null) 'propertyStatus': propertyStatus,
     };
     context.push(
       params.isEmpty ? RoutePaths.search : '${RoutePaths.search}?${Uri(queryParameters: params).query}',
@@ -132,7 +138,29 @@ class _HomeScreenState extends State<HomeScreen> {
       bedrooms: propertyTypeHasBhk(_heroPropertyType) ? _selectedBhk : null,
       minPrice: _selectedMinPrice,
       maxPrice: _selectedMaxPrice,
+      propertyStatus: _heroTab == 1 && propertyTypeHasStatus(_heroPropertyType) ? _heroStatus : null,
     );
+  }
+
+  Future<void> _pickHeroStatus() async {
+    final options = <(String, String?)>[('Any status', null), ...kPropertyStatusOptions];
+    final selected = await showAppBottomSheet<(String, String?)>(
+      context: context,
+      title: 'Property status',
+      builder: (ctx) => ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.only(bottom: AppSpacing.md),
+        children: [
+          for (final o in options)
+            ListTile(
+              title: Text(o.$1, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
+              trailing: _heroStatus == o.$2 ? const Icon(Icons.check, color: AppColors.primary) : null,
+              onTap: () => Navigator.of(ctx).pop(o),
+            ),
+        ],
+      ),
+    );
+    if (selected != null && mounted) setState(() { _heroStatus = selected.$2; });
   }
 
   Future<void> _pickHeroBudget() async {
@@ -283,7 +311,9 @@ class _HomeScreenState extends State<HomeScreen> {
               SliverToBoxAdapter(child: _scanQrPromoCard(context)),
               SliverToBoxAdapter(child: _ownerCalloutBanner(context)),
               SliverToBoxAdapter(child: _categoryGrid(context)),
-              const SliverToBoxAdapter(child: _HomeEmiCalculatorWidget()),
+              SliverToBoxAdapter(
+                child: Padding(padding: _pad(context, top: AppSpacing.s12, bottom: AppSpacing.s20), child: const PropertyCalculatorsCard()),
+              ),
               SliverToBoxAdapter(child: _priceTrendsWidget(context)),
               SliverToBoxAdapter(child: _topCitiesWidget(context)),
               SliverToBoxAdapter(child: _trustBadgesWidget(context)),
@@ -617,7 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       enabledBorder: InputBorder.none,
                       focusedBorder: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                      hintText: 'Search city, locality, project…',
+                      hintText: propertyTypeHasProject(_heroPropertyType) ? 'Search project, city, locality…' : 'Search city, locality…',
                       hintStyle: AppTextStyles.body.copyWith(color: AppColors.textMuted),
                     ),
                     onSubmitted: (_) => _executeHeroSearch(),
@@ -665,6 +695,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
+          if (_heroTab == 1 && propertyTypeHasStatus(_heroPropertyType))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s12, 0, AppSpacing.s12, AppSpacing.s12),
+              child: Row(
+                children: [
+                  _filterBox(
+                    icon: Icons.event_available_outlined,
+                    label: propertyStatusLabel(_heroStatus) ?? 'Property status',
+                    active: _heroStatus != null,
+                    onTap: _pickHeroStatus,
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
             child: AppButton(label: 'Search', icon: Icons.search_rounded, expand: true, onPressed: _executeHeroSearch),
@@ -706,36 +750,42 @@ class _HomeScreenState extends State<HomeScreen> {
             decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality, project', prefixIcon: Icon(Icons.place))),
+          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality', prefixIcon: Icon(Icons.place))),
           const SizedBox(height: AppSpacing.sm),
-          if (_ownerPropertyType == 'LAND') ...[
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _ownerLand,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(8)],
-                    decoration: const InputDecoration(labelText: 'Land size'),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _ownerLandUnit,
-                    isExpanded: true,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    decoration: const InputDecoration(labelText: 'Unit'),
-                    items: const [DropdownMenuItem(value: 'Bigha', child: Text('Bigha')), DropdownMenuItem(value: 'Acre', child: Text('Acre'))],
-                    onChanged: (v) => setState(() { _ownerLandUnit = v!; }),
-                  ),
-                ),
-              ],
+          if (propertyTypeUsesAreaConverter(_ownerPropertyType)) ...[
+            // Any Indian unit; it fills the sq ft (or bigha for land) the next screen already reads.
+            AreaConverter(
+              key: ValueKey('owner-area-$_ownerPropertyType'),
+              label: _ownerPropertyType == 'LAND' ? 'Land area' : 'Total area',
+              initialUnit: _ownerPropertyType == 'LAND' ? 'BIGHA_UP' : 'SQFT',
+              onChanged: (value, unit, sqft) {
+                if (_ownerPropertyType == 'LAND') {
+                  _ownerLand.text = sqft == null ? '' : areaPlain(areaInUnit(sqft, 'BIGHA_UP'));
+                  _ownerLandUnit = 'Bigha';
+                } else {
+                  _ownerArea.text = sqft == null ? '' : sqft.round().toString();
+                }
+              },
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
-          if (propertyTypeShowsGaj(_ownerPropertyType)) ...[
-            GajConverter(controller: _ownerArea),
+          if (propertyTypeHasSqftGaj(_ownerPropertyType)) ...[
+            GajConverter(controller: _ownerArea, sqftLabel: 'Area in Sq ft', gajLabel: 'Area in Gaj'),
+            const SizedBox(height: AppSpacing.sm),
+          ],
+          if (sell && propertyTypeHasStatus(_ownerPropertyType)) ...[
+            DropdownButtonFormField<String?>(
+              key: ValueKey('owner-status-$_ownerPropertyType'),
+              initialValue: _ownerStatus,
+              isExpanded: true,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              decoration: const InputDecoration(labelText: 'Property status'),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Select')),
+                for (final o in kPropertyStatusOptions) DropdownMenuItem(value: o.$2, child: Text(o.$1)),
+              ],
+              onChanged: (v) => setState(() { _ownerStatus = v; }),
+            ),
             const SizedBox(height: AppSpacing.sm),
           ],
           Row(
@@ -761,7 +811,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
-              if (propertyTypeHasArea(_ownerPropertyType) && !propertyTypeShowsGaj(_ownerPropertyType)) ...[
+              if (propertyTypeHasArea(_ownerPropertyType) && !propertyTypeShowsGaj(_ownerPropertyType) && !propertyTypeUsesAreaConverter(_ownerPropertyType) && !propertyTypeHasSqftGaj(_ownerPropertyType)) ...[
                 Expanded(
                   child: TextField(
                     controller: _ownerArea,
@@ -808,8 +858,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 'propertyType': _ownerPropertyType!,
                 if (propertyTypeHasBhk(_ownerPropertyType) && _ownerBhk != null) 'bhk': '$_ownerBhk',
                 if (_ownerPrice.text.isNotEmpty) 'price': _ownerPrice.text,
-                if (propertyTypeHasArea(_ownerPropertyType) && _ownerArea.text.isNotEmpty) 'area': _ownerArea.text,
+                if ((propertyTypeHasArea(_ownerPropertyType) || propertyTypeHasSqftGaj(_ownerPropertyType)) && _ownerArea.text.isNotEmpty) 'area': _ownerArea.text,
                 if (_ownerPropertyType == 'LAND' && _ownerLand.text.isNotEmpty) 'land': '${_ownerLand.text} $_ownerLandUnit',
+                if (sell && propertyTypeHasStatus(_ownerPropertyType) && _ownerStatus != null) 'propertyStatus': _ownerStatus!,
               };
               context.push('${RoutePaths.ownerStart}?${Uri(queryParameters: q).query}');
             },
@@ -1209,157 +1260,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 );
               },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HomeEmiCalculatorWidget extends StatefulWidget {
-  const _HomeEmiCalculatorWidget();
-
-  @override
-  State<_HomeEmiCalculatorWidget> createState() => _HomeEmiCalculatorWidgetState();
-}
-
-class _HomeEmiCalculatorWidgetState extends State<_HomeEmiCalculatorWidget> {
-  double _loanAmountLakhs = 50.0; // ₹50 Lakhs
-  double _interestRate = 8.5; // 8.5%
-  double _tenureYears = 20.0; // 20 years
-
-  Widget _sliderHead(String label, String value) => Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
-          Text(value, style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark)),
-        ],
-      );
-
-  Widget _legend(Color c, String text) => Row(
-        children: [
-          Container(width: 8, height: 8, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: AppSpacing.xs),
-          Text(text, style: AppTextStyles.small.copyWith(color: AppColors.textSecondary)),
-        ],
-      );
-
-  @override
-  Widget build(BuildContext context) {
-    final principal = _loanAmountLakhs * 100000;
-    final r = (_interestRate / 12) / 100;
-    final n = _tenureYears * 12;
-
-    double emi = 0;
-    if (r > 0 && n > 0) {
-      emi = (principal * r * pow(1 + r, n)) / (pow(1 + r, n) - 1);
-    }
-    final totalAmount = emi * n;
-    final totalInterest = totalAmount > principal ? totalAmount - principal : 0.0;
-    final principalRatio = totalAmount > 0 ? (principal / totalAmount).clamp(0.05, 0.95) : 0.5;
-
-    return Padding(
-      padding: _pad(context, top: AppSpacing.s12, bottom: AppSpacing.s20),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Home Loan EMI Calculator', style: AppTextStyles.h3),
-                      const SizedBox(height: 2),
-                      Text('Plan your property purchase budget', style: AppTextStyles.caption),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-                  child: const Icon(Icons.calculate_outlined, color: AppColors.primary, size: 24),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(gradient: AppColors.gradientPrimary, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Monthly EMI', style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.9))),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(Formatters.price(emi.round()), style: AppTextStyles.h1.copyWith(color: AppColors.textOnPrimary)),
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text('Total Interest', style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.9))),
-                      const SizedBox(height: 2),
-                      Text(Formatters.price(totalInterest.round()), style: AppTextStyles.bodyBold.copyWith(color: AppColors.textOnPrimary)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            _sliderHead(
-              'Loan Amount',
-              _loanAmountLakhs >= 100 ? '₹${(_loanAmountLakhs / 100).toStringAsFixed(2)} Cr' : '₹${_loanAmountLakhs.toStringAsFixed(0)} Lac',
-            ),
-            Slider(
-              value: _loanAmountLakhs,
-              min: 5.0,
-              max: 300.0,
-              divisions: 59,
-              onChanged: (val) => setState(() { _loanAmountLakhs = val; }),
-            ),
-            _sliderHead('Interest Rate (p.a.)', '${_interestRate.toStringAsFixed(1)}%'),
-            Slider(
-              value: _interestRate,
-              min: 6.0,
-              max: 15.0,
-              divisions: 90,
-              onChanged: (val) => setState(() { _interestRate = val; }),
-            ),
-            _sliderHead('Loan Tenure', '${_tenureYears.toStringAsFixed(0)} Years'),
-            Slider(
-              value: _tenureYears,
-              min: 1.0,
-              max: 30.0,
-              divisions: 29,
-              onChanged: (val) => setState(() { _tenureYears = val; }),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: SizedBox(
-                height: 8,
-                child: Row(
-                  children: [
-                    Expanded(flex: (principalRatio * 100).toInt(), child: Container(color: AppColors.primary)),
-                    Expanded(flex: ((1 - principalRatio) * 100).toInt(), child: Container(color: AppColors.primaryLight)),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _legend(AppColors.primary, 'Principal (${(principalRatio * 100).toStringAsFixed(0)}%)'),
-                _legend(AppColors.primaryLight, 'Interest (${((1 - principalRatio) * 100).toStringAsFixed(0)}%)'),
-              ],
             ),
           ],
         ),

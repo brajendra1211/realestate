@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/account/account_screen.dart';
+import '../../features/agent/prospects/agent_prospects_screen.dart';
+import '../../features/agent/self_listing/agent_self_listing_screen.dart';
 import '../../features/agent/appointments/agent_appointments_screen.dart';
 import '../../features/agent/auth/agent_forgot_password_screen.dart';
 import '../../features/agent/auth/agent_login_screen.dart';
@@ -101,6 +103,8 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentOwnerRequests,
   RoutePaths.agentBuyerLeads,
   RoutePaths.agentBrochures,
+  RoutePaths.agentProspects,
+  RoutePaths.agentSelfListings,
 ];
 
 /// Routes needing an authenticated buyer session, gated the same way as
@@ -294,6 +298,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             area: int.tryParse(state.uri.queryParameters['area'] ?? ''),
             landSize: state.uri.queryParameters['land'],
             price: int.tryParse(state.uri.queryParameters['price'] ?? ''),
+            propertyStatus: state.uri.queryParameters['propertyStatus'],
           )),
           GoRoute(path: RoutePaths.ownerStatus, builder: (context, state) => const OwnerStatusScreen()),
           GoRoute(
@@ -324,6 +329,8 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           ),
           GoRoute(path: RoutePaths.agentBuyerLeads, builder: (context, state) => const AgentBuyerLeadsScreen()),
           GoRoute(path: RoutePaths.agentBrochures, builder: (context, state) => const AgentBrochuresScreen()),
+          GoRoute(path: RoutePaths.agentProspects, builder: (context, state) => const AgentProspectsScreen()),
+          GoRoute(path: RoutePaths.agentSelfListings, builder: (context, state) => const AgentSelfListingScreen()),
           GoRoute(
             path: RoutePaths.agentListings,
             builder: (context, state) => const AgentListingsScreen(),

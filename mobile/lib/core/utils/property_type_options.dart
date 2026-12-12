@@ -21,9 +21,35 @@ const kPropertyTypeOptions = <(String, String)>[
 bool propertyTypeHasBhk(String? type) =>
     type == null || const {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX'}.contains(type);
 
+/// Kinds sold in projects / societies: Rent and Buy search say "Search project, city, locality" for these (and for
+/// "any type"); for plots, land and commercial it is just "Search city, locality".
+bool propertyTypeHasProject(String? type) =>
+    type == null || const {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX', 'PG'}.contains(type);
+
+/// Kinds whose size the Sell / Rent Out forms ask as "Area in Sq ft = Area in Gaj" (plots, land and warehouses get
+/// the multi-unit converter instead).
+bool propertyTypeHasSqftGaj(String? type) =>
+    const {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX', 'CAFE_RESTAURANT', 'OFFICE', 'SHOP'}.contains(type);
+
+/// Kinds that carry a Property Status (Ready to move / Under construction / New launch) in Buy and Sell.
+bool propertyTypeHasStatus(String? type) => propertyTypeHasSqftGaj(type);
+
+/// Property Status values, the same codes the website saves (typeDetails.propertyStatus).
+const kPropertyStatusOptions = <(String, String)>[
+  ('Ready to move', 'READY_TO_MOVE'),
+  ('Under construction', 'UNDER_CONSTRUCTION'),
+  ('New launch', 'NEW_LAUNCH'),
+];
+
+String? propertyStatusLabel(String? code) {
+  for (final o in kPropertyStatusOptions) {
+    if (o.$2 == code) return o.$1;
+  }
+  return null;
+}
+
 /// Kinds where the owner gives the size in square feet instead of BHK.
-bool propertyTypeHasArea(String? type) =>
-    const {'PLOT', 'COMMERCIAL_PLOT', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'FARM_HOUSE'}.contains(type);
+bool propertyTypeHasArea(String? type) => const {'PLOT', 'COMMERCIAL_PLOT', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'FARM_HOUSE'}.contains(type);
 
 /// Kinds whose size is also shown in gaj.
 bool propertyTypeShowsGaj(String? type) => const {'WAREHOUSE', 'SHOP', 'PLOT', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'VILLA', 'COMMERCIAL_PLOT'}.contains(type);

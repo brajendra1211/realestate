@@ -17,7 +17,10 @@ export function NewListingSearchForm({
   defaultCity,
   defaultLocality,
   defaultAddress,
+  self,
 }: {
+  /** The "Self Property Sell & Rent Out" flow: step 2 is the self listing form. */
+  self?: boolean;
   defaultCity?: string;
   defaultLocality?: string;
   defaultAddress?: string;
@@ -30,6 +33,7 @@ export function NewListingSearchForm({
 
   return (
     <form action={formAction} className="mt-6 space-y-4">
+      {self && <input type="hidden" name="mode" value="self" />}
       {state.error && (
         <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
           {ERROR_MESSAGES[state.error] ?? "Something went wrong. Please try again."}

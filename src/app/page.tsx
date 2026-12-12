@@ -13,6 +13,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Reveal, Stagger, StaggerItem, HoverLift } from "@/components/ui/Motion";
 import { Faq } from "@/components/ui/Faq";
 import { HomeTrustSections } from "@/components/content/HomeTrustSections";
+import { CalculatorTabs } from "@/components/CalculatorTabs";
 import {
   ArrowRight,
   Building2,
@@ -136,7 +137,7 @@ export default async function Home() {
     { title: "PG / Co-Living", sub: "Meals & furnished", href: "/properties?listingType=RENT&propertyType=PG", icon: <BedDouble className="h-6 w-6" />, tint: "from-violet-500 to-violet-700" },
     { title: "Commercial", sub: "Offices & shops", href: "/properties?propertyType=COMMERCIAL", icon: <Briefcase className="h-6 w-6" />, tint: "from-amber-500 to-orange-600" },
     { title: "New Launches", sub: "RERA projects", href: "/properties?listingType=SALE&condition=NEW_BOOKING", icon: <Rocket className="h-6 w-6" />, tint: "from-rose-500 to-rose-700" },
-    { title: "Home Loans", sub: "EMI calculator", href: "/properties?listingType=SALE", icon: <Landmark className="h-6 w-6" />, tint: "from-cyan-500 to-sky-700" },
+    { title: "Home Loans", sub: "EMI calculator", href: "#emi-calculator", icon: <Landmark className="h-6 w-6" />, tint: "from-cyan-500 to-sky-700" },
   ];
 
   const pillars = [
@@ -322,6 +323,8 @@ export default async function Home() {
           </Stagger>
         </section>
       )}
+
+      <CalculatorTabs />
 
       <AcresTopCities />
 

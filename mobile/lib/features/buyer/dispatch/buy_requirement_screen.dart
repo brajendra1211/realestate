@@ -7,10 +7,12 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/utils/area_units.dart';
 import '../../../core/utils/budget_options.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/property_type_options.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/area_converter.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../services/buyer_dispatch_service.dart';
 
@@ -194,7 +196,8 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             const DropdownMenuItem(value: null, child: Text('Any type')),
             for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
           ],
-          onChanged: (v) => setState(() { _propertyType = v; }),
+          // A size typed for another type does not carry over into the converter's units.
+          onChanged: (v) => setState(() { _propertyType = v; _size.clear(); }),
         ),
         if (hasBhk) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -214,7 +217,19 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _size, decoration: const InputDecoration(labelText: 'Size wanted (e.g. 1200 sq ft or 200 gaj)')),
+        if (propertyTypeUsesAreaConverter(_propertyType))
+          // Plots and land: any Indian unit; the lead carries it with its sq ft so every agent can read it.
+          AreaConverter(
+            key: ValueKey('buy-area-$_propertyType'),
+            label: 'Size wanted',
+            initialUnit: _propertyType == 'LAND' ? 'BIGHA_UP' : 'SQFT',
+            onChanged: (value, unit, sqft) {
+              final label = areaUnitOptions.firstWhere((o) => o.value == unit).label;
+              _size.text = sqft == null ? '' : unit == 'SQFT' ? '${formatArea(sqft)} sq ft' : '$value $label = ${formatArea(sqft.roundToDouble())} sq ft';
+            },
+          )
+        else
+          TextField(controller: _size, decoration: const InputDecoration(labelText: 'Size wanted (e.g. 1200 sq ft or 200 gaj)')),
         const SizedBox(height: AppSpacing.sm),
         Row(
           children: [

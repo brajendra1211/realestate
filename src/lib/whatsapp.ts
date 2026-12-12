@@ -47,6 +47,21 @@ export async function sendWhatsAppText(to: string, message: string) {
   });
 }
 
+// An approved template with plain text body variables ({{1}}, {{2}}, ...), in the order given.
+export async function sendWhatsAppTemplate(to: string, templateName: string, bodyParams: string[] = []) {
+  return callWhatsAppApi({
+    to: normalizePhone(to),
+    type: "template",
+    template: {
+      name: templateName,
+      language: { code: process.env.WHATSAPP_TEMPLATE_LANG || "en" },
+      components: bodyParams.length
+        ? [{ type: "body", parameters: bodyParams.map((text) => ({ type: "text", text: text || "-" })) }]
+        : [],
+    },
+  });
+}
+
 // Business-initiated messages (like OTPs to someone who hasn't messaged you in
 // the last 24h) require an approved template — free-form text silently fails
 // outside that window. Falls back to plain text if no template is configured.

@@ -221,7 +221,8 @@ export function AcresHero({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Locality, project or landmark"
+                // Projects are residential: commercial search is by place only.
+                placeholder={activeTab === "COMMERCIAL" || selectedCategory === "COMMERCIAL" ? "Search city, locality" : "Search project, city, locality"}
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-3.5 pl-11 pr-4 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-100"
               />
             </div>

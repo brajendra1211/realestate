@@ -97,7 +97,7 @@ const _optParkType = [FieldOption('COVERED', 'Covered'), FieldOption('BASEMENT',
 const _optParkBo = [FieldOption('BASEMENT', 'Basement'), FieldOption('OPEN', 'Open')];
 const _optView = [FieldOption('PARK', 'Park view'), FieldOption('GOLF', 'Golf course view'), FieldOption('CITY', 'City skyline view'), FieldOption('POOL', 'Pool view'), FieldOption('NONE', 'None')];
 const _optTitle = [FieldOption('FREEHOLD', 'Freehold'), FieldOption('LOAN_AVAILABLE', 'Bank loan available'), FieldOption('LOAN_PENDING', 'Loan pending')];
-const _optConstruction = [FieldOption('READY', 'Ready to move'), FieldOption('UNDER_CONSTRUCTION', 'Under construction'), FieldOption('RESALE', 'Resale'), FieldOption('NEW_BUILT', 'Newly built')];
+const _optPropStatus = [FieldOption('READY_TO_MOVE', 'Ready to move'), FieldOption('UNDER_CONSTRUCTION', 'Under construction'), FieldOption('NEW_LAUNCH', 'New launch')];
 const _optWater = [FieldOption('MUNICIPAL', 'Municipal / authority'), FieldOption('BOREWELL', 'Borewell'), FieldOption('BOTH', 'Both')];
 const _optKitchen = [FieldOption('SEMI_FURNISHED', 'Semi-furnished'), FieldOption('FURNISHED', 'Furnished'), FieldOption('MODULAR', 'Modular kitchen')];
 const _optPantry = [FieldOption('COVERED', 'Covered'), FieldOption('UNCOVERED', 'Uncovered')];
@@ -114,6 +114,7 @@ const _optLandType = [FieldOption('RESIDENTIAL', 'Residential plot'), FieldOptio
 const _optOwnership = [FieldOption('FREEHOLD', 'Freehold'), FieldOption('LEASEHOLD', 'Leasehold (authority allotted)')];
 const _optTenure = [FieldOption('11M', '11 months'), FieldOption('1Y', '1 year'), FieldOption('3Y', '3 years'), FieldOption('5Y', '5 years'), FieldOption('9Y', '9 years'), FieldOption('15Y', '15 years'), FieldOption('30Y', '30 years'), FieldOption('99Y', '99 years')];
 const _optLandUnit = [FieldOption('BIGHA', 'Bigha'), FieldOption('ACRE', 'Acre')];
+const _optAreaUnit = [FieldOption('SQFT', 'Sq. Ft. (Square Feet)'), FieldOption('GAJ', 'Gaj (Sq. Yards)'), FieldOption('SQM', 'Sq. Meters (sq.m)'), FieldOption('ACRE', 'Acre'), FieldOption('HECTARE', 'Hectare'), FieldOption('GUNTHA', 'Guntha (MH / KA / TS)'), FieldOption('CENT', 'Cent (KL / TN / KA)'), FieldOption('GROUND', 'Ground (Tamil Nadu)'), FieldOption('BIGHA_UP', 'Bigha (UP / MP Pucca)'), FieldOption('BIGHA_WB', 'Bigha (WB / Bihar)'), FieldOption('KANAL', 'Kanal (Punjab / HR)'), FieldOption('MARLA', 'Marla (North India)'), FieldOption('KATTHA', 'Kattha / Biswa')];
 const _optTenants = [FieldOption('STUDENTS', 'Students'), FieldOption('PROFESSIONALS', 'Working professionals'), FieldOption('BOTH', 'Both')];
 const _optMeal = [FieldOption('BREAKFAST_DINNER', 'Breakfast + dinner'), FieldOption('BREAKFAST_LUNCH_DINNER', 'Breakfast + lunch + dinner (3 times)')];
 const _optRoomac = [FieldOption('AC', 'AC'), FieldOption('NON_AC', 'Non-AC')];
@@ -138,6 +139,9 @@ final Map<String, TypeSpec> typeSpecs = {
     required: const ['bedrooms', 'areaSqft'],
     furnishingOptions: _furnishedLuxury,
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _cnt('balconies', 'Balconies', 5),
       _bool('studyRoom', 'Study room'),
@@ -166,6 +170,9 @@ final Map<String, TypeSpec> typeSpecs = {
     labels: const {'societyName': 'Society / tower name', 'totalFloors': 'Total floors in the building', 'areaSqft': 'Flat built-up area (sqft)', 'floorNumber': 'Floor number (ground = 0)'},
     required: const ['bedrooms', 'areaSqft'],
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _bool('studyRoom', 'Study room'),
       _bool('servantRoom', 'Servant room'),
@@ -190,12 +197,14 @@ final Map<String, TypeSpec> typeSpecs = {
     labels: const {'societyName': 'Society / tower name', 'areaSqft': 'Area (sqft)', 'totalFloors': 'Total floors'},
     required: const ['bedrooms', 'areaSqft'],
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _sel('kitchenType', 'Kitchen', _optKitchen),
       _bool('bankLoan', 'Bank loan available'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
-      _sel('constructionStatus', 'Construction status', _optConstruction),
     ],
   ),
   'VILLA': TypeSpec(
@@ -205,6 +214,9 @@ final Map<String, TypeSpec> typeSpecs = {
     labels: const {'societyName': 'Society / tower name', 'areaSqft': 'Built-up / super built-up area (sqft)', 'carpetAreaSqft': 'Carpet area (sqft)', 'totalFloors': 'Floors in the villa'},
     required: const ['bedrooms', 'areaSqft'],
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _bool('studyRoom', 'Study room'),
@@ -213,7 +225,6 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('gasPipeline', 'Gas pipeline'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
       _bool('basement', 'Basement'),
-      _sel('constructionStatus', 'Construction status', _optConstruction),
       _bool('clubhouse', 'Clubhouse'),
       _bool('swimmingPool', 'Swimming pool'),
       _bool('gym', 'Gym'),
@@ -232,6 +243,9 @@ final Map<String, TypeSpec> typeSpecs = {
     labels: const {'societyName': 'Society / tower name', 'areaSqft': 'Super built-up area (sqft)'},
     required: const ['bedrooms', 'areaSqft'],
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _bool('greenLawn', 'Open green park / lawn area'),
@@ -240,7 +254,6 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('bankLoan', 'Bank loan available'),
       _bool('gasPipeline', 'Gas pipeline'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
-      _sel('constructionStatus', 'Construction status', _optConstruction),
       _bool('security24x7', '24x7 security'),
       _bool('powerBackup', 'Power backup'),
       _sel('waterSupply', 'Water supply', _optWater),
@@ -258,6 +271,9 @@ final Map<String, TypeSpec> typeSpecs = {
     required: const ['bedrooms', 'areaSqft'],
     furnishingOptions: _furnishedLuxury,
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _bool('studyRoom', 'Study room'),
       _bool('servantRoom', 'Servant room'),
@@ -288,6 +304,9 @@ final Map<String, TypeSpec> typeSpecs = {
     labels: const {'societyName': 'Society / tower name', 'areaSqft': 'Size (sqft) / super built-up area', 'totalFloors': 'Floor number'},
     required: const ['bedrooms', 'areaSqft'],
     extras: [
+      _bool('usableAsPg', 'Can also be used as PG'),
+      _bool('usableAsAirbnb', 'Can also be used as Airbnb / short stay'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _txt('pinCode', 'Pin code', '6-digit pin code'),
       _bool('studyRoom', 'Study room'),
       _bool('servantRoom', 'Servant room'),
@@ -295,7 +314,6 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('gasPipeline', 'Gas pipeline'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
       _bool('basement', 'Basement'),
-      _sel('constructionStatus', 'Construction status', _optConstruction),
       _bool('powerBackup', 'Power backup'),
       _sel('parkingType', 'Car parking', _optParkType),
       _bool('liftAvailable', 'Lift available'),
@@ -339,6 +357,8 @@ final Map<String, TypeSpec> typeSpecs = {
       _sel('plotType', 'Land type', _optLandType),
       _sel('transactionType', 'Transaction type', _optTxLease),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
+      _num('areaValue', 'Area as listed'),
+      _sel('areaUnit', 'Area unit', _optAreaUnit),
       _bool('boundaryWall', 'Boundary wall'),
       _sel('ownershipType', 'Ownership & approval', _optOwnership),
       _bool('bankLoan', 'Bank loan available'),
@@ -356,6 +376,8 @@ final Map<String, TypeSpec> typeSpecs = {
       _sel('transactionType', 'Transaction type', _optTxLease),
       _num('landBigha', 'Land area in bigha', unit: 'bigha'),
       _num('landAcre', 'Land area in acre', unit: 'acre'),
+      _num('areaValue', 'Area as listed'),
+      _sel('areaUnit', 'Area unit', _optAreaUnit),
       _bool('tubewell', 'Water source (tubewell)'),
       _bool('electricity', 'Electricity connection'),
       _bool('boundaryWall', 'Boundary wall'),
@@ -375,6 +397,8 @@ final Map<String, TypeSpec> typeSpecs = {
     extras: [
       _sel('plotFormat', 'Plot format', _optPlotFormat),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
+      _num('areaValue', 'Area as listed'),
+      _sel('areaUnit', 'Area unit', _optAreaUnit),
       _bool('boundaryWall', 'Boundary wall'),
       _sel('ownershipType', 'Title & approval', _optOwnership),
       _bool('bankLoan', 'Bank loan available'),
@@ -393,6 +417,7 @@ final Map<String, TypeSpec> typeSpecs = {
     required: const ['areaSqft'],
     furnishingOptions: _furnishedCommercial,
     extras: [
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _cnt('cabins', 'Cabins', 5),
       _num('seats', 'Work stations'),
       _cnt('directorCabins', 'Director cabins', 3),
@@ -420,6 +445,7 @@ final Map<String, TypeSpec> typeSpecs = {
     required: const ['areaSqft'],
     furnishingOptions: _furnishedCommercial,
     extras: [
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _sel('shopType', 'Shop title', _optShopType),
       _sel('floorLevel', 'Floor level', _optFloorLevel),
@@ -445,6 +471,7 @@ final Map<String, TypeSpec> typeSpecs = {
     required: const ['areaSqft'],
     furnishingOptions: _furnishedCommercial,
     extras: [
+      _sel('propertyStatus', 'Property status', _optPropStatus),
       _sel('spaceFormat', 'Space format', _optSpace),
       _sel('locationType', 'Location type', _optLoctype),
       _sel('position', 'Position & visibility', _optPosCafe),
@@ -469,7 +496,6 @@ final Map<String, TypeSpec> typeSpecs = {
       _sel('transactionType', 'Transaction type', _optTxRent),
       _bool('waterConnection', 'Water supply'),
       _txt('customerParking', 'Parking (customer car / two-wheeler / valet)'),
-      _sel('constructionStatus', 'Construction status', _optConstruction),
       _sel('leaseTenure', 'Lease tenure', _optTenure),
     ],
   ),
@@ -482,6 +508,8 @@ final Map<String, TypeSpec> typeSpecs = {
     extras: [
       _sel('warehouseFormat', 'Warehouse format', _optWhFormat),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
+      _num('areaValue', 'Area as listed'),
+      _sel('areaUnit', 'Area unit', _optAreaUnit),
       _num('landAreaSqft', 'Total land area', unit: 'sqft'),
       _bool('rollingShutter', 'Shutters / entry gates (rolling shutters)'),
       _bool('openParking', 'Open parking'),

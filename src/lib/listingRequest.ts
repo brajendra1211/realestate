@@ -1,3 +1,4 @@
+import { markOwnerProspectJoined } from "@/lib/prospects";
 import { matchListingToWatches } from "@/lib/watchlist";
 import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -9,6 +10,7 @@ import { findNearbyAgentsAround } from "@/lib/agentGeo";
 import { geocodeLocation } from "@/lib/geocode";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createAgentListing, type CreateAgentListingInput } from "@/lib/listing";
+import { PROPERTY_STATUS_OPTIONS, usesPropertyStatus } from "@/lib/propertyTypeSpec";
 import { requestOtp, verifyOtp, normalizeIdentifier, otpWaitMessage } from "@/lib/otp";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import type { ListingPlanTier, ListingRequest, ListingRequestStatus } from "@/generated/prisma";
@@ -107,7 +109,7 @@ export async function createListingRequest(input: CreateRequestInput) {
   const where = [input.locality?.trim(), city].filter(Boolean).join(", ");
   const coords = (await geocodeLocation(where).catch(() => null)) ?? (await geocodeLocation(city).catch(() => null));
 
-  return prisma.listingRequest.create({
+  const created = await prisma.listingRequest.create({
     data: {
       userId: input.userId ?? null,
       ownerName,
@@ -128,6 +130,8 @@ export async function createListingRequest(input: CreateRequestInput) {
       formToken: token(),
     },
   });
+  void markOwnerProspectJoined(created.ownerPhone, created.purpose, created.userId).catch(() => 0);
+  return created;
 }
 
 /** Creates the Razorpay order for this request. Payment is always online: there is no skip/test path. */
@@ -602,6 +606,7 @@ export async function startOwnerRequest(input: {
   areaSqft?: number | null;
   landSize?: string | null;
   expectedPrice?: number | null;
+  propertyStatus?: string | null;
 }) {
   if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
     throw new ListingRequestError("Please turn on your location. We use it to find partners near your property.");
@@ -641,6 +646,11 @@ export async function startOwnerRequest(input: {
       areaSqft: input.areaSqft || null,
       landSize: input.landSize?.trim() || null,
       expectedPrice: input.expectedPrice || null,
+      // Only a sale of a home or commercial unit has one, and only one of the three known values.
+      propertyStatus:
+        input.purpose === "SELL" && usesPropertyStatus(input.propertyType) && PROPERTY_STATUS_OPTIONS.some((o) => o.value === input.propertyStatus)
+          ? input.propertyStatus
+          : null,
       latitude: input.latitude,
       longitude: input.longitude,
       ownerLatitude: Number.isFinite(input.ownerLatitude) ? input.ownerLatitude : null,
@@ -656,6 +666,7 @@ export async function startOwnerRequest(input: {
       formToken: token(),
     },
   });
+  void markOwnerProspectJoined(request.ownerPhone, request.purpose, request.userId).catch(() => 0);
   await alertAgents(request.id, { radiusKm: BUZZ_STAGES_KM[0] });
   scheduleStages();
   const saved = await prisma.listingRequest.findUniqueOrThrow({ where: { id: request.id } });
@@ -703,9 +714,10 @@ export async function adminCompleteRequest(requestId: string, note?: string) {
 }
 
 /** One line with what the owner told us: society, BHK or plot size, and the price / rent they expect. */
-export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; areaSqft: number | null; landSize: string | null; expectedPrice: number | null }) {
+export function ownerAsk(r: { purpose: string; societyName: string | null; bhk: number | null; areaSqft: number | null; landSize: string | null; expectedPrice: number | null; propertyStatus?: string | null }) {
   return [
     r.societyName,
+    r.propertyStatus ? PROPERTY_STATUS_OPTIONS.find((o) => o.value === r.propertyStatus)?.label ?? null : null,
     r.bhk ? `${r.bhk >= 6 ? "6+" : r.bhk} BHK` : null,
     r.areaSqft ? `${r.areaSqft.toLocaleString("en-IN")} sq ft` : null,
     r.landSize,

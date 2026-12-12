@@ -52,6 +52,13 @@ export async function getWebsiteListings(filters?: { city?: string; listingType?
     images: toImages(property),
     masterProperty: { city: property.city, locality: property.locality },
     createdAt: property.createdAt,
+    // Same values as an agent listing's typeDetails.propertyStatus; a new booking counts as a new launch.
+    propertyStatus:
+      property.condition === "NEW_BOOKING"
+        ? "NEW_LAUNCH"
+        : property.possessionStatus === "READY_TO_MOVE" || property.possessionStatus === "UNDER_CONSTRUCTION"
+          ? property.possessionStatus
+          : null,
     agreementExpiryDate: null,
     agent: null,
   }));

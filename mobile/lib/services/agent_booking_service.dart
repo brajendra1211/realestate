@@ -15,6 +15,7 @@ class AgentBooking {
         propertyMapUrl = j['propertyMapUrl'] as String?,
         buyerCity = j['buyerCity'] as String?,
         buyerEmail = j['buyerEmail'] as String?,
+        buyerAltPhone = j['buyerAltPhone'] as String?,
         visitPreference = j['visitPreference'] as String?,
         buyerMapUrl = j['buyerMapUrl'] as String?,
         bookingUrl = j['bookingUrl'] as String?,
@@ -32,6 +33,7 @@ class AgentBooking {
   final String? propertyMapUrl;
   final String? buyerCity;
   final String? buyerEmail;
+  final String? buyerAltPhone;
   final String? visitPreference;
   final String? buyerMapUrl;
   final String? bookingUrl;

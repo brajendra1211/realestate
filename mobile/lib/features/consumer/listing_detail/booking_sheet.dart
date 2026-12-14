@@ -8,6 +8,8 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/utils/input_formats.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../models/listing_detail.dart';
 import '../../../services/public_listings_service.dart';
@@ -32,9 +34,8 @@ class _BookingSheet extends StatefulWidget {
 }
 
 class _BookingSheetState extends State<_BookingSheet> {
-  final _city = TextEditingController();
+  final _altPhone = TextEditingController();
   final _email = TextEditingController();
-  final _visit = TextEditingController();
   SelfBooking? _booking;
   bool _busy = false;
   bool _paid = false;
@@ -42,9 +43,8 @@ class _BookingSheetState extends State<_BookingSheet> {
 
   @override
   void dispose() {
-    _city.dispose();
+    _altPhone.dispose();
     _email.dispose();
-    _visit.dispose();
     super.dispose();
   }
 
@@ -55,6 +55,15 @@ class _BookingSheetState extends State<_BookingSheet> {
   }
 
   Future<void> _pay() async {
+    // Checked before paying: afterwards a wrong entry would just be lost.
+    final alt = _altPhone.text.trim();
+    final email = _email.text.trim();
+    final bad = (alt.isEmpty ? null : Validators.mobile10(alt)) ??
+        (email.isNotEmpty && !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email) ? 'Enter a valid email address.' : null);
+    if (bad != null) {
+      setState(() { _error = bad; });
+      return;
+    }
     setState(() { _busy = true; _error = null; });
     try {
       // The booking is made once; if the buyer closes the payment and tries again, the same one is reused.
@@ -73,7 +82,7 @@ class _BookingSheetState extends State<_BookingSheet> {
       await widget.service.verifyBooking(booking.token, orderId: paid.orderId, paymentId: paid.paymentId, signature: paid.signature);
       // What the buyer told us is a nice-to-have: a failure here must not undo a paid booking.
       try {
-        await widget.service.saveBookingDetails(booking.token, city: _city.text.trim(), email: _email.text.trim(), visit: _visit.text.trim());
+        await widget.service.saveBookingDetails(booking.token, altPhone: alt, email: email);
       } catch (_) {}
       if (mounted) setState(() { _paid = true; _busy = false; });
     } catch (e) {
@@ -116,11 +125,9 @@ class _BookingSheetState extends State<_BookingSheet> {
         const SizedBox(height: AppSpacing.md),
         Text('Tell the partner about you (optional)', style: AppTextStyles.bodyBold),
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _city, decoration: const InputDecoration(labelText: 'Your city')),
+        TextField(controller: _altPhone, keyboardType: TextInputType.phone, inputFormatters: phoneFormatters, decoration: const InputDecoration(labelText: 'Alternate mobile number')),
         const SizedBox(height: AppSpacing.sm),
         TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
-        const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _visit, decoration: const InputDecoration(labelText: 'When can you visit? e.g. Sunday 11 am')),
         if (_error != null) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600)),

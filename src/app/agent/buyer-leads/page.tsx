@@ -40,7 +40,7 @@ export default async function BuyerLeadsPage() {
       <div>
         <h1 className="font-display text-3xl font-semibold text-ink">Buyer leads</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Buyers who paid to see a property. You are buzzed first for your own listings, and for buyers within 5 km who want a
+          Buyers who verified their number on a property. You are buzzed first for your own listings, and for buyers within 5 km who want a
           property like yours. Several partners can take the same buyer, so accept fast, call them, and send your listings link.
         </p>
       </div>
@@ -66,7 +66,7 @@ export default async function BuyerLeadsPage() {
         </h2>
         {waiting.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-500">
-            No buyers waiting. When a buyer pays to unlock a property, you get a buzzer here.
+            No buyers waiting. When a buyer verifies their number on a property, you get a buzzer here.
           </p>
         ) : (
           waiting.map((w) => (

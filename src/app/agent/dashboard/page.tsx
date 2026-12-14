@@ -142,7 +142,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
     { href: "/agent/broadcast", label: "B2B broadcast", hint: "Reach other partners", icon: Radio, tint: "from-violet-500 to-purple-600" },
     { href: "/agent/appointments", label: "Scheduled visits", hint: "Upcoming site visits", icon: CalendarCheck, tint: "from-amber-500 to-orange-600" },
     { href: "/agent/gold-feed", label: "Direct customer listings", hint: "Customer-posted homes", icon: Star, tint: "from-rose-500 to-pink-600" },
-    { href: "/agent/buyer-leads", label: "Buyer leads", hint: "Buyers who paid to see a home", icon: UserRound, tint: "from-emerald-500 to-green-600" },
+    { href: "/agent/buyer-leads", label: "Buyer leads", hint: "Buyers waiting to see a home", icon: UserRound, tint: "from-emerald-500 to-green-600" },
   ];
 
   const trafficTone =

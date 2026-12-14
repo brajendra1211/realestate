@@ -7,11 +7,10 @@ export function BuyerDetailsForm({
   initial,
 }: {
   token: string;
-  initial: { city: string; email: string; visit: string; hasLocation: boolean };
+  initial: { altPhone: string; email: string; hasLocation: boolean };
 }) {
-  const [city, setCity] = useState(initial.city);
+  const [altPhone, setAltPhone] = useState(initial.altPhone);
   const [email, setEmail] = useState(initial.email);
-  const [visit, setVisit] = useState(initial.visit);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -34,7 +33,7 @@ export function BuyerDetailsForm({
     const r = await fetch(`/api/bookings/${token}/details`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ city, email, visit, ...(coords ?? {}) }),
+      body: JSON.stringify({ altPhone, email, ...(coords ?? {}) }),
     });
     const d = await r.json().catch(() => ({}));
     setMsg(r.ok ? { ok: true, text: "Saved. The partner can now see these details." } : { ok: false, text: d.error || "Could not save." });
@@ -45,9 +44,8 @@ export function BuyerDetailsForm({
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 p-4">
       <p className="text-sm font-semibold text-ink">Tell the partner about you</p>
-      <input className={input} placeholder="Your city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={80} />
+      <input className={input} placeholder="Alternate mobile number (optional)" type="tel" inputMode="numeric" value={altPhone} onChange={(e) => setAltPhone(e.target.value)} maxLength={10} />
       <input className={input} placeholder="Email (optional)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={120} />
-      <input className={input} placeholder="When can you visit? e.g. Sunday 11 am" value={visit} onChange={(e) => setVisit(e.target.value)} maxLength={120} />
       <button type="button" onClick={shareLocation} className="w-full rounded-xl border border-slate-300 py-2 text-sm font-medium text-slate-700">
         {coords || initial.hasLocation ? "📍 Location added (tap to update)" : "📍 Share my current location"}
       </button>

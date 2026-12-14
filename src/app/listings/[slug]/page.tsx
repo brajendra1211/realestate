@@ -55,9 +55,11 @@ export default async function ListingDetailPage({
   // A buyer waiting on a partner makes this page auto-refresh, so only count first-time looks (no unlock yet).
   if (!unlock) await recordListingView(listing.id, session?.user?.id);
   const isUnlocked = Boolean(unlock) || (await canSeeFullListing(session?.user, listing.id));
-  const interest = unlock
-    ? await prisma.buyerInterest.findUnique({
-        where: { unlockId: unlock.id },
+  // This buyer's buzzer on the property: it starts when the number is verified, before any payment.
+  const interest = isBuyer
+    ? await prisma.buyerInterest.findFirst({
+        where: { buyerId: session!.user.id, agentListingId: listing.id },
+        orderBy: { createdAt: "desc" },
         include: { acceptances: { include: { agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } }, orderBy: { acceptedAt: "asc" } } },
       })
     : null;
@@ -424,12 +426,26 @@ export default async function ListingDetailPage({
               Exact address, agent name, phone, and shop location are hidden. Unlock this listing for
               ₹{siteSettings.unlockPassAmount} to reveal them instantly.
             </p>
+            {interest && interest.status !== "CLOSED" && (
+              <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
+                Your number is verified and we have alerted the partner for this property. They will call you.
+              </p>
+            )}
             <div className="mt-3">
-              <UnlockButton
-                agentListingId={listing.id}
-                slug={listing.slug}
-                amount={siteSettings.unlockPassAmount}
-              />
+              {session?.user ? (
+                <UnlockButton
+                  agentListingId={listing.id}
+                  slug={listing.slug}
+                  amount={siteSettings.unlockPassAmount}
+                />
+              ) : (
+                <Link
+                  href={`/buyer/login?next=${encodeURIComponent(`/listings/${listing.slug}`)}`}
+                  className="inline-block rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                >
+                  Verify your number
+                </Link>
+              )}
             </div>
           </>
         )}

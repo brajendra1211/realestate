@@ -5,10 +5,11 @@ type SearchParams = Promise<{
   channel?: string;
   resent?: string;
   next?: string;
+  name?: string;
 }>;
 
 export default async function BuyerVerifyPage({ searchParams }: { searchParams: SearchParams }) {
-  const { identifier, channel, resent, next } = await searchParams;
+  const { identifier, channel, resent, next, name } = await searchParams;
 
   if (!identifier) {
     return (
@@ -35,7 +36,7 @@ export default async function BuyerVerifyPage({ searchParams }: { searchParams: 
         </p>
       )}
 
-      <BuyerVerifyForm identifier={identifier} next={next} />
+      <BuyerVerifyForm identifier={identifier} next={next} name={name} />
     </div>
   );
 }

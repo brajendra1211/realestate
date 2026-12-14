@@ -34,6 +34,20 @@ export async function bookingOrigin() {
 }
 
 /**
+ * Who handles a listing for a buyer: the partner who listed it, otherwise the first approved partner attached to it.
+ * Null for a company listing with nobody on it.
+ */
+export async function partnerForListing(listing: { id: string; agentId: string | null }) {
+  if (listing.agentId) return listing.agentId;
+  const attached = await prisma.agentListingAttachedAgent.findFirst({
+    where: { agentListingId: listing.id, agent: { status: "APPROVED" } },
+    orderBy: { createdAt: "asc" },
+    select: { agentId: true },
+  });
+  return attached?.agentId ?? null;
+}
+
+/**
  * The buyer books a property from the app themselves. The booking goes to the partner who listed it (they get their
  * share of the token money once it is paid). Returns the pay link; an unpaid booking by the same buyer is reused.
  */
@@ -46,7 +60,7 @@ export async function createSelfBooking(input: { buyerUserId: string; agentListi
   if (!listing || listing.isDelisted) throw new BookingError("Property not found.");
   if (listing.isBooked) throw new BookingError("This property is already booked.");
   // A listing with no partner behind it (added by the company itself) has nobody to credit.
-  const partnerId = listing.agentId;
+  const partnerId = await partnerForListing(listing);
   if (!partnerId) throw new BookingError("This property cannot be booked online. Please contact us.");
 
   const existing = await prisma.propertyBooking.findFirst({
@@ -219,10 +233,10 @@ export async function releaseBooking(bookingId: string, status: "CANCELLED" | "R
   });
 }
 
-/** What the buyer tells us on the booking page (city, email, when they can visit, optionally where they are). */
+/** What the buyer tells us while booking (alternate number, email, optionally where they are). Only what is sent changes. */
 export async function saveBuyerDetails(
   token: string,
-  d: { city?: unknown; email?: unknown; visit?: unknown; latitude?: unknown; longitude?: unknown }
+  d: { city?: unknown; email?: unknown; altPhone?: unknown; visit?: unknown; latitude?: unknown; longitude?: unknown }
 ) {
   const b = await prisma.propertyBooking.findUnique({ where: { token }, select: { id: true, status: true } });
   if (!b) throw new BookingError("Booking link not found.");
@@ -233,15 +247,19 @@ export async function saveBuyerDetails(
   };
   const email = text(d.email, 120);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new BookingError("Enter a valid email address.");
+  const altRaw = text(d.altPhone, 20);
+  const altPhone = altRaw ? normalizePhone(altRaw) : null;
+  if (altPhone && !isValidMobile(altPhone)) throw new BookingError("Enter a 10-digit alternate number.");
   const coord = (v: unknown, lim: number) => (typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= lim ? v : null);
   await prisma.propertyBooking.update({
     where: { id: b.id },
     data: {
-      buyerCity: text(d.city, 80),
-      buyerEmail: email,
-      visitPreference: text(d.visit, 120),
-      buyerLatitude: coord(d.latitude, 90),
-      buyerLongitude: coord(d.longitude, 180),
+      ...(d.city !== undefined && { buyerCity: text(d.city, 80) }),
+      ...(d.email !== undefined && { buyerEmail: email }),
+      ...(d.altPhone !== undefined && { buyerAltPhone: altPhone }),
+      ...(d.visit !== undefined && { visitPreference: text(d.visit, 120) }),
+      ...(d.latitude !== undefined && { buyerLatitude: coord(d.latitude, 90) }),
+      ...(d.longitude !== undefined && { buyerLongitude: coord(d.longitude, 180) }),
     },
   });
 }

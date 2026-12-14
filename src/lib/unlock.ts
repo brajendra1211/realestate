@@ -4,7 +4,6 @@ import { notifyUser } from "@/lib/notify";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { computeSplit } from "@/lib/commission";
 import { getSiteSettings } from "@/lib/site-settings";
-import { createBuyerInterest } from "@/lib/buyerInterest";
 import { buyerHasPaidAccess } from "@/lib/access";
 import type { Prisma } from "@/generated/prisma";
 
@@ -129,9 +128,7 @@ export async function unlockAgentListing(buyerId: string, agentListingId: string
     );
   }
 
-  // The buzzer: ring the listing's partner now, then nearby partners 10 seconds later.
-  await createBuyerInterest(unlock.id);
-
+  // No buzzer here: it rings when the buyer verifies their number (see ringListingBuzzer).
   return unlock;
 }
 

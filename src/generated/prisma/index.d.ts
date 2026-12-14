@@ -78611,6 +78611,7 @@ export namespace Prisma {
     note: string | null
     buyerCity: string | null
     buyerEmail: string | null
+    buyerAltPhone: string | null
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
@@ -78639,6 +78640,7 @@ export namespace Prisma {
     note: string | null
     buyerCity: string | null
     buyerEmail: string | null
+    buyerAltPhone: string | null
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
@@ -78667,6 +78669,7 @@ export namespace Prisma {
     note: number
     buyerCity: number
     buyerEmail: number
+    buyerAltPhone: number
     visitPreference: number
     buyerLatitude: number
     buyerLongitude: number
@@ -78717,6 +78720,7 @@ export namespace Prisma {
     note?: true
     buyerCity?: true
     buyerEmail?: true
+    buyerAltPhone?: true
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
@@ -78745,6 +78749,7 @@ export namespace Prisma {
     note?: true
     buyerCity?: true
     buyerEmail?: true
+    buyerAltPhone?: true
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
@@ -78773,6 +78778,7 @@ export namespace Prisma {
     note?: true
     buyerCity?: true
     buyerEmail?: true
+    buyerAltPhone?: true
     visitPreference?: true
     buyerLatitude?: true
     buyerLongitude?: true
@@ -78888,6 +78894,7 @@ export namespace Prisma {
     note: string | null
     buyerCity: string | null
     buyerEmail: string | null
+    buyerAltPhone: string | null
     visitPreference: string | null
     buyerLatitude: number | null
     buyerLongitude: number | null
@@ -78935,6 +78942,7 @@ export namespace Prisma {
     note?: boolean
     buyerCity?: boolean
     buyerEmail?: boolean
+    buyerAltPhone?: boolean
     visitPreference?: boolean
     buyerLatitude?: boolean
     buyerLongitude?: boolean
@@ -78967,6 +78975,7 @@ export namespace Prisma {
     note?: boolean
     buyerCity?: boolean
     buyerEmail?: boolean
+    buyerAltPhone?: boolean
     visitPreference?: boolean
     buyerLatitude?: boolean
     buyerLongitude?: boolean
@@ -78978,7 +78987,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "buyerCity" | "buyerEmail" | "visitPreference" | "buyerLatitude" | "buyerLongitude" | "buyerId" | "selfBooked" | "agentShare" | "companyShare" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
+  export type PropertyBookingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "token" | "agentListingId" | "agentId" | "buyerName" | "buyerPhone" | "listingPrice" | "percent" | "amount" | "status" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt" | "note" | "buyerCity" | "buyerEmail" | "buyerAltPhone" | "visitPreference" | "buyerLatitude" | "buyerLongitude" | "buyerId" | "selfBooked" | "agentShare" | "companyShare" | "createdAt" | "updatedAt", ExtArgs["result"]["propertyBooking"]>
   export type PropertyBookingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
@@ -79007,6 +79016,7 @@ export namespace Prisma {
       note: string | null
       buyerCity: string | null
       buyerEmail: string | null
+      buyerAltPhone: string | null
       visitPreference: string | null
       buyerLatitude: number | null
       buyerLongitude: number | null
@@ -79403,6 +79413,7 @@ export namespace Prisma {
     readonly note: FieldRef<"PropertyBooking", 'String'>
     readonly buyerCity: FieldRef<"PropertyBooking", 'String'>
     readonly buyerEmail: FieldRef<"PropertyBooking", 'String'>
+    readonly buyerAltPhone: FieldRef<"PropertyBooking", 'String'>
     readonly visitPreference: FieldRef<"PropertyBooking", 'String'>
     readonly buyerLatitude: FieldRef<"PropertyBooking", 'Float'>
     readonly buyerLongitude: FieldRef<"PropertyBooking", 'Float'>
@@ -84042,6 +84053,7 @@ export namespace Prisma {
     note: 'note',
     buyerCity: 'buyerCity',
     buyerEmail: 'buyerEmail',
+    buyerAltPhone: 'buyerAltPhone',
     visitPreference: 'visitPreference',
     buyerLatitude: 'buyerLatitude',
     buyerLongitude: 'buyerLongitude',
@@ -84989,6 +85001,7 @@ export namespace Prisma {
     note: 'note',
     buyerCity: 'buyerCity',
     buyerEmail: 'buyerEmail',
+    buyerAltPhone: 'buyerAltPhone',
     visitPreference: 'visitPreference',
     buyerId: 'buyerId'
   };
@@ -91826,6 +91839,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerAltPhone?: StringNullableFilter<"PropertyBooking"> | string | null
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
@@ -91856,6 +91870,7 @@ export namespace Prisma {
     note?: SortOrderInput | SortOrder
     buyerCity?: SortOrderInput | SortOrder
     buyerEmail?: SortOrderInput | SortOrder
+    buyerAltPhone?: SortOrderInput | SortOrder
     visitPreference?: SortOrderInput | SortOrder
     buyerLatitude?: SortOrderInput | SortOrder
     buyerLongitude?: SortOrderInput | SortOrder
@@ -91890,6 +91905,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerAltPhone?: StringNullableFilter<"PropertyBooking"> | string | null
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
@@ -91920,6 +91936,7 @@ export namespace Prisma {
     note?: SortOrderInput | SortOrder
     buyerCity?: SortOrderInput | SortOrder
     buyerEmail?: SortOrderInput | SortOrder
+    buyerAltPhone?: SortOrderInput | SortOrder
     visitPreference?: SortOrderInput | SortOrder
     buyerLatitude?: SortOrderInput | SortOrder
     buyerLongitude?: SortOrderInput | SortOrder
@@ -91956,6 +91973,7 @@ export namespace Prisma {
     note?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     buyerCity?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     buyerEmail?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
+    buyerAltPhone?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     visitPreference?: StringNullableWithAggregatesFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableWithAggregatesFilter<"PropertyBooking"> | number | null
@@ -99568,6 +99586,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -99598,6 +99617,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -99624,6 +99644,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -99654,6 +99675,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -99682,6 +99704,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -99708,6 +99731,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -99736,6 +99760,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -105580,6 +105605,7 @@ export namespace Prisma {
     note?: SortOrder
     buyerCity?: SortOrder
     buyerEmail?: SortOrder
+    buyerAltPhone?: SortOrder
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
@@ -105618,6 +105644,7 @@ export namespace Prisma {
     note?: SortOrder
     buyerCity?: SortOrder
     buyerEmail?: SortOrder
+    buyerAltPhone?: SortOrder
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
@@ -105646,6 +105673,7 @@ export namespace Prisma {
     note?: SortOrder
     buyerCity?: SortOrder
     buyerEmail?: SortOrder
+    buyerAltPhone?: SortOrder
     visitPreference?: SortOrder
     buyerLatitude?: SortOrder
     buyerLongitude?: SortOrder
@@ -117671,6 +117699,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -117699,6 +117728,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -119588,6 +119618,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerCity?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerEmail?: StringNullableFilter<"PropertyBooking"> | string | null
+    buyerAltPhone?: StringNullableFilter<"PropertyBooking"> | string | null
     visitPreference?: StringNullableFilter<"PropertyBooking"> | string | null
     buyerLatitude?: FloatNullableFilter<"PropertyBooking"> | number | null
     buyerLongitude?: FloatNullableFilter<"PropertyBooking"> | number | null
@@ -123311,6 +123342,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -123339,6 +123371,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -142135,6 +142168,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -142713,6 +142747,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -142741,6 +142776,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -142768,6 +142804,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -145155,6 +145192,7 @@ export namespace Prisma {
     note?: string | null
     buyerCity?: string | null
     buyerEmail?: string | null
+    buyerAltPhone?: string | null
     visitPreference?: string | null
     buyerLatitude?: number | null
     buyerLongitude?: number | null
@@ -145255,6 +145293,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -145283,6 +145322,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -145310,6 +145350,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     buyerCity?: NullableStringFieldUpdateOperationsInput | string | null
     buyerEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    buyerAltPhone?: NullableStringFieldUpdateOperationsInput | string | null
     visitPreference?: NullableStringFieldUpdateOperationsInput | string | null
     buyerLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
     buyerLongitude?: NullableFloatFieldUpdateOperationsInput | number | null

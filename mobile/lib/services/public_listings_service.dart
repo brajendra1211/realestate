@@ -85,6 +85,16 @@ class PublicListingsService {
     }
   }
 
+  /// A meeting with the property's partner; it shows in the partner's Appointments.
+  /// Choosing another time for the same property moves it.
+  Future<void> scheduleMeeting(String listingId, DateTime at) async {
+    try {
+      await _dio.post('/api/buyer/appointments', data: {'listingId': listingId, 'scheduledAt': at.toUtc().toIso8601String()});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   /// Razorpay order for a booking: the key, order id and amount (paise).
   Future<({String keyId, String orderId, int amountPaise})> bookingOrder(String token) async {
     try {
@@ -106,10 +116,10 @@ class PublicListingsService {
     }
   }
 
-  /// The buyer's city, email and visit time, shown to the partner. All optional.
-  Future<void> saveBookingDetails(String token, {String? city, String? email, String? visit}) async {
+  /// The buyer's alternate number and email, shown to the partner. Both optional.
+  Future<void> saveBookingDetails(String token, {String? altPhone, String? email}) async {
     try {
-      await _dio.post('/api/bookings/$token/details', data: {'city': city, 'email': email, 'visit': visit});
+      await _dio.post('/api/bookings/$token/details', data: {'altPhone': altPhone, 'email': email});
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

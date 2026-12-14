@@ -35,6 +35,7 @@ export async function GET() {
       propertyMapUrl: mapsLink(b.agentListing.masterProperty.latitude, b.agentListing.masterProperty.longitude, b.agentListing.exactAddress),
       buyerCity: b.buyerCity,
       buyerEmail: b.buyerEmail,
+      buyerAltPhone: b.buyerAltPhone,
       visitPreference: b.visitPreference,
       buyerMapUrl: b.buyerLatitude != null && b.buyerLongitude != null ? mapsLink(b.buyerLatitude, b.buyerLongitude) : null,
       paidAt: b.paidAt,

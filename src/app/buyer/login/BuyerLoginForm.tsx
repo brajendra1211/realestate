@@ -29,6 +29,21 @@ export function BuyerLoginForm({
     <form action={formAction} className="mt-5 space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
 
+      {next?.startsWith("/listings/") && (
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">Your name</label>
+          <input
+            type="text"
+            name="name"
+            required
+            minLength={2}
+            maxLength={80}
+            placeholder="e.g. Rahul Sharma"
+            className="mt-1.5 w-full rounded-2xl border border-slate-200/90 bg-slate-50/50 px-4 py-3 text-xs font-semibold text-slate-900 placeholder:text-slate-400 placeholder:font-normal transition focus:border-slate-400 focus:bg-white focus:outline-none"
+          />
+        </div>
+      )}
+
       {state.error && (
         <div className="flex items-center gap-2 rounded-2xl bg-red-50 p-3.5 text-xs font-semibold text-red-700 border border-red-200/80 animate-fadeIn">
           <span>⚠️</span>

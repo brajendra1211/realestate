@@ -54,6 +54,7 @@ export default async function AgentBookingsPage() {
                   <b className="text-ink">{r.buyerName}</b>
                   <br />
                   <a href={`tel:${r.buyerPhone}`} className="text-xs text-brand-600">{r.buyerPhone}</a>
+                  {r.buyerAltPhone && <div className="text-xs text-slate-500">Alternate: <a href={`tel:${r.buyerAltPhone}`} className="text-brand-600">{r.buyerAltPhone}</a></div>}
                   {r.buyerCity && <div className="text-xs text-slate-500">City: {r.buyerCity}</div>}
                   {r.buyerEmail && <div className="text-xs text-slate-500">{r.buyerEmail}</div>}
                   {r.visitPreference && <div className="text-xs font-medium text-slate-700">Visit: {r.visitPreference}</div>}

@@ -47,7 +47,7 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
                 Text(
-                  'Buyers who paid to see a property. You are buzzed first for your own listings, and for buyers within 5 km. Accept fast, call them, and send your listings link.',
+                  'Buyers who verified their number on a property. You are buzzed first for your own listings, and for buyers within 5 km. Accept fast, call them, and send your listings link.',
                   style: t.bodySmall,
                 ),
                 const SizedBox(height: AppSpacing.md),
@@ -88,7 +88,7 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                 Text('Waiting for a partner (${d.waiting.length})', style: t.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
                 if (d.waiting.isEmpty)
-                  const EmptyState(icon: Icons.person_search, message: 'No buyers waiting. When a buyer pays to unlock a property you get a buzzer.')
+                  const EmptyState(icon: Icons.person_search, message: 'No buyers waiting. When a buyer verifies their number on a property you get a buzzer.')
                 else
                   for (final w in d.waiting)
                     Card(

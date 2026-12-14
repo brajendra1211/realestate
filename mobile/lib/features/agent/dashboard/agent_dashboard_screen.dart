@@ -271,7 +271,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                 _QuickLink(
                   icon: Icons.person_search_outlined,
                   label: 'Buyer Leads',
-                  hint: 'Buyers who paid to see a property',
+                  hint: 'Buyers waiting to see a property',
                   color: AppColors.success,
                   onTap: () => context.go(RoutePaths.agentBuyerLeads),
                 ),

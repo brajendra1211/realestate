@@ -48,8 +48,14 @@ export default async function AdminBookingsPage() {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-3 whitespace-nowrap">{dt(r.paidAt ?? r.createdAt)}</td>
-                  <td className="px-4 py-3 font-semibold text-ink">{r.buyerName}</td>
-                  <td className="px-4 py-3">{r.buyerPhone}</td>
+                  <td className="px-4 py-3 font-semibold text-ink">
+                    {r.buyerName}
+                    {r.buyerEmail && <div className="text-xs font-normal text-slate-500">{r.buyerEmail}</div>}
+                  </td>
+                  <td className="px-4 py-3">
+                    {r.buyerPhone}
+                    {r.buyerAltPhone && <div className="text-xs text-slate-500">Alt: {r.buyerAltPhone}</div>}
+                  </td>
                   <td className="px-4 py-3">{r.agent.user.name} <span className="text-slate-400">({r.agent.agentCode ?? "—"})</span></td>
                   <td className="px-4 py-3"><Link href={`/listings/${r.agentListing.slug}`} className="hover:underline">{r.agentListing.title}</Link></td>
                   <td className="px-4 py-3 font-mono text-xs text-slate-500">{r.agentListing.id}</td>

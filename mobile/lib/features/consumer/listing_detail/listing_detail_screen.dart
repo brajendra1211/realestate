@@ -76,6 +76,39 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
     if (done == true && mounted) setState(() { _future = _service.getListingDetail(widget.slug); });
   }
 
+  Future<void> _handleMeeting(ListingDetail listing) async {
+    if (!context.read<CustomerAuthProvider>().isBuyer) {
+      context.push('${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug))}');
+      return;
+    }
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate: now.add(const Duration(days: 1)),
+      firstDate: now,
+      lastDate: now.add(const Duration(days: 59)),
+      helpText: 'Meeting date',
+    );
+    if (date == null || !mounted) return;
+    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 11, minute: 0), helpText: 'Meeting time');
+    if (time == null || !mounted) return;
+    final at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    final messenger = ScaffoldMessenger.of(context);
+    final when = '${MaterialLocalizations.of(context).formatMediumDate(at)}, ${time.format(context)}';
+    String message;
+    try {
+      if (!at.isAfter(DateTime.now())) {
+        message = 'Choose a time in the future.';
+      } else {
+        await _service.scheduleMeeting(listing.id, at);
+        message = 'Meeting set for $when. The partner has been told.';
+      }
+    } on ApiException catch (e) {
+      message = e.code.contains(' ') ? e.code : errorMessageFor(e);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -528,7 +561,19 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                                child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
+                                child: Column(
+                                  children: [
+                                    AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
+                                    const SizedBox(height: AppSpacing.sm),
+                                    AppButton(
+                                      label: 'Schedule meeting',
+                                      icon: Icons.event_outlined,
+                                      variant: AppButtonVariant.secondary,
+                                      expand: true,
+                                      onPressed: () => _handleMeeting(listing),
+                                    ),
+                                  ],
+                                ),
                               ),
                             if (listing.partners.isNotEmpty)
                               for (final p in listing.partners) ...[

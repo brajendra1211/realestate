@@ -1818,6 +1818,7 @@ model PropertyBooking {
   // What the buyer tells us on the booking page, so the partner knows who is coming and when.
   buyerCity         String?
   buyerEmail        String?
+  buyerAltPhone     String?
   visitPreference   String?
   buyerLatitude     Float?
   buyerLongitude    Float?

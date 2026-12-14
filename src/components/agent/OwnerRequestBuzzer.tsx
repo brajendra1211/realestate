@@ -86,7 +86,7 @@ export function OwnerRequestBuzzer() {
         // A request rings again every time it is buzzed (buzzCount changes).
         const keys = [
           ...data.pending.map((p) => ({ k: `o:${p.id}:${p.buzzCount}`, text: `An owner in ${p.locality ?? p.city} wants to list a property.`, title: "New owner listing request" })),
-          ...interests.map((p) => ({ k: `b:${p.id}:${p.buzzCount}`, text: p.primary ? `A buyer paid to unlock "${p.title}".` : `A buyer wants: ${p.summary}`, title: "Buyer wants to see a property" })),
+          ...interests.map((p) => ({ k: `b:${p.id}:${p.buzzCount}`, text: p.primary ? `A buyer is interested in "${p.title}".` : `A buyer wants: ${p.summary}`, title: "Buyer wants to see a property" })),
           ...nearby.map((p) => ({ k: `d:${p.id}`, text: `A customer near you wants a ${p.summary}.`, title: "Customer near you" })),
         ];
         if (seen.current === null) {
@@ -191,7 +191,7 @@ export function OwnerRequestBuzzer() {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-ink">
-                {p.primary ? "A buyer paid to see your listing" : "A buyer near you wants a property"}
+                {p.primary ? "A buyer wants to see your listing" : "A buyer near you wants a property"}
               </p>
               <p className="text-xs text-slate-500">{p.primary ? p.title : p.summary}</p>
               <button

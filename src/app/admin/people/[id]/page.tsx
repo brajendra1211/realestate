@@ -132,7 +132,6 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                 agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
               },
             },
-            buyerInterest: { include: { acceptances: { include: { agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } } } } },
           },
         })
       : [],
@@ -156,6 +155,15 @@ export default async function AdminPersonPage({ params, searchParams }: { params
   ]);
 
   const back = BACK[user.role] ?? BACK.ADMIN;
+
+  // The buzzer starts when a number is verified, not when something is paid, so it is matched to an unlock by property.
+  const buzzes = isBuyer
+    ? await prisma.buyerInterest.findMany({
+        where: { buyerId: user.id },
+        orderBy: { createdAt: "desc" },
+        include: { acceptances: { include: { agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } } } },
+      })
+    : [];
 
   // More of what this person did / has: partner shop unlocks and site visits (buyer), listing requests with the partner handling each (owner).
   const [shopUnlocks, directVisits, listingRequests] = await Promise.all([
@@ -426,9 +434,10 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                   <ul className="divide-y divide-slate-100 text-sm">
                     {unlocks.map((u) => {
                       const l = u.agentListing;
+                      const interest = buzzes.find((b) => b.agentListingId === u.agentListingId);
                       const where = [l.masterProperty?.locality, l.masterProperty?.city].filter(Boolean).join(", ");
                       const owner = l.agent ? `${l.agent.user.name} (${l.agent.agentCode ?? "partner"})` : "Company / admin listing";
-                      const accepted = u.buyerInterest?.acceptances ?? [];
+                      const accepted = interest?.acceptances ?? [];
                       return (
                         <li key={u.id} className="space-y-1 py-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -446,9 +455,9 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                           <p className="text-xs font-semibold text-slate-600">
                             Paid {formatINR(u.amount)} · partner share {formatINR(u.agentSplit)} · company {formatINR(u.companySplit)}
                           </p>
-                          {u.buyerInterest && (
+                          {interest && (
                             <p className="text-xs text-slate-500">
-                              Buzzer: {u.buyerInterest.status}, buzzed {u.buyerInterest.buzzCount}×.{" "}
+                              Buzzer: {interest.status}, buzzed {interest.buzzCount}×.{" "}
                               {accepted.length > 0
                                 ? `Taken by ${accepted.map((x) => `${x.agent.user.name} (${x.agent.agentCode})`).join(", ")}`
                                 : "No partner has taken it yet."}

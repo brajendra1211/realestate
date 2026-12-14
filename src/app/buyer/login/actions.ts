@@ -10,7 +10,8 @@ export async function requestBuyerOtp(
 ): Promise<BuyerLoginState> {
   const raw = String(formData.get("identifier") ?? "").trim();
   const next = String(formData.get("next") ?? "").trim();
-  const nextQuery = next.startsWith("/") ? `&next=${encodeURIComponent(next)}` : "";
+  const name = String(formData.get("name") ?? "").trim();
+  const nextQuery = (next.startsWith("/") ? `&next=${encodeURIComponent(next)}` : "") + (name ? `&name=${encodeURIComponent(name)}` : "");
 
   if (!raw) return { error: "required" };
 

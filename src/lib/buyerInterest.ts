@@ -10,8 +10,8 @@ import { listingBriefFor } from "@/lib/listingBrief";
 import type { BuyerInterest } from "@/generated/prisma";
 
 /**
- * The buzzer. It starts by itself when a buyer pays the unlock fee, and a buyer (after unlocking) or the
- * listing's owner can press the Buzzer button under the property to ring again.
+ * The buzzer. It starts by itself when a visitor verifies their number (OTP) on a property, never on payment, and a
+ * buyer (after unlocking) or the listing's owner can press the Buzzer button under the property to ring again.
  *   0 min -> the listing's own partner
  *   1 min -> every Prime partner within 5 km
  *   2 min -> within 10 km
@@ -68,47 +68,6 @@ async function tellBuyerCompanyHasIt(buyerId: string, listingTitle: string) {
 const ids = (csv: string | null | undefined) => (csv ?? "").split(",").filter(Boolean);
 
 export const shopLink = (agentCode: string) => absoluteUrl(`/shop/${agentCode}`);
-
-/** Called right after a buyer's unlock is saved. Never throws: the unlock must not fail because of the buzzer. */
-export async function createBuyerInterest(unlockId: string) {
-  try {
-    const unlock = await prisma.propertyUnlock.findUnique({
-      where: { id: unlockId },
-      include: { agentListing: { include: { masterProperty: true } } },
-    });
-    if (!unlock) return null;
-    const l = unlock.agentListing;
-
-    const interest = await prisma.buyerInterest.create({
-      data: {
-        unlockId: unlock.id,
-        buyerId: unlock.buyerId,
-        agentListingId: l.id,
-        primaryAgentId: l.agentId ?? null,
-        latitude: l.masterProperty?.latitude ?? null,
-        longitude: l.masterProperty?.longitude ?? null,
-        listingTitle: l.title,
-        listingCity: l.masterProperty?.city ?? null,
-        listingLocality: l.masterProperty?.locality ?? null,
-        listingType: l.listingType,
-        propertyType: l.propertyType,
-        listingPrice: l.price,
-        bedrooms: l.bedrooms ?? null,
-      },
-    });
-
-    if (isCompanyLead(interest)) {
-      await tellBuyerCompanyHasIt(interest.buyerId, interest.listingTitle);
-      return interest;
-    }
-    await runPhase(interest.id, 0);
-    scheduleEscalations(interest.id);
-    return interest;
-  } catch (error) {
-    console.error("createBuyerInterest failed", error);
-    return null;
-  }
-}
 
 function scheduleEscalations(interestId: string) {
   PHASES.forEach((p, i) => {
@@ -422,7 +381,7 @@ export async function adminAssignInterest(interestId: string, agentProfileId: st
   });
   const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, include: { user: { select: { id: true, phone: true, email: true } } } });
   if (agent) {
-    const text = "Admin assigned you a buyer who paid to see a property. Open Buyer Leads to call them and share your listings.";
+    const text = "Admin assigned you a buyer for a property. Open Buyer Leads to call them and share your listings.";
     emitToAgent(agentProfileId, "buyer-interest:new", { id: interestId });
     await sendPushToUser(agent.user.id, { title: "Buyer assigned to you", body: text }, { type: "buyer-interest", interestId }).catch(() => {});
     await notifyUser(agent.user, text, "Buyer assigned to you").catch(() => {});

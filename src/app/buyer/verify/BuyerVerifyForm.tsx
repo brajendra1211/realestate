@@ -12,7 +12,7 @@ const ERROR_MESSAGES: Record<string, string> = {
 
 // Forced hard navigation via window.location instead of relying on the
 // Server Action's built-in redirect() — see src/app/login/LoginForm.tsx.
-export function BuyerVerifyForm({ identifier, next }: { identifier: string; next?: string }) {
+export function BuyerVerifyForm({ identifier, next, name }: { identifier: string; next?: string; name?: string }) {
   const [verifyState, verifyAction, verifyPending] = useActionState(verifyBuyerOtp, initialState);
   const [resendState, resendAction, resendPending] = useActionState(resendBuyerOtp, initialState);
 
@@ -36,6 +36,7 @@ export function BuyerVerifyForm({ identifier, next }: { identifier: string; next
       <form action={verifyAction} className="mt-6 space-y-4">
         <input type="hidden" name="identifier" value={identifier} />
         {next && <input type="hidden" name="next" value={next} />}
+        {name && <input type="hidden" name="name" value={name} />}
         <div>
           <label className="text-sm font-medium text-slate-700">6-digit code</label>
           <input
@@ -61,6 +62,7 @@ export function BuyerVerifyForm({ identifier, next }: { identifier: string; next
       <form action={resendAction} className="mt-3 text-center">
         <input type="hidden" name="identifier" value={identifier} />
         {next && <input type="hidden" name="next" value={next} />}
+        {name && <input type="hidden" name="name" value={name} />}
         <button
           type="submit"
           disabled={resendPending}

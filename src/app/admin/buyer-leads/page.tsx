@@ -62,7 +62,7 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
   return (
     <AdminPage
       title="Buyer leads"
-      description="Buyers who paid to unlock a property. Rent buzzes go to partners by themselves. A Buy (sale) lead stays with the company: you choose which partners get it and how many."
+      description="Buyers who verified their number on a property. Rent buzzes go to partners by themselves. A Buy (sale) lead stays with the company: you choose which partners get it and how many."
     >
       <AutoRefresh seconds={15} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -87,7 +87,7 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState icon={UserSearch} title="No buyer leads yet" text="When a buyer pays to unlock a listing, it shows up here." />
+        <EmptyState icon={UserSearch} title="No buyer leads yet" text="When a buyer verifies their number on a listing, it shows up here." />
       ) : (
         <div className="space-y-4">
           {rows.map((r) => {

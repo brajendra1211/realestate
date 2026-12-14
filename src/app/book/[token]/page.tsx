@@ -54,7 +54,7 @@ export default async function BookPage({ params }: { params: Promise<{ token: st
           {(b.status === "PENDING" || b.status === "PAID") && (
             <BuyerDetailsForm
               token={token}
-              initial={{ city: b.buyerCity ?? "", email: b.buyerEmail ?? "", visit: b.visitPreference ?? "", hasLocation: b.buyerLatitude != null }}
+              initial={{ altPhone: b.buyerAltPhone ?? "", email: b.buyerEmail ?? "", hasLocation: b.buyerLatitude != null }}
             />
           )}
         </div>

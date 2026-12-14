@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
-import { getAppointmentsForAgent } from "@/lib/appointment";
+import { getAppointmentsForAgent, meetingTime } from "@/lib/appointment";
 import { markCompletedAction, cancelAppointmentAction } from "./actions";
 
 type SearchParams = Promise<{ saved?: string; error?: string }>;
@@ -26,8 +26,7 @@ export default async function AgentAppointmentsPage({ searchParams }: { searchPa
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900">Scheduled Visits</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Book new visits from an accepted lead&apos;s page. Full audit trail: visit date, inquiry
-        date, follow-up due date (§3.7).
+        Meetings your customers scheduled from the app, and visits you booked from an accepted lead&apos;s page.
       </p>
 
       {saved && (
@@ -45,8 +44,12 @@ export default async function AgentAppointmentsPage({ searchParams }: { searchPa
                   {appt.buyer.name} {appt.masterProperty && `· ${appt.masterProperty.masterId}`}
                 </p>
                 <p className="text-xs text-slate-500">
-                  {appt.scheduledAt.toLocaleString("en-IN")} · {appt.bookingCode}
+                  {meetingTime(appt.scheduledAt)} · {appt.bookingCode}
                   {appt.followUpDueAt && ` · follow-up by ${appt.followUpDueAt.toLocaleDateString("en-IN")}`}
+                </p>
+                <p className="text-xs text-slate-500">
+                  {appt.buyer.phone && <a href={`tel:${appt.buyer.phone}`} className="font-semibold text-blue-600">{appt.buyer.phone}</a>}
+                  {appt.masterProperty && ` · ${[appt.masterProperty.locality, appt.masterProperty.city].filter(Boolean).join(", ")}`}
                 </p>
               </div>
               <div className="flex items-center gap-2">

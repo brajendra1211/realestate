@@ -1146,6 +1146,7 @@ exports.Prisma.PropertyBookingScalarFieldEnum = {
   note: 'note',
   buyerCity: 'buyerCity',
   buyerEmail: 'buyerEmail',
+  buyerAltPhone: 'buyerAltPhone',
   visitPreference: 'visitPreference',
   buyerLatitude: 'buyerLatitude',
   buyerLongitude: 'buyerLongitude',
@@ -1871,6 +1872,7 @@ exports.Prisma.PropertyBookingOrderByRelevanceFieldEnum = {
   note: 'note',
   buyerCity: 'buyerCity',
   buyerEmail: 'buyerEmail',
+  buyerAltPhone: 'buyerAltPhone',
   visitPreference: 'visitPreference',
   buyerId: 'buyerId'
 };

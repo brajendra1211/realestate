@@ -201,11 +201,12 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
                       const Divider(height: AppSpacing.lg),
                       Text('Buyer', style: AppTextStyles.bodyBold),
                       Text('${b.buyerName} · ${b.buyerPhone}'),
+                      if ((b.buyerAltPhone ?? '').isNotEmpty) Text('Alternate number: ${b.buyerAltPhone}'),
                       if ((b.buyerCity ?? '').isNotEmpty) Text('City: ${b.buyerCity}'),
                       if ((b.buyerEmail ?? '').isNotEmpty) Text(b.buyerEmail!),
                       if ((b.visitPreference ?? '').isNotEmpty) Text('Can visit: ${b.visitPreference}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      if ((b.buyerCity ?? '').isEmpty && (b.visitPreference ?? '').isEmpty)
-                        Text('The buyer has not shared a city or visit time yet. Ask on the call.', style: Theme.of(context).textTheme.bodySmall),
+                      if ((b.buyerAltPhone ?? '').isEmpty && (b.buyerEmail ?? '').isEmpty)
+                        Text('No alternate number or email shared. Meeting times are in Appointments.', style: Theme.of(context).textTheme.bodySmall),
                       const SizedBox(height: AppSpacing.sm),
                       Text('Property', style: AppTextStyles.bodyBold),
                       Text(b.propertyAddress.isEmpty ? '—' : b.propertyAddress),

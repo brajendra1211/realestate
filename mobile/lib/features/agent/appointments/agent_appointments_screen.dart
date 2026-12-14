@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -96,9 +97,13 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
                           color: AppColors.primary, size: 20),
                     ),
                     title: Text(appt.buyerName ?? appt.bookingCode),
-                    subtitle: Text(
-                      '${appt.scheduledAt.toLocal()}'.split('.').first,
-                    ),
+                    subtitle: Text([
+                      '${appt.scheduledAt.toLocal()}'.substring(0, 16),
+                      if ((appt.buyerPhone ?? '').isNotEmpty) appt.buyerPhone!,
+                      if ((appt.area ?? '').isNotEmpty) appt.area!,
+                      if (appt.masterId != null) appt.masterId!,
+                    ].join('\n')),
+                    onTap: (appt.buyerPhone ?? '').isEmpty ? null : () => launchUrl(Uri.parse('tel:${appt.buyerPhone}')),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [

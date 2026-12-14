@@ -6,6 +6,7 @@ class Appointment {
     this.buyerName,
     this.buyerPhone,
     this.masterId,
+    this.area,
     required this.scheduledAt,
     required this.status,
   });
@@ -15,6 +16,7 @@ class Appointment {
   final String? buyerName;
   final String? buyerPhone;
   final String? masterId;
+  final String? area;
   final DateTime scheduledAt;
   final String status; // SCHEDULED | COMPLETED | NO_SHOW | CANCELLED
 
@@ -27,6 +29,7 @@ class Appointment {
       buyerName: buyer?['name'] as String?,
       buyerPhone: buyer?['phone'] as String?,
       masterId: masterProperty?['masterId'] as String?,
+      area: [masterProperty?['locality'], masterProperty?['city']].whereType<String>().join(', '),
       scheduledAt: DateTime.parse(json['scheduledAt'] as String),
       status: json['status'] as String? ?? 'SCHEDULED',
     );

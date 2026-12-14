@@ -6,7 +6,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ token: str
   const { token } = await ctx.params;
   const b = await request.json().catch(() => null);
   try {
-    await saveBuyerDetails(token, { city: b?.city, email: b?.email, visit: b?.visit, latitude: b?.latitude, longitude: b?.longitude });
+    await saveBuyerDetails(token, { city: b?.city, email: b?.email, altPhone: b?.altPhone, visit: b?.visit, latitude: b?.latitude, longitude: b?.longitude });
     return NextResponse.json({ ok: true });
   } catch (e) {
     if (e instanceof BookingError) return NextResponse.json({ error: e.message }, { status: 400 });

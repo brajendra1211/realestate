@@ -3,10 +3,17 @@ import { notifyUser } from "@/lib/notify";
 import { generateBookingCode } from "@/lib/codes";
 import { createFreeDispatchForEscalation } from "@/lib/dispatch";
 import { scheduleAppointmentReminder, cancelAppointmentReminder } from "@/lib/queues/reminderQueue";
+import { sendPushToUser } from "@/lib/push";
+import { partnerForListing } from "@/lib/booking";
+import { isValidMobile, normalizePhone } from "@/lib/validators";
 
 export class AppointmentServiceError extends Error {}
 
 const FOLLOW_UP_DAYS = 3;
+const MEETING_MAX_DAYS = 60;
+
+/** Meeting times are always written in India time, whatever time zone the server runs in. */
+export const meetingTime = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 export type CreateAppointmentInput = {
   buyerId: string;
@@ -24,7 +31,7 @@ export async function createAppointment(input: CreateAppointmentInput) {
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: input.agentId },
-    include: { user: { select: { phone: true, email: true } } },
+    include: { user: { select: { id: true, phone: true, email: true } } },
   });
   if (!agent) throw new AppointmentServiceError("agentNotFound");
 
@@ -43,11 +50,51 @@ export async function createAppointment(input: CreateAppointmentInput) {
 
   await scheduleAppointmentReminder(appointment.id, input.scheduledAt);
 
-  const when = input.scheduledAt.toLocaleString("en-IN");
+  const when = meetingTime(input.scheduledAt);
   await notifyUser(buyer, `Visit scheduled with ${agent.agentCode} on ${when}. Booking code: ${appointment.bookingCode}.`, "Visit scheduled");
-  await notifyUser(agent.user, `New visit scheduled with a customer on ${when}. Booking code: ${appointment.bookingCode}.`, "Visit scheduled");
+  await tellPartner(agent.user, "Visit scheduled", `New visit scheduled with a customer on ${when}. Booking code: ${appointment.bookingCode}.`);
 
   return appointment;
+}
+
+async function tellPartner(user: { id: string; phone: string | null; email: string | null }, title: string, body: string) {
+  await sendPushToUser(user.id, { title, body }, { type: "appointment" }).catch(() => {});
+  await notifyUser(user, body, title).catch(() => {});
+}
+
+/**
+ * A buyer asks to meet about a property (app, next to Book now). It goes to the property's partner and shows in their
+ * Appointments. Choosing a time again for the same property moves the meeting instead of adding another one.
+ */
+export async function scheduleBuyerMeeting(input: { buyerId: string; listingId: string; scheduledAt: Date }) {
+  const at = input.scheduledAt;
+  if (!(at.getTime() > Date.now())) throw new AppointmentServiceError("Choose a time in the future.");
+  if (at.getTime() > Date.now() + MEETING_MAX_DAYS * 24 * 60 * 60 * 1000) {
+    throw new AppointmentServiceError(`Choose a date within the next ${MEETING_MAX_DAYS} days.`);
+  }
+  const buyer = await prisma.user.findUnique({ where: { id: input.buyerId }, select: { name: true, phone: true } });
+  if (!buyer) throw new AppointmentServiceError("Please sign in to schedule a meeting.");
+  if (!isValidMobile(normalizePhone(buyer.phone ?? ""))) {
+    throw new AppointmentServiceError("Add your mobile number to your profile first, then schedule.");
+  }
+  const listing = await prisma.agentListing.findUnique({ where: { id: input.listingId } });
+  if (!listing || listing.isDelisted) throw new AppointmentServiceError("Property not found.");
+  if (listing.isBooked) throw new AppointmentServiceError("This property is already booked.");
+  const agentId = await partnerForListing(listing);
+  if (!agentId) throw new AppointmentServiceError("No partner is on this property yet. Please contact us.");
+
+  const existing = await prisma.visitAppointment.findFirst({
+    where: { buyerId: input.buyerId, agentId, masterPropertyId: listing.masterPropertyId, status: "SCHEDULED" },
+    include: { agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
+  });
+  if (!existing) {
+    return createAppointment({ buyerId: input.buyerId, agentId, masterPropertyId: listing.masterPropertyId, scheduledAt: at });
+  }
+  const moved = await prisma.visitAppointment.update({ where: { id: existing.id }, data: { scheduledAt: at, reminderSentAt: null } });
+  await cancelAppointmentReminder(existing.id);
+  await scheduleAppointmentReminder(existing.id, at);
+  await tellPartner(existing.agent.user, "Meeting time changed", `${buyer.name} moved the meeting to ${meetingTime(at)}. Booking code: ${existing.bookingCode}.`);
+  return moved;
 }
 
 // BullMQ worker entry point (src/lib/queues/reminderQueue.ts). No-ops if the
@@ -62,7 +109,7 @@ export async function sendAppointmentReminder(appointmentId: string) {
   });
   if (!appointment || appointment.status !== "SCHEDULED") return;
 
-  const when = appointment.scheduledAt.toLocaleString("en-IN");
+  const when = meetingTime(appointment.scheduledAt);
   await notifyUser(appointment.buyer, `Reminder: your visit is scheduled for ${when}.`, "Visit reminder");
   await notifyUser(appointment.agent.user, `Reminder: you have a visit scheduled for ${when}.`, "Visit reminder");
 
@@ -133,7 +180,7 @@ export async function getAppointmentsForBuyer(buyerId: string) {
 export async function getAppointmentsForAgent(agentProfileId: string) {
   return prisma.visitAppointment.findMany({
     where: { agentId: agentProfileId },
-    include: { buyer: { select: { name: true, phone: true } }, masterProperty: { select: { masterId: true } } },
+    include: { buyer: { select: { name: true, phone: true } }, masterProperty: { select: { masterId: true, city: true, locality: true } } },
     orderBy: { scheduledAt: "desc" },
   });
 }

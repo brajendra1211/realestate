@@ -358,6 +358,11 @@ export type ProspectMessage = $Result.DefaultSelection<Prisma.$ProspectMessagePa
  * 
  */
 export type ProspectScheduleStep = $Result.DefaultSelection<Prisma.$ProspectScheduleStepPayload>
+/**
+ * Model BuzzLog
+ * 
+ */
+export type BuzzLog = $Result.DefaultSelection<Prisma.$BuzzLogPayload>
 
 /**
  * Enums
@@ -1629,6 +1634,16 @@ export class PrismaClient<
     * ```
     */
   get prospectScheduleStep(): Prisma.ProspectScheduleStepDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.buzzLog`: Exposes CRUD operations for the **BuzzLog** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BuzzLogs
+    * const buzzLogs = await prisma.buzzLog.findMany()
+    * ```
+    */
+  get buzzLog(): Prisma.BuzzLogDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2144,7 +2159,8 @@ export namespace Prisma {
     PropertyBooking: 'PropertyBooking',
     PartnerProspect: 'PartnerProspect',
     ProspectMessage: 'ProspectMessage',
-    ProspectScheduleStep: 'ProspectScheduleStep'
+    ProspectScheduleStep: 'ProspectScheduleStep',
+    BuzzLog: 'BuzzLog'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2160,7 +2176,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep"
+      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6718,6 +6734,72 @@ export namespace Prisma {
           }
         }
       }
+      BuzzLog: {
+        payload: Prisma.$BuzzLogPayload<ExtArgs>
+        fields: Prisma.BuzzLogFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BuzzLogFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BuzzLogFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          findFirst: {
+            args: Prisma.BuzzLogFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BuzzLogFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          findMany: {
+            args: Prisma.BuzzLogFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>[]
+          }
+          create: {
+            args: Prisma.BuzzLogCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          createMany: {
+            args: Prisma.BuzzLogCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.BuzzLogDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          update: {
+            args: Prisma.BuzzLogUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          deleteMany: {
+            args: Prisma.BuzzLogDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BuzzLogUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.BuzzLogUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BuzzLogPayload>
+          }
+          aggregate: {
+            args: Prisma.BuzzLogAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBuzzLog>
+          }
+          groupBy: {
+            args: Prisma.BuzzLogGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BuzzLogGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BuzzLogCountArgs<ExtArgs>
+            result: $Utils.Optional<BuzzLogCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -6910,6 +6992,7 @@ export namespace Prisma {
     partnerProspect?: PartnerProspectOmit
     prospectMessage?: ProspectMessageOmit
     prospectScheduleStep?: ProspectScheduleStepOmit
+    buzzLog?: BuzzLogOmit
   }
 
   /* Types for Logging */
@@ -82819,6 +82902,1030 @@ export namespace Prisma {
 
 
   /**
+   * Model BuzzLog
+   */
+
+  export type AggregateBuzzLog = {
+    _count: BuzzLogCountAggregateOutputType | null
+    _avg: BuzzLogAvgAggregateOutputType | null
+    _sum: BuzzLogSumAggregateOutputType | null
+    _min: BuzzLogMinAggregateOutputType | null
+    _max: BuzzLogMaxAggregateOutputType | null
+  }
+
+  export type BuzzLogAvgAggregateOutputType = {
+    phase: number | null
+    distanceKm: number | null
+  }
+
+  export type BuzzLogSumAggregateOutputType = {
+    phase: number | null
+    distanceKm: number | null
+  }
+
+  export type BuzzLogMinAggregateOutputType = {
+    id: string | null
+    createdAt: Date | null
+    event: string | null
+    source: string | null
+    interestId: string | null
+    agentListingId: string | null
+    agentId: string | null
+    agentCode: string | null
+    city: string | null
+    locality: string | null
+    phase: number | null
+    distanceKm: number | null
+    result: string | null
+    detail: string | null
+  }
+
+  export type BuzzLogMaxAggregateOutputType = {
+    id: string | null
+    createdAt: Date | null
+    event: string | null
+    source: string | null
+    interestId: string | null
+    agentListingId: string | null
+    agentId: string | null
+    agentCode: string | null
+    city: string | null
+    locality: string | null
+    phase: number | null
+    distanceKm: number | null
+    result: string | null
+    detail: string | null
+  }
+
+  export type BuzzLogCountAggregateOutputType = {
+    id: number
+    createdAt: number
+    event: number
+    source: number
+    interestId: number
+    agentListingId: number
+    agentId: number
+    agentCode: number
+    city: number
+    locality: number
+    phase: number
+    distanceKm: number
+    result: number
+    detail: number
+    _all: number
+  }
+
+
+  export type BuzzLogAvgAggregateInputType = {
+    phase?: true
+    distanceKm?: true
+  }
+
+  export type BuzzLogSumAggregateInputType = {
+    phase?: true
+    distanceKm?: true
+  }
+
+  export type BuzzLogMinAggregateInputType = {
+    id?: true
+    createdAt?: true
+    event?: true
+    source?: true
+    interestId?: true
+    agentListingId?: true
+    agentId?: true
+    agentCode?: true
+    city?: true
+    locality?: true
+    phase?: true
+    distanceKm?: true
+    result?: true
+    detail?: true
+  }
+
+  export type BuzzLogMaxAggregateInputType = {
+    id?: true
+    createdAt?: true
+    event?: true
+    source?: true
+    interestId?: true
+    agentListingId?: true
+    agentId?: true
+    agentCode?: true
+    city?: true
+    locality?: true
+    phase?: true
+    distanceKm?: true
+    result?: true
+    detail?: true
+  }
+
+  export type BuzzLogCountAggregateInputType = {
+    id?: true
+    createdAt?: true
+    event?: true
+    source?: true
+    interestId?: true
+    agentListingId?: true
+    agentId?: true
+    agentCode?: true
+    city?: true
+    locality?: true
+    phase?: true
+    distanceKm?: true
+    result?: true
+    detail?: true
+    _all?: true
+  }
+
+  export type BuzzLogAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BuzzLog to aggregate.
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BuzzLogs to fetch.
+     */
+    orderBy?: BuzzLogOrderByWithRelationInput | BuzzLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BuzzLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BuzzLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BuzzLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BuzzLogs
+    **/
+    _count?: true | BuzzLogCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BuzzLogAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BuzzLogSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BuzzLogMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BuzzLogMaxAggregateInputType
+  }
+
+  export type GetBuzzLogAggregateType<T extends BuzzLogAggregateArgs> = {
+        [P in keyof T & keyof AggregateBuzzLog]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBuzzLog[P]>
+      : GetScalarType<T[P], AggregateBuzzLog[P]>
+  }
+
+
+
+
+  export type BuzzLogGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BuzzLogWhereInput
+    orderBy?: BuzzLogOrderByWithAggregationInput | BuzzLogOrderByWithAggregationInput[]
+    by: BuzzLogScalarFieldEnum[] | BuzzLogScalarFieldEnum
+    having?: BuzzLogScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BuzzLogCountAggregateInputType | true
+    _avg?: BuzzLogAvgAggregateInputType
+    _sum?: BuzzLogSumAggregateInputType
+    _min?: BuzzLogMinAggregateInputType
+    _max?: BuzzLogMaxAggregateInputType
+  }
+
+  export type BuzzLogGroupByOutputType = {
+    id: string
+    createdAt: Date
+    event: string
+    source: string | null
+    interestId: string | null
+    agentListingId: string | null
+    agentId: string | null
+    agentCode: string | null
+    city: string | null
+    locality: string | null
+    phase: number | null
+    distanceKm: number | null
+    result: string | null
+    detail: string | null
+    _count: BuzzLogCountAggregateOutputType | null
+    _avg: BuzzLogAvgAggregateOutputType | null
+    _sum: BuzzLogSumAggregateOutputType | null
+    _min: BuzzLogMinAggregateOutputType | null
+    _max: BuzzLogMaxAggregateOutputType | null
+  }
+
+  type GetBuzzLogGroupByPayload<T extends BuzzLogGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BuzzLogGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BuzzLogGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BuzzLogGroupByOutputType[P]>
+            : GetScalarType<T[P], BuzzLogGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BuzzLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    createdAt?: boolean
+    event?: boolean
+    source?: boolean
+    interestId?: boolean
+    agentListingId?: boolean
+    agentId?: boolean
+    agentCode?: boolean
+    city?: boolean
+    locality?: boolean
+    phase?: boolean
+    distanceKm?: boolean
+    result?: boolean
+    detail?: boolean
+  }, ExtArgs["result"]["buzzLog"]>
+
+
+
+  export type BuzzLogSelectScalar = {
+    id?: boolean
+    createdAt?: boolean
+    event?: boolean
+    source?: boolean
+    interestId?: boolean
+    agentListingId?: boolean
+    agentId?: boolean
+    agentCode?: boolean
+    city?: boolean
+    locality?: boolean
+    phase?: boolean
+    distanceKm?: boolean
+    result?: boolean
+    detail?: boolean
+  }
+
+  export type BuzzLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "createdAt" | "event" | "source" | "interestId" | "agentListingId" | "agentId" | "agentCode" | "city" | "locality" | "phase" | "distanceKm" | "result" | "detail", ExtArgs["result"]["buzzLog"]>
+
+  export type $BuzzLogPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BuzzLog"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      createdAt: Date
+      event: string
+      source: string | null
+      interestId: string | null
+      agentListingId: string | null
+      agentId: string | null
+      agentCode: string | null
+      city: string | null
+      locality: string | null
+      phase: number | null
+      distanceKm: number | null
+      result: string | null
+      detail: string | null
+    }, ExtArgs["result"]["buzzLog"]>
+    composites: {}
+  }
+
+  type BuzzLogGetPayload<S extends boolean | null | undefined | BuzzLogDefaultArgs> = $Result.GetResult<Prisma.$BuzzLogPayload, S>
+
+  type BuzzLogCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BuzzLogFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BuzzLogCountAggregateInputType | true
+    }
+
+  export interface BuzzLogDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BuzzLog'], meta: { name: 'BuzzLog' } }
+    /**
+     * Find zero or one BuzzLog that matches the filter.
+     * @param {BuzzLogFindUniqueArgs} args - Arguments to find a BuzzLog
+     * @example
+     * // Get one BuzzLog
+     * const buzzLog = await prisma.buzzLog.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BuzzLogFindUniqueArgs>(args: SelectSubset<T, BuzzLogFindUniqueArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BuzzLog that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BuzzLogFindUniqueOrThrowArgs} args - Arguments to find a BuzzLog
+     * @example
+     * // Get one BuzzLog
+     * const buzzLog = await prisma.buzzLog.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BuzzLogFindUniqueOrThrowArgs>(args: SelectSubset<T, BuzzLogFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BuzzLog that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogFindFirstArgs} args - Arguments to find a BuzzLog
+     * @example
+     * // Get one BuzzLog
+     * const buzzLog = await prisma.buzzLog.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BuzzLogFindFirstArgs>(args?: SelectSubset<T, BuzzLogFindFirstArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BuzzLog that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogFindFirstOrThrowArgs} args - Arguments to find a BuzzLog
+     * @example
+     * // Get one BuzzLog
+     * const buzzLog = await prisma.buzzLog.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BuzzLogFindFirstOrThrowArgs>(args?: SelectSubset<T, BuzzLogFindFirstOrThrowArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BuzzLogs that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BuzzLogs
+     * const buzzLogs = await prisma.buzzLog.findMany()
+     * 
+     * // Get first 10 BuzzLogs
+     * const buzzLogs = await prisma.buzzLog.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const buzzLogWithIdOnly = await prisma.buzzLog.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BuzzLogFindManyArgs>(args?: SelectSubset<T, BuzzLogFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BuzzLog.
+     * @param {BuzzLogCreateArgs} args - Arguments to create a BuzzLog.
+     * @example
+     * // Create one BuzzLog
+     * const BuzzLog = await prisma.buzzLog.create({
+     *   data: {
+     *     // ... data to create a BuzzLog
+     *   }
+     * })
+     * 
+     */
+    create<T extends BuzzLogCreateArgs>(args: SelectSubset<T, BuzzLogCreateArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BuzzLogs.
+     * @param {BuzzLogCreateManyArgs} args - Arguments to create many BuzzLogs.
+     * @example
+     * // Create many BuzzLogs
+     * const buzzLog = await prisma.buzzLog.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BuzzLogCreateManyArgs>(args?: SelectSubset<T, BuzzLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a BuzzLog.
+     * @param {BuzzLogDeleteArgs} args - Arguments to delete one BuzzLog.
+     * @example
+     * // Delete one BuzzLog
+     * const BuzzLog = await prisma.buzzLog.delete({
+     *   where: {
+     *     // ... filter to delete one BuzzLog
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BuzzLogDeleteArgs>(args: SelectSubset<T, BuzzLogDeleteArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BuzzLog.
+     * @param {BuzzLogUpdateArgs} args - Arguments to update one BuzzLog.
+     * @example
+     * // Update one BuzzLog
+     * const buzzLog = await prisma.buzzLog.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BuzzLogUpdateArgs>(args: SelectSubset<T, BuzzLogUpdateArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BuzzLogs.
+     * @param {BuzzLogDeleteManyArgs} args - Arguments to filter BuzzLogs to delete.
+     * @example
+     * // Delete a few BuzzLogs
+     * const { count } = await prisma.buzzLog.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BuzzLogDeleteManyArgs>(args?: SelectSubset<T, BuzzLogDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BuzzLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BuzzLogs
+     * const buzzLog = await prisma.buzzLog.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BuzzLogUpdateManyArgs>(args: SelectSubset<T, BuzzLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one BuzzLog.
+     * @param {BuzzLogUpsertArgs} args - Arguments to update or create a BuzzLog.
+     * @example
+     * // Update or create a BuzzLog
+     * const buzzLog = await prisma.buzzLog.upsert({
+     *   create: {
+     *     // ... data to create a BuzzLog
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BuzzLog we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BuzzLogUpsertArgs>(args: SelectSubset<T, BuzzLogUpsertArgs<ExtArgs>>): Prisma__BuzzLogClient<$Result.GetResult<Prisma.$BuzzLogPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BuzzLogs.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogCountArgs} args - Arguments to filter BuzzLogs to count.
+     * @example
+     * // Count the number of BuzzLogs
+     * const count = await prisma.buzzLog.count({
+     *   where: {
+     *     // ... the filter for the BuzzLogs we want to count
+     *   }
+     * })
+    **/
+    count<T extends BuzzLogCountArgs>(
+      args?: Subset<T, BuzzLogCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BuzzLogCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BuzzLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BuzzLogAggregateArgs>(args: Subset<T, BuzzLogAggregateArgs>): Prisma.PrismaPromise<GetBuzzLogAggregateType<T>>
+
+    /**
+     * Group by BuzzLog.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BuzzLogGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BuzzLogGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BuzzLogGroupByArgs['orderBy'] }
+        : { orderBy?: BuzzLogGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BuzzLogGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBuzzLogGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BuzzLog model
+   */
+  readonly fields: BuzzLogFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BuzzLog.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BuzzLogClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BuzzLog model
+   */
+  interface BuzzLogFieldRefs {
+    readonly id: FieldRef<"BuzzLog", 'String'>
+    readonly createdAt: FieldRef<"BuzzLog", 'DateTime'>
+    readonly event: FieldRef<"BuzzLog", 'String'>
+    readonly source: FieldRef<"BuzzLog", 'String'>
+    readonly interestId: FieldRef<"BuzzLog", 'String'>
+    readonly agentListingId: FieldRef<"BuzzLog", 'String'>
+    readonly agentId: FieldRef<"BuzzLog", 'String'>
+    readonly agentCode: FieldRef<"BuzzLog", 'String'>
+    readonly city: FieldRef<"BuzzLog", 'String'>
+    readonly locality: FieldRef<"BuzzLog", 'String'>
+    readonly phase: FieldRef<"BuzzLog", 'Int'>
+    readonly distanceKm: FieldRef<"BuzzLog", 'Float'>
+    readonly result: FieldRef<"BuzzLog", 'String'>
+    readonly detail: FieldRef<"BuzzLog", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BuzzLog findUnique
+   */
+  export type BuzzLogFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter, which BuzzLog to fetch.
+     */
+    where: BuzzLogWhereUniqueInput
+  }
+
+  /**
+   * BuzzLog findUniqueOrThrow
+   */
+  export type BuzzLogFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter, which BuzzLog to fetch.
+     */
+    where: BuzzLogWhereUniqueInput
+  }
+
+  /**
+   * BuzzLog findFirst
+   */
+  export type BuzzLogFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter, which BuzzLog to fetch.
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BuzzLogs to fetch.
+     */
+    orderBy?: BuzzLogOrderByWithRelationInput | BuzzLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BuzzLogs.
+     */
+    cursor?: BuzzLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BuzzLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BuzzLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BuzzLogs.
+     */
+    distinct?: BuzzLogScalarFieldEnum | BuzzLogScalarFieldEnum[]
+  }
+
+  /**
+   * BuzzLog findFirstOrThrow
+   */
+  export type BuzzLogFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter, which BuzzLog to fetch.
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BuzzLogs to fetch.
+     */
+    orderBy?: BuzzLogOrderByWithRelationInput | BuzzLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BuzzLogs.
+     */
+    cursor?: BuzzLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BuzzLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BuzzLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BuzzLogs.
+     */
+    distinct?: BuzzLogScalarFieldEnum | BuzzLogScalarFieldEnum[]
+  }
+
+  /**
+   * BuzzLog findMany
+   */
+  export type BuzzLogFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter, which BuzzLogs to fetch.
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BuzzLogs to fetch.
+     */
+    orderBy?: BuzzLogOrderByWithRelationInput | BuzzLogOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BuzzLogs.
+     */
+    cursor?: BuzzLogWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BuzzLogs from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BuzzLogs.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BuzzLogs.
+     */
+    distinct?: BuzzLogScalarFieldEnum | BuzzLogScalarFieldEnum[]
+  }
+
+  /**
+   * BuzzLog create
+   */
+  export type BuzzLogCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * The data needed to create a BuzzLog.
+     */
+    data: XOR<BuzzLogCreateInput, BuzzLogUncheckedCreateInput>
+  }
+
+  /**
+   * BuzzLog createMany
+   */
+  export type BuzzLogCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BuzzLogs.
+     */
+    data: BuzzLogCreateManyInput | BuzzLogCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BuzzLog update
+   */
+  export type BuzzLogUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * The data needed to update a BuzzLog.
+     */
+    data: XOR<BuzzLogUpdateInput, BuzzLogUncheckedUpdateInput>
+    /**
+     * Choose, which BuzzLog to update.
+     */
+    where: BuzzLogWhereUniqueInput
+  }
+
+  /**
+   * BuzzLog updateMany
+   */
+  export type BuzzLogUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BuzzLogs.
+     */
+    data: XOR<BuzzLogUpdateManyMutationInput, BuzzLogUncheckedUpdateManyInput>
+    /**
+     * Filter which BuzzLogs to update
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * Limit how many BuzzLogs to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BuzzLog upsert
+   */
+  export type BuzzLogUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * The filter to search for the BuzzLog to update in case it exists.
+     */
+    where: BuzzLogWhereUniqueInput
+    /**
+     * In case the BuzzLog found by the `where` argument doesn't exist, create a new BuzzLog with this data.
+     */
+    create: XOR<BuzzLogCreateInput, BuzzLogUncheckedCreateInput>
+    /**
+     * In case the BuzzLog was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BuzzLogUpdateInput, BuzzLogUncheckedUpdateInput>
+  }
+
+  /**
+   * BuzzLog delete
+   */
+  export type BuzzLogDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+    /**
+     * Filter which BuzzLog to delete.
+     */
+    where: BuzzLogWhereUniqueInput
+  }
+
+  /**
+   * BuzzLog deleteMany
+   */
+  export type BuzzLogDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BuzzLogs to delete
+     */
+    where?: BuzzLogWhereInput
+    /**
+     * Limit how many BuzzLogs to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BuzzLog without action
+   */
+  export type BuzzLogDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BuzzLog
+     */
+    select?: BuzzLogSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BuzzLog
+     */
+    omit?: BuzzLogOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -84117,6 +85224,26 @@ export namespace Prisma {
   export type ProspectScheduleStepScalarFieldEnum = (typeof ProspectScheduleStepScalarFieldEnum)[keyof typeof ProspectScheduleStepScalarFieldEnum]
 
 
+  export const BuzzLogScalarFieldEnum: {
+    id: 'id',
+    createdAt: 'createdAt',
+    event: 'event',
+    source: 'source',
+    interestId: 'interestId',
+    agentListingId: 'agentListingId',
+    agentId: 'agentId',
+    agentCode: 'agentCode',
+    city: 'city',
+    locality: 'locality',
+    phase: 'phase',
+    distanceKm: 'distanceKm',
+    result: 'result',
+    detail: 'detail'
+  };
+
+  export type BuzzLogScalarFieldEnum = (typeof BuzzLogScalarFieldEnum)[keyof typeof BuzzLogScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -85044,6 +86171,23 @@ export namespace Prisma {
   };
 
   export type ProspectScheduleStepOrderByRelevanceFieldEnum = (typeof ProspectScheduleStepOrderByRelevanceFieldEnum)[keyof typeof ProspectScheduleStepOrderByRelevanceFieldEnum]
+
+
+  export const BuzzLogOrderByRelevanceFieldEnum: {
+    id: 'id',
+    event: 'event',
+    source: 'source',
+    interestId: 'interestId',
+    agentListingId: 'agentListingId',
+    agentId: 'agentId',
+    agentCode: 'agentCode',
+    city: 'city',
+    locality: 'locality',
+    result: 'result',
+    detail: 'detail'
+  };
+
+  export type BuzzLogOrderByRelevanceFieldEnum = (typeof BuzzLogOrderByRelevanceFieldEnum)[keyof typeof BuzzLogOrderByRelevanceFieldEnum]
 
 
   /**
@@ -92236,6 +93380,106 @@ export namespace Prisma {
     active?: BoolWithAggregatesFilter<"ProspectScheduleStep"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"ProspectScheduleStep"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"ProspectScheduleStep"> | Date | string
+  }
+
+  export type BuzzLogWhereInput = {
+    AND?: BuzzLogWhereInput | BuzzLogWhereInput[]
+    OR?: BuzzLogWhereInput[]
+    NOT?: BuzzLogWhereInput | BuzzLogWhereInput[]
+    id?: StringFilter<"BuzzLog"> | string
+    createdAt?: DateTimeFilter<"BuzzLog"> | Date | string
+    event?: StringFilter<"BuzzLog"> | string
+    source?: StringNullableFilter<"BuzzLog"> | string | null
+    interestId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentListingId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentCode?: StringNullableFilter<"BuzzLog"> | string | null
+    city?: StringNullableFilter<"BuzzLog"> | string | null
+    locality?: StringNullableFilter<"BuzzLog"> | string | null
+    phase?: IntNullableFilter<"BuzzLog"> | number | null
+    distanceKm?: FloatNullableFilter<"BuzzLog"> | number | null
+    result?: StringNullableFilter<"BuzzLog"> | string | null
+    detail?: StringNullableFilter<"BuzzLog"> | string | null
+  }
+
+  export type BuzzLogOrderByWithRelationInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    event?: SortOrder
+    source?: SortOrderInput | SortOrder
+    interestId?: SortOrderInput | SortOrder
+    agentListingId?: SortOrderInput | SortOrder
+    agentId?: SortOrderInput | SortOrder
+    agentCode?: SortOrderInput | SortOrder
+    city?: SortOrderInput | SortOrder
+    locality?: SortOrderInput | SortOrder
+    phase?: SortOrderInput | SortOrder
+    distanceKm?: SortOrderInput | SortOrder
+    result?: SortOrderInput | SortOrder
+    detail?: SortOrderInput | SortOrder
+    _relevance?: BuzzLogOrderByRelevanceInput
+  }
+
+  export type BuzzLogWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: BuzzLogWhereInput | BuzzLogWhereInput[]
+    OR?: BuzzLogWhereInput[]
+    NOT?: BuzzLogWhereInput | BuzzLogWhereInput[]
+    createdAt?: DateTimeFilter<"BuzzLog"> | Date | string
+    event?: StringFilter<"BuzzLog"> | string
+    source?: StringNullableFilter<"BuzzLog"> | string | null
+    interestId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentListingId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentId?: StringNullableFilter<"BuzzLog"> | string | null
+    agentCode?: StringNullableFilter<"BuzzLog"> | string | null
+    city?: StringNullableFilter<"BuzzLog"> | string | null
+    locality?: StringNullableFilter<"BuzzLog"> | string | null
+    phase?: IntNullableFilter<"BuzzLog"> | number | null
+    distanceKm?: FloatNullableFilter<"BuzzLog"> | number | null
+    result?: StringNullableFilter<"BuzzLog"> | string | null
+    detail?: StringNullableFilter<"BuzzLog"> | string | null
+  }, "id">
+
+  export type BuzzLogOrderByWithAggregationInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    event?: SortOrder
+    source?: SortOrderInput | SortOrder
+    interestId?: SortOrderInput | SortOrder
+    agentListingId?: SortOrderInput | SortOrder
+    agentId?: SortOrderInput | SortOrder
+    agentCode?: SortOrderInput | SortOrder
+    city?: SortOrderInput | SortOrder
+    locality?: SortOrderInput | SortOrder
+    phase?: SortOrderInput | SortOrder
+    distanceKm?: SortOrderInput | SortOrder
+    result?: SortOrderInput | SortOrder
+    detail?: SortOrderInput | SortOrder
+    _count?: BuzzLogCountOrderByAggregateInput
+    _avg?: BuzzLogAvgOrderByAggregateInput
+    _max?: BuzzLogMaxOrderByAggregateInput
+    _min?: BuzzLogMinOrderByAggregateInput
+    _sum?: BuzzLogSumOrderByAggregateInput
+  }
+
+  export type BuzzLogScalarWhereWithAggregatesInput = {
+    AND?: BuzzLogScalarWhereWithAggregatesInput | BuzzLogScalarWhereWithAggregatesInput[]
+    OR?: BuzzLogScalarWhereWithAggregatesInput[]
+    NOT?: BuzzLogScalarWhereWithAggregatesInput | BuzzLogScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BuzzLog"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"BuzzLog"> | Date | string
+    event?: StringWithAggregatesFilter<"BuzzLog"> | string
+    source?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    interestId?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    agentListingId?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    agentId?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    agentCode?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    city?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    locality?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    phase?: IntNullableWithAggregatesFilter<"BuzzLog"> | number | null
+    distanceKm?: FloatNullableWithAggregatesFilter<"BuzzLog"> | number | null
+    result?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
+    detail?: StringNullableWithAggregatesFilter<"BuzzLog"> | string | null
   }
 
   export type UserCreateInput = {
@@ -100054,6 +101298,125 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type BuzzLogCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    event: string
+    source?: string | null
+    interestId?: string | null
+    agentListingId?: string | null
+    agentId?: string | null
+    agentCode?: string | null
+    city?: string | null
+    locality?: string | null
+    phase?: number | null
+    distanceKm?: number | null
+    result?: string | null
+    detail?: string | null
+  }
+
+  export type BuzzLogUncheckedCreateInput = {
+    id?: string
+    createdAt?: Date | string
+    event: string
+    source?: string | null
+    interestId?: string | null
+    agentListingId?: string | null
+    agentId?: string | null
+    agentCode?: string | null
+    city?: string | null
+    locality?: string | null
+    phase?: number | null
+    distanceKm?: number | null
+    result?: string | null
+    detail?: string | null
+  }
+
+  export type BuzzLogUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    interestId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentListingId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    locality?: NullableStringFieldUpdateOperationsInput | string | null
+    phase?: NullableIntFieldUpdateOperationsInput | number | null
+    distanceKm?: NullableFloatFieldUpdateOperationsInput | number | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type BuzzLogUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    interestId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentListingId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    locality?: NullableStringFieldUpdateOperationsInput | string | null
+    phase?: NullableIntFieldUpdateOperationsInput | number | null
+    distanceKm?: NullableFloatFieldUpdateOperationsInput | number | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type BuzzLogCreateManyInput = {
+    id?: string
+    createdAt?: Date | string
+    event: string
+    source?: string | null
+    interestId?: string | null
+    agentListingId?: string | null
+    agentId?: string | null
+    agentCode?: string | null
+    city?: string | null
+    locality?: string | null
+    phase?: number | null
+    distanceKm?: number | null
+    result?: string | null
+    detail?: string | null
+  }
+
+  export type BuzzLogUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    interestId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentListingId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    locality?: NullableStringFieldUpdateOperationsInput | string | null
+    phase?: NullableIntFieldUpdateOperationsInput | number | null
+    distanceKm?: NullableFloatFieldUpdateOperationsInput | number | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type BuzzLogUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    event?: StringFieldUpdateOperationsInput | string
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    interestId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentListingId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    locality?: NullableStringFieldUpdateOperationsInput | string | null
+    phase?: NullableIntFieldUpdateOperationsInput | number | null
+    distanceKm?: NullableFloatFieldUpdateOperationsInput | number | null
+    result?: NullableStringFieldUpdateOperationsInput | string | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[]
@@ -105868,6 +107231,73 @@ export namespace Prisma {
 
   export type ProspectScheduleStepSumOrderByAggregateInput = {
     dayOffset?: SortOrder
+  }
+
+  export type BuzzLogOrderByRelevanceInput = {
+    fields: BuzzLogOrderByRelevanceFieldEnum | BuzzLogOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type BuzzLogCountOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    interestId?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    agentCode?: SortOrder
+    city?: SortOrder
+    locality?: SortOrder
+    phase?: SortOrder
+    distanceKm?: SortOrder
+    result?: SortOrder
+    detail?: SortOrder
+  }
+
+  export type BuzzLogAvgOrderByAggregateInput = {
+    phase?: SortOrder
+    distanceKm?: SortOrder
+  }
+
+  export type BuzzLogMaxOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    interestId?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    agentCode?: SortOrder
+    city?: SortOrder
+    locality?: SortOrder
+    phase?: SortOrder
+    distanceKm?: SortOrder
+    result?: SortOrder
+    detail?: SortOrder
+  }
+
+  export type BuzzLogMinOrderByAggregateInput = {
+    id?: SortOrder
+    createdAt?: SortOrder
+    event?: SortOrder
+    source?: SortOrder
+    interestId?: SortOrder
+    agentListingId?: SortOrder
+    agentId?: SortOrder
+    agentCode?: SortOrder
+    city?: SortOrder
+    locality?: SortOrder
+    phase?: SortOrder
+    distanceKm?: SortOrder
+    result?: SortOrder
+    detail?: SortOrder
+  }
+
+  export type BuzzLogSumOrderByAggregateInput = {
+    phase?: SortOrder
+    distanceKm?: SortOrder
   }
 
   export type PropertyCreateNestedManyWithoutOwnerInput = {

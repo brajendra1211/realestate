@@ -1198,6 +1198,23 @@ exports.Prisma.ProspectScheduleStepScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.BuzzLogScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  event: 'event',
+  source: 'source',
+  interestId: 'interestId',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  agentCode: 'agentCode',
+  city: 'city',
+  locality: 'locality',
+  phase: 'phase',
+  distanceKm: 'distanceKm',
+  result: 'result',
+  detail: 'detail'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1904,6 +1921,20 @@ exports.Prisma.ProspectScheduleStepOrderByRelevanceFieldEnum = {
   message: 'message',
   templateName: 'templateName'
 };
+
+exports.Prisma.BuzzLogOrderByRelevanceFieldEnum = {
+  id: 'id',
+  event: 'event',
+  source: 'source',
+  interestId: 'interestId',
+  agentListingId: 'agentListingId',
+  agentId: 'agentId',
+  agentCode: 'agentCode',
+  city: 'city',
+  locality: 'locality',
+  result: 'result',
+  detail: 'detail'
+};
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',
   SUBADMIN: 'SUBADMIN',
@@ -2211,7 +2242,8 @@ exports.Prisma.ModelName = {
   PropertyBooking: 'PropertyBooking',
   PartnerProspect: 'PartnerProspect',
   ProspectMessage: 'ProspectMessage',
-  ProspectScheduleStep: 'ProspectScheduleStep'
+  ProspectScheduleStep: 'ProspectScheduleStep',
+  BuzzLog: 'BuzzLog'
 };
 
 /**

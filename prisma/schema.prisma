@@ -1895,3 +1895,31 @@ model ProspectScheduleStep {
 
   @@index([kind, active])
 }
+
+// One line for everything the buzzer does, so the admin can see which call happened, who was rung, when, and why
+// somebody was not (no Prime, alerts off, no location, push failed ...). Written by src/lib/buzzLog.ts.
+model BuzzLog {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  // RING (a button/OTP call), STEP (a ladder step ran), SENT (one partner rung), SKIPPED (a partner left out),
+  // ACCEPT, CLOSED, ADMIN
+  event          String
+  // Who moved the ladder: API, OTP, TIMER, POLL, CRON, ADMIN
+  source         String?
+  interestId     String?
+  agentListingId String?
+  agentId        String?
+  agentCode      String?
+  city           String?
+  locality       String?
+  phase          Int?
+  distanceKm     Float?
+  // OK, FAILED, SKIPPED
+  result         String?
+  detail         String?  @db.Text
+
+  @@index([createdAt])
+  @@index([interestId])
+  @@index([agentId])
+  @@index([city, locality])
+}

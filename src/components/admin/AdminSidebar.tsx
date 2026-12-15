@@ -66,6 +66,7 @@ const GROUPS: NavGroup[] = [
     icon: Inbox,
     items: [
       { href: "/admin/buyer-leads", label: "Buyer leads", icon: UserSearch },
+      { href: "/admin/buzzer-log", label: "Buzzer log", icon: BellRing },
       { href: "/admin/listing-requests", label: "Owner requests", icon: BellRing },
       { href: "/admin/buy-leads", label: "Buy leads desk", icon: ShoppingBag },
       { href: "/admin/bookings", label: "Property bookings", icon: Building2 },

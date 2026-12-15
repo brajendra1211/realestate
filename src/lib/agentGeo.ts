@@ -23,8 +23,8 @@ export async function removeAgentFromIndex(agentProfileId: string) {
 
 export type NearbyAgent = { agentProfileId: string; distanceKm: number };
 
-// A live fix older than this is ignored and the saved shop location is used instead.
-export const LIVE_LOCATION_FRESH_MS = 12 * 60 * 60 * 1000;
+// A live fix older than this (an hour: after that the partner may have moved) is ignored and the saved shop location is used instead.
+export const LIVE_LOCATION_FRESH_MS = 60 * 60 * 1000;
 
 type PointSource = {
   shopLatitude: number | null;

@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   }
   const changed = await advanceListingRequests();
   // Also moves the property buzzer (listing partner -> 5 / 10 / 15 km -> everyone) along.
-  const buzzed = await advanceOpenInterests(true);
+  const buzzed = await advanceOpenInterests(true, "CRON");
   // Channel Partner prospect board: the admin's scheduled messages that are due now.
   const prospectMessages = await sendDueProspectMessages().catch(() => 0);
   return NextResponse.json({ ok: true, changed, buzzed, prospectMessages });

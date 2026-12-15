@@ -112,7 +112,17 @@ export async function otpRoleConflict(rawIdentifier: string, expected: string): 
   return `This ${isEmail ? "email" : "number"} is already registered as ${has}. Please use the ${has} login, or use a different ${isEmail ? "email" : "number"} for ${want}.`;
 }
 
+/**
+ * Test numbers (90000 00xxx, the dummy partners and buyers made by scripts/seed-test-data.mjs) log in with one fixed
+ * code, TEST_OTP_CODE, so nobody has to receive an SMS. It works ONLY when that variable is set on the server and ONLY
+ * for those numbers: real numbers always get a real OTP. Remove the variable and the shortcut is gone.
+ */
+function isTestNumber(identifier: string) {
+  return !!process.env.TEST_OTP_CODE && /^(91)?9000000\d{3}$/.test(identifier);
+}
+
 async function sendOtpNow(identifier: string, channel: OtpChannel): Promise<RequestOtpResult> {
+  if (isTestNumber(identifier)) return { sent: true, channel, identifier };
 
   // abwpl (src/lib/abwpl.ts) owns code generation, delivery, and
   // verification end-to-end for phone OTPs — no local OtpCode row is
@@ -164,6 +174,7 @@ async function sendOtpNow(identifier: string, channel: OtpChannel): Promise<Requ
 }
 
 export async function verifyOtp(identifier: string, code: string) {
+  if (isTestNumber(identifier)) return code === process.env.TEST_OTP_CODE;
   if (resolveOtpChannel(identifier) === "WHATSAPP" && isAbwplConfigured()) {
     return verifyAbwplOtp(toAbwplPhone(identifier), code);
   }

@@ -605,11 +605,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             ],
                             if (listing.canBuzz) ...[
                               const SizedBox(height: AppSpacing.sm),
-                              AppButton(
-                                label: _buzzing ? 'Ringing…' : (listing.buzz == null ? 'Buzzer – ring partners' : 'Buzz again'),
-                                icon: Icons.notifications_active_outlined,
-                                expand: true,
-                                loading: _buzzing,
+                              _BuzzButton(
+                                firstTime: listing.buzz == null,
+                                waitSeconds: listing.buzz?.rebuzzInSeconds ?? 0,
+                                busy: _buzzing,
                                 onPressed: _handleBuzz,
                               ),
                             ],
@@ -634,6 +633,69 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
           );
         },
       ),
+    );
+  }
+}
+
+/// The Buzzer button. After a ring it shows "Buzz again in Ns" and counts down every second until it can be pressed.
+class _BuzzButton extends StatefulWidget {
+  const _BuzzButton({required this.firstTime, required this.waitSeconds, required this.busy, required this.onPressed});
+  final bool firstTime;
+  final int waitSeconds;
+  final bool busy;
+  final VoidCallback onPressed;
+
+  @override
+  State<_BuzzButton> createState() => _BuzzButtonState();
+}
+
+class _BuzzButtonState extends State<_BuzzButton> {
+  Timer? _ticker;
+  late DateTime _readyAt;
+
+  @override
+  void initState() {
+    super.initState();
+    _setDeadline();
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _left > 0) setState(() {});
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant _BuzzButton old) {
+    super.didUpdateWidget(old);
+    // Unrelated rebuilds must not restart the countdown; only a fresh value from the server does.
+    if (old.waitSeconds != widget.waitSeconds) _setDeadline();
+  }
+
+  void _setDeadline() => _readyAt = DateTime.now().add(Duration(seconds: widget.waitSeconds));
+
+  int get _left {
+    final ms = _readyAt.difference(DateTime.now()).inMilliseconds;
+    return ms <= 0 ? 0 : (ms / 1000).ceil();
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final left = _left;
+    final label = widget.busy
+        ? 'Ringing…'
+        : left > 0
+            ? 'Buzz again in ${left}s'
+            : (widget.firstTime ? 'Buzzer – ring partners' : 'Buzz again');
+    return AppButton(
+      label: label,
+      icon: Icons.notifications_active_outlined,
+      expand: true,
+      loading: widget.busy,
+      onPressed: (widget.busy || left > 0) ? null : widget.onPressed,
     );
   }
 }

@@ -8,6 +8,7 @@ import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { buzzStatusFor, partnersOfListing } from "@/lib/buyerInterest";
+import { isBookedAwayFrom } from "@/lib/booking";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
@@ -24,7 +25,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   // Older listings (or a lookup that failed earlier) get their nearby places the first time somebody opens them.
   if (!listing.nearbyAmenities) void fillNearbyForAgentListing(listing.id, listing.masterProperty.latitude, listing.masterProperty.longitude);
   // Paid buyers see every listing in full; an owner sees their own listing without paying again.
-  const isUnlocked = await canSeeFullListing(session?.user, listing.id);
+  // A booked property shows no contact section to anyone but the buyer who booked it.
+  const isUnlocked = !(await isBookedAwayFrom(listing, session?.user)) && (await canSeeFullListing(session?.user, listing.id));
 
   const teaser = {
     id: listing.id,
@@ -80,6 +82,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   ]);
   // The button goes away once a partner has accepted, and for an owner whose property already has a partner.
   const mayRing =
+    !listing.isBooked &&
     (session?.user?.role === "BUYER" || session?.user?.role === "OWNER") &&
     !buzz?.acceptedBy.length &&
     !(listing.agent && (await ownerOwnsListing(session.user.id, listing.id)));

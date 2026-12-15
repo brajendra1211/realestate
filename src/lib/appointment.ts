@@ -11,6 +11,8 @@ export class AppointmentServiceError extends Error {}
 
 const FOLLOW_UP_DAYS = 3;
 const MEETING_MAX_DAYS = 60;
+/** A time picked a minute or two ago (picker only has minutes, phone clocks drift) is still accepted. */
+const PAST_GRACE_MS = 10 * 60 * 1000;
 
 /** Meeting times are always written in India time, whatever time zone the server runs in. */
 export const meetingTime = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
@@ -25,7 +27,7 @@ export type CreateAppointmentInput = {
 // "Shared calendar slot booked between agent & customer for a site visit;
 // both get reminders" — §3.7.
 export async function createAppointment(input: CreateAppointmentInput) {
-  if (input.scheduledAt.getTime() <= Date.now()) {
+  if (input.scheduledAt.getTime() <= Date.now() - PAST_GRACE_MS) {
     throw new AppointmentServiceError("mustBeFuture");
   }
 
@@ -68,7 +70,7 @@ async function tellPartner(user: { id: string; phone: string | null; email: stri
  */
 export async function scheduleBuyerMeeting(input: { buyerId: string; listingId: string; scheduledAt: Date }) {
   const at = input.scheduledAt;
-  if (!(at.getTime() > Date.now())) throw new AppointmentServiceError("Choose a time in the future.");
+  if (!(at.getTime() > Date.now() - PAST_GRACE_MS)) throw new AppointmentServiceError("That time has already passed. Please choose a later time.");
   if (at.getTime() > Date.now() + MEETING_MAX_DAYS * 24 * 60 * 60 * 1000) {
     throw new AppointmentServiceError(`Choose a date within the next ${MEETING_MAX_DAYS} days.`);
   }

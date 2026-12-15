@@ -26,6 +26,7 @@ export async function createUnlockOrder(buyerId: string, agentListingId: string)
 
   const listing = await prisma.agentListing.findUnique({ where: { id: agentListingId } });
   if (!listing) throw new UnlockServiceError("notFound");
+  if (listing.isBooked) throw new UnlockServiceError("This property is already booked.");
 
   const settings = await getSiteSettings();
   const order = await createRazorpayOrder(settings.unlockPassAmount, `unlock_${agentListingId}_${buyerId}`);

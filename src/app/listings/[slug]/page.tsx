@@ -7,6 +7,7 @@ import { getListingBySlug } from "@/lib/listing";
 import { canViewListing } from "@/lib/access";
 import { getAgreementUrgency } from "@/lib/listingDelist";
 import { getUnlockForBuyer } from "@/lib/unlock";
+import { isBookedAwayFrom } from "@/lib/booking";
 import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
@@ -54,7 +55,8 @@ export default async function ListingDetailPage({
   ]);
   // A buyer waiting on a partner makes this page auto-refresh, so only count first-time looks (no unlock yet).
   if (!unlock) await recordListingView(listing.id, session?.user?.id);
-  const isUnlocked = Boolean(unlock) || (await canSeeFullListing(session?.user, listing.id));
+  const hideBooked = await isBookedAwayFrom(listing, session?.user);
+  const isUnlocked = !hideBooked && (Boolean(unlock) || (await canSeeFullListing(session?.user, listing.id)));
   // This buyer's buzzer on the property: it starts when the number is verified, before any payment.
   const interest = isBuyer
     ? await prisma.buyerInterest.findFirst({
@@ -152,7 +154,7 @@ export default async function ListingDetailPage({
         )}
       </div>
 
-      {isBuyer && isSaved && listing.agentId && (
+      {isBuyer && isSaved && listing.agentId && !hideBooked && (
         <form action={ringAgentListingAction} className="mt-4">
           <input type="hidden" name="agentListingId" value={listing.id} />
           <button
@@ -420,6 +422,8 @@ export default async function ListingDetailPage({
             )}
 
           </>
+        ) : hideBooked ? (
+          <p className="text-sm font-semibold text-slate-600">This property has been booked.</p>
         ) : (
           <>
             <p className="text-sm text-slate-600">

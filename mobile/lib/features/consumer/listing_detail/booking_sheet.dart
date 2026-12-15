@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/payments/razorpay_checkout.dart';
@@ -13,6 +12,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../models/listing_detail.dart';
 import '../../../services/public_listings_service.dart';
+import 'booked_celebration.dart';
 
 /// Opens the in-app booking sheet. Returns true when the booking was paid.
 Future<bool?> showBookingSheet(BuildContext context, {required PublicListingsService service, required ListingDetail listing}) {
@@ -139,37 +139,6 @@ class _BookingSheetState extends State<_BookingSheet> {
   }
 
   Widget _success(BuildContext context) {
-    final l = widget.listing;
-    final hasMap = (l.latitude != null && l.longitude != null) || (l.exactAddress ?? '').isNotEmpty;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Icon(Icons.check_circle, color: AppColors.success, size: 48),
-        const SizedBox(height: AppSpacing.sm),
-        Text('Payment received', style: AppTextStyles.h3),
-        const SizedBox(height: 4),
-        const Text('This property is booked for you. Your partner has been told and will call you to fix a visit.'),
-        if ((l.exactAddress ?? '').isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          Text('Address', style: AppTextStyles.bodyBold),
-          Text(l.exactAddress!),
-        ],
-        const SizedBox(height: AppSpacing.md),
-        if (hasMap)
-          OutlinedButton.icon(
-            onPressed: () => launchUrl(
-              Uri.parse(l.latitude != null && l.longitude != null
-                  ? 'https://www.google.com/maps/search/?api=1&query=${l.latitude},${l.longitude}'
-                  : 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(l.exactAddress!)}'),
-              mode: LaunchMode.externalApplication,
-            ),
-            icon: const Icon(Icons.place_outlined, size: 18),
-            label: const Text('Get directions'),
-          ),
-        const SizedBox(height: AppSpacing.sm),
-        AppButton(label: 'Done', expand: true, onPressed: () => Navigator.of(context).pop(true)),
-      ],
-    );
+    return BookedCelebration(title: widget.listing.title, onDone: () => Navigator.of(context).pop(true));
   }
 }

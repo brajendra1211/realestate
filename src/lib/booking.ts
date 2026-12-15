@@ -14,6 +14,8 @@ export const SALE_TOKEN = 50000;
 
 /** The partner's share of the token money; the rest stays with the company. */
 export const BOOKING_AGENT_SPLIT_PERCENT = 50;
+/** Whatever the token is, the partner never gets more than this; the rest stays with the company. */
+export const BOOKING_AGENT_MAX_SHARE = 5000;
 
 export class BookingError extends Error {}
 
@@ -25,9 +27,23 @@ export const bookingPercent = (price: number, listingType: string) =>
   listingType === "SALE" || (price * BOOKING_PERCENT) / 100 > SALE_TOKEN ? 0 : BOOKING_PERCENT;
 
 const splitFields = (amount: number) => {
-  const { agentSplit, companySplit } = computeSplit(amount, BOOKING_AGENT_SPLIT_PERCENT);
-  return { agentShare: agentSplit, companyShare: companySplit };
+  const { agentSplit } = computeSplit(amount, BOOKING_AGENT_SPLIT_PERCENT);
+  const agentShare = Math.min(agentSplit, BOOKING_AGENT_MAX_SHARE);
+  return { agentShare, companyShare: amount - agentShare };
 };
+
+/**
+ * Once a property is booked, only the buyer who booked it keeps the contact section (and anyone who works on it:
+ * its partner, owner and the admin team). Everybody else sees the property only, with no address, no partner phone,
+ * no Book now and no buzzer.
+ */
+export async function isBookedAwayFrom(listing: { id: string; isBooked: boolean }, user: { id: string; role: string } | undefined | null) {
+  if (!listing.isBooked) return false;
+  if (!user) return true;
+  if (user.role !== "BUYER") return false;
+  const mine = await prisma.propertyBooking.findFirst({ where: { agentListingId: listing.id, buyerId: user.id, status: "PAID" }, select: { id: true } });
+  return !mine;
+}
 
 export async function bookingOrigin() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://pronesto.in").replace(/\/$/, "");
@@ -179,7 +195,8 @@ const loadBookingForPaid = (token: string) =>
 export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: string; paymentId?: string; signature?: string }) {
   // The token money is split: the partner's share goes to their wallet (unless the admin credits this type by hand),
   // the rest stays with the company. Older bookings made before the split existed get it worked out here.
-  const split = booking.agentShare + booking.companyShare > 0 ? { agentShare: booking.agentShare, companyShare: booking.companyShare } : splitFields(booking.amount);
+  // Always worked out now, so a booking opened before the cap existed is capped too.
+  const split = splitFields(booking.amount);
   const autoCredit = split.agentShare > 0 && (await canAutoCredit("BOOKING_SPLIT", booking.agentId));
   const paid = await prisma.$transaction(async (tx) => {
     // Only the first confirmation counts, so paying twice (or two requests at once) never credits twice.
@@ -189,6 +206,8 @@ export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: 
     });
     if (first.count === 0) return null;
     await tx.agentListing.update({ where: { id: booking.agentListingId }, data: { isBooked: true, bookedAt: new Date() } });
+    // Nobody is to be buzzed for a property that is gone.
+    await tx.buyerInterest.updateMany({ where: { agentListingId: booking.agentListingId, status: "OPEN" }, data: { status: "CLOSED", adminNote: "The property was booked." } });
     if (autoCredit) {
       await tx.commissionLedgerEntry.create({
         data: {
@@ -196,7 +215,7 @@ export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: 
           type: "BOOKING_SPLIT",
           amount: split.agentShare,
           refId: booking.id,
-          note: `${BOOKING_AGENT_SPLIT_PERCENT}% of the ₹${booking.amount} token for "${booking.agentListing.title}"${booking.selfBooked ? " (booked by the buyer in the app)" : ""}`,
+          note: `Partner share (${BOOKING_AGENT_SPLIT_PERCENT}%, at most ₹${BOOKING_AGENT_MAX_SHARE.toLocaleString("en-IN")}) of the ₹${booking.amount} token for "${booking.agentListing.title}"${booking.selfBooked ? " (booked by the buyer in the app)" : ""}`,
         },
       });
       await tx.agentProfile.update({ where: { id: booking.agentId }, data: { walletBalance: { increment: split.agentShare } } });
@@ -207,7 +226,7 @@ export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: 
   await notifyUser(
     booking.agent.user,
     `Payment received: ${booking.buyerName} (${booking.buyerPhone}) paid ₹${booking.amount.toLocaleString("en-IN")} and booked "${booking.agentListing.title}". The property is now marked Booked.${
-      autoCredit ? ` ₹${split.agentShare.toLocaleString("en-IN")} (your ${BOOKING_AGENT_SPLIT_PERCENT}% share) is credited to your wallet.` : ""
+      autoCredit ? ` ₹${split.agentShare.toLocaleString("en-IN")} (your share, at most ₹${BOOKING_AGENT_MAX_SHARE.toLocaleString("en-IN")}) is credited to your wallet.` : ""
     }`
   ).catch(() => {});
   return paid;

@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnDanger, inputCls } from "@/components/admin/ui";
-import { MAX_ACCEPTORS, isCompanyLead } from "@/lib/buyerInterest";
+import { MAX_ACCEPTORS } from "@/lib/buyerInterest";
 import { rebuzzInterestAction, closeInterestAction } from "./actions";
 import { PartnerPicker } from "./PartnerPicker";
 
@@ -62,7 +62,7 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
   return (
     <AdminPage
       title="Buyer leads"
-      description="Buyers who verified their number on a property. Rent buzzes go to partners by themselves. A Buy (sale) lead stays with the company: you choose which partners get it and how many."
+      description="Buyers who verified their number on a property. Rent and Buy buzzes go to partners by themselves; you can also buzz or assign partners here."
     >
       <AutoRefresh seconds={15} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -103,7 +103,6 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    {isCompanyLead(r) && <Pill tone="violet">Buy lead: company holds it</Pill>}
                     <Pill tone={r.status === "OPEN" ? "amber" : r.status === "ACCEPTED" ? "green" : "slate"}>
                       {r.status === "OPEN" ? "Waiting" : r.status === "ACCEPTED" ? "Accepted" : "Closed"}
                     </Pill>
@@ -139,11 +138,6 @@ export default async function AdminBuyerLeadsPage({ searchParams }: { searchPara
                       takenIds={r.acceptances.map((x) => x.agentId)}
                       slotsLeft={Math.max(0, MAX_ACCEPTORS - r.acceptances.length)}
                     />
-                    {isCompanyLead(r) && r.acceptances.length === 0 && (
-                      <p className="basis-full text-xs text-slate-500">
-                        No partner has been told about this lead. Pick the partners below and choose Buzz (they accept) or Assign (they get the buyer straight away).
-                      </p>
-                    )}
                     {r.acceptances.length === 0 && (
                       <form action={rebuzzInterestAction}>
                         <input type="hidden" name="id" value={r.id} />

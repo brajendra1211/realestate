@@ -38,8 +38,9 @@ export async function ringAgentListing(buyerId: string, agentListingId: string) 
 
   const listing = await prisma.agentListing.findUnique({
     where: { id: agentListingId },
-    select: { title: true, agent: { select: { id: true, userId: true } } },
+    select: { title: true, isBooked: true, agent: { select: { id: true, userId: true } } },
   });
+  if (listing?.isBooked) throw new AgentListingRingError("This property is already booked.");
   if (!listing?.agent) throw new AgentListingRingError("noChannelPartner");
 
   const usedToday = await getAgentListingRingsUsedToday(buyerId, agentListingId);

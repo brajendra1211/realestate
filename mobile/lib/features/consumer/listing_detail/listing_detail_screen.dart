@@ -97,12 +97,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
     final when = '${MaterialLocalizations.of(context).formatMediumDate(at)}, ${time.format(context)}';
     String message;
     try {
-      if (!at.isAfter(DateTime.now())) {
-        message = 'Choose a time in the future.';
-      } else {
-        await _service.scheduleMeeting(listing.id, at);
-        message = 'Meeting set for $when. The partner has been told.';
-      }
+      await _service.scheduleMeeting(listing.id, at);
+      message = 'Meeting set for $when. The partner has been told.';
     } on ApiException catch (e) {
       message = e.code.contains(' ') ? e.code : errorMessageFor(e);
     }
@@ -382,8 +378,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                       ),
                     ),
                     if (listing.detailsLocked) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      ListingVerifyCard(onVerified: _afterVerified),
+                      // A booked property asks for no OTP: nobody can be buzzed for it any more.
+                      if (!listing.isBooked) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        ListingVerifyCard(onVerified: _afterVerified),
+                      ],
                     ] else ...[
                     if (listing.specs.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.md),
@@ -489,7 +488,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                     ],
                     ],
                     const SizedBox(height: AppSpacing.md),
-                    if (listing.detailsLocked)
+                    // Booked by somebody else: no address, partner, Book now or buzzer, only the property above.
+                    if (listing.detailsLocked || (listing.isBooked && !listing.unlocked))
                       const SizedBox.shrink()
                     else if (!listing.unlocked)
                       Container(
@@ -544,6 +544,17 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               label: 'Address',
                               value: listing.exactAddress ?? '—',
                             ),
+                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                              Padding(
+                                padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+                                child: AppButton(
+                                  label: 'Schedule meeting',
+                                  icon: Icons.event_outlined,
+                                  variant: AppButtonVariant.secondary,
+                                  expand: true,
+                                  onPressed: () => _handleMeeting(listing),
+                                ),
+                              ),
                             if (listing.latitude != null && listing.longitude != null || (listing.exactAddress ?? '').isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
@@ -561,19 +572,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                                child: Column(
-                                  children: [
-                                    AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
-                                    const SizedBox(height: AppSpacing.sm),
-                                    AppButton(
-                                      label: 'Schedule meeting',
-                                      icon: Icons.event_outlined,
-                                      variant: AppButtonVariant.secondary,
-                                      expand: true,
-                                      onPressed: () => _handleMeeting(listing),
-                                    ),
-                                  ],
-                                ),
+                                child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
                               ),
                             if (listing.partners.isNotEmpty)
                               for (final p in listing.partners) ...[

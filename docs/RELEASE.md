@@ -14,6 +14,9 @@ Kabhi bhi client ko dobara APK bhejne ki zaroorat tabhi hai jab "naya release" w
 1. Code git mein commit + push karo.
 2. Live server par: `bash deploy-safe.sh` (cPanel, app user `pronesto`).
 3. Naye database tables ke liye ye script `prisma db push` chalati hai (bina data-loss flag).
+4. Server par sirf website + API + database deploy hota hai, mobile app wahan build nahi hoti. `deploy.sh` mat chalao (usme data-loss flag aur demo users ka seed hai).
+5. `git pull` atke to ek baar: `git checkout -- src/generated package-lock.json && git pull origin main && bash deploy-safe.sh`
+6. Build fail ho to poora error server par `build.log` mein hota hai.
 
 Pehli baar (Dealer role hatane ke liye) live DB mein pehle ye SQL chalao:
 ```sql

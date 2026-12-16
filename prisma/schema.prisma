@@ -45,6 +45,7 @@ enum PropertyType {
   LAND
   COMMERCIAL_PLOT
   CAFE_RESTAURANT
+  BUSINESS_SETUP
 }
 
 enum PropertyStatus {

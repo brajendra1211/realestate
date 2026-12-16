@@ -6,6 +6,7 @@ import { AgentListingImagesField } from "@/components/agent/AgentListingImagesFi
 import { submitGoldListingAction, verifyGoldListingPaymentAction, type GoldListingFormInput } from "@/app/list-property/gold/actions";
 import type { CreateGoldListingInput } from "@/lib/goldListing";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
+import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 
 declare global {
   interface Window {
@@ -149,11 +150,7 @@ export function GoldListingForm() {
             {IS_PRONESTO ? (
               <option value="APARTMENT">Flat</option>
             ) : (
-              ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PG", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"].map((t) => (
-                <option key={t} value={t}>
-                  {t.replace(/_/g, " ")}
-                </option>
-              ))
+              <PropertyTypeOptions />
             )}
           </select>
         </div>

@@ -93,6 +93,7 @@ ExtraField _bool(String key, String label) => ExtraField(key, label, ExtraKind.b
 ExtraField _num(String key, String label, {String? unit, String? hint}) => ExtraField(key, label, ExtraKind.number, unit: unit, placeholder: hint);
 ExtraField _sel(String key, String label, List<FieldOption> options) => ExtraField(key, label, ExtraKind.select, options: options);
 
+const _optBizStatus = [FieldOption('RUNNING', 'Running'), FieldOption('VACANT', 'Vacant'), FieldOption('UNDER_CONSTRUCTION', 'Under construction'), FieldOption('BARE_SHELL', 'Bare shell')];
 const _optParkType = [FieldOption('COVERED', 'Covered'), FieldOption('BASEMENT', 'Basement'), FieldOption('OPEN', 'Open')];
 const _optParkBo = [FieldOption('BASEMENT', 'Basement'), FieldOption('OPEN', 'Open')];
 const _optView = [FieldOption('PARK', 'Park view'), FieldOption('GOLF', 'Golf course view'), FieldOption('CITY', 'City skyline view'), FieldOption('POOL', 'Pool view'), FieldOption('NONE', 'None')];
@@ -526,6 +527,19 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('cctv', 'CCTV'),
       _bool('officeCabin', 'Office cabin'),
       _sel('leaseTenure', 'Lease tenure', _optTenure),
+    ],
+  ),
+  'BUSINESS_SETUP': TypeSpec(
+    type: 'BUSINESS_SETUP',
+    label: 'Business setup',
+    fields: const ['societyName', 'areaSqft', 'securityDeposit'],
+    labels: const {'societyName': 'Property name', 'areaSqft': 'Total area'},
+    required: const ['areaSqft'],
+    extras: [
+      _txt('businessType', 'Business type', 'e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym...'),
+      _sel('operationalStatus', 'Running / vacant status', _optBizStatus),
+      _num('monthlyIncome', 'Monthly income / yield (₹)'),
+      _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
     ],
   ),
 };

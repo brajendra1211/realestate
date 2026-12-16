@@ -1,5 +1,6 @@
-/// The property kinds a customer can ask for (value = backend PropertyType).
-const kPropertyTypeOptions = <(String, String)>[
+/// The property kinds a customer can ask for (value = backend PropertyType), in two sections.
+/// "Plot / Commercial Plot" is one choice: it is saved as PLOT and the plot's "Land type" says which kind it is.
+const kResidentialTypeOptions = <(String, String)>[
   ('Flat', 'APARTMENT'),
   ('Builder Apartment', 'BUILDER_FLOOR'),
   ('House', 'INDEPENDENT_HOUSE'),
@@ -8,14 +9,33 @@ const kPropertyTypeOptions = <(String, String)>[
   ('Penthouse', 'PENTHOUSE'),
   ('Duplex', 'DUPLEX'),
   ('PG', 'PG'),
-  ('Plot', 'PLOT'),
   ('Land', 'LAND'),
-  ('Commercial Plot', 'COMMERCIAL_PLOT'),
+];
+
+const kCommercialTypeOptions = <(String, String)>[
+  ('Plot / Commercial Plot', 'PLOT'),
+  ('Business Setups', 'BUSINESS_SETUP'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),
   ('Cafe / Restaurant', 'CAFE_RESTAURANT'),
   ('Warehouse', 'WAREHOUSE'),
 ];
+
+const kPropertyTypeOptions = <(String, String)>[...kResidentialTypeOptions, ...kCommercialTypeOptions];
+
+const kPropertyTypeSections = <(String, List<(String, String)>)>[
+  ('Residential', kResidentialTypeOptions),
+  ('Commercial', kCommercialTypeOptions),
+];
+
+/// Older listings and requests saved as COMMERCIAL_PLOT belong to the merged plot choice.
+String? propertyTypeChoice(String? type) => type == 'COMMERCIAL_PLOT' ? 'PLOT' : type;
+
+/// Whether a listing of [type] answers a search for [wanted].
+bool propertyTypeMatches(String type, String wanted) => propertyTypeChoice(type) == propertyTypeChoice(wanted);
+
+/// Placeholder of the free-text "Business type" box.
+const kBusinessTypeHint = 'e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym...';
 
 /// Kinds where a BHK size makes sense.
 bool propertyTypeHasBhk(String? type) =>
@@ -29,10 +49,10 @@ bool propertyTypeHasProject(String? type) =>
 /// Kinds whose size the Sell / Rent Out forms ask as "Area in Sq ft = Area in Gaj" (plots, land and warehouses get
 /// the multi-unit converter instead).
 bool propertyTypeHasSqftGaj(String? type) =>
-    const {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX', 'CAFE_RESTAURANT', 'OFFICE', 'SHOP'}.contains(type);
+    const {'APARTMENT', 'BUILDER_FLOOR', 'INDEPENDENT_HOUSE', 'VILLA', 'FARM_HOUSE', 'PENTHOUSE', 'DUPLEX', 'CAFE_RESTAURANT', 'OFFICE', 'SHOP', 'BUSINESS_SETUP'}.contains(type);
 
 /// Kinds that carry a Property Status (Ready to move / Under construction / New launch) in Buy and Sell.
-bool propertyTypeHasStatus(String? type) => propertyTypeHasSqftGaj(type);
+bool propertyTypeHasStatus(String? type) => propertyTypeHasSqftGaj(type) && type != 'BUSINESS_SETUP';
 
 /// Property Status values, the same codes the website saves (typeDetails.propertyStatus).
 const kPropertyStatusOptions = <(String, String)>[
@@ -49,10 +69,10 @@ String? propertyStatusLabel(String? code) {
 }
 
 /// Kinds where the owner gives the size in square feet instead of BHK.
-bool propertyTypeHasArea(String? type) => const {'PLOT', 'COMMERCIAL_PLOT', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'FARM_HOUSE'}.contains(type);
+bool propertyTypeHasArea(String? type) => const {'PLOT', 'COMMERCIAL_PLOT', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'FARM_HOUSE', 'BUSINESS_SETUP'}.contains(type);
 
 /// Kinds whose size is also shown in gaj.
-bool propertyTypeShowsGaj(String? type) => const {'WAREHOUSE', 'SHOP', 'PLOT', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'VILLA', 'COMMERCIAL_PLOT'}.contains(type);
+bool propertyTypeShowsGaj(String? type) => const {'WAREHOUSE', 'SHOP', 'PLOT', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'VILLA', 'COMMERCIAL_PLOT', 'BUSINESS_SETUP'}.contains(type);
 
 /// 1 gaj = 9 sq ft. Gaj for a size typed in square feet; empty when nothing is typed.
 String gajOfSqft(String sqft) {

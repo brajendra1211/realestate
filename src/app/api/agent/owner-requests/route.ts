@@ -25,6 +25,7 @@ export async function GET() {
         ask: ownerAsk(r),
         bhk: r.bhk,
         areaSqft: r.areaSqft,
+        societyName: r.societyName,
         landSize: r.landSize,
         expectedPrice: r.expectedPrice,
         formToken: r.formToken,

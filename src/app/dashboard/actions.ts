@@ -110,6 +110,7 @@ async function readPropertyFields(formData: FormData) {
       | "FARM_HOUSE"
       | "LAND"
       | "COMMERCIAL_PLOT"
+      | "BUSINESS_SETUP"
       | "CAFE_RESTAURANT"
       | "PG",
     condition: listingType === "SALE" ? readPropertyCondition(formData) : null,

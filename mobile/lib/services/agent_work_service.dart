@@ -114,7 +114,7 @@ class AcceptedOwnerRequest {
         ask = j['ask'] as String? ?? '',
         formToken = j['formToken'] as String? ?? '',
         prefill = {
-          for (final (key, value) in [('locality', j['locality']), ('bhk', j['bhk']), ('area', j['areaSqft']), ('land', j['landSize']), ('price', j['expectedPrice'])])
+          for (final (key, value) in [('locality', j['locality']), ('bhk', j['bhk']), ('area', j['areaSqft']), ('land', j['landSize']), ('price', j['expectedPrice']), ('society', j['societyName'])])
             if (value != null) key: '$value',
         },
         details = j['details'] is Map ? Map<String, dynamic>.from(j['details'] as Map) : null;

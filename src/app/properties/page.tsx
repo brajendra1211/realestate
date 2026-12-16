@@ -6,6 +6,7 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { JsonLd } from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/seo";
 import { PUBLIC_LISTER_FILTER, notExpiredFilter } from "@/lib/propertyVisibility";
+import { searchPropertyTypes } from "@/lib/format";
 import { getLocationCookie } from "@/lib/location-context";
 import type { Prisma } from "@/generated/prisma/client";
 import { Stagger, StaggerItem } from "@/components/ui/Motion";
@@ -79,9 +80,9 @@ export default async function PropertiesPage({
     where.listingType = params.listingType;
   }
   if (params.propertyType === "COMMERCIAL") {
-    where.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] } as Prisma.PropertyWhereInput["propertyType"];
+    where.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "BUSINESS_SETUP"] } as Prisma.PropertyWhereInput["propertyType"];
   } else if (params.propertyType) {
-    where.propertyType = params.propertyType as Prisma.PropertyWhereInput["propertyType"];
+    where.propertyType = { in: searchPropertyTypes(params.propertyType) } as Prisma.PropertyWhereInput["propertyType"];
   }
   if (params.condition === "NEW_BOOKING" || params.condition === "RESALE") {
     where.condition = params.condition;
@@ -108,9 +109,9 @@ export default async function PropertiesPage({
     agentListingWhere.listingType = params.listingType;
   }
   if (params.propertyType === "COMMERCIAL") {
-    agentListingWhere.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] } as Prisma.AgentListingWhereInput["propertyType"];
+    agentListingWhere.propertyType = { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "BUSINESS_SETUP"] } as Prisma.AgentListingWhereInput["propertyType"];
   } else if (params.propertyType) {
-    agentListingWhere.propertyType = params.propertyType as Prisma.AgentListingWhereInput["propertyType"];
+    agentListingWhere.propertyType = { in: searchPropertyTypes(params.propertyType) } as Prisma.AgentListingWhereInput["propertyType"];
   }
   if (params.furnishing) {
     agentListingWhere.furnishing = params.furnishing;
@@ -236,7 +237,7 @@ export default async function PropertiesPage({
 
   // Each entry point shows only its own world: Buy shows only sale, Rent only rent,
   // Commercial only commercial, PG only PG. Only the plain "all properties" view mixes them.
-  const COMMERCIAL_TYPES = ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"];
+  const COMMERCIAL_TYPES = ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "BUSINESS_SETUP"];
   const isPgMode = params.propertyType === "PG";
   const isCommercialMode = !!params.propertyType && COMMERCIAL_TYPES.includes(params.propertyType);
   const isRentMode = !isPgMode && !isCommercialMode && activeListingType === "RENT";

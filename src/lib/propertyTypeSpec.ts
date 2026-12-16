@@ -26,7 +26,8 @@ export type PropertyTypeKey =
   | "COMMERCIAL"
   | "OFFICE"
   | "SHOP"
-  | "WAREHOUSE";
+  | "WAREHOUSE"
+  | "BUSINESS_SETUP";
 
 /** Fields that are real columns on Property / AgentListing. */
 export type StdField =
@@ -114,6 +115,7 @@ const PG_AMENITIES = /wi-?fi|internet|laundry|washing|power|backup|cctv|security
 const COMMERCIAL_AMENITIES = /lift|power|backup|cctv|security|parking|fire|cafeteria|canteen|ac\b|air|water|washroom|reception|wi-?fi|internet|generator|conference|visitor/i;
 const PLOT_AMENITIES = /water|electric|drain|sewer|gated|security|park|street|road|garden|club|cctv|fenc|boundary/i;
 
+const OPT_BIZ_STATUS: Option[] = [{ value: "RUNNING", label: "Running" }, { value: "VACANT", label: "Vacant" }, { value: "UNDER_CONSTRUCTION", label: "Under construction" }, { value: "BARE_SHELL", label: "Bare shell" }];
 const OPT_PARK_TYPE: Option[] = [{ value: "COVERED", label: "Covered" }, { value: "BASEMENT", label: "Basement" }, { value: "OPEN", label: "Open" }];
 const OPT_PARK_BO: Option[] = [{ value: "BASEMENT", label: "Basement" }, { value: "OPEN", label: "Open" }];
 const OPT_VIEW: Option[] = [{ value: "PARK", label: "Park view" }, { value: "GOLF", label: "Golf course view" }, { value: "CITY", label: "City skyline view" }, { value: "POOL", label: "Pool view" }, { value: "NONE", label: "None" }];
@@ -589,6 +591,22 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     amenityPattern: COMMERCIAL_AMENITIES,
     otherRooms: false,
   },
+  BUSINESS_SETUP: {
+    type: "BUSINESS_SETUP",
+    label: "Business setup",
+    fields: ["societyName", "areaSqft", "securityDeposit"],
+    labels: { societyName: "Property name", areaSqft: "Total area" },
+    required: ["areaSqft"],
+    furnishingOptions: FURNISHED_HOME,
+    extras: [
+      txt("businessType", "Business type", "e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym..."),
+      sel("operationalStatus", "Running / vacant status", OPT_BIZ_STATUS),
+      num("monthlyIncome", "Monthly income / yield (₹)"),
+      num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
+    ],
+    amenityPattern: COMMERCIAL_AMENITIES,
+    otherRooms: false,
+  },
   COMMERCIAL: {
     type: "COMMERCIAL",
     label: "Commercial",
@@ -876,7 +894,7 @@ export function buildSpecRows(type: string, row: StdValues & Record<string, unkn
 }
 
 /** Types whose size is also entered / shown in gaj (1 gaj = 9 sq ft). */
-export const showsGaj = (type: string) => ["WAREHOUSE", "SHOP", "PLOT", "FARM_HOUSE", "INDEPENDENT_HOUSE", "VILLA", "COMMERCIAL_PLOT"].includes(type);
+export const showsGaj = (type: string) => ["WAREHOUSE", "SHOP", "PLOT", "FARM_HOUSE", "INDEPENDENT_HOUSE", "VILLA", "COMMERCIAL_PLOT", "BUSINESS_SETUP"].includes(type);
 export const gajOfSqft = (sqft: string) => (Number(sqft) > 0 ? String(Math.round((Number(sqft) / 9) * 100) / 100) : "");
 export const sqftOfGaj = (gaj: string) => (Number(gaj) > 0 ? String(Math.round(Number(gaj) * 9)) : "");
 

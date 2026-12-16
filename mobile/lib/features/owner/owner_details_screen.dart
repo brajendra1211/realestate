@@ -79,6 +79,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     _syncToken();
     _typeValues.set('bedrooms', o['bhk'] ?? '');
     _typeValues.set('areaSqft', o['area'] ?? '');
+    if (_type == 'BUSINESS_SETUP') _typeValues.set('td_businessType', o['society'] ?? '');
     final land = o['land'] ?? '';
     _typeValues.set('td_landBigha', RegExp(r'([\d.]+)\s*Bigha').firstMatch(land)?.group(1) ?? '');
     _typeValues.set('td_landAcre', RegExp(r'([\d.]+)\s*Acre').firstMatch(land)?.group(1) ?? '');

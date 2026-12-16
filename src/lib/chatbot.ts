@@ -4,7 +4,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { getPublicListings, getListingBySlug } from "@/lib/listing";
 import { getWebsiteListings, getWebsiteListingDetail } from "@/lib/websiteListings";
 import { PUBLIC_LISTER_FILTER } from "@/lib/propertyVisibility";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, searchPropertyTypes } from "@/lib/format";
 
 export class ChatbotError extends Error {}
 
@@ -40,6 +40,7 @@ const PROPERTY_TYPES = [
   "FARM_HOUSE",
   "LAND",
   "COMMERCIAL_PLOT",
+  "BUSINESS_SETUP",
   "CAFE_RESTAURANT",
   "PG",
 ] as const;
@@ -144,7 +145,7 @@ async function searchPropertiesForChatbot(
   // with the approximate ones.
   const strict = (l: RawMatch) =>
     (!input.city || matchesCity(input.city, l.city, l.locality)) &&
-    (!input.propertyType || l.propertyType === input.propertyType) &&
+    (!input.propertyType || searchPropertyTypes(input.propertyType).includes(l.propertyType)) &&
     (!input.bedrooms || l.bedrooms === input.bedrooms) &&
     (!input.minPrice || l.price >= input.minPrice) &&
     (!input.maxPrice || l.price <= input.maxPrice);
@@ -156,7 +157,7 @@ async function searchPropertiesForChatbot(
     strict,
     (l) =>
       (!input.city || matchesCity(input.city, l.city, l.locality)) &&
-      (!input.propertyType || l.propertyType === input.propertyType) &&
+      (!input.propertyType || searchPropertyTypes(input.propertyType).includes(l.propertyType)) &&
       (!input.minPrice || l.price >= input.minPrice) &&
       (!input.maxPrice || l.price <= input.maxPrice),
     (l) => !input.city || matchesCity(input.city, l.city, l.locality),

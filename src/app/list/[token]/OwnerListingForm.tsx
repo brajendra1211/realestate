@@ -5,25 +5,11 @@ import { useRouter } from "next/navigation";
 import { Loader2, MapPin } from "lucide-react";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { submitOwnerListingAction } from "./actions";
+import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
 
 const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
-
-const TYPES: [string, string][] = [
-  ["APARTMENT", "Flat"],
-  ["INDEPENDENT_HOUSE", "Independent house / floor"],
-  ["VILLA", "Villa"],
-  ["PG", "PG / Co-living"],
-  ["OFFICE", "Office"],
-  ["SHOP", "Shop"],
-  ["WAREHOUSE", "Warehouse / godown"],
-  ["BUILDER_FLOOR", "Builder Apartment"],
-  ["FARM_HOUSE", "Farm House"],
-  ["LAND", "Land"],
-  ["COMMERCIAL_PLOT", "Commercial Plot"],
-  ["CAFE_RESTAURANT", "Cafe / Restaurant"],
-];
 
 const txt = (v: FormDataEntryValue | null) => (String(v ?? "").trim() || null);
 
@@ -114,9 +100,7 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
         <label className="block text-sm font-semibold text-slate-700">
           Property type
           <select name="propertyType" value={propertyType} onChange={(e) => setPropertyType(e.target.value)} className={input}>
-            {TYPES.map(([v, l]) => (
-              <option key={v} value={v}>{l}</option>
-            ))}
+            <PropertyTypeOptions />
           </select>
         </label>
       </div>

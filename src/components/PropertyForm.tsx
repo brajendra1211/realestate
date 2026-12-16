@@ -2,6 +2,7 @@
 
 import { amenitiesForType, specFor } from "@/lib/propertyTypeSpec";
 import { ListingTypeFields, typeFieldInitialValues } from "@/components/listing/ListingTypeFields";
+import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 import { useActionState, useEffect, useState, type ChangeEvent } from "react";
 import { IMAGE_CATEGORIES, IMAGE_CATEGORY_LABELS, parseVideoUrls } from "@/lib/format";
 import { parseAmenitiesString } from "@/lib/amenities";
@@ -74,6 +75,7 @@ const PROPERTY_TYPES = [
   "LAND",
   "COMMERCIAL_PLOT",
   "CAFE_RESTAURANT",
+  "BUSINESS_SETUP",
 ];
 
 // Pronesto.in launched as a rent-only, flats-only listing site — simplified
@@ -324,23 +326,16 @@ export function PropertyForm({
           >
             {listingType === "RENT" ? (
               <>
-                <option value="APARTMENT">Flat</option>
-                <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
-                <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
-                <option value="VILLA">Luxury Villa</option>
-                <option value="INDEPENDENT_HOUSE">Independent House</option>
-                <option value="BUILDER_FLOOR">Builder Apartment</option>
-                <option value="FARM_HOUSE">Farm House</option>
-                <option value="LAND">Land</option>
-                <option value="COMMERCIAL_PLOT">Commercial Plot</option>
-                <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
+                <PropertyTypeOptions only={(v) => ["APARTMENT", "PG", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND"].includes(v)} />
+                <optgroup label="Commercial">
+                  <option value={selectedPropertyType === "COMMERCIAL_PLOT" ? "COMMERCIAL_PLOT" : "PLOT"}>Plot / Commercial Plot</option>
+                  <option value="BUSINESS_SETUP">Business Setups</option>
+                  <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
+                  <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
+                </optgroup>
               </>
             ) : (
-              <>
-                <option value="APARTMENT">Flat</option>
-                <option value="PENTHOUSE">Penthouse</option>
-                <option value="DUPLEX">Duplex</option>
-              </>
+              <PropertyTypeOptions only={(v) => ["APARTMENT", "PENTHOUSE", "DUPLEX"].includes(v)} />
             )}
           </select>
         </div>

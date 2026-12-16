@@ -5,6 +5,7 @@ import io
 
 O = lambda *p: [(v, l) for v, l in p]
 OPT = {
+ 'BIZ_STATUS': O(('RUNNING','Running'), ('VACANT','Vacant'), ('UNDER_CONSTRUCTION','Under construction'), ('BARE_SHELL','Bare shell')),
  'PARK_TYPE': O(('COVERED','Covered'),('BASEMENT','Basement'),('OPEN','Open')),
  'PARK_BO': O(('BASEMENT','Basement'),('OPEN','Open')),
  'VIEW': O(('PARK','Park view'),('GOLF','Golf course view'),('CITY','City skyline view'),('POOL','Pool view'),('NONE','None')),
@@ -146,6 +147,12 @@ SPECS = [
    b('waterConnection','Water connection'), b('commercialElectricity','Commercial electricity'), b('powerBackup','Power load & backup'), s('shopUse','For use','WH_USE'),
    b('security24x7','24x7 security'), b('cctv','CCTV'), b('officeCabin','Office cabin'), s('leaseTenure','Lease tenure','TENURE')],
   labels={'areaSqft':'Covered shed / built-up area'}, required=['areaSqft'], amen='COMMERCIAL', maint=False),
+ # Hotels, hospitals, schools, PGs, petrol pumps, gyms ...: one type, the owner writes which business it is.
+ spec('BUSINESS_SETUP', 'Business setup',
+  ['societyName','areaSqft'],
+  [t('businessType','Business type','e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym...'), s('operationalStatus','Running / vacant status','BIZ_STATUS'),
+   n('monthlyIncome','Monthly income / yield (₹)'), GAJ],
+  labels={'societyName':'Property name','areaSqft':'Total area'}, required=['areaSqft'], amen='COMMERCIAL', maint=False),
 ]
 
 

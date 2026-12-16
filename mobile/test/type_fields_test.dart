@@ -80,6 +80,21 @@ void main() {
       expect(o.toPayload()['typeDetails'], {'seats': 20});
     });
 
+    test('a business setup sends its name, type, status and income', () {
+      final v = TypeFieldsValues(type: 'BUSINESS_SETUP')
+        ..set('societyName', 'Sunrise Inn')
+        ..set('areaSqft', '9000')
+        ..set('bedrooms', '3')
+        ..set('td_businessType', 'Hotel')
+        ..set('td_operationalStatus', 'RUNNING')
+        ..set('td_monthlyIncome', '250000');
+      final p = v.toPayload();
+      expect(p['societyName'], 'Sunrise Inn');
+      expect(p['areaSqft'], 9000);
+      expect(p.containsKey('bedrooms'), isFalse);
+      expect(p['typeDetails'], {'businessType': 'Hotel', 'operationalStatus': 'RUNNING', 'monthlyIncome': 250000});
+    });
+
     test('changing the type starts from a clean slate', () {
       final v = TypeFieldsValues(type: 'APARTMENT')..set('bedrooms', '3');
       v.setType('PLOT');
@@ -88,7 +103,7 @@ void main() {
   });
 
   group('form', () {
-    for (final type in ['APARTMENT', 'BUILDER_FLOOR', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'PG', 'PLOT', 'LAND', 'COMMERCIAL_PLOT', 'COMMERCIAL', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE']) {
+    for (final type in ['APARTMENT', 'BUILDER_FLOOR', 'PENTHOUSE', 'DUPLEX', 'VILLA', 'FARM_HOUSE', 'INDEPENDENT_HOUSE', 'PG', 'PLOT', 'LAND', 'COMMERCIAL_PLOT', 'COMMERCIAL', 'OFFICE', 'SHOP', 'CAFE_RESTAURANT', 'WAREHOUSE', 'BUSINESS_SETUP']) {
       testWidgets('$type renders without overflow on a 360 px phone and shows only its own fields', (tester) async {
         tester.view.physicalSize = const Size(360, 800);
         tester.view.devicePixelRatio = 1;

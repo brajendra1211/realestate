@@ -7,7 +7,6 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/utils/enum_labels.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_chip.dart';
@@ -19,21 +18,7 @@ import '../../../models/public_listing.dart';
 import '../../../services/public_listings_service.dart';
 import 'widgets/listing_card.dart';
 import '../../../core/widgets/back_app_bar.dart';
-
-const _propertyTypes = [
-  'APARTMENT',
-  'VILLA',
-  'INDEPENDENT_HOUSE',
-  'BUILDER_FLOOR',
-  'FARM_HOUSE',
-  'LAND',
-  'COMMERCIAL_PLOT',
-  'CAFE_RESTAURANT',
-  'PLOT',
-  'OFFICE',
-  'SHOP',
-  'WAREHOUSE',
-];
+import '../../../core/widgets/property_type_sections.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -90,7 +75,7 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     final initialPropertyType = params['propertyType'];
     if (initialPropertyType != null && initialPropertyType.isNotEmpty) {
-      _propertyType = initialPropertyType;
+      _propertyType = propertyTypeChoice(initialPropertyType);
     }
     final initialBedrooms = params['bedrooms'];
     if (initialBedrooms != null) {
@@ -123,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   bool _matchesExtraFilters(PublicListingSummary listing) {
-    if (_propertyType != null && listing.propertyType != _propertyType) {
+    if (_propertyType != null && !propertyTypeMatches(listing.propertyType, _propertyType!)) {
       return false;
     }
     if (_minBedrooms != null && (listing.bedrooms ?? 0) < _minBedrooms!) {
@@ -352,15 +337,8 @@ class _FilterSheetState extends State<_FilterSheet> {
             DropdownButtonFormField<String?>(
               initialValue: _propertyType,
               decoration: const InputDecoration(labelText: 'Property type'),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Any')),
-                ..._propertyTypes.map(
-                  (t) => DropdownMenuItem(
-                    value: t,
-                    child: Text(EnumLabels.propertyType(t)),
-                  ),
-                ),
-              ],
+              isExpanded: true,
+              items: propertyTypeDropdownItems(anyLabel: 'Any'),
               onChanged: (v) => setState(() {
                 _propertyType = v;
               }),

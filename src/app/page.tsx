@@ -105,7 +105,7 @@ export default async function Home() {
     where: {
       approvalStatus: "APPROVED",
       status: "AVAILABLE",
-      propertyType: { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT"] },
+      propertyType: { in: ["COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "BUSINESS_SETUP"] },
       owner: PUBLIC_LISTER_FILTER,
       ...notExpiredFilter(),
     },

@@ -1984,7 +1984,8 @@ exports.PropertyType = exports.$Enums.PropertyType = {
   FARM_HOUSE: 'FARM_HOUSE',
   LAND: 'LAND',
   COMMERCIAL_PLOT: 'COMMERCIAL_PLOT',
-  CAFE_RESTAURANT: 'CAFE_RESTAURANT'
+  CAFE_RESTAURANT: 'CAFE_RESTAURANT',
+  BUSINESS_SETUP: 'BUSINESS_SETUP'
 };
 
 exports.PropertyCondition = exports.$Enums.PropertyCondition = {

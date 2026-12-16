@@ -21,6 +21,7 @@ import '../calculators/property_calculators_card.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/gaj_converter.dart';
 import '../../../core/widgets/property_type_field.dart';
+import '../../../core/widgets/property_type_sections.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_chip.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -59,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final _ownerLocality = TextEditingController(); // sector
   final _ownerPrice = TextEditingController();
   final _ownerArea = TextEditingController(); // size in sq ft (homes, plots, office, shop, warehouse)
+  final _ownerBusiness = TextEditingController(); // Business Setups: Hotel, Hospital, School ...
   final _ownerLand = TextEditingController();
   String _ownerLandUnit = 'Bigha';
   int? _ownerBhk;
@@ -82,6 +84,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _ownerLocality.dispose();
     _ownerPrice.dispose();
     _ownerArea.dispose();
+    _ownerBusiness.dispose();
     _ownerLand.dispose();
     super.dispose();
   }
@@ -242,12 +245,15 @@ class _HomeScreenState extends State<HomeScreen> {
             trailing: _heroPropertyType == null ? const Icon(Icons.check, color: AppColors.primary) : null,
             onTap: () => Navigator.of(ctx).pop(<String?>[null]),
           ),
-          for (final t in kPropertyTypeOptions)
-            ListTile(
-              title: Text(t.$1, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
-              trailing: _heroPropertyType == t.$2 ? const Icon(Icons.check, color: AppColors.primary) : null,
-              onTap: () => Navigator.of(ctx).pop(<String?>[t.$2]),
-            ),
+          for (final section in kPropertyTypeSections) ...[
+            Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md), child: PropertyTypeHeading(section.$1)),
+            for (final t in section.$2)
+              ListTile(
+                title: Text(t.$1, style: AppTextStyles.body.copyWith(color: AppColors.textPrimary)),
+                trailing: _heroPropertyType == t.$2 ? const Icon(Icons.check, color: AppColors.primary) : null,
+                onTap: () => Navigator.of(ctx).pop(<String?>[t.$2]),
+              ),
+          ],
         ],
       ),
     );
@@ -744,6 +750,14 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(height: AppSpacing.md),
           PropertyTypeField(value: _ownerPropertyType, onChanged: (v) => setState(() { _ownerPropertyType = v; })),
           const SizedBox(height: AppSpacing.sm),
+          if (_ownerPropertyType == 'BUSINESS_SETUP') ...[
+            TextField(
+              controller: _ownerBusiness,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(labelText: 'Business type', hintText: kBusinessTypeHint),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+          ],
           TextField(
             controller: _ownerLocality,
             textCapitalization: TextCapitalization.words,
@@ -856,6 +870,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'city': _ownerCity.text.trim(),
                 if (_ownerLocality.text.trim().isNotEmpty) 'locality': _ownerLocality.text.trim(),
                 'propertyType': _ownerPropertyType!,
+                if (_ownerPropertyType == 'BUSINESS_SETUP' && _ownerBusiness.text.trim().isNotEmpty) 'business': _ownerBusiness.text.trim(),
                 if (propertyTypeHasBhk(_ownerPropertyType) && _ownerBhk != null) 'bhk': '$_ownerBhk',
                 if (_ownerPrice.text.isNotEmpty) 'price': _ownerPrice.text,
                 if ((propertyTypeHasArea(_ownerPropertyType) || propertyTypeHasSqftGaj(_ownerPropertyType)) && _ownerArea.text.isNotEmpty) 'area': _ownerArea.text,

@@ -16,6 +16,7 @@ import '../../../core/utils/input_formats.dart';
 import '../../../core/utils/location_helper.dart';
 import '../../../core/utils/property_type_options.dart';
 import '../../../core/utils/property_type_spec.dart';
+import '../../../core/widgets/property_type_sections.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/area_converter.dart';
@@ -54,7 +55,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   int? _fee;
   // A payment already made whose requirement was not saved yet (network dropped): submitting again must not charge twice.
   RazorpayResult? _paid;
-  late String? _propertyType = widget.initialPropertyType;
+  late String? _propertyType = propertyTypeChoice(widget.initialPropertyType);
   late int? _min = widget.initialMin;
   late int? _max = widget.initialMax;
   int? _bhk;
@@ -348,10 +349,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
           initialValue: _propertyType,
           isExpanded: true,
           decoration: const InputDecoration(labelText: 'Property type'),
-          items: [
-            const DropdownMenuItem(value: null, child: Text('Any type')),
-            for (final t in kPropertyTypeOptions) DropdownMenuItem(value: t.$2, child: Text(t.$1)),
-          ],
+          items: propertyTypeDropdownItems(anyLabel: 'Any type'),
           // A size typed for another type does not carry over into the converter's units.
           onChanged: (v) => setState(() {
             _propertyType = v;

@@ -30,7 +30,7 @@ import '../../services/owner_service.dart';
 /// then the buzzer rings the partners near the property (5 km, 10, 15, then everyone). No plan and no payment
 /// here: the partner who accepts visits and fills in everything, and the owner pays only after verification.
 class OwnerStartScreen extends StatefulWidget {
-  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus});
+  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus, this.business});
 
   final String? city;
   final String? locality;
@@ -39,6 +39,7 @@ class OwnerStartScreen extends StatefulWidget {
   final int? area; // size in sq ft (plot, office, shop, warehouse)
   final String? landSize; // e.g. "2 Bigha"
   final int? price;
+  final String? business; // Business Setups: Hotel, Hospital, School ...
   final String? propertyStatus; // Sell only: READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH
 
   /// 'RENT' (Rent Out) or 'SELL', preset from the home screen tabs.
@@ -58,6 +59,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   late final _city = TextEditingController(text: widget.city ?? '');
   late final _price = TextEditingController(text: widget.price?.toString() ?? '');
   late final _area = TextEditingController(text: widget.area?.toString() ?? '');
+  late final _business = TextEditingController(text: widget.business ?? '');
   late String _bigha = RegExp(r'([\d.]+)\s*Bigha').firstMatch(widget.landSize ?? '')?.group(1) ?? '';
   late String _acre = RegExp(r'([\d.]+)\s*Acre').firstMatch(widget.landSize ?? '')?.group(1) ?? '';
   late String? _type = kPropertyTypeOptions.any((t) => t.$2 == widget.propertyType) ? widget.propertyType : null;
@@ -93,6 +95,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
     _city.dispose();
     _price.dispose();
     _area.dispose();
+    _business.dispose();
     super.dispose();
   }
 
@@ -178,6 +181,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         city: _city.text.trim(),
         locality: _locality.text.trim(),
         propertyType: _type,
+        societyName: _type == 'BUSINESS_SETUP' ? _business.text.trim() : null,
         bhk: propertyTypeHasBhk(_type) ? _bhk : null,
         areaSqft: propertyTypeHasArea(_type) || propertyTypeHasSqftGaj(_type) ? int.tryParse(_area.text) : null,
         landSize: _type == 'LAND' && (_bigha.isNotEmpty || _acre.isNotEmpty) ? '$_bigha Bigha = $_acre Acre' : null,
@@ -227,6 +231,14 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         PropertyTypeField(value: _type, onChanged: (v) => setState(() { _type = v; })),
+        if (_type == 'BUSINESS_SETUP') ...[
+          const SizedBox(height: AppSpacing.sm),
+          TextField(
+            controller: _business,
+            textCapitalization: TextCapitalization.words,
+            decoration: const InputDecoration(labelText: 'Business type', hintText: kBusinessTypeHint),
+          ),
+        ],
         const SizedBox(height: AppSpacing.sm),
         TextField(
           controller: _locality,

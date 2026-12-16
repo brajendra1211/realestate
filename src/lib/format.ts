@@ -147,12 +147,48 @@ export const PROPERTY_TYPE_LABELS: Record<string, string> = {
   LAND: "Land",
   COMMERCIAL_PLOT: "Commercial Plot",
   CAFE_RESTAURANT: "Cafe / Restaurant",
+  BUSINESS_SETUP: "Business Setup",
   COMMERCIAL: "Commercial Space",
   OFFICE: "Office Space",
   SHOP: "Retail Shop",
   WAREHOUSE: "Warehouse / Godown",
   PG: "PG / Co-Living",
 };
+
+/**
+ * Property type pickers, in two sections. "Plot / Commercial Plot" is one choice, saved as PLOT (the plot's "Land
+ * type" says which kind it is).
+ */
+export const PROPERTY_TYPE_SECTIONS: { label: string; types: [string, string][] }[] = [
+  {
+    label: "Residential",
+    types: [
+      ["APARTMENT", "Flat"],
+      ["BUILDER_FLOOR", "Builder Apartment"],
+      ["INDEPENDENT_HOUSE", "Independent House"],
+      ["VILLA", "Luxury Villa"],
+      ["FARM_HOUSE", "Farm House"],
+      ["PENTHOUSE", "Penthouse"],
+      ["DUPLEX", "Duplex"],
+      ["PG", "PG / Co-Living"],
+      ["LAND", "Land"],
+    ],
+  },
+  {
+    label: "Commercial",
+    types: [
+      ["PLOT", "Plot / Commercial Plot"],
+      ["BUSINESS_SETUP", "Business Setups"],
+      ["OFFICE", "Office"],
+      ["SHOP", "Shop"],
+      ["CAFE_RESTAURANT", "Cafe / Restaurant"],
+      ["WAREHOUSE", "Warehouse / Godown"],
+    ],
+  },
+];
+
+/** The saved types that a search for `type` should return: plots include older Commercial Plot listings. */
+export const searchPropertyTypes = (type: string) => (type === "PLOT" || type === "COMMERCIAL_PLOT" ? ["PLOT", "COMMERCIAL_PLOT"] : [type]);
 
 export const COMMERCIAL_SUBTYPE_LABELS: Record<string, string> = {
   OFFICE: "Commercial Office",

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import '../../../core/utils/property_type_spec.dart';
+import '../../../core/widgets/property_type_sections.dart';
 import '../../../core/widgets/type_specific_fields.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -64,24 +65,6 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
   String? _errorMessage;
   String? _submittedSlug;
   int _step = 0;
-
-  static const _propertyTypes = [
-    'APARTMENT',
-    'PENTHOUSE',
-    'DUPLEX',
-    'VILLA',
-    'INDEPENDENT_HOUSE',
-    'BUILDER_FLOOR',
-    'FARM_HOUSE',
-    'LAND',
-    'COMMERCIAL_PLOT',
-    'CAFE_RESTAURANT',
-    'PG',
-    'PLOT',
-    'OFFICE',
-    'SHOP',
-    'WAREHOUSE',
-  ];
 
   @override
   void initState() {
@@ -291,13 +274,11 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: DropdownButtonFormField<String>(
+                    child: DropdownButtonFormField<String?>(
                       initialValue: _propertyType,
                       isExpanded: true,
                       decoration: const InputDecoration(labelText: 'Property type'),
-                      items: _propertyTypes
-                          .map((t) => DropdownMenuItem(value: t, child: Text(propertyTypeLabel(t), overflow: TextOverflow.ellipsis)))
-                          .toList(),
+                      items: propertyTypeDropdownItems(),
                       onChanged: (v) => setState(() {
                         _propertyType = v!;
                         _typeValues.setType(v);

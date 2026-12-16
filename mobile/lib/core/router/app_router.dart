@@ -304,6 +304,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             city: state.uri.queryParameters['city'],
             locality: state.uri.queryParameters['locality'],
             propertyType: state.uri.queryParameters['propertyType'],
+            business: state.uri.queryParameters['business'],
             bhk: int.tryParse(state.uri.queryParameters['bhk'] ?? ''),
             area: int.tryParse(state.uri.queryParameters['area'] ?? ''),
             landSize: state.uri.queryParameters['land'],

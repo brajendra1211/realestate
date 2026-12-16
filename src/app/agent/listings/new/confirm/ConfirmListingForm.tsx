@@ -2,15 +2,13 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { submitAgentListing, submitSelfListing, type SubmitAgentListingState } from "./actions";
-import { PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { amenitiesForType, specFor } from "@/lib/propertyTypeSpec";
 import { ListingTypeFields } from "@/components/listing/ListingTypeFields";
 
 const initialState: SubmitAgentListingState = {};
-
-const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE"];
 
 // Pronesto.in launched as a rent-only, flats-only listing site — see
 // PropertyForm.tsx for the same gate applied to the main listing form.
@@ -62,7 +60,6 @@ export function ConfirmListingForm({
   const [state, formAction, pending] = useActionState(self ? submitSelfListing : submitAgentListing, initialState);
   const [listingType, setListingType] = useState<"SALE" | "RENT">("SALE");
   const [plan, setPlan] = useState<"BASIC" | "GOLD">("BASIC");
-  const typeChoices = Object.entries(PROPERTY_TYPE_LABELS).filter(([v]) => v !== "COMMERCIAL" && (v !== "PG" || listingType === "RENT"));
   const [videoUrls, setVideoUrls] = useState<string[]>([""]);
   const [propertyType, setPropertyType] = useState<string>("APARTMENT");
   const spec = specFor(propertyType);
@@ -212,28 +209,19 @@ export function ConfirmListingForm({
             onChange={(e) => setPropertyType(e.target.value)}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           >
-            {self
-              ? typeChoices.map(([v, label]) => (
-                  <option key={v} value={v}>
-                    {label}
-                  </option>
-                ))
-              : (
-                <>
-                <option value="APARTMENT">Flat</option>
-                <option value="PENTHOUSE">Penthouse</option>
-                <option value="DUPLEX">Duplex</option>
-                <option value="PG">PG / Co-Living (Boys, Girls, Unisex)</option>
-                <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
-                <option value="VILLA">Luxury Villa</option>
-                <option value="INDEPENDENT_HOUSE">Independent House</option>
-                <option value="BUILDER_FLOOR">Builder Apartment</option>
-                <option value="FARM_HOUSE">Farm House</option>
-                <option value="LAND">Land</option>
-                <option value="COMMERCIAL_PLOT">Commercial Plot</option>
-                <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
-                </>
-              )}
+            {self ? (
+              <PropertyTypeOptions only={(v) => v !== "PG" || listingType === "RENT"} />
+            ) : (
+              <>
+                <PropertyTypeOptions only={(v) => !["PLOT", "OFFICE", "SHOP", "WAREHOUSE", "CAFE_RESTAURANT", "BUSINESS_SETUP"].includes(v)} />
+                <optgroup label="Commercial">
+                  <option value="PLOT">Plot / Commercial Plot</option>
+                  <option value="BUSINESS_SETUP">Business Setups</option>
+                  <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
+                  <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
+                </optgroup>
+              </>
+            )}
           </select>
         </div>
 

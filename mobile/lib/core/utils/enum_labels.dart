@@ -17,6 +17,7 @@ class EnumLabels {
         'FARM_HOUSE' => 'Farm House',
         'LAND' => 'Land',
         'COMMERCIAL_PLOT' => 'Commercial Plot',
+        'BUSINESS_SETUP' => 'Business Setup',
         'CAFE_RESTAURANT' => 'Cafe / Restaurant',
         'PENTHOUSE' => 'Penthouse',
         'DUPLEX' => 'Duplex',

@@ -65,7 +65,8 @@ export default async function BuzzerLogPage({ searchParams }: { searchParams: Se
         <Link href="/admin/buzzer-log" className="text-sm font-semibold text-slate-500 hover:underline">Clear</Link>
       </form>
 
-      <BuzzerSummary area={area} interest={interest} />
+      {/* "Result" belongs to single log lines, not to a whole buzzer, so the summary is hidden while it is set. */}
+      {!result && <BuzzerSummary area={area} agent={agent} interest={interest} />}
 
       <h2 className="font-display text-xl font-semibold text-ink">Property buzzer: full log</h2>
 

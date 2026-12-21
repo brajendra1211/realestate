@@ -5,10 +5,11 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, inputCls } from "@/components/admin/ui";
+import { BuzzerSummary } from "./BuzzerSummary";
 
 type SearchParams = Promise<{ area?: string; agent?: string; result?: string; interest?: string }>;
 
-const when = (d: Date) => d.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const when = (d: Date) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const TONE = { OK: "green", FAILED: "red", SKIPPED: "amber" } as const;
 const EVENT_LABEL: Record<string, string> = {
   RING: "Buzzer pressed",
@@ -42,7 +43,7 @@ export default async function BuzzerLogPage({ searchParams }: { searchParams: Se
   return (
     <AdminPage
       title="Buzzer log"
-      description="Every buzzer call: who pressed it, which step ran (API, OTP, timer, poll, cron or admin), which partner was rung and when, how far they were, and why somebody was left out. Last 300 lines."
+      description="Where the buzzer is ringing and who picked it up, then every property buzzer call: who pressed it, which step ran (API, OTP, timer, poll, cron or admin), which partner was rung and when, how far they were, and why somebody was left out. Last 300 lines."
     >
       <AutoRefresh seconds={10} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
@@ -63,6 +64,11 @@ export default async function BuzzerLogPage({ searchParams }: { searchParams: Se
         <button className="rounded-full bg-ink px-5 py-2 text-sm font-semibold text-white">Filter</button>
         <Link href="/admin/buzzer-log" className="text-sm font-semibold text-slate-500 hover:underline">Clear</Link>
       </form>
+
+      {/* "Result" belongs to single log lines, not to a whole buzzer, so the summary is hidden while it is set. */}
+      {!result && <BuzzerSummary area={area} agent={agent} interest={interest} />}
+
+      <h2 className="font-display text-xl font-semibold text-ink">Property buzzer: full log</h2>
 
       {rows.length === 0 ? (
         <EmptyState icon={BellRing} title="No buzzer calls yet" text="Press the Buzzer on a property (or verify a number on it) and the calls show up here." />

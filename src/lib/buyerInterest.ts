@@ -112,6 +112,9 @@ async function audienceFor(interest: BuyerInterest, phase: number): Promise<stri
   return near.map((n) => n.agentProfileId);
 }
 
+// The last step reaches everyone; the buzzer counts as ringing for one more minute after that.
+export const RINGING_MS = PHASES[PHASES.length - 1].afterMs + 60_000;
+
 /** Buzz the partners that became eligible at this step (and weren't buzzed before). Every result is written to BuzzLog. */
 export async function runPhase(interestId: string, phase: number, source = "API") {
   const interest = await prisma.buyerInterest.findUnique({ where: { id: interestId }, include: { _count: { select: { acceptances: true } } } });
@@ -323,11 +326,14 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
   return prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
 }
 
+// An admin ring counts as ringing again; with phaseRun at the last step the ladder timer does not ring a second time.
+const restartedRinging = () => ({ cycleStartedAt: new Date(), phaseRun: PHASES.length - 1 });
+
 /** Admin: buzz everyone again / assign a partner / close. */
 export async function adminRebuzzInterest(interestId: string) {
   const interest = await prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
   if (interest.status === "CLOSED") throw new BuyerInterestError("This request is closed.");
-  await prisma.buyerInterest.update({ where: { id: interestId }, data: { notifiedAgentIds: null } });
+  await prisma.buyerInterest.update({ where: { id: interestId }, data: { notifiedAgentIds: null, ...restartedRinging() } });
   return runPhase(interestId, PHASES.length - 1, "ADMIN");
 }
 
@@ -350,7 +356,7 @@ export async function adminBuzzSelectedAgents(interestId: string, agentProfileId
   agents.forEach((a) => already.add(a.id));
   await prisma.buyerInterest.update({
     where: { id: interestId },
-    data: { notifiedAgentIds: [...already].join(","), buzzCount: { increment: 1 } },
+    data: { notifiedAgentIds: [...already].join(","), buzzCount: { increment: 1 }, ...restartedRinging() },
   });
 
   await Promise.all(
@@ -530,7 +536,7 @@ export async function buzzStatusFor(requesterId: string, agentListingId: string)
   const age = Date.now() - i.cycleStartedAt.getTime();
   const phase = PHASES[phaseIndex(age)];
   return {
-    ringing: i.status !== "CLOSED" && i.acceptances.length === 0 && age < PHASES[PHASES.length - 1].afterMs + 60_000,
+    ringing: i.status !== "CLOSED" && i.acceptances.length === 0 && age < RINGING_MS,
     stage: phase.radiusKm === 0 ? "the listing partner" : phase.radiusKm === Infinity ? "all partners" : `partners within ${phase.radiusKm} km`,
     rebuzzInSeconds: Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),
     acceptedBy: i.acceptances.map((a) => a.agent.agentCode ?? a.agent.user.name),

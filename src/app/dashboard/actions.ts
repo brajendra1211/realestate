@@ -130,7 +130,6 @@ async function readPropertyFields(formData: FormData) {
     bachelorFriendly: formData.get("bachelorFriendly") !== "off" && formData.get("bachelorFriendly") !== "false",
     reraNumber: String(formData.get("reraNumber") ?? "").trim() || null,
     societyName: String(formData.get("societyName") ?? "").trim() || null,
-    specifications: String(formData.get("specifications") ?? "").trim() || null,
     price: Number(formData.get("price") ?? 0),
     priceNegotiable: formData.get("priceNegotiable") === "on",
     bedrooms: formData.get("bedrooms") ? Number(formData.get("bedrooms")) : null,

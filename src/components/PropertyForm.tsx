@@ -57,7 +57,6 @@ type PropertyFormValues = {
   bachelorFriendly?: boolean;
   reraNumber?: string | null;
   societyName?: string | null;
-  specifications?: string | null;
   typeDetails?: Record<string, unknown> | null;
 };
 

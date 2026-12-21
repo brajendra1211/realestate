@@ -365,7 +365,6 @@ model Property {
   bachelorFriendly   Boolean            @default(true)
   reraNumber         String?
   societyName        String?
-  specifications     String?            @db.Text
   // Type-specific details (plot dimensions, PG rules, warehouse clear height, ...) — see src/lib/propertyTypeSpec.ts
   typeDetails        Json?
   // Admin-assigned channel partner who actually handles enquiries/visits for

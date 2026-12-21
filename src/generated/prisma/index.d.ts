@@ -20445,7 +20445,6 @@ export namespace Prisma {
     bachelorFriendly: boolean | null
     reraNumber: string | null
     societyName: string | null
-    specifications: string | null
     assignedAgentId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -20500,7 +20499,6 @@ export namespace Prisma {
     bachelorFriendly: boolean | null
     reraNumber: string | null
     societyName: string | null
-    specifications: string | null
     assignedAgentId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -20555,7 +20553,6 @@ export namespace Prisma {
     bachelorFriendly: number
     reraNumber: number
     societyName: number
-    specifications: number
     typeDetails: number
     assignedAgentId: number
     createdAt: number
@@ -20643,7 +20640,6 @@ export namespace Prisma {
     bachelorFriendly?: true
     reraNumber?: true
     societyName?: true
-    specifications?: true
     assignedAgentId?: true
     createdAt?: true
     updatedAt?: true
@@ -20698,7 +20694,6 @@ export namespace Prisma {
     bachelorFriendly?: true
     reraNumber?: true
     societyName?: true
-    specifications?: true
     assignedAgentId?: true
     createdAt?: true
     updatedAt?: true
@@ -20753,7 +20748,6 @@ export namespace Prisma {
     bachelorFriendly?: true
     reraNumber?: true
     societyName?: true
-    specifications?: true
     typeDetails?: true
     assignedAgentId?: true
     createdAt?: true
@@ -20896,7 +20890,6 @@ export namespace Prisma {
     bachelorFriendly: boolean
     reraNumber: string | null
     societyName: string | null
-    specifications: string | null
     typeDetails: JsonValue | null
     assignedAgentId: string | null
     createdAt: Date
@@ -20971,7 +20964,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: boolean
     societyName?: boolean
-    specifications?: boolean
     typeDetails?: boolean
     assignedAgentId?: boolean
     createdAt?: boolean
@@ -21037,14 +21029,13 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: boolean
     societyName?: boolean
-    specifications?: boolean
     typeDetails?: boolean
     assignedAgentId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "description" | "listingType" | "propertyType" | "condition" | "status" | "approvalStatus" | "expiresAt" | "price" | "priceNegotiable" | "bedrooms" | "bathrooms" | "areaSqft" | "city" | "locality" | "address" | "latitude" | "longitude" | "amenities" | "nearbyAmenities" | "brochureUrl" | "youtubeUrl" | "ownerId" | "projectId" | "contactName" | "contactPhone" | "contactEmail" | "featured" | "metaTitle" | "metaDescription" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "possessionStatus" | "bachelorFriendly" | "reraNumber" | "societyName" | "specifications" | "typeDetails" | "assignedAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
+  export type PropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "slug" | "description" | "listingType" | "propertyType" | "condition" | "status" | "approvalStatus" | "expiresAt" | "price" | "priceNegotiable" | "bedrooms" | "bathrooms" | "areaSqft" | "city" | "locality" | "address" | "latitude" | "longitude" | "amenities" | "nearbyAmenities" | "brochureUrl" | "youtubeUrl" | "ownerId" | "projectId" | "contactName" | "contactPhone" | "contactEmail" | "featured" | "metaTitle" | "metaDescription" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "possessionStatus" | "bachelorFriendly" | "reraNumber" | "societyName" | "typeDetails" | "assignedAgentId" | "createdAt" | "updatedAt", ExtArgs["result"]["property"]>
   export type PropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     owner?: boolean | UserDefaultArgs<ExtArgs>
     project?: boolean | Property$projectArgs<ExtArgs>
@@ -21116,7 +21107,6 @@ export namespace Prisma {
       bachelorFriendly: boolean
       reraNumber: string | null
       societyName: string | null
-      specifications: string | null
       typeDetails: Prisma.JsonValue | null
       assignedAgentId: string | null
       createdAt: Date
@@ -21545,7 +21535,6 @@ export namespace Prisma {
     readonly bachelorFriendly: FieldRef<"Property", 'Boolean'>
     readonly reraNumber: FieldRef<"Property", 'String'>
     readonly societyName: FieldRef<"Property", 'String'>
-    readonly specifications: FieldRef<"Property", 'String'>
     readonly typeDetails: FieldRef<"Property", 'Json'>
     readonly assignedAgentId: FieldRef<"Property", 'String'>
     readonly createdAt: FieldRef<"Property", 'DateTime'>
@@ -84188,7 +84177,6 @@ export namespace Prisma {
     bachelorFriendly: 'bachelorFriendly',
     reraNumber: 'reraNumber',
     societyName: 'societyName',
-    specifications: 'specifications',
     typeDetails: 'typeDetails',
     assignedAgentId: 'assignedAgentId',
     createdAt: 'createdAt',
@@ -85467,7 +85455,6 @@ export namespace Prisma {
     possessionStatus: 'possessionStatus',
     reraNumber: 'reraNumber',
     societyName: 'societyName',
-    specifications: 'specifications',
     assignedAgentId: 'assignedAgentId'
   };
 
@@ -87609,7 +87596,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFilter<"Property"> | boolean
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
-    specifications?: StringNullableFilter<"Property"> | string | null
     typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
@@ -87672,7 +87658,6 @@ export namespace Prisma {
     bachelorFriendly?: SortOrder
     reraNumber?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
-    specifications?: SortOrderInput | SortOrder
     typeDetails?: SortOrderInput | SortOrder
     assignedAgentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -87739,7 +87724,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFilter<"Property"> | boolean
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
-    specifications?: StringNullableFilter<"Property"> | string | null
     typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
@@ -87802,7 +87786,6 @@ export namespace Prisma {
     bachelorFriendly?: SortOrder
     reraNumber?: SortOrderInput | SortOrder
     societyName?: SortOrderInput | SortOrder
-    specifications?: SortOrderInput | SortOrder
     typeDetails?: SortOrderInput | SortOrder
     assignedAgentId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -87866,7 +87849,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolWithAggregatesFilter<"Property"> | boolean
     reraNumber?: StringNullableWithAggregatesFilter<"Property"> | string | null
     societyName?: StringNullableWithAggregatesFilter<"Property"> | string | null
-    specifications?: StringNullableWithAggregatesFilter<"Property"> | string | null
     typeDetails?: JsonNullableWithAggregatesFilter<"Property">
     assignedAgentId?: StringNullableWithAggregatesFilter<"Property"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Property"> | Date | string
@@ -94783,7 +94765,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -94845,7 +94826,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -94903,7 +94883,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -94965,7 +94944,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95025,7 +95003,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -95079,7 +95056,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -95134,7 +95110,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102740,7 +102715,6 @@ export namespace Prisma {
     bachelorFriendly?: SortOrder
     reraNumber?: SortOrder
     societyName?: SortOrder
-    specifications?: SortOrder
     typeDetails?: SortOrder
     assignedAgentId?: SortOrder
     createdAt?: SortOrder
@@ -102811,7 +102785,6 @@ export namespace Prisma {
     bachelorFriendly?: SortOrder
     reraNumber?: SortOrder
     societyName?: SortOrder
-    specifications?: SortOrder
     assignedAgentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -102866,7 +102839,6 @@ export namespace Prisma {
     bachelorFriendly?: SortOrder
     reraNumber?: SortOrder
     societyName?: SortOrder
-    specifications?: SortOrder
     assignedAgentId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -113364,7 +113336,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -113424,7 +113395,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -114223,7 +114193,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFilter<"Property"> | boolean
     reraNumber?: StringNullableFilter<"Property"> | string | null
     societyName?: StringNullableFilter<"Property"> | string | null
-    specifications?: StringNullableFilter<"Property"> | string | null
     typeDetails?: JsonNullableFilter<"Property">
     assignedAgentId?: StringNullableFilter<"Property"> | string | null
     createdAt?: DateTimeFilter<"Property"> | Date | string
@@ -115777,7 +115746,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -115837,7 +115805,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -117372,7 +117339,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -117433,7 +117399,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -117506,7 +117471,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117567,7 +117531,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117624,7 +117587,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -117685,7 +117647,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -117901,7 +117862,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -117962,7 +117922,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118283,7 +118242,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -118344,7 +118302,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -118544,7 +118501,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118605,7 +118561,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -118783,7 +118738,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -118844,7 +118798,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -119044,7 +118997,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -119105,7 +119057,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -120892,7 +120843,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -120953,7 +120903,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -142037,7 +141986,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -142262,7 +142210,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -142322,7 +142269,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -142381,7 +142327,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143085,7 +143030,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: string | null
     createdAt?: Date | string
@@ -143145,7 +143089,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143205,7 +143148,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -143264,7 +143206,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     assignedAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144143,7 +144084,6 @@ export namespace Prisma {
     bachelorFriendly?: boolean
     reraNumber?: string | null
     societyName?: string | null
-    specifications?: string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -145849,7 +145789,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -145910,7 +145849,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -145969,7 +145907,6 @@ export namespace Prisma {
     bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
     reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
     societyName?: NullableStringFieldUpdateOperationsInput | string | null
-    specifications?: NullableStringFieldUpdateOperationsInput | string | null
     typeDetails?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

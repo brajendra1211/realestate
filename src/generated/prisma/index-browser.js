@@ -335,7 +335,6 @@ exports.Prisma.PropertyScalarFieldEnum = {
   bachelorFriendly: 'bachelorFriendly',
   reraNumber: 'reraNumber',
   societyName: 'societyName',
-  specifications: 'specifications',
   typeDetails: 'typeDetails',
   assignedAgentId: 'assignedAgentId',
   createdAt: 'createdAt',
@@ -1389,7 +1388,6 @@ exports.Prisma.PropertyOrderByRelevanceFieldEnum = {
   possessionStatus: 'possessionStatus',
   reraNumber: 'reraNumber',
   societyName: 'societyName',
-  specifications: 'specifications',
   assignedAgentId: 'assignedAgentId'
 };
 

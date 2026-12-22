@@ -161,6 +161,37 @@ exports.Prisma.UserScalarFieldEnum = {
   cancelledChequeUrl: 'cancelledChequeUrl'
 };
 
+exports.Prisma.UserIdentityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  company: 'company',
+  logoUrl: 'logoUrl',
+  about: 'about',
+  address: 'address',
+  website: 'website',
+  metaChannelUrl: 'metaChannelUrl',
+  instagramUrl: 'instagramUrl',
+  facebookUrl: 'facebookUrl',
+  licenseNumber: 'licenseNumber',
+  secondaryPhone: 'secondaryPhone',
+  whatsappNumber: 'whatsappNumber',
+  age: 'age',
+  dateOfBirth: 'dateOfBirth',
+  panNumber: 'panNumber',
+  panCardUrl: 'panCardUrl',
+  aadhaarNumber: 'aadhaarNumber',
+  aadhaarFrontUrl: 'aadhaarFrontUrl',
+  aadhaarBackUrl: 'aadhaarBackUrl',
+  bankAccountName: 'bankAccountName',
+  bankAccountNumber: 'bankAccountNumber',
+  bankIfsc: 'bankIfsc',
+  bankName: 'bankName',
+  bankBranch: 'bankBranch',
+  cancelledChequeUrl: 'cancelledChequeUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.PlanScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1261,6 +1292,33 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   cancelledChequeUrl: 'cancelledChequeUrl'
 };
 
+exports.Prisma.UserIdentityOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  company: 'company',
+  logoUrl: 'logoUrl',
+  about: 'about',
+  address: 'address',
+  website: 'website',
+  metaChannelUrl: 'metaChannelUrl',
+  instagramUrl: 'instagramUrl',
+  facebookUrl: 'facebookUrl',
+  licenseNumber: 'licenseNumber',
+  secondaryPhone: 'secondaryPhone',
+  whatsappNumber: 'whatsappNumber',
+  panNumber: 'panNumber',
+  panCardUrl: 'panCardUrl',
+  aadhaarNumber: 'aadhaarNumber',
+  aadhaarFrontUrl: 'aadhaarFrontUrl',
+  aadhaarBackUrl: 'aadhaarBackUrl',
+  bankAccountName: 'bankAccountName',
+  bankAccountNumber: 'bankAccountNumber',
+  bankIfsc: 'bankIfsc',
+  bankName: 'bankName',
+  bankBranch: 'bankBranch',
+  cancelledChequeUrl: 'cancelledChequeUrl'
+};
+
 exports.Prisma.PlanOrderByRelevanceFieldEnum = {
   id: 'id',
   name: 'name'
@@ -2174,6 +2232,7 @@ exports.SupportStatus = exports.$Enums.SupportStatus = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  UserIdentity: 'UserIdentity',
   Plan: 'Plan',
   Subscription: 'Subscription',
   LeadView: 'LeadView',

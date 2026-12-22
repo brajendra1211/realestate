@@ -127,6 +127,14 @@ model User {
   bankBranch         String?
   cancelledChequeUrl String?
 
+  // STAGE 1 (additive) of the User -> UserIdentity split, see
+  // C:\Users\MSTS\.claude\plans\misty-wandering-tiger.md. The fields above
+  // are kept here on purpose, in parallel with the new `identity` relation,
+  // until the backfill script has copied production data across and every
+  // call site has been switched to read/write through `identity` (Stage 2).
+  // Only then do the flat fields above get removed from this model (Stage 3).
+  identity UserIdentity?
+
   agentProfile         AgentProfile?
   investorProfile      InvestorProfile?
   propertyUnlocks      PropertyUnlock[]
@@ -140,6 +148,48 @@ model User {
   propertyRings        PropertyRingLog[]
   savedAgentListings   SavedAgentListing[]
   agentListingRings    AgentListingRingLog[]
+}
+
+// Public-profile/branding + KYC + banking details for OWNER/AGENT/INVESTOR
+// accounts — split off User because the same block of fields was reused
+// as-is by all three roles' profile forms, while BUYER/ADMIN never need it.
+model UserIdentity {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Public profile / branding
+  company        String?
+  logoUrl        String?
+  about          String? @db.Text
+  address        String? @db.Text
+  website        String?
+  metaChannelUrl String?
+  instagramUrl   String?
+  facebookUrl    String?
+  licenseNumber  String?
+
+  // KYC & Customer Proof
+  secondaryPhone  String?
+  whatsappNumber  String?
+  age             Int?
+  dateOfBirth     DateTime?
+  panNumber       String?
+  panCardUrl      String?
+  aadhaarNumber   String?
+  aadhaarFrontUrl String?
+  aadhaarBackUrl  String?
+
+  // Banking Details with Cancelled Cheque
+  bankAccountName    String?
+  bankAccountNumber  String?
+  bankIfsc           String?
+  bankName           String?
+  bankBranch         String?
+  cancelledChequeUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 enum PlanRole {

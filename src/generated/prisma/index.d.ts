@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UserIdentity
+ * 
+ */
+export type UserIdentity = $Result.DefaultSelection<Prisma.$UserIdentityPayload>
+/**
  * Model Plan
  * 
  */
@@ -955,6 +960,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userIdentity`: Exposes CRUD operations for the **UserIdentity** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserIdentities
+    * const userIdentities = await prisma.userIdentity.findMany()
+    * ```
+    */
+  get userIdentity(): Prisma.UserIdentityDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.plan`: Exposes CRUD operations for the **Plan** model.
@@ -2093,6 +2108,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    UserIdentity: 'UserIdentity',
     Plan: 'Plan',
     Subscription: 'Subscription',
     LeadView: 'LeadView',
@@ -2177,7 +2193,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
+      modelProps: "user" | "userIdentity" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2244,6 +2260,72 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserIdentity: {
+        payload: Prisma.$UserIdentityPayload<ExtArgs>
+        fields: Prisma.UserIdentityFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserIdentityFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserIdentityFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          findFirst: {
+            args: Prisma.UserIdentityFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserIdentityFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          findMany: {
+            args: Prisma.UserIdentityFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>[]
+          }
+          create: {
+            args: Prisma.UserIdentityCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          createMany: {
+            args: Prisma.UserIdentityCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.UserIdentityDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          update: {
+            args: Prisma.UserIdentityUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserIdentityDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserIdentityUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.UserIdentityUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserIdentityPayload>
+          }
+          aggregate: {
+            args: Prisma.UserIdentityAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserIdentity>
+          }
+          groupBy: {
+            args: Prisma.UserIdentityGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserIdentityGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserIdentityCountArgs<ExtArgs>
+            result: $Utils.Optional<UserIdentityCountAggregateOutputType> | number
           }
         }
       }
@@ -6925,6 +7007,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    userIdentity?: UserIdentityOmit
     plan?: PlanOmit
     subscription?: SubscriptionOmit
     leadView?: LeadViewOmit
@@ -8731,6 +8814,7 @@ export namespace Prisma {
     leadViews?: boolean | User$leadViewsArgs<ExtArgs>
     savedProperties?: boolean | User$savedPropertiesArgs<ExtArgs>
     enquiries?: boolean | User$enquiriesArgs<ExtArgs>
+    identity?: boolean | User$identityArgs<ExtArgs>
     agentProfile?: boolean | User$agentProfileArgs<ExtArgs>
     investorProfile?: boolean | User$investorProfileArgs<ExtArgs>
     propertyUnlocks?: boolean | User$propertyUnlocksArgs<ExtArgs>
@@ -8797,6 +8881,7 @@ export namespace Prisma {
     leadViews?: boolean | User$leadViewsArgs<ExtArgs>
     savedProperties?: boolean | User$savedPropertiesArgs<ExtArgs>
     enquiries?: boolean | User$enquiriesArgs<ExtArgs>
+    identity?: boolean | User$identityArgs<ExtArgs>
     agentProfile?: boolean | User$agentProfileArgs<ExtArgs>
     investorProfile?: boolean | User$investorProfileArgs<ExtArgs>
     propertyUnlocks?: boolean | User$propertyUnlocksArgs<ExtArgs>
@@ -8821,6 +8906,7 @@ export namespace Prisma {
       leadViews: Prisma.$LeadViewPayload<ExtArgs>[]
       savedProperties: Prisma.$SavedPropertyPayload<ExtArgs>[]
       enquiries: Prisma.$EnquiryPayload<ExtArgs>[]
+      identity: Prisma.$UserIdentityPayload<ExtArgs> | null
       agentProfile: Prisma.$AgentProfilePayload<ExtArgs> | null
       investorProfile: Prisma.$InvestorProfilePayload<ExtArgs> | null
       propertyUnlocks: Prisma.$PropertyUnlockPayload<ExtArgs>[]
@@ -9219,6 +9305,7 @@ export namespace Prisma {
     leadViews<T extends User$leadViewsArgs<ExtArgs> = {}>(args?: Subset<T, User$leadViewsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     savedProperties<T extends User$savedPropertiesArgs<ExtArgs> = {}>(args?: Subset<T, User$savedPropertiesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedPropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     enquiries<T extends User$enquiriesArgs<ExtArgs> = {}>(args?: Subset<T, User$enquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    identity<T extends User$identityArgs<ExtArgs> = {}>(args?: Subset<T, User$identityArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     agentProfile<T extends User$agentProfileArgs<ExtArgs> = {}>(args?: Subset<T, User$agentProfileArgs<ExtArgs>>): Prisma__AgentProfileClient<$Result.GetResult<Prisma.$AgentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     investorProfile<T extends User$investorProfileArgs<ExtArgs> = {}>(args?: Subset<T, User$investorProfileArgs<ExtArgs>>): Prisma__InvestorProfileClient<$Result.GetResult<Prisma.$InvestorProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     propertyUnlocks<T extends User$propertyUnlocksArgs<ExtArgs> = {}>(args?: Subset<T, User$propertyUnlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9767,6 +9854,25 @@ export namespace Prisma {
   }
 
   /**
+   * User.identity
+   */
+  export type User$identityArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    where?: UserIdentityWhereInput
+  }
+
+  /**
    * User.agentProfile
    */
   export type User$agentProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10084,6 +10190,1227 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserIdentity
+   */
+
+  export type AggregateUserIdentity = {
+    _count: UserIdentityCountAggregateOutputType | null
+    _avg: UserIdentityAvgAggregateOutputType | null
+    _sum: UserIdentitySumAggregateOutputType | null
+    _min: UserIdentityMinAggregateOutputType | null
+    _max: UserIdentityMaxAggregateOutputType | null
+  }
+
+  export type UserIdentityAvgAggregateOutputType = {
+    age: number | null
+  }
+
+  export type UserIdentitySumAggregateOutputType = {
+    age: number | null
+  }
+
+  export type UserIdentityMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    company: string | null
+    logoUrl: string | null
+    about: string | null
+    address: string | null
+    website: string | null
+    metaChannelUrl: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    licenseNumber: string | null
+    secondaryPhone: string | null
+    whatsappNumber: string | null
+    age: number | null
+    dateOfBirth: Date | null
+    panNumber: string | null
+    panCardUrl: string | null
+    aadhaarNumber: string | null
+    aadhaarFrontUrl: string | null
+    aadhaarBackUrl: string | null
+    bankAccountName: string | null
+    bankAccountNumber: string | null
+    bankIfsc: string | null
+    bankName: string | null
+    bankBranch: string | null
+    cancelledChequeUrl: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserIdentityMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    company: string | null
+    logoUrl: string | null
+    about: string | null
+    address: string | null
+    website: string | null
+    metaChannelUrl: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    licenseNumber: string | null
+    secondaryPhone: string | null
+    whatsappNumber: string | null
+    age: number | null
+    dateOfBirth: Date | null
+    panNumber: string | null
+    panCardUrl: string | null
+    aadhaarNumber: string | null
+    aadhaarFrontUrl: string | null
+    aadhaarBackUrl: string | null
+    bankAccountName: string | null
+    bankAccountNumber: string | null
+    bankIfsc: string | null
+    bankName: string | null
+    bankBranch: string | null
+    cancelledChequeUrl: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserIdentityCountAggregateOutputType = {
+    id: number
+    userId: number
+    company: number
+    logoUrl: number
+    about: number
+    address: number
+    website: number
+    metaChannelUrl: number
+    instagramUrl: number
+    facebookUrl: number
+    licenseNumber: number
+    secondaryPhone: number
+    whatsappNumber: number
+    age: number
+    dateOfBirth: number
+    panNumber: number
+    panCardUrl: number
+    aadhaarNumber: number
+    aadhaarFrontUrl: number
+    aadhaarBackUrl: number
+    bankAccountName: number
+    bankAccountNumber: number
+    bankIfsc: number
+    bankName: number
+    bankBranch: number
+    cancelledChequeUrl: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type UserIdentityAvgAggregateInputType = {
+    age?: true
+  }
+
+  export type UserIdentitySumAggregateInputType = {
+    age?: true
+  }
+
+  export type UserIdentityMinAggregateInputType = {
+    id?: true
+    userId?: true
+    company?: true
+    logoUrl?: true
+    about?: true
+    address?: true
+    website?: true
+    metaChannelUrl?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    licenseNumber?: true
+    secondaryPhone?: true
+    whatsappNumber?: true
+    age?: true
+    dateOfBirth?: true
+    panNumber?: true
+    panCardUrl?: true
+    aadhaarNumber?: true
+    aadhaarFrontUrl?: true
+    aadhaarBackUrl?: true
+    bankAccountName?: true
+    bankAccountNumber?: true
+    bankIfsc?: true
+    bankName?: true
+    bankBranch?: true
+    cancelledChequeUrl?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserIdentityMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    company?: true
+    logoUrl?: true
+    about?: true
+    address?: true
+    website?: true
+    metaChannelUrl?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    licenseNumber?: true
+    secondaryPhone?: true
+    whatsappNumber?: true
+    age?: true
+    dateOfBirth?: true
+    panNumber?: true
+    panCardUrl?: true
+    aadhaarNumber?: true
+    aadhaarFrontUrl?: true
+    aadhaarBackUrl?: true
+    bankAccountName?: true
+    bankAccountNumber?: true
+    bankIfsc?: true
+    bankName?: true
+    bankBranch?: true
+    cancelledChequeUrl?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserIdentityCountAggregateInputType = {
+    id?: true
+    userId?: true
+    company?: true
+    logoUrl?: true
+    about?: true
+    address?: true
+    website?: true
+    metaChannelUrl?: true
+    instagramUrl?: true
+    facebookUrl?: true
+    licenseNumber?: true
+    secondaryPhone?: true
+    whatsappNumber?: true
+    age?: true
+    dateOfBirth?: true
+    panNumber?: true
+    panCardUrl?: true
+    aadhaarNumber?: true
+    aadhaarFrontUrl?: true
+    aadhaarBackUrl?: true
+    bankAccountName?: true
+    bankAccountNumber?: true
+    bankIfsc?: true
+    bankName?: true
+    bankBranch?: true
+    cancelledChequeUrl?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type UserIdentityAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserIdentity to aggregate.
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserIdentities to fetch.
+     */
+    orderBy?: UserIdentityOrderByWithRelationInput | UserIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserIdentities
+    **/
+    _count?: true | UserIdentityCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserIdentityAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserIdentitySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserIdentityMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserIdentityMaxAggregateInputType
+  }
+
+  export type GetUserIdentityAggregateType<T extends UserIdentityAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserIdentity]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserIdentity[P]>
+      : GetScalarType<T[P], AggregateUserIdentity[P]>
+  }
+
+
+
+
+  export type UserIdentityGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserIdentityWhereInput
+    orderBy?: UserIdentityOrderByWithAggregationInput | UserIdentityOrderByWithAggregationInput[]
+    by: UserIdentityScalarFieldEnum[] | UserIdentityScalarFieldEnum
+    having?: UserIdentityScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserIdentityCountAggregateInputType | true
+    _avg?: UserIdentityAvgAggregateInputType
+    _sum?: UserIdentitySumAggregateInputType
+    _min?: UserIdentityMinAggregateInputType
+    _max?: UserIdentityMaxAggregateInputType
+  }
+
+  export type UserIdentityGroupByOutputType = {
+    id: string
+    userId: string
+    company: string | null
+    logoUrl: string | null
+    about: string | null
+    address: string | null
+    website: string | null
+    metaChannelUrl: string | null
+    instagramUrl: string | null
+    facebookUrl: string | null
+    licenseNumber: string | null
+    secondaryPhone: string | null
+    whatsappNumber: string | null
+    age: number | null
+    dateOfBirth: Date | null
+    panNumber: string | null
+    panCardUrl: string | null
+    aadhaarNumber: string | null
+    aadhaarFrontUrl: string | null
+    aadhaarBackUrl: string | null
+    bankAccountName: string | null
+    bankAccountNumber: string | null
+    bankIfsc: string | null
+    bankName: string | null
+    bankBranch: string | null
+    cancelledChequeUrl: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: UserIdentityCountAggregateOutputType | null
+    _avg: UserIdentityAvgAggregateOutputType | null
+    _sum: UserIdentitySumAggregateOutputType | null
+    _min: UserIdentityMinAggregateOutputType | null
+    _max: UserIdentityMaxAggregateOutputType | null
+  }
+
+  type GetUserIdentityGroupByPayload<T extends UserIdentityGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserIdentityGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserIdentityGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserIdentityGroupByOutputType[P]>
+            : GetScalarType<T[P], UserIdentityGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserIdentitySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    company?: boolean
+    logoUrl?: boolean
+    about?: boolean
+    address?: boolean
+    website?: boolean
+    metaChannelUrl?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    licenseNumber?: boolean
+    secondaryPhone?: boolean
+    whatsappNumber?: boolean
+    age?: boolean
+    dateOfBirth?: boolean
+    panNumber?: boolean
+    panCardUrl?: boolean
+    aadhaarNumber?: boolean
+    aadhaarFrontUrl?: boolean
+    aadhaarBackUrl?: boolean
+    bankAccountName?: boolean
+    bankAccountNumber?: boolean
+    bankIfsc?: boolean
+    bankName?: boolean
+    bankBranch?: boolean
+    cancelledChequeUrl?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userIdentity"]>
+
+
+
+  export type UserIdentitySelectScalar = {
+    id?: boolean
+    userId?: boolean
+    company?: boolean
+    logoUrl?: boolean
+    about?: boolean
+    address?: boolean
+    website?: boolean
+    metaChannelUrl?: boolean
+    instagramUrl?: boolean
+    facebookUrl?: boolean
+    licenseNumber?: boolean
+    secondaryPhone?: boolean
+    whatsappNumber?: boolean
+    age?: boolean
+    dateOfBirth?: boolean
+    panNumber?: boolean
+    panCardUrl?: boolean
+    aadhaarNumber?: boolean
+    aadhaarFrontUrl?: boolean
+    aadhaarBackUrl?: boolean
+    bankAccountName?: boolean
+    bankAccountNumber?: boolean
+    bankIfsc?: boolean
+    bankName?: boolean
+    bankBranch?: boolean
+    cancelledChequeUrl?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type UserIdentityOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "company" | "logoUrl" | "about" | "address" | "website" | "metaChannelUrl" | "instagramUrl" | "facebookUrl" | "licenseNumber" | "secondaryPhone" | "whatsappNumber" | "age" | "dateOfBirth" | "panNumber" | "panCardUrl" | "aadhaarNumber" | "aadhaarFrontUrl" | "aadhaarBackUrl" | "bankAccountName" | "bankAccountNumber" | "bankIfsc" | "bankName" | "bankBranch" | "cancelledChequeUrl" | "createdAt" | "updatedAt", ExtArgs["result"]["userIdentity"]>
+  export type UserIdentityInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserIdentityPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserIdentity"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      company: string | null
+      logoUrl: string | null
+      about: string | null
+      address: string | null
+      website: string | null
+      metaChannelUrl: string | null
+      instagramUrl: string | null
+      facebookUrl: string | null
+      licenseNumber: string | null
+      secondaryPhone: string | null
+      whatsappNumber: string | null
+      age: number | null
+      dateOfBirth: Date | null
+      panNumber: string | null
+      panCardUrl: string | null
+      aadhaarNumber: string | null
+      aadhaarFrontUrl: string | null
+      aadhaarBackUrl: string | null
+      bankAccountName: string | null
+      bankAccountNumber: string | null
+      bankIfsc: string | null
+      bankName: string | null
+      bankBranch: string | null
+      cancelledChequeUrl: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["userIdentity"]>
+    composites: {}
+  }
+
+  type UserIdentityGetPayload<S extends boolean | null | undefined | UserIdentityDefaultArgs> = $Result.GetResult<Prisma.$UserIdentityPayload, S>
+
+  type UserIdentityCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserIdentityFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserIdentityCountAggregateInputType | true
+    }
+
+  export interface UserIdentityDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserIdentity'], meta: { name: 'UserIdentity' } }
+    /**
+     * Find zero or one UserIdentity that matches the filter.
+     * @param {UserIdentityFindUniqueArgs} args - Arguments to find a UserIdentity
+     * @example
+     * // Get one UserIdentity
+     * const userIdentity = await prisma.userIdentity.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserIdentityFindUniqueArgs>(args: SelectSubset<T, UserIdentityFindUniqueArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserIdentity that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserIdentityFindUniqueOrThrowArgs} args - Arguments to find a UserIdentity
+     * @example
+     * // Get one UserIdentity
+     * const userIdentity = await prisma.userIdentity.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserIdentityFindUniqueOrThrowArgs>(args: SelectSubset<T, UserIdentityFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserIdentity that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityFindFirstArgs} args - Arguments to find a UserIdentity
+     * @example
+     * // Get one UserIdentity
+     * const userIdentity = await prisma.userIdentity.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserIdentityFindFirstArgs>(args?: SelectSubset<T, UserIdentityFindFirstArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserIdentity that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityFindFirstOrThrowArgs} args - Arguments to find a UserIdentity
+     * @example
+     * // Get one UserIdentity
+     * const userIdentity = await prisma.userIdentity.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserIdentityFindFirstOrThrowArgs>(args?: SelectSubset<T, UserIdentityFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserIdentities that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserIdentities
+     * const userIdentities = await prisma.userIdentity.findMany()
+     * 
+     * // Get first 10 UserIdentities
+     * const userIdentities = await prisma.userIdentity.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userIdentityWithIdOnly = await prisma.userIdentity.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserIdentityFindManyArgs>(args?: SelectSubset<T, UserIdentityFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserIdentity.
+     * @param {UserIdentityCreateArgs} args - Arguments to create a UserIdentity.
+     * @example
+     * // Create one UserIdentity
+     * const UserIdentity = await prisma.userIdentity.create({
+     *   data: {
+     *     // ... data to create a UserIdentity
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserIdentityCreateArgs>(args: SelectSubset<T, UserIdentityCreateArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserIdentities.
+     * @param {UserIdentityCreateManyArgs} args - Arguments to create many UserIdentities.
+     * @example
+     * // Create many UserIdentities
+     * const userIdentity = await prisma.userIdentity.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserIdentityCreateManyArgs>(args?: SelectSubset<T, UserIdentityCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a UserIdentity.
+     * @param {UserIdentityDeleteArgs} args - Arguments to delete one UserIdentity.
+     * @example
+     * // Delete one UserIdentity
+     * const UserIdentity = await prisma.userIdentity.delete({
+     *   where: {
+     *     // ... filter to delete one UserIdentity
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserIdentityDeleteArgs>(args: SelectSubset<T, UserIdentityDeleteArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserIdentity.
+     * @param {UserIdentityUpdateArgs} args - Arguments to update one UserIdentity.
+     * @example
+     * // Update one UserIdentity
+     * const userIdentity = await prisma.userIdentity.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserIdentityUpdateArgs>(args: SelectSubset<T, UserIdentityUpdateArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserIdentities.
+     * @param {UserIdentityDeleteManyArgs} args - Arguments to filter UserIdentities to delete.
+     * @example
+     * // Delete a few UserIdentities
+     * const { count } = await prisma.userIdentity.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserIdentityDeleteManyArgs>(args?: SelectSubset<T, UserIdentityDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserIdentities.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserIdentities
+     * const userIdentity = await prisma.userIdentity.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserIdentityUpdateManyArgs>(args: SelectSubset<T, UserIdentityUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one UserIdentity.
+     * @param {UserIdentityUpsertArgs} args - Arguments to update or create a UserIdentity.
+     * @example
+     * // Update or create a UserIdentity
+     * const userIdentity = await prisma.userIdentity.upsert({
+     *   create: {
+     *     // ... data to create a UserIdentity
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserIdentity we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserIdentityUpsertArgs>(args: SelectSubset<T, UserIdentityUpsertArgs<ExtArgs>>): Prisma__UserIdentityClient<$Result.GetResult<Prisma.$UserIdentityPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserIdentities.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityCountArgs} args - Arguments to filter UserIdentities to count.
+     * @example
+     * // Count the number of UserIdentities
+     * const count = await prisma.userIdentity.count({
+     *   where: {
+     *     // ... the filter for the UserIdentities we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserIdentityCountArgs>(
+      args?: Subset<T, UserIdentityCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserIdentityCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserIdentity.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserIdentityAggregateArgs>(args: Subset<T, UserIdentityAggregateArgs>): Prisma.PrismaPromise<GetUserIdentityAggregateType<T>>
+
+    /**
+     * Group by UserIdentity.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserIdentityGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserIdentityGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserIdentityGroupByArgs['orderBy'] }
+        : { orderBy?: UserIdentityGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserIdentityGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserIdentityGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserIdentity model
+   */
+  readonly fields: UserIdentityFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserIdentity.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserIdentityClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserIdentity model
+   */
+  interface UserIdentityFieldRefs {
+    readonly id: FieldRef<"UserIdentity", 'String'>
+    readonly userId: FieldRef<"UserIdentity", 'String'>
+    readonly company: FieldRef<"UserIdentity", 'String'>
+    readonly logoUrl: FieldRef<"UserIdentity", 'String'>
+    readonly about: FieldRef<"UserIdentity", 'String'>
+    readonly address: FieldRef<"UserIdentity", 'String'>
+    readonly website: FieldRef<"UserIdentity", 'String'>
+    readonly metaChannelUrl: FieldRef<"UserIdentity", 'String'>
+    readonly instagramUrl: FieldRef<"UserIdentity", 'String'>
+    readonly facebookUrl: FieldRef<"UserIdentity", 'String'>
+    readonly licenseNumber: FieldRef<"UserIdentity", 'String'>
+    readonly secondaryPhone: FieldRef<"UserIdentity", 'String'>
+    readonly whatsappNumber: FieldRef<"UserIdentity", 'String'>
+    readonly age: FieldRef<"UserIdentity", 'Int'>
+    readonly dateOfBirth: FieldRef<"UserIdentity", 'DateTime'>
+    readonly panNumber: FieldRef<"UserIdentity", 'String'>
+    readonly panCardUrl: FieldRef<"UserIdentity", 'String'>
+    readonly aadhaarNumber: FieldRef<"UserIdentity", 'String'>
+    readonly aadhaarFrontUrl: FieldRef<"UserIdentity", 'String'>
+    readonly aadhaarBackUrl: FieldRef<"UserIdentity", 'String'>
+    readonly bankAccountName: FieldRef<"UserIdentity", 'String'>
+    readonly bankAccountNumber: FieldRef<"UserIdentity", 'String'>
+    readonly bankIfsc: FieldRef<"UserIdentity", 'String'>
+    readonly bankName: FieldRef<"UserIdentity", 'String'>
+    readonly bankBranch: FieldRef<"UserIdentity", 'String'>
+    readonly cancelledChequeUrl: FieldRef<"UserIdentity", 'String'>
+    readonly createdAt: FieldRef<"UserIdentity", 'DateTime'>
+    readonly updatedAt: FieldRef<"UserIdentity", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserIdentity findUnique
+   */
+  export type UserIdentityFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserIdentity to fetch.
+     */
+    where: UserIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserIdentity findUniqueOrThrow
+   */
+  export type UserIdentityFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserIdentity to fetch.
+     */
+    where: UserIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserIdentity findFirst
+   */
+  export type UserIdentityFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserIdentity to fetch.
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserIdentities to fetch.
+     */
+    orderBy?: UserIdentityOrderByWithRelationInput | UserIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserIdentities.
+     */
+    cursor?: UserIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserIdentities.
+     */
+    distinct?: UserIdentityScalarFieldEnum | UserIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserIdentity findFirstOrThrow
+   */
+  export type UserIdentityFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserIdentity to fetch.
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserIdentities to fetch.
+     */
+    orderBy?: UserIdentityOrderByWithRelationInput | UserIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserIdentities.
+     */
+    cursor?: UserIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserIdentities.
+     */
+    distinct?: UserIdentityScalarFieldEnum | UserIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserIdentity findMany
+   */
+  export type UserIdentityFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter, which UserIdentities to fetch.
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserIdentities to fetch.
+     */
+    orderBy?: UserIdentityOrderByWithRelationInput | UserIdentityOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserIdentities.
+     */
+    cursor?: UserIdentityWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserIdentities from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserIdentities.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserIdentities.
+     */
+    distinct?: UserIdentityScalarFieldEnum | UserIdentityScalarFieldEnum[]
+  }
+
+  /**
+   * UserIdentity create
+   */
+  export type UserIdentityCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserIdentity.
+     */
+    data: XOR<UserIdentityCreateInput, UserIdentityUncheckedCreateInput>
+  }
+
+  /**
+   * UserIdentity createMany
+   */
+  export type UserIdentityCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserIdentities.
+     */
+    data: UserIdentityCreateManyInput | UserIdentityCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserIdentity update
+   */
+  export type UserIdentityUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserIdentity.
+     */
+    data: XOR<UserIdentityUpdateInput, UserIdentityUncheckedUpdateInput>
+    /**
+     * Choose, which UserIdentity to update.
+     */
+    where: UserIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserIdentity updateMany
+   */
+  export type UserIdentityUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserIdentities.
+     */
+    data: XOR<UserIdentityUpdateManyMutationInput, UserIdentityUncheckedUpdateManyInput>
+    /**
+     * Filter which UserIdentities to update
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * Limit how many UserIdentities to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserIdentity upsert
+   */
+  export type UserIdentityUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserIdentity to update in case it exists.
+     */
+    where: UserIdentityWhereUniqueInput
+    /**
+     * In case the UserIdentity found by the `where` argument doesn't exist, create a new UserIdentity with this data.
+     */
+    create: XOR<UserIdentityCreateInput, UserIdentityUncheckedCreateInput>
+    /**
+     * In case the UserIdentity was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserIdentityUpdateInput, UserIdentityUncheckedUpdateInput>
+  }
+
+  /**
+   * UserIdentity delete
+   */
+  export type UserIdentityDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
+    /**
+     * Filter which UserIdentity to delete.
+     */
+    where: UserIdentityWhereUniqueInput
+  }
+
+  /**
+   * UserIdentity deleteMany
+   */
+  export type UserIdentityDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserIdentities to delete
+     */
+    where?: UserIdentityWhereInput
+    /**
+     * Limit how many UserIdentities to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserIdentity without action
+   */
+  export type UserIdentityDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserIdentity
+     */
+    select?: UserIdentitySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserIdentity
+     */
+    omit?: UserIdentityOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIdentityInclude<ExtArgs> | null
   }
 
 
@@ -83973,6 +85300,40 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const UserIdentityScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    company: 'company',
+    logoUrl: 'logoUrl',
+    about: 'about',
+    address: 'address',
+    website: 'website',
+    metaChannelUrl: 'metaChannelUrl',
+    instagramUrl: 'instagramUrl',
+    facebookUrl: 'facebookUrl',
+    licenseNumber: 'licenseNumber',
+    secondaryPhone: 'secondaryPhone',
+    whatsappNumber: 'whatsappNumber',
+    age: 'age',
+    dateOfBirth: 'dateOfBirth',
+    panNumber: 'panNumber',
+    panCardUrl: 'panCardUrl',
+    aadhaarNumber: 'aadhaarNumber',
+    aadhaarFrontUrl: 'aadhaarFrontUrl',
+    aadhaarBackUrl: 'aadhaarBackUrl',
+    bankAccountName: 'bankAccountName',
+    bankAccountNumber: 'bankAccountNumber',
+    bankIfsc: 'bankIfsc',
+    bankName: 'bankName',
+    bankBranch: 'bankBranch',
+    cancelledChequeUrl: 'cancelledChequeUrl',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type UserIdentityScalarFieldEnum = (typeof UserIdentityScalarFieldEnum)[keyof typeof UserIdentityScalarFieldEnum]
+
+
   export const PlanScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -85292,6 +86653,36 @@ export namespace Prisma {
   export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
+  export const UserIdentityOrderByRelevanceFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    company: 'company',
+    logoUrl: 'logoUrl',
+    about: 'about',
+    address: 'address',
+    website: 'website',
+    metaChannelUrl: 'metaChannelUrl',
+    instagramUrl: 'instagramUrl',
+    facebookUrl: 'facebookUrl',
+    licenseNumber: 'licenseNumber',
+    secondaryPhone: 'secondaryPhone',
+    whatsappNumber: 'whatsappNumber',
+    panNumber: 'panNumber',
+    panCardUrl: 'panCardUrl',
+    aadhaarNumber: 'aadhaarNumber',
+    aadhaarFrontUrl: 'aadhaarFrontUrl',
+    aadhaarBackUrl: 'aadhaarBackUrl',
+    bankAccountName: 'bankAccountName',
+    bankAccountNumber: 'bankAccountNumber',
+    bankIfsc: 'bankIfsc',
+    bankName: 'bankName',
+    bankBranch: 'bankBranch',
+    cancelledChequeUrl: 'cancelledChequeUrl'
+  };
+
+  export type UserIdentityOrderByRelevanceFieldEnum = (typeof UserIdentityOrderByRelevanceFieldEnum)[keyof typeof UserIdentityOrderByRelevanceFieldEnum]
+
+
   export const PlanOrderByRelevanceFieldEnum: {
     id: 'id',
     name: 'name'
@@ -86499,6 +87890,7 @@ export namespace Prisma {
     leadViews?: LeadViewListRelationFilter
     savedProperties?: SavedPropertyListRelationFilter
     enquiries?: EnquiryListRelationFilter
+    identity?: XOR<UserIdentityNullableScalarRelationFilter, UserIdentityWhereInput> | null
     agentProfile?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
     investorProfile?: XOR<InvestorProfileNullableScalarRelationFilter, InvestorProfileWhereInput> | null
     propertyUnlocks?: PropertyUnlockListRelationFilter
@@ -86558,6 +87950,7 @@ export namespace Prisma {
     leadViews?: LeadViewOrderByRelationAggregateInput
     savedProperties?: SavedPropertyOrderByRelationAggregateInput
     enquiries?: EnquiryOrderByRelationAggregateInput
+    identity?: UserIdentityOrderByWithRelationInput
     agentProfile?: AgentProfileOrderByWithRelationInput
     investorProfile?: InvestorProfileOrderByWithRelationInput
     propertyUnlocks?: PropertyUnlockOrderByRelationAggregateInput
@@ -86621,6 +88014,7 @@ export namespace Prisma {
     leadViews?: LeadViewListRelationFilter
     savedProperties?: SavedPropertyListRelationFilter
     enquiries?: EnquiryListRelationFilter
+    identity?: XOR<UserIdentityNullableScalarRelationFilter, UserIdentityWhereInput> | null
     agentProfile?: XOR<AgentProfileNullableScalarRelationFilter, AgentProfileWhereInput> | null
     investorProfile?: XOR<InvestorProfileNullableScalarRelationFilter, InvestorProfileWhereInput> | null
     propertyUnlocks?: PropertyUnlockListRelationFilter
@@ -86724,6 +88118,179 @@ export namespace Prisma {
     bankName?: StringNullableWithAggregatesFilter<"User"> | string | null
     bankBranch?: StringNullableWithAggregatesFilter<"User"> | string | null
     cancelledChequeUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
+  }
+
+  export type UserIdentityWhereInput = {
+    AND?: UserIdentityWhereInput | UserIdentityWhereInput[]
+    OR?: UserIdentityWhereInput[]
+    NOT?: UserIdentityWhereInput | UserIdentityWhereInput[]
+    id?: StringFilter<"UserIdentity"> | string
+    userId?: StringFilter<"UserIdentity"> | string
+    company?: StringNullableFilter<"UserIdentity"> | string | null
+    logoUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    about?: StringNullableFilter<"UserIdentity"> | string | null
+    address?: StringNullableFilter<"UserIdentity"> | string | null
+    website?: StringNullableFilter<"UserIdentity"> | string | null
+    metaChannelUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    instagramUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    facebookUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    licenseNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    secondaryPhone?: StringNullableFilter<"UserIdentity"> | string | null
+    whatsappNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    age?: IntNullableFilter<"UserIdentity"> | number | null
+    dateOfBirth?: DateTimeNullableFilter<"UserIdentity"> | Date | string | null
+    panNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    panCardUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarFrontUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarBackUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    bankAccountName?: StringNullableFilter<"UserIdentity"> | string | null
+    bankAccountNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    bankIfsc?: StringNullableFilter<"UserIdentity"> | string | null
+    bankName?: StringNullableFilter<"UserIdentity"> | string | null
+    bankBranch?: StringNullableFilter<"UserIdentity"> | string | null
+    cancelledChequeUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    createdAt?: DateTimeFilter<"UserIdentity"> | Date | string
+    updatedAt?: DateTimeFilter<"UserIdentity"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserIdentityOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    company?: SortOrderInput | SortOrder
+    logoUrl?: SortOrderInput | SortOrder
+    about?: SortOrderInput | SortOrder
+    address?: SortOrderInput | SortOrder
+    website?: SortOrderInput | SortOrder
+    metaChannelUrl?: SortOrderInput | SortOrder
+    instagramUrl?: SortOrderInput | SortOrder
+    facebookUrl?: SortOrderInput | SortOrder
+    licenseNumber?: SortOrderInput | SortOrder
+    secondaryPhone?: SortOrderInput | SortOrder
+    whatsappNumber?: SortOrderInput | SortOrder
+    age?: SortOrderInput | SortOrder
+    dateOfBirth?: SortOrderInput | SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    panCardUrl?: SortOrderInput | SortOrder
+    aadhaarNumber?: SortOrderInput | SortOrder
+    aadhaarFrontUrl?: SortOrderInput | SortOrder
+    aadhaarBackUrl?: SortOrderInput | SortOrder
+    bankAccountName?: SortOrderInput | SortOrder
+    bankAccountNumber?: SortOrderInput | SortOrder
+    bankIfsc?: SortOrderInput | SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bankBranch?: SortOrderInput | SortOrder
+    cancelledChequeUrl?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    _relevance?: UserIdentityOrderByRelevanceInput
+  }
+
+  export type UserIdentityWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId?: string
+    AND?: UserIdentityWhereInput | UserIdentityWhereInput[]
+    OR?: UserIdentityWhereInput[]
+    NOT?: UserIdentityWhereInput | UserIdentityWhereInput[]
+    company?: StringNullableFilter<"UserIdentity"> | string | null
+    logoUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    about?: StringNullableFilter<"UserIdentity"> | string | null
+    address?: StringNullableFilter<"UserIdentity"> | string | null
+    website?: StringNullableFilter<"UserIdentity"> | string | null
+    metaChannelUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    instagramUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    facebookUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    licenseNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    secondaryPhone?: StringNullableFilter<"UserIdentity"> | string | null
+    whatsappNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    age?: IntNullableFilter<"UserIdentity"> | number | null
+    dateOfBirth?: DateTimeNullableFilter<"UserIdentity"> | Date | string | null
+    panNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    panCardUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarFrontUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    aadhaarBackUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    bankAccountName?: StringNullableFilter<"UserIdentity"> | string | null
+    bankAccountNumber?: StringNullableFilter<"UserIdentity"> | string | null
+    bankIfsc?: StringNullableFilter<"UserIdentity"> | string | null
+    bankName?: StringNullableFilter<"UserIdentity"> | string | null
+    bankBranch?: StringNullableFilter<"UserIdentity"> | string | null
+    cancelledChequeUrl?: StringNullableFilter<"UserIdentity"> | string | null
+    createdAt?: DateTimeFilter<"UserIdentity"> | Date | string
+    updatedAt?: DateTimeFilter<"UserIdentity"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId">
+
+  export type UserIdentityOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    company?: SortOrderInput | SortOrder
+    logoUrl?: SortOrderInput | SortOrder
+    about?: SortOrderInput | SortOrder
+    address?: SortOrderInput | SortOrder
+    website?: SortOrderInput | SortOrder
+    metaChannelUrl?: SortOrderInput | SortOrder
+    instagramUrl?: SortOrderInput | SortOrder
+    facebookUrl?: SortOrderInput | SortOrder
+    licenseNumber?: SortOrderInput | SortOrder
+    secondaryPhone?: SortOrderInput | SortOrder
+    whatsappNumber?: SortOrderInput | SortOrder
+    age?: SortOrderInput | SortOrder
+    dateOfBirth?: SortOrderInput | SortOrder
+    panNumber?: SortOrderInput | SortOrder
+    panCardUrl?: SortOrderInput | SortOrder
+    aadhaarNumber?: SortOrderInput | SortOrder
+    aadhaarFrontUrl?: SortOrderInput | SortOrder
+    aadhaarBackUrl?: SortOrderInput | SortOrder
+    bankAccountName?: SortOrderInput | SortOrder
+    bankAccountNumber?: SortOrderInput | SortOrder
+    bankIfsc?: SortOrderInput | SortOrder
+    bankName?: SortOrderInput | SortOrder
+    bankBranch?: SortOrderInput | SortOrder
+    cancelledChequeUrl?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: UserIdentityCountOrderByAggregateInput
+    _avg?: UserIdentityAvgOrderByAggregateInput
+    _max?: UserIdentityMaxOrderByAggregateInput
+    _min?: UserIdentityMinOrderByAggregateInput
+    _sum?: UserIdentitySumOrderByAggregateInput
+  }
+
+  export type UserIdentityScalarWhereWithAggregatesInput = {
+    AND?: UserIdentityScalarWhereWithAggregatesInput | UserIdentityScalarWhereWithAggregatesInput[]
+    OR?: UserIdentityScalarWhereWithAggregatesInput[]
+    NOT?: UserIdentityScalarWhereWithAggregatesInput | UserIdentityScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UserIdentity"> | string
+    userId?: StringWithAggregatesFilter<"UserIdentity"> | string
+    company?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    logoUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    about?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    address?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    website?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    metaChannelUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    instagramUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    facebookUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    licenseNumber?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    secondaryPhone?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    whatsappNumber?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    age?: IntNullableWithAggregatesFilter<"UserIdentity"> | number | null
+    dateOfBirth?: DateTimeNullableWithAggregatesFilter<"UserIdentity"> | Date | string | null
+    panNumber?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    panCardUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    aadhaarNumber?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    aadhaarFrontUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    aadhaarBackUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    bankAccountName?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    bankAccountNumber?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    bankIfsc?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    bankName?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    bankBranch?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    cancelledChequeUrl?: StringNullableWithAggregatesFilter<"UserIdentity"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"UserIdentity"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"UserIdentity"> | Date | string
   }
 
   export type PlanWhereInput = {
@@ -93509,6 +95076,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -93568,6 +95136,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -93627,6 +95196,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -93686,6 +95256,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -93822,6 +95393,222 @@ export namespace Prisma {
     bankName?: NullableStringFieldUpdateOperationsInput | string | null
     bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type UserIdentityCreateInput = {
+    id?: string
+    company?: string | null
+    logoUrl?: string | null
+    about?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    licenseNumber?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutIdentityInput
+  }
+
+  export type UserIdentityUncheckedCreateInput = {
+    id?: string
+    userId: string
+    company?: string | null
+    logoUrl?: string | null
+    about?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    licenseNumber?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserIdentityUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutIdentityNestedInput
+  }
+
+  export type UserIdentityUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserIdentityCreateManyInput = {
+    id?: string
+    userId: string
+    company?: string | null
+    logoUrl?: string | null
+    about?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    licenseNumber?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserIdentityUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserIdentityUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PlanCreateInput = {
@@ -101509,6 +103296,11 @@ export namespace Prisma {
     none?: EnquiryWhereInput
   }
 
+  export type UserIdentityNullableScalarRelationFilter = {
+    is?: UserIdentityWhereInput | null
+    isNot?: UserIdentityWhereInput | null
+  }
+
   export type AgentProfileNullableScalarRelationFilter = {
     is?: AgentProfileWhereInput | null
     isNot?: AgentProfileWhereInput | null
@@ -101909,6 +103701,118 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type UserScalarRelationFilter = {
+    is?: UserWhereInput
+    isNot?: UserWhereInput
+  }
+
+  export type UserIdentityOrderByRelevanceInput = {
+    fields: UserIdentityOrderByRelevanceFieldEnum | UserIdentityOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type UserIdentityCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    company?: SortOrder
+    logoUrl?: SortOrder
+    about?: SortOrder
+    address?: SortOrder
+    website?: SortOrder
+    metaChannelUrl?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    licenseNumber?: SortOrder
+    secondaryPhone?: SortOrder
+    whatsappNumber?: SortOrder
+    age?: SortOrder
+    dateOfBirth?: SortOrder
+    panNumber?: SortOrder
+    panCardUrl?: SortOrder
+    aadhaarNumber?: SortOrder
+    aadhaarFrontUrl?: SortOrder
+    aadhaarBackUrl?: SortOrder
+    bankAccountName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankIfsc?: SortOrder
+    bankName?: SortOrder
+    bankBranch?: SortOrder
+    cancelledChequeUrl?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserIdentityAvgOrderByAggregateInput = {
+    age?: SortOrder
+  }
+
+  export type UserIdentityMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    company?: SortOrder
+    logoUrl?: SortOrder
+    about?: SortOrder
+    address?: SortOrder
+    website?: SortOrder
+    metaChannelUrl?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    licenseNumber?: SortOrder
+    secondaryPhone?: SortOrder
+    whatsappNumber?: SortOrder
+    age?: SortOrder
+    dateOfBirth?: SortOrder
+    panNumber?: SortOrder
+    panCardUrl?: SortOrder
+    aadhaarNumber?: SortOrder
+    aadhaarFrontUrl?: SortOrder
+    aadhaarBackUrl?: SortOrder
+    bankAccountName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankIfsc?: SortOrder
+    bankName?: SortOrder
+    bankBranch?: SortOrder
+    cancelledChequeUrl?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserIdentityMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    company?: SortOrder
+    logoUrl?: SortOrder
+    about?: SortOrder
+    address?: SortOrder
+    website?: SortOrder
+    metaChannelUrl?: SortOrder
+    instagramUrl?: SortOrder
+    facebookUrl?: SortOrder
+    licenseNumber?: SortOrder
+    secondaryPhone?: SortOrder
+    whatsappNumber?: SortOrder
+    age?: SortOrder
+    dateOfBirth?: SortOrder
+    panNumber?: SortOrder
+    panCardUrl?: SortOrder
+    aadhaarNumber?: SortOrder
+    aadhaarFrontUrl?: SortOrder
+    aadhaarBackUrl?: SortOrder
+    bankAccountName?: SortOrder
+    bankAccountNumber?: SortOrder
+    bankIfsc?: SortOrder
+    bankName?: SortOrder
+    bankBranch?: SortOrder
+    cancelledChequeUrl?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserIdentitySumOrderByAggregateInput = {
+    age?: SortOrder
+  }
+
   export type EnumPlanRoleFilter<$PrismaModel = never> = {
     equals?: $Enums.PlanRole | EnumPlanRoleFieldRefInput<$PrismaModel>
     in?: $Enums.PlanRole[]
@@ -102017,11 +103921,6 @@ export namespace Prisma {
     in?: $Enums.SubscriptionStatus[]
     notIn?: $Enums.SubscriptionStatus[]
     not?: NestedEnumSubscriptionStatusFilter<$PrismaModel> | $Enums.SubscriptionStatus
-  }
-
-  export type UserScalarRelationFilter = {
-    is?: UserWhereInput
-    isNot?: UserWhereInput
   }
 
   export type PlanScalarRelationFilter = {
@@ -107308,6 +109207,12 @@ export namespace Prisma {
     connect?: EnquiryWhereUniqueInput | EnquiryWhereUniqueInput[]
   }
 
+  export type UserIdentityCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserIdentityCreateOrConnectWithoutUserInput
+    connect?: UserIdentityWhereUniqueInput
+  }
+
   export type AgentProfileCreateNestedOneWithoutUserInput = {
     create?: XOR<AgentProfileCreateWithoutUserInput, AgentProfileUncheckedCreateWithoutUserInput>
     connectOrCreate?: AgentProfileCreateOrConnectWithoutUserInput
@@ -107430,6 +109335,12 @@ export namespace Prisma {
     connectOrCreate?: EnquiryCreateOrConnectWithoutBuyerInput | EnquiryCreateOrConnectWithoutBuyerInput[]
     createMany?: EnquiryCreateManyBuyerInputEnvelope
     connect?: EnquiryWhereUniqueInput | EnquiryWhereUniqueInput[]
+  }
+
+  export type UserIdentityUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserIdentityCreateOrConnectWithoutUserInput
+    connect?: UserIdentityWhereUniqueInput
   }
 
   export type AgentProfileUncheckedCreateNestedOneWithoutUserInput = {
@@ -107629,6 +109540,16 @@ export namespace Prisma {
     update?: EnquiryUpdateWithWhereUniqueWithoutBuyerInput | EnquiryUpdateWithWhereUniqueWithoutBuyerInput[]
     updateMany?: EnquiryUpdateManyWithWhereWithoutBuyerInput | EnquiryUpdateManyWithWhereWithoutBuyerInput[]
     deleteMany?: EnquiryScalarWhereInput | EnquiryScalarWhereInput[]
+  }
+
+  export type UserIdentityUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserIdentityCreateOrConnectWithoutUserInput
+    upsert?: UserIdentityUpsertWithoutUserInput
+    disconnect?: UserIdentityWhereInput | boolean
+    delete?: UserIdentityWhereInput | boolean
+    connect?: UserIdentityWhereUniqueInput
+    update?: XOR<XOR<UserIdentityUpdateToOneWithWhereWithoutUserInput, UserIdentityUpdateWithoutUserInput>, UserIdentityUncheckedUpdateWithoutUserInput>
   }
 
   export type AgentProfileUpdateOneWithoutUserNestedInput = {
@@ -107875,6 +109796,16 @@ export namespace Prisma {
     deleteMany?: EnquiryScalarWhereInput | EnquiryScalarWhereInput[]
   }
 
+  export type UserIdentityUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserIdentityCreateOrConnectWithoutUserInput
+    upsert?: UserIdentityUpsertWithoutUserInput
+    disconnect?: UserIdentityWhereInput | boolean
+    delete?: UserIdentityWhereInput | boolean
+    connect?: UserIdentityWhereUniqueInput
+    update?: XOR<XOR<UserIdentityUpdateToOneWithWhereWithoutUserInput, UserIdentityUpdateWithoutUserInput>, UserIdentityUncheckedUpdateWithoutUserInput>
+  }
+
   export type AgentProfileUncheckedUpdateOneWithoutUserNestedInput = {
     create?: XOR<AgentProfileCreateWithoutUserInput, AgentProfileUncheckedCreateWithoutUserInput>
     connectOrCreate?: AgentProfileCreateOrConnectWithoutUserInput
@@ -108047,6 +109978,20 @@ export namespace Prisma {
     update?: AgentListingRingLogUpdateWithWhereUniqueWithoutBuyerInput | AgentListingRingLogUpdateWithWhereUniqueWithoutBuyerInput[]
     updateMany?: AgentListingRingLogUpdateManyWithWhereWithoutBuyerInput | AgentListingRingLogUpdateManyWithWhereWithoutBuyerInput[]
     deleteMany?: AgentListingRingLogScalarWhereInput | AgentListingRingLogScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutIdentityInput = {
+    create?: XOR<UserCreateWithoutIdentityInput, UserUncheckedCreateWithoutIdentityInput>
+    connectOrCreate?: UserCreateOrConnectWithoutIdentityInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutIdentityNestedInput = {
+    create?: XOR<UserCreateWithoutIdentityInput, UserUncheckedCreateWithoutIdentityInput>
+    connectOrCreate?: UserCreateOrConnectWithoutIdentityInput
+    upsert?: UserUpsertWithoutIdentityInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutIdentityInput, UserUpdateWithoutIdentityInput>, UserUncheckedUpdateWithoutIdentityInput>
   }
 
   export type SubscriptionCreateNestedManyWithoutPlanInput = {
@@ -113523,6 +115468,71 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserIdentityCreateWithoutUserInput = {
+    id?: string
+    company?: string | null
+    logoUrl?: string | null
+    about?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    licenseNumber?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserIdentityUncheckedCreateWithoutUserInput = {
+    id?: string
+    company?: string | null
+    logoUrl?: string | null
+    about?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    licenseNumber?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserIdentityCreateOrConnectWithoutUserInput = {
+    where: UserIdentityWhereUniqueInput
+    create: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+  }
+
   export type AgentProfileCreateWithoutUserInput = {
     id?: string
     agentCode?: string | null
@@ -114312,6 +116322,77 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Enquiry"> | Date | string
   }
 
+  export type UserIdentityUpsertWithoutUserInput = {
+    update: XOR<UserIdentityUpdateWithoutUserInput, UserIdentityUncheckedUpdateWithoutUserInput>
+    create: XOR<UserIdentityCreateWithoutUserInput, UserIdentityUncheckedCreateWithoutUserInput>
+    where?: UserIdentityWhereInput
+  }
+
+  export type UserIdentityUpdateToOneWithWhereWithoutUserInput = {
+    where?: UserIdentityWhereInput
+    data: XOR<UserIdentityUpdateWithoutUserInput, UserIdentityUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserIdentityUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserIdentityUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AgentProfileUpsertWithoutUserInput = {
     update: XOR<AgentProfileUpdateWithoutUserInput, AgentProfileUncheckedUpdateWithoutUserInput>
     create: XOR<AgentProfileCreateWithoutUserInput, AgentProfileUncheckedCreateWithoutUserInput>
@@ -114892,6 +116973,258 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AgentListingRingLog"> | Date | string
   }
 
+  export type UserCreateWithoutIdentityInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    company?: string | null
+    slug?: string | null
+    about?: string | null
+    logoUrl?: string | null
+    licenseNumber?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    termsAcceptedAt?: Date | string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    passwordHash?: string | null
+    role?: $Enums.Role
+    verified?: boolean
+    liveLatitude?: number | null
+    liveLongitude?: number | null
+    liveLocationAt?: Date | string | null
+    createdAt?: Date | string
+    referredByAgentId?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    properties?: PropertyCreateNestedManyWithoutOwnerInput
+    subscriptions?: SubscriptionCreateNestedManyWithoutUserInput
+    leadViews?: LeadViewCreateNestedManyWithoutUserInput
+    savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
+    enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
+    investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
+    propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
+    dispatchRequests?: DispatchRequestCreateNestedManyWithoutBuyerInput
+    goldListingPurchases?: GoldListingPurchaseCreateNestedManyWithoutBuyerInput
+    visitAppointments?: VisitAppointmentCreateNestedManyWithoutBuyerInput
+    directVisits?: DirectPropertyVisitCreateNestedManyWithoutBuyerInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutBuyerInput
+    agentShopUnlocks?: AgentShopUnlockCreateNestedManyWithoutBuyerInput
+    pushTokens?: PushTokenCreateNestedManyWithoutUserInput
+    propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
+    savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
+    agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+  }
+
+  export type UserUncheckedCreateWithoutIdentityInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    company?: string | null
+    slug?: string | null
+    about?: string | null
+    logoUrl?: string | null
+    licenseNumber?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    termsAcceptedAt?: Date | string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    passwordHash?: string | null
+    role?: $Enums.Role
+    verified?: boolean
+    liveLatitude?: number | null
+    liveLongitude?: number | null
+    liveLocationAt?: Date | string | null
+    createdAt?: Date | string
+    referredByAgentId?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    properties?: PropertyUncheckedCreateNestedManyWithoutOwnerInput
+    subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutUserInput
+    leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
+    savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
+    enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
+    investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
+    propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
+    dispatchRequests?: DispatchRequestUncheckedCreateNestedManyWithoutBuyerInput
+    goldListingPurchases?: GoldListingPurchaseUncheckedCreateNestedManyWithoutBuyerInput
+    visitAppointments?: VisitAppointmentUncheckedCreateNestedManyWithoutBuyerInput
+    directVisits?: DirectPropertyVisitUncheckedCreateNestedManyWithoutBuyerInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutBuyerInput
+    agentShopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutBuyerInput
+    pushTokens?: PushTokenUncheckedCreateNestedManyWithoutUserInput
+    propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
+    agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+  }
+
+  export type UserCreateOrConnectWithoutIdentityInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutIdentityInput, UserUncheckedCreateWithoutIdentityInput>
+  }
+
+  export type UserUpsertWithoutIdentityInput = {
+    update: XOR<UserUpdateWithoutIdentityInput, UserUncheckedUpdateWithoutIdentityInput>
+    create: XOR<UserCreateWithoutIdentityInput, UserUncheckedCreateWithoutIdentityInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutIdentityInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutIdentityInput, UserUncheckedUpdateWithoutIdentityInput>
+  }
+
+  export type UserUpdateWithoutIdentityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    termsAcceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    liveLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLocationAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referredByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    properties?: PropertyUpdateManyWithoutOwnerNestedInput
+    subscriptions?: SubscriptionUpdateManyWithoutUserNestedInput
+    leadViews?: LeadViewUpdateManyWithoutUserNestedInput
+    savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
+    enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
+    investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
+    propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
+    dispatchRequests?: DispatchRequestUpdateManyWithoutBuyerNestedInput
+    goldListingPurchases?: GoldListingPurchaseUpdateManyWithoutBuyerNestedInput
+    visitAppointments?: VisitAppointmentUpdateManyWithoutBuyerNestedInput
+    directVisits?: DirectPropertyVisitUpdateManyWithoutBuyerNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutBuyerNestedInput
+    agentShopUnlocks?: AgentShopUnlockUpdateManyWithoutBuyerNestedInput
+    pushTokens?: PushTokenUpdateManyWithoutUserNestedInput
+    propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
+    savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
+    agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutIdentityInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    termsAcceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    liveLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLocationAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referredByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    properties?: PropertyUncheckedUpdateManyWithoutOwnerNestedInput
+    subscriptions?: SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
+    savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
+    enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
+    investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
+    propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
+    dispatchRequests?: DispatchRequestUncheckedUpdateManyWithoutBuyerNestedInput
+    goldListingPurchases?: GoldListingPurchaseUncheckedUpdateManyWithoutBuyerNestedInput
+    visitAppointments?: VisitAppointmentUncheckedUpdateManyWithoutBuyerNestedInput
+    directVisits?: DirectPropertyVisitUncheckedUpdateManyWithoutBuyerNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutBuyerNestedInput
+    agentShopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutBuyerNestedInput
+    pushTokens?: PushTokenUncheckedUpdateManyWithoutUserNestedInput
+    propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
+    agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+  }
+
   export type SubscriptionCreateWithoutPlanInput = {
     id?: string
     status?: $Enums.SubscriptionStatus
@@ -114983,6 +117316,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -115041,6 +117375,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -115146,6 +117481,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -115204,6 +117540,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -115299,6 +117636,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -115357,6 +117695,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -115458,6 +117797,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -115516,6 +117856,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -116460,6 +118801,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -116518,6 +118860,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -116912,6 +119255,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -116970,6 +119314,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -117704,6 +120049,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutUserInput
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -117762,6 +120108,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutUserInput
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -117985,6 +120332,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutUserNestedInput
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -118043,6 +120391,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutUserNestedInput
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -118117,6 +120466,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionCreateNestedManyWithoutUserInput
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -118175,6 +120525,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutUserInput
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -118370,6 +120721,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUpdateManyWithoutUserNestedInput
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -118428,6 +120780,7 @@ export namespace Prisma {
     subscriptions?: SubscriptionUncheckedUpdateManyWithoutUserNestedInput
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -118614,6 +120967,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -118672,6 +121026,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -118867,6 +121222,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -118925,6 +121281,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -119176,6 +121533,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
     dispatchRequests?: DispatchRequestCreateNestedManyWithoutBuyerInput
@@ -119234,6 +121592,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
     dispatchRequests?: DispatchRequestUncheckedCreateNestedManyWithoutBuyerInput
@@ -121065,6 +123424,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
     dispatchRequests?: DispatchRequestUpdateManyWithoutBuyerNestedInput
@@ -121123,6 +123483,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
     dispatchRequests?: DispatchRequestUncheckedUpdateManyWithoutBuyerNestedInput
@@ -123061,6 +125422,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
     dispatchRequests?: DispatchRequestCreateNestedManyWithoutBuyerInput
@@ -123119,6 +125481,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
     dispatchRequests?: DispatchRequestUncheckedCreateNestedManyWithoutBuyerInput
@@ -123502,6 +125865,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
     dispatchRequests?: DispatchRequestUpdateManyWithoutBuyerNestedInput
@@ -123560,6 +125924,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
     dispatchRequests?: DispatchRequestUncheckedUpdateManyWithoutBuyerNestedInput
@@ -125652,6 +128017,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -125710,6 +128076,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -125925,6 +128292,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -125983,6 +128351,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -126188,6 +128557,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -126246,6 +128616,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -126461,6 +128832,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -126519,6 +128891,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -127153,6 +129526,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     dispatchRequests?: DispatchRequestCreateNestedManyWithoutBuyerInput
@@ -127211,6 +129585,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     dispatchRequests?: DispatchRequestUncheckedCreateNestedManyWithoutBuyerInput
@@ -127666,6 +130041,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     dispatchRequests?: DispatchRequestUpdateManyWithoutBuyerNestedInput
@@ -127724,6 +130100,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     dispatchRequests?: DispatchRequestUncheckedUpdateManyWithoutBuyerNestedInput
@@ -128169,6 +130546,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -128227,6 +130605,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -128448,6 +130827,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -128506,6 +130886,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -130208,6 +132589,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -130266,6 +132648,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -130535,6 +132918,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -130593,6 +132977,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -135104,6 +137489,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -135162,6 +137548,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -135438,6 +137825,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -135496,6 +137884,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -135909,6 +138298,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -135967,6 +138357,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -136238,6 +138629,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -136296,6 +138688,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -136546,6 +138939,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -136604,6 +138998,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -136866,6 +139261,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -136924,6 +139320,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -137153,6 +139550,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -137211,6 +139609,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -137462,6 +139861,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -137520,6 +139920,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
@@ -137578,6 +139979,7 @@ export namespace Prisma {
     leadViews?: LeadViewCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
     enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
@@ -137636,6 +140038,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
     savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
     enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
     agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
     investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
     propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
@@ -137710,6 +140113,7 @@ export namespace Prisma {
     leadViews?: LeadViewUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
@@ -137768,6 +140172,7 @@ export namespace Prisma {
     leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
     savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
     enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
     agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
     investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
     propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput

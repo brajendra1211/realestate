@@ -51,26 +51,34 @@ export async function updateAgentProfileAction(formData: FormData) {
     data: {
       name: name || undefined,
       phone: phone || null,
-      secondaryPhone: secondaryPhone || null,
-      whatsappNumber: whatsappNumber || null,
       email: email || null,
-      age: isNaN(age ?? NaN) ? null : age,
-      dateOfBirth: dateOfBirth && !isNaN(dateOfBirth.getTime()) ? dateOfBirth : null,
-      address: shopAddress || null,
-      website: website || null,
-      metaChannelUrl: metaChannelUrl || null,
-      panNumber: panNumber || null,
-      panCardUrl: panCardUrl || null,
-      aadhaarNumber: aadhaarNumber || null,
-      aadhaarFrontUrl: aadhaarFrontUrl || null,
-      aadhaarBackUrl: aadhaarBackUrl || null,
-      bankAccountName: bankAccountName || null,
-      bankAccountNumber: bankAccountNumber || null,
-      bankIfsc: bankIfsc || null,
-      bankName: bankName || null,
-      bankBranch: bankBranch || null,
-      cancelledChequeUrl: cancelledChequeUrl || null,
     },
+  });
+
+  const identityData = {
+    secondaryPhone: secondaryPhone || null,
+    whatsappNumber: whatsappNumber || null,
+    age: isNaN(age ?? NaN) ? null : age,
+    dateOfBirth: dateOfBirth && !isNaN(dateOfBirth.getTime()) ? dateOfBirth : null,
+    address: shopAddress || null,
+    website: website || null,
+    metaChannelUrl: metaChannelUrl || null,
+    panNumber: panNumber || null,
+    panCardUrl: panCardUrl || null,
+    aadhaarNumber: aadhaarNumber || null,
+    aadhaarFrontUrl: aadhaarFrontUrl || null,
+    aadhaarBackUrl: aadhaarBackUrl || null,
+    bankAccountName: bankAccountName || null,
+    bankAccountNumber: bankAccountNumber || null,
+    bankIfsc: bankIfsc || null,
+    bankName: bankName || null,
+    bankBranch: bankBranch || null,
+    cancelledChequeUrl: cancelledChequeUrl || null,
+  };
+  await prisma.userIdentity.upsert({
+    where: { userId: session.user.id },
+    update: identityData,
+    create: { userId: session.user.id, ...identityData },
   });
 
   // Update AgentProfile model

@@ -102,15 +102,15 @@ export default async function AgentShopPage({ params }: Props) {
           <span className="font-mono text-[11px] text-slate-400">Channel Partner Shop</span>
         </div>
 
-        {(agent.user.website || agent.user.metaChannelUrl) && (
+        {(agent.user.identity?.website || agent.user.identity?.metaChannelUrl) && (
           <div className="mb-4 flex flex-wrap gap-2 text-xs font-bold">
-            {agent.user.website && (
-              <a href={agent.user.website} target="_blank" rel="noopener noreferrer" className="rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:border-brand-600">
+            {agent.user.identity?.website && (
+              <a href={agent.user.identity.website} target="_blank" rel="noopener noreferrer" className="rounded-full border border-slate-200 bg-white px-4 py-2 text-slate-700 hover:border-brand-600">
                 Visit our website
               </a>
             )}
-            {agent.user.metaChannelUrl && (
-              <a href={agent.user.metaChannelUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-emerald-800 hover:border-emerald-500">
+            {agent.user.identity?.metaChannelUrl && (
+              <a href={agent.user.identity.metaChannelUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-emerald-800 hover:border-emerald-500">
                 Join our WhatsApp channel
               </a>
             )}
@@ -125,8 +125,8 @@ export default async function AgentShopPage({ params }: Props) {
           city={agent.city}
           phone={agent.user.phone || agent.alternatePhone || ""}
           alternatePhone={agent.alternatePhone}
-          whatsappNumber={agent.user.whatsappNumber || agent.user.phone}
-          avatar={agent.user.logoUrl}
+          whatsappNumber={agent.user.identity?.whatsappNumber || agent.user.phone}
+          avatar={agent.user.identity?.logoUrl ?? null}
           primeStatus={agent.primeStatus}
           yearsExperience={agent.yearsExperience}
           staffCount={agent.staffCount}

@@ -13,6 +13,7 @@ async function getOwner(slug: string) {
   return prisma.user.findFirst({
     where: { slug, role: "OWNER", verified: true },
     include: {
+      identity: true,
       properties: {
         where: { approvalStatus: "APPROVED", ...notExpiredFilter() },
         include: { images: { orderBy: { order: "asc" }, take: 1 } },
@@ -30,14 +31,14 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const place = owner.properties[0]?.city;
   const title = `${owner.name}${place ? ` — Property Owner in ${place}` : " — Property Owner"}`;
   const description =
-    owner.about ??
+    owner.identity?.about ??
     `${owner.name} lists verified properties for sale and rent${place ? ` in ${place}` : ""}. Browse listings and contact directly.`;
 
   return {
     title,
     description,
     alternates: { canonical: absoluteUrl(`/owners/${slug}`) },
-    openGraph: { title, description, images: owner.logoUrl ? [{ url: owner.logoUrl }] : undefined },
+    openGraph: { title, description, images: owner.identity?.logoUrl ? [{ url: owner.identity.logoUrl }] : undefined },
   };
 }
 
@@ -50,8 +51,8 @@ export default async function OwnerProfilePage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "Person",
     name: owner.name,
-    description: owner.about ?? undefined,
-    image: owner.logoUrl ?? undefined,
+    description: owner.identity?.about ?? undefined,
+    image: owner.identity?.logoUrl ?? undefined,
     telephone: owner.phone ?? undefined,
     email: owner.email,
     url: absoluteUrl(`/owners/${owner.slug}`),
@@ -70,10 +71,10 @@ export default async function OwnerProfilePage({ params }: { params: Params }) {
 
       <div className="mx-auto max-w-6xl px-4 pb-10 pt-4 sm:px-6">
         <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 p-6">
-          {owner.logoUrl ? (
+          {owner.identity?.logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={owner.logoUrl}
+              src={owner.identity.logoUrl}
               alt={owner.name}
               className="h-16 w-16 rounded-xl object-cover"
             />
@@ -96,23 +97,23 @@ export default async function OwnerProfilePage({ params }: { params: Params }) {
           </div>
         </div>
 
-        {owner.about && <p className="mt-6 max-w-3xl text-slate-600">{owner.about}</p>}
+        {owner.identity?.about && <p className="mt-6 max-w-3xl text-slate-600">{owner.identity.about}</p>}
 
-        {(owner.address || owner.website || owner.instagramUrl || owner.facebookUrl) && (
+        {(owner.identity?.address || owner.identity?.website || owner.identity?.instagramUrl || owner.identity?.facebookUrl) && (
           <div className="mt-4 flex flex-wrap gap-4 text-sm">
-            {owner.address && <span className="text-slate-500">{owner.address}</span>}
-            {owner.website && (
-              <a href={owner.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+            {owner.identity?.address && <span className="text-slate-500">{owner.identity.address}</span>}
+            {owner.identity?.website && (
+              <a href={owner.identity.website} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                 Website
               </a>
             )}
-            {owner.instagramUrl && (
-              <a href={owner.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+            {owner.identity?.instagramUrl && (
+              <a href={owner.identity.instagramUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                 Instagram
               </a>
             )}
-            {owner.facebookUrl && (
-              <a href={owner.facebookUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+            {owner.identity?.facebookUrl && (
+              <a href={owner.identity.facebookUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
                 Facebook
               </a>
             )}

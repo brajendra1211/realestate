@@ -19,6 +19,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     include: {
+      identity: true,
       agentProfile: {
         include: {
           referringAgent: {
@@ -95,8 +96,8 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
             </div>
             <p className="text-xs text-slate-300">
               Registered Phone: <span className="font-mono text-slate-100">{user.phone || "Not set"}</span>
-              {user.secondaryPhone && (
-                <> · Alt: <span className="font-mono text-slate-100">{user.secondaryPhone}</span></>
+              {user.identity?.secondaryPhone && (
+                <> · Alt: <span className="font-mono text-slate-100">{user.identity.secondaryPhone}</span></>
               )}
             </p>
             {agent.referringAgent && (
@@ -183,7 +184,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
               <SmartInput kind="mobile"
                 name="secondaryPhone"
                 placeholder="Any second contact number"
-                defaultValue={user.secondaryPhone ?? agent.alternatePhone ?? ""}
+                defaultValue={user.identity?.secondaryPhone ?? agent.alternatePhone ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -193,7 +194,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
               <SmartInput kind="mobile"
                 name="whatsappNumber"
                 placeholder="For quick customer and upline chat"
-                defaultValue={user.whatsappNumber ?? ""}
+                defaultValue={user.identity?.whatsappNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -203,7 +204,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
               <input
                 type="date"
                 name="dateOfBirth"
-                defaultValue={user.dateOfBirth ? user.dateOfBirth.toISOString().split("T")[0] : ""}
+                defaultValue={user.identity?.dateOfBirth ? user.identity.dateOfBirth.toISOString().split("T")[0] : ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -216,7 +217,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 min={18}
                 max={100}
                 placeholder="Years"
-                defaultValue={user.age ?? ""}
+                defaultValue={user.identity?.age ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -249,7 +250,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 type="url"
                 name="website"
                 placeholder="https://"
-                defaultValue={user.website ?? ""}
+                defaultValue={user.identity?.website ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -260,7 +261,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 type="url"
                 name="metaChannelUrl"
                 placeholder="https://whatsapp.com/channel/..."
-                defaultValue={user.metaChannelUrl ?? ""}
+                defaultValue={user.identity?.metaChannelUrl ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -271,7 +272,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 name="shopAddress"
                 rows={2}
                 placeholder="Complete street address, landmark, area and pincode"
-                defaultValue={agent.shopAddress ?? user.address ?? ""}
+                defaultValue={agent.shopAddress ?? user.identity?.address ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -298,7 +299,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 name="panNumber"
                 placeholder="ABCDE1234F"
                 maxLength={10}
-                defaultValue={user.panNumber ?? ""}
+                defaultValue={user.identity?.panNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -310,7 +311,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 name="aadhaarNumber"
                 placeholder="12-digit Aadhaar number"
                 maxLength={12}
-                defaultValue={user.aadhaarNumber ?? ""}
+                defaultValue={user.identity?.aadhaarNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -320,7 +321,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 <SingleImageField
                   name="panCardUrl"
                   label="PAN Card Photo"
-                  defaultValue={user.panCardUrl}
+                  defaultValue={user.identity?.panCardUrl}
                 />
               </div>
 
@@ -328,7 +329,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 <SingleImageField
                   name="aadhaarFrontUrl"
                   label="Aadhaar Card Front"
-                  defaultValue={user.aadhaarFrontUrl}
+                  defaultValue={user.identity?.aadhaarFrontUrl}
                 />
               </div>
 
@@ -336,7 +337,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 <SingleImageField
                   name="aadhaarBackUrl"
                   label="Aadhaar Card Back"
-                  defaultValue={user.aadhaarBackUrl}
+                  defaultValue={user.identity?.aadhaarBackUrl}
                 />
               </div>
             </div>
@@ -362,7 +363,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 type="text"
                 name="bankAccountName"
                 placeholder="As per bank passbook / cheque"
-                defaultValue={user.bankAccountName ?? ""}
+                defaultValue={user.identity?.bankAccountName ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -373,7 +374,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 type="text"
                 name="bankAccountNumber"
                 placeholder="Account number"
-                defaultValue={user.bankAccountNumber ?? ""}
+                defaultValue={user.identity?.bankAccountNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -384,7 +385,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 type="text"
                 name="bankIfsc"
                 placeholder="e.g. HDFC0001234"
-                defaultValue={user.bankIfsc ?? ""}
+                defaultValue={user.identity?.bankIfsc ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -396,14 +397,14 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                   type="text"
                   name="bankName"
                   placeholder="Bank Name"
-                  defaultValue={user.bankName ?? ""}
+                  defaultValue={user.identity?.bankName ?? ""}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   name="bankBranch"
                   placeholder="Branch"
-                  defaultValue={user.bankBranch ?? ""}
+                  defaultValue={user.identity?.bankBranch ?? ""}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
@@ -414,7 +415,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                 <SingleImageField
                   name="cancelledChequeUrl"
                   label="Cancelled Cheque Photo / Passbook Front Page"
-                  defaultValue={user.cancelledChequeUrl}
+                  defaultValue={user.identity?.cancelledChequeUrl}
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
                   Required for bank verification before admin releases wallet payout requests.

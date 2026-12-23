@@ -166,7 +166,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
               <SmartInput kind="mobile"
                 name="secondaryPhone"
                 placeholder="Any alternate contact number"
-                defaultValue={user.secondaryPhone ?? ""}
+                defaultValue={user.identity?.secondaryPhone ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -176,7 +176,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
               <SmartInput kind="mobile"
                 name="whatsappNumber"
                 placeholder="For deal alerts and updates"
-                defaultValue={user.whatsappNumber ?? ""}
+                defaultValue={user.identity?.whatsappNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -186,7 +186,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
               <input
                 type="date"
                 name="dateOfBirth"
-                defaultValue={user.dateOfBirth ? user.dateOfBirth.toISOString().split("T")[0] : ""}
+                defaultValue={user.identity?.dateOfBirth ? user.identity.dateOfBirth.toISOString().split("T")[0] : ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -199,7 +199,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 min={18}
                 max={100}
                 placeholder="Years"
-                defaultValue={user.age ?? ""}
+                defaultValue={user.identity?.age ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -210,7 +210,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 type="url"
                 name="website"
                 placeholder="https://"
-                defaultValue={user.website ?? ""}
+                defaultValue={user.identity?.website ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -221,7 +221,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 name="address"
                 rows={2}
                 placeholder="Complete address with landmark and city"
-                defaultValue={user.address ?? ""}
+                defaultValue={user.identity?.address ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -248,7 +248,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 name="panNumber"
                 placeholder="ABCDE1234F"
                 maxLength={10}
-                defaultValue={user.panNumber ?? ""}
+                defaultValue={user.identity?.panNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -260,7 +260,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 name="aadhaarNumber"
                 placeholder="12-digit Aadhaar number"
                 maxLength={12}
-                defaultValue={user.aadhaarNumber ?? ""}
+                defaultValue={user.identity?.aadhaarNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -270,7 +270,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 <SingleImageField
                   name="panCardUrl"
                   label="PAN Card Photo"
-                  defaultValue={user.panCardUrl}
+                  defaultValue={user.identity?.panCardUrl}
                 />
               </div>
 
@@ -278,7 +278,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 <SingleImageField
                   name="aadhaarFrontUrl"
                   label="Aadhaar Card Front"
-                  defaultValue={user.aadhaarFrontUrl}
+                  defaultValue={user.identity?.aadhaarFrontUrl}
                 />
               </div>
 
@@ -286,7 +286,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 <SingleImageField
                   name="aadhaarBackUrl"
                   label="Aadhaar Card Back"
-                  defaultValue={user.aadhaarBackUrl}
+                  defaultValue={user.identity?.aadhaarBackUrl}
                 />
               </div>
             </div>
@@ -312,7 +312,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 type="text"
                 name="bankAccountName"
                 placeholder="As per bank records"
-                defaultValue={user.bankAccountName ?? ""}
+                defaultValue={user.identity?.bankAccountName ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -323,7 +323,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 type="text"
                 name="bankAccountNumber"
                 placeholder="Account number"
-                defaultValue={user.bankAccountNumber ?? ""}
+                defaultValue={user.identity?.bankAccountNumber ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -334,7 +334,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 type="text"
                 name="bankIfsc"
                 placeholder="e.g. ICIC0001234"
-                defaultValue={user.bankIfsc ?? ""}
+                defaultValue={user.identity?.bankIfsc ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -346,14 +346,14 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                   type="text"
                   name="bankName"
                   placeholder="Bank Name"
-                  defaultValue={user.bankName ?? ""}
+                  defaultValue={user.identity?.bankName ?? ""}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   name="bankBranch"
                   placeholder="Branch"
-                  defaultValue={user.bankBranch ?? ""}
+                  defaultValue={user.identity?.bankBranch ?? ""}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
@@ -364,7 +364,7 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
                 <SingleImageField
                   name="cancelledChequeUrl"
                   label="Cancelled Cheque Photo / Bank Statement Front"
-                  defaultValue={user.cancelledChequeUrl}
+                  defaultValue={user.identity?.cancelledChequeUrl}
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
                   Used for account verification before crediting profit distributions.

@@ -10,11 +10,13 @@ type U = {
   name: string;
   email: string | null;
   phone: string | null;
-  secondaryPhone: string | null;
-  whatsappNumber: string | null;
-  company: string | null;
-  address: string | null;
   role: string;
+  identity: {
+    secondaryPhone: string | null;
+    whatsappNumber: string | null;
+    company: string | null;
+    address: string | null;
+  } | null;
 };
 
 const lab = "mb-1 block text-xs font-bold uppercase tracking-wider text-slate-400";
@@ -41,19 +43,19 @@ export function EditUserCard({ user, isSelf }: { user: U; isSelf: boolean }) {
         </label>
         <label>
           <span className={lab}>Secondary mobile</span>
-          <SmartInput kind="mobile" name="secondaryPhone" defaultValue={phone(user.secondaryPhone)} placeholder="Optional" />
+          <SmartInput kind="mobile" name="secondaryPhone" defaultValue={phone(user.identity?.secondaryPhone ?? null)} placeholder="Optional" />
         </label>
         <label>
           <span className={lab}>WhatsApp number</span>
-          <SmartInput kind="mobile" name="whatsappNumber" defaultValue={phone(user.whatsappNumber)} placeholder="Optional" />
+          <SmartInput kind="mobile" name="whatsappNumber" defaultValue={phone(user.identity?.whatsappNumber ?? null)} placeholder="Optional" />
         </label>
         <label>
           <span className={lab}>Company</span>
-          <input name="company" defaultValue={user.company ?? ""} className={inputCls} />
+          <input name="company" defaultValue={user.identity?.company ?? ""} className={inputCls} />
         </label>
         <label className="md:col-span-2">
           <span className={lab}>Address</span>
-          <input name="address" defaultValue={user.address ?? ""} className={inputCls} />
+          <input name="address" defaultValue={user.identity?.address ?? ""} className={inputCls} />
         </label>
         <div className="md:col-span-2">
           <button type="submit" className={btnPrimary}>

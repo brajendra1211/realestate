@@ -8,7 +8,7 @@ export default async function AdminEnquiriesPage() {
   if (!session || session.user.role !== "ADMIN") redirect("/login");
 
   const enquiries = await prisma.enquiry.findMany({
-    include: { property: { select: { title: true, slug: true, locality: true, city: true, listingType: true, owner: { select: { id: true, name: true, phone: true, role: true, company: true } } } } },
+    include: { property: { select: { title: true, slug: true, locality: true, city: true, listingType: true, owner: { select: { id: true, name: true, phone: true, role: true, identity: { select: { company: true } } } } } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -98,7 +98,7 @@ export default async function AdminEnquiriesPage() {
                           <p className="mt-0.5 text-[11px] text-slate-500">
                             Goes to:{" "}
                             <Link href={`/admin/people/${enquiry.property.owner.id}`} className="font-semibold text-blue-600 hover:underline">
-                              {enquiry.property.owner.company ?? enquiry.property.owner.name}
+                              {enquiry.property.owner.identity?.company ?? enquiry.property.owner.name}
                             </Link>{" "}
                             ({enquiry.property.owner.role.toLowerCase()}
                             {enquiry.property.owner.phone ? ` · ${enquiry.property.owner.phone}` : ""})

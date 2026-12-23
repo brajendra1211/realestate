@@ -60,11 +60,19 @@ export async function updateUserByAdmin(input: EditUserInput) {
       name,
       email: email || null,
       phone,
-      secondaryPhone: input.secondaryPhone.trim() ? normalizePhone(input.secondaryPhone) : null,
-      whatsappNumber: input.whatsappNumber.trim() ? normalizePhone(input.whatsappNumber) : null,
-      company: input.company.trim() || null,
-      address: input.address.trim() || null,
     },
+  });
+
+  const identityData = {
+    secondaryPhone: input.secondaryPhone.trim() ? normalizePhone(input.secondaryPhone) : null,
+    whatsappNumber: input.whatsappNumber.trim() ? normalizePhone(input.whatsappNumber) : null,
+    company: input.company.trim() || null,
+    address: input.address.trim() || null,
+  };
+  await prisma.userIdentity.upsert({
+    where: { userId: user.id },
+    update: identityData,
+    create: { userId: user.id, ...identityData },
   });
 }
 
@@ -132,7 +140,7 @@ export async function createUserByAdmin(input: CreateUserInput) {
         role: "AGENT",
         verified: true,
         passwordHash,
-        whatsappNumber: phone,
+        identity: { create: { whatsappNumber: phone } },
         slug: await uniqueUserSlug(shopName, "agent"),
         agentProfile: {
           create: { city, shopName, status: "APPROVED", verifiedAt: new Date() },
@@ -155,7 +163,7 @@ export async function createUserByAdmin(input: CreateUserInput) {
         role: "INVESTOR",
         verified: true,
         passwordHash,
-        whatsappNumber: phone,
+        identity: { create: { whatsappNumber: phone } },
         slug: await uniqueUserSlug(name, "investor"),
         investorProfile: { create: { referringAgentId: agent.id, registrationFee: settings.investorRegistrationFee } },
       },

@@ -12,7 +12,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
   const [agent, settings] = await Promise.all([
     prisma.agentProfile.findUnique({
       where: { id: agentProfileId },
-      include: { user: true },
+      include: { user: { include: { identity: true } } },
     }),
     getSiteSettings(),
   ]);
@@ -136,7 +136,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
             name: true,
             phone: true,
             email: true,
-            whatsappNumber: true,
+            identity: { select: { whatsappNumber: true } },
           },
         },
       },
@@ -156,7 +156,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
             name: true,
             phone: true,
             email: true,
-            whatsappNumber: true,
+            identity: { select: { whatsappNumber: true } },
           },
         },
       },
@@ -273,7 +273,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
     walletBalance: agent.walletBalance,
     warningCount: agent.warningCount,
     ratingAvg: agent.ratingAvg,
-    userWhatsapp: agent.user.whatsappNumber,
+    userWhatsapp: agent.user.identity?.whatsappNumber,
     // Detailed Lists ("kin kin ki listing ki hai", "kon kon hai", etc.)
     listingsList: [
       ...agentListings.map((l) => ({
@@ -319,7 +319,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
       name: a.user.name,
       shopName: a.shopName,
       phone: a.user.phone,
-      whatsapp: a.user.whatsappNumber || a.user.phone,
+      whatsapp: a.user.identity?.whatsappNumber || a.user.phone,
       email: a.user.email,
       city: a.city,
       planTier: a.planTier,
@@ -333,7 +333,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
       investorCode: i.investorCode,
       name: i.user.name,
       phone: i.user.phone,
-      whatsapp: i.user.whatsappNumber || i.user.phone,
+      whatsapp: i.user.identity?.whatsappNumber || i.user.phone,
       email: i.user.email,
       feeStatus: i.feeStatus,
       registrationFee: i.registrationFee,
@@ -399,7 +399,7 @@ export async function getDirectNetworkAndRenewals(agentProfileId: string) {
   // 1. Direct referred agents
   const directAgents = await prisma.agentProfile.findMany({
     where: { referringAgentId: agentProfileId },
-    include: { user: { select: { name: true, phone: true, whatsappNumber: true, email: true } } },
+    include: { user: { select: { name: true, phone: true, email: true, identity: { select: { whatsappNumber: true } } } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -412,7 +412,7 @@ export async function getDirectNetworkAndRenewals(agentProfileId: string) {
       agentCode: a.agentCode ?? "Pending Code",
       name: a.user.name,
       phone: a.user.phone ?? a.alternatePhone ?? "",
-      whatsapp: a.user.whatsappNumber ?? a.user.phone ?? a.alternatePhone ?? "",
+      whatsapp: a.user.identity?.whatsappNumber ?? a.user.phone ?? a.alternatePhone ?? "",
       joinedAt: a.createdAt,
       renewalDate,
       daysToRenewal,

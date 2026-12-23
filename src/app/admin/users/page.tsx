@@ -27,6 +27,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
         ...(status === "pending" ? { verified: false } : {}),
       },
       include: {
+        identity: true,
         _count: { select: { properties: true } },
         subscriptions: {
           where: { status: { in: ["ACTIVE", "PENDING"] } },
@@ -120,7 +121,7 @@ export default async function AdminUsersPage({ searchParams }: { searchParams: S
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="font-semibold text-slate-900"><a href={`/admin/people/${user.id}`} className="hover:text-brand-600 hover:underline">{user.company ?? user.name}</a></p>
+                    <p className="font-semibold text-slate-900"><a href={`/admin/people/${user.id}`} className="hover:text-brand-600 hover:underline">{user.identity?.company ?? user.name}</a></p>
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                       {user.role}
                     </span>

@@ -80,6 +80,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
   const user = await prisma.user.findUnique({
     where: { id },
     include: {
+      identity: true,
       agentProfile: true,
       investorProfile: { include: { referringAgent: { include: { user: { select: { id: true, name: true, phone: true } } } } } },
       subscriptions: { include: { plan: true }, orderBy: { createdAt: "desc" }, take: 10 },
@@ -213,7 +214,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
     tracker[s.key].map((r) => ({ ...r, stream: s.label }))
   ).sort((a, b) => b.at.getTime() - a.at.getTime());
   const paySummary = summarize(paymentRows);
-  const hasKyc = user.panNumber || user.aadhaarNumber || user.bankAccountNumber || user.panCardUrl || user.aadhaarFrontUrl || user.cancelledChequeUrl;
+  const hasKyc = user.identity?.panNumber || user.identity?.aadhaarNumber || user.identity?.bankAccountNumber || user.identity?.panCardUrl || user.identity?.aadhaarFrontUrl || user.identity?.cancelledChequeUrl;
 
   return (
     <AdminPage
@@ -299,14 +300,14 @@ export default async function AdminPersonPage({ params, searchParams }: { params
           <Card title="Contact" icon={Phone}>
             <dl className="divide-y divide-slate-100">
               <Row k="Phone" v={user.phone && <a className="text-brand-600 hover:underline" href={`tel:${user.phone}`}>{user.phone}</a>} />
-              <Row k="Alt. phone" v={user.secondaryPhone} />
-              <Row k="Date of birth" v={user.dateOfBirth ? `${date(user.dateOfBirth)}${user.age != null ? ` (${user.age} yrs)` : ""}` : user.age != null ? `${user.age} yrs` : null} />
-              <Row k="WhatsApp" v={user.whatsappNumber} />
+              <Row k="Alt. phone" v={user.identity?.secondaryPhone} />
+              <Row k="Date of birth" v={user.identity?.dateOfBirth ? `${date(user.identity.dateOfBirth)}${user.identity?.age != null ? ` (${user.identity.age} yrs)` : ""}` : user.identity?.age != null ? `${user.identity.age} yrs` : null} />
+              <Row k="WhatsApp" v={user.identity?.whatsappNumber} />
               <Row k="Email" v={user.email && <a className="text-brand-600 hover:underline" href={`mailto:${user.email}`}>{user.email}</a>} />
-              <Row k="Company" v={user.company} />
-              <Row k="Address" v={user.address} />
-              <Row k="Website" v={user.website} />
-              <Row k="Licence no." v={user.licenseNumber} />
+              <Row k="Company" v={user.identity?.company} />
+              <Row k="Address" v={user.identity?.address} />
+              <Row k="Website" v={user.identity?.website} />
+              <Row k="Licence no." v={user.identity?.licenseNumber} />
               <Row
                 k="Referred by"
                 v={
@@ -324,10 +325,10 @@ export default async function AdminPersonPage({ params, searchParams }: { params
             <Card title="KYC & bank" icon={IdCard}>
               <div className="mb-3 flex flex-wrap gap-2">
                 {[
-                  ["PAN card", user.panCardUrl],
-                  ["Aadhaar front", user.aadhaarFrontUrl],
-                  ["Aadhaar back", user.aadhaarBackUrl],
-                  ["Cancelled cheque", user.cancelledChequeUrl],
+                  ["PAN card", user.identity?.panCardUrl],
+                  ["Aadhaar front", user.identity?.aadhaarFrontUrl],
+                  ["Aadhaar back", user.identity?.aadhaarBackUrl],
+                  ["Cancelled cheque", user.identity?.cancelledChequeUrl],
                 ].map(([label, url]) => (
                   <span key={label} className={`neon-chip ${url ? "is-green" : "is-red"}`}>
                     {url ? "✓" : "✕"} {label}
@@ -335,20 +336,20 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                 ))}
               </div>
               <dl className="divide-y divide-slate-100">
-                <Row k="PAN" v={user.panNumber} />
-                <Row k="Aadhaar" v={user.aadhaarNumber} />
-                <Row k="Bank" v={user.bankName} />
-                <Row k="Account holder" v={user.bankAccountName} />
-                <Row k="Account no." v={user.bankAccountNumber} />
-                <Row k="IFSC" v={user.bankIfsc} />
-                <Row k="Branch" v={user.bankBranch} />
+                <Row k="PAN" v={user.identity?.panNumber} />
+                <Row k="Aadhaar" v={user.identity?.aadhaarNumber} />
+                <Row k="Bank" v={user.identity?.bankName} />
+                <Row k="Account holder" v={user.identity?.bankAccountName} />
+                <Row k="Account no." v={user.identity?.bankAccountNumber} />
+                <Row k="IFSC" v={user.identity?.bankIfsc} />
+                <Row k="Branch" v={user.identity?.bankBranch} />
               </dl>
               <div className="mt-3 flex flex-wrap gap-2">
                 {[
-                  ["PAN card", user.panCardUrl],
-                  ["Aadhaar front", user.aadhaarFrontUrl],
-                  ["Aadhaar back", user.aadhaarBackUrl],
-                  ["Cancelled cheque", user.cancelledChequeUrl],
+                  ["PAN card", user.identity?.panCardUrl],
+                  ["Aadhaar front", user.identity?.aadhaarFrontUrl],
+                  ["Aadhaar back", user.identity?.aadhaarBackUrl],
+                  ["Cancelled cheque", user.identity?.cancelledChequeUrl],
                 ].map(([label, url]) =>
                   url ? (
                     <a key={label} href={url} target="_blank" rel="noopener noreferrer" className={btnGhost}>

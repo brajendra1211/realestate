@@ -18,6 +18,7 @@ export default async function OwnersPage() {
   const owners = await prisma.user.findMany({
     where: { role: "OWNER", slug: { not: null }, verified: true },
     include: {
+      identity: { select: { logoUrl: true, address: true } },
       _count: { select: { properties: { where: { approvalStatus: "APPROVED", ...notExpiredFilter() } } } },
     },
     orderBy: { createdAt: "desc" },
@@ -43,10 +44,10 @@ export default async function OwnersPage() {
               className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
             >
               <div className="flex items-center gap-3">
-                {owner.logoUrl ? (
+                {owner.identity?.logoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={owner.logoUrl}
+                    src={owner.identity.logoUrl}
                     alt={owner.name}
                     className="h-14 w-14 shrink-0 rounded-xl object-cover"
                   />
@@ -65,7 +66,7 @@ export default async function OwnersPage() {
                 </div>
               </div>
 
-              {owner.address && <p className="truncate text-xs text-slate-500">{owner.address}</p>}
+              {owner.identity?.address && <p className="truncate text-xs text-slate-500">{owner.identity.address}</p>}
 
               <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-sm">
                 <span className="font-medium text-slate-700">

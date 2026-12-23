@@ -18,7 +18,7 @@ export default async function AdminInvestorsPage({ searchParams }: { searchParam
     prisma.investorProfile.findMany({
       where: filterStatus ? { feeStatus: filterStatus } : {},
       include: {
-        user: true,
+        user: { include: { identity: true } },
         referringAgent: { include: { user: true } },
         _count: { select: { profitDistributions: true, agreements: true, documentVaultItems: true } },
       },
@@ -142,13 +142,13 @@ export default async function AdminInvestorsPage({ searchParams }: { searchParam
                 </div>
                 <p className="text-sm text-slate-500">
                   {investor.user.phone ?? "No phone"} · {investor.user.email ?? "No email"}
-                  {investor.user.whatsappNumber && ` · WhatsApp ${investor.user.whatsappNumber}`}
+                  {investor.user.identity?.whatsappNumber && ` · WhatsApp ${investor.user.identity.whatsappNumber}`}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {[
-                    ["PAN", investor.user.panCardUrl],
-                    ["Aadhaar", investor.user.aadhaarFrontUrl && investor.user.aadhaarBackUrl],
-                    ["Cheque", investor.user.cancelledChequeUrl],
+                    ["PAN", investor.user.identity?.panCardUrl],
+                    ["Aadhaar", investor.user.identity?.aadhaarFrontUrl && investor.user.identity?.aadhaarBackUrl],
+                    ["Cheque", investor.user.identity?.cancelledChequeUrl],
                   ].map(([label, ok]) => (
                     <span key={String(label)} className={`neon-chip ${ok ? "is-green" : "is-red"}`}>
                       {ok ? "✓" : "✕"} {label}

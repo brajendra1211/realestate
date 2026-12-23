@@ -10,7 +10,7 @@ async function me() {
   if (!session || (session.user.role !== "OWNER" && session.user.role !== "BUYER")) return null;
   return prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { id: true, name: true, phone: true, email: true, address: true, createdAt: true },
+    select: { id: true, name: true, phone: true, email: true, createdAt: true, identity: { select: { address: true } } },
   });
 }
 
@@ -22,7 +22,7 @@ export async function GET() {
     name: user.name,
     phone: user.phone,
     email: user.email,
-    address: user.address,
+    address: user.identity?.address ?? null,
     memberSince: user.createdAt.toISOString(),
     properties,
   });
@@ -41,6 +41,11 @@ export async function PUT(request: Request) {
     return NextResponse.json({ error: "This email is already used by another account." }, { status: 400 });
   }
   // An email that is already set is never removed: it may be how the person logs in.
-  await prisma.user.update({ where: { id: user.id }, data: { name, email: email || user.email, address: address || null } });
+  await prisma.user.update({ where: { id: user.id }, data: { name, email: email || user.email } });
+  await prisma.userIdentity.upsert({
+    where: { userId: user.id },
+    update: { address: address || null },
+    create: { userId: user.id, address: address || null },
+  });
   return NextResponse.json({ ok: true });
 }

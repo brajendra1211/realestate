@@ -482,7 +482,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
         city={agent.city}
         phone={agent.user.phone || ""}
         alternatePhone={agent.alternatePhone}
-        whatsapp={agent.user.whatsappNumber}
+        whatsapp={agent.user.identity?.whatsappNumber}
         planTier={subStatus?.planTier || "BASIC"}
         primeStatus={agent.primeStatus}
         qrDataUrl={qrDataUrl}

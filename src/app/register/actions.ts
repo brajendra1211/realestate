@@ -47,7 +47,7 @@ export async function register(_prevState: RegisterState, formData: FormData): P
       name,
       email,
       phone: phone || null,
-      company: company || null,
+      identity: { create: { company: company || null } },
       slug: await uniqueUserSlug(name),
       passwordHash: await hashPassword(password),
       role,

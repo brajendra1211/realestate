@@ -27,8 +27,8 @@ export async function GET(request: NextRequest) {
         select: {
           name: true,
           phone: true,
-          whatsappNumber: true,
           email: true,
+          identity: { select: { whatsappNumber: true } },
         },
       },
     },
@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
   }
 
   const phone = agent.user.phone ?? agent.alternatePhone ?? "";
-  const whatsapp = agent.user.whatsappNumber ?? phone;
+  const whatsapp = agent.user.identity?.whatsappNumber ?? phone;
 
   return NextResponse.json({
     id: agent.id,

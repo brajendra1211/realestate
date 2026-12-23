@@ -13,7 +13,10 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
   if (!session) redirect("/login");
 
   const { saved, error } = await searchParams;
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    include: { identity: true },
+  });
   if (!user) redirect("/login");
 
   const isOwner = session.user.role === "OWNER";
@@ -86,14 +89,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 name="about"
                 rows={4}
                 placeholder="Tell buyers and tenants a bit about yourself or your agency."
-                defaultValue={user.about ?? undefined}
+                defaultValue={user.identity?.about ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
             <SingleImageField
               name="logoUrl"
               label="Profile photo"
-              defaultValue={user.logoUrl}
+              defaultValue={user.identity?.logoUrl}
             />
             <div>
               <label className="text-sm font-medium text-slate-700">
@@ -102,7 +105,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <input
                 type="text"
                 name="address"
-                defaultValue={user.address ?? undefined}
+                defaultValue={user.identity?.address ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -112,7 +115,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 type="url"
                 name="website"
                 placeholder="https://"
-                defaultValue={user.website ?? undefined}
+                defaultValue={user.identity?.website ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -122,7 +125,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 type="url"
                 name="instagramUrl"
                 placeholder="https://instagram.com/…"
-                defaultValue={user.instagramUrl ?? undefined}
+                defaultValue={user.identity?.instagramUrl ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -132,7 +135,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 type="url"
                 name="facebookUrl"
                 placeholder="https://facebook.com/…"
-                defaultValue={user.facebookUrl ?? undefined}
+                defaultValue={user.identity?.facebookUrl ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -144,7 +147,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <SmartInput kind="mobile"
               name="secondaryPhone"
               placeholder="Any second contact number"
-              defaultValue={user.secondaryPhone ?? undefined}
+              defaultValue={user.identity?.secondaryPhone ?? undefined}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -153,7 +156,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <SmartInput kind="mobile"
               name="whatsappNumber"
               placeholder="WhatsApp number"
-              defaultValue={user.whatsappNumber ?? undefined}
+              defaultValue={user.identity?.whatsappNumber ?? undefined}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -162,7 +165,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
             <input
               type="date"
               name="dateOfBirth"
-              defaultValue={user.dateOfBirth ? user.dateOfBirth.toISOString().split("T")[0] : undefined}
+              defaultValue={user.identity?.dateOfBirth ? user.identity.dateOfBirth.toISOString().split("T")[0] : undefined}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -174,7 +177,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               min={18}
               max={100}
               placeholder="Years"
-              defaultValue={user.age ?? undefined}
+              defaultValue={user.identity?.age ?? undefined}
               className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             />
           </div>
@@ -194,7 +197,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 name="aadhaarNumber"
                 placeholder="12-digit Aadhaar number"
                 maxLength={12}
-                defaultValue={user.aadhaarNumber ?? undefined}
+                defaultValue={user.identity?.aadhaarNumber ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -205,7 +208,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                 name="panNumber"
                 placeholder="ABCDE1234F"
                 maxLength={10}
-                defaultValue={user.panNumber ?? undefined}
+                defaultValue={user.identity?.panNumber ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -213,21 +216,21 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <SingleImageField
                 name="aadhaarFrontUrl"
                 label="Aadhaar Card Front"
-                defaultValue={user.aadhaarFrontUrl}
+                defaultValue={user.identity?.aadhaarFrontUrl}
               />
             </div>
             <div>
               <SingleImageField
                 name="aadhaarBackUrl"
                 label="Aadhaar Card Back"
-                defaultValue={user.aadhaarBackUrl}
+                defaultValue={user.identity?.aadhaarBackUrl}
               />
             </div>
             <div className="sm:col-span-2">
               <SingleImageField
                 name="panCardUrl"
                 label="PAN Card Photo"
-                defaultValue={user.panCardUrl}
+                defaultValue={user.identity?.panCardUrl}
               />
             </div>
           </div>
@@ -245,7 +248,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <input
                 type="text"
                 name="bankAccountName"
-                defaultValue={user.bankAccountName ?? undefined}
+                defaultValue={user.identity?.bankAccountName ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -254,7 +257,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <input
                 type="text"
                 name="bankAccountNumber"
-                defaultValue={user.bankAccountNumber ?? undefined}
+                defaultValue={user.identity?.bankAccountNumber ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -263,7 +266,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <input
                 type="text"
                 name="bankIfsc"
-                defaultValue={user.bankIfsc ?? undefined}
+                defaultValue={user.identity?.bankIfsc ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-mono uppercase focus:border-blue-500 focus:outline-none"
               />
             </div>
@@ -274,14 +277,14 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
                   type="text"
                   name="bankName"
                   placeholder="Bank"
-                  defaultValue={user.bankName ?? undefined}
+                  defaultValue={user.identity?.bankName ?? undefined}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
                 <input
                   type="text"
                   name="bankBranch"
                   placeholder="Branch"
-                  defaultValue={user.bankBranch ?? undefined}
+                  defaultValue={user.identity?.bankBranch ?? undefined}
                   className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
                 />
               </div>
@@ -290,7 +293,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <SingleImageField
                 name="cancelledChequeUrl"
                 label="Cancelled Cheque Photo / Passbook Front"
-                defaultValue={user.cancelledChequeUrl}
+                defaultValue={user.identity?.cancelledChequeUrl}
               />
             </div>
           </div>

@@ -126,23 +126,27 @@ export async function submitAgentApplication(input: AgentApplicationInput) {
       name,
       email,
       phone: input.phone?.trim() || null,
-      secondaryPhone: input.alternatePhone?.trim() || null,
-      whatsappNumber: input.whatsappNumber?.trim() || input.phone?.trim() || null,
-      // Age is always derived from the date of birth, never typed in.
-      age: input.dateOfBirth ? ageFromDob(input.dateOfBirth) : input.age ?? null,
-      dateOfBirth: input.dateOfBirth ?? null,
-      panNumber: upper(input.panNumber) || null,
-      panCardUrl: input.panCardUrl?.trim() || null,
-      aadhaarNumber: input.aadhaarNumber?.trim() || null,
-      aadhaarFrontUrl: input.aadhaarFrontUrl?.trim() || null,
-      aadhaarBackUrl: input.aadhaarBackUrl?.trim() || null,
-      website: input.website?.trim() || null,
-      bankAccountName: input.bankAccountName?.trim() || null,
-      bankAccountNumber: input.bankAccountNumber?.trim() || null,
-      bankIfsc: upper(input.bankIfsc) || null,
-      bankName: input.bankName?.trim() || null,
-      bankBranch: input.bankBranch?.trim() || null,
-      cancelledChequeUrl: input.cancelledChequeUrl?.trim() || null,
+      identity: {
+        create: {
+          secondaryPhone: input.alternatePhone?.trim() || null,
+          whatsappNumber: input.whatsappNumber?.trim() || input.phone?.trim() || null,
+          // Age is always derived from the date of birth, never typed in.
+          age: input.dateOfBirth ? ageFromDob(input.dateOfBirth) : input.age ?? null,
+          dateOfBirth: input.dateOfBirth ?? null,
+          panNumber: upper(input.panNumber) || null,
+          panCardUrl: input.panCardUrl?.trim() || null,
+          aadhaarNumber: input.aadhaarNumber?.trim() || null,
+          aadhaarFrontUrl: input.aadhaarFrontUrl?.trim() || null,
+          aadhaarBackUrl: input.aadhaarBackUrl?.trim() || null,
+          website: input.website?.trim() || null,
+          bankAccountName: input.bankAccountName?.trim() || null,
+          bankAccountNumber: input.bankAccountNumber?.trim() || null,
+          bankIfsc: upper(input.bankIfsc) || null,
+          bankName: input.bankName?.trim() || null,
+          bankBranch: input.bankBranch?.trim() || null,
+          cancelledChequeUrl: input.cancelledChequeUrl?.trim() || null,
+        },
+      },
       slug: await uniqueAgentUserSlug(input.shopName || name),
       passwordHash: await hashPassword(input.password),
       role: "AGENT",
@@ -312,7 +316,7 @@ export async function activateAgentPrime(
 export async function getAgentByUserId(userId: string) {
   return prisma.agentProfile.findUnique({
     where: { userId },
-    include: { user: true, documents: true, investors: true },
+    include: { user: { include: { identity: true } }, documents: true, investors: true },
   });
 }
 
@@ -354,11 +358,15 @@ export async function getAgentByCode(agentCode: string) {
           name: true,
           phone: true,
           email: true,
-          logoUrl: true,
-          website: true,
-          metaChannelUrl: true,
-          whatsappNumber: true,
-          address: true,
+          identity: {
+            select: {
+              logoUrl: true,
+              website: true,
+              metaChannelUrl: true,
+              whatsappNumber: true,
+              address: true,
+            },
+          },
         },
       },
       listings: {

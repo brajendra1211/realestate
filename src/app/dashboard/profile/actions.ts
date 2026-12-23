@@ -30,7 +30,6 @@ export async function updateProfile(formData: FormData) {
   const company = String(formData.get("company") ?? "").trim();
   const about = String(formData.get("about") ?? "").trim();
   const logoUrl = String(formData.get("logoUrl") ?? "").trim();
-  const licenseNumber = String(formData.get("licenseNumber") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim();
   const website = String(formData.get("website") ?? "").trim();
   const instagramUrl = String(formData.get("instagramUrl") ?? "").trim();
@@ -68,30 +67,38 @@ export async function updateProfile(formData: FormData) {
     data: {
       name,
       phone: phone || null,
-      secondaryPhone: secondaryPhone || null,
-      whatsappNumber: whatsappNumber || null,
-      age: isNaN(age ?? NaN) ? null : age,
-      dateOfBirth: dateOfBirth && !isNaN(dateOfBirth.getTime()) ? dateOfBirth : null,
-      company: company || null,
-      about: about || null,
-      logoUrl: logoUrl || null,
-            address: address || null,
-      website: website || null,
-      instagramUrl: instagramUrl || null,
-      facebookUrl: facebookUrl || null,
-      panNumber: panNumber || null,
-      panCardUrl: panCardUrl || null,
-      aadhaarNumber: aadhaarNumber || null,
-      aadhaarFrontUrl: aadhaarFrontUrl || null,
-      aadhaarBackUrl: aadhaarBackUrl || null,
-      bankAccountName: bankAccountName || null,
-      bankAccountNumber: bankAccountNumber || null,
-      bankIfsc: bankIfsc || null,
-      bankName: bankName || null,
-      bankBranch: bankBranch || null,
-      cancelledChequeUrl: cancelledChequeUrl || null,
       slug,
     },
+  });
+
+  const identityData = {
+    secondaryPhone: secondaryPhone || null,
+    whatsappNumber: whatsappNumber || null,
+    age: isNaN(age ?? NaN) ? null : age,
+    dateOfBirth: dateOfBirth && !isNaN(dateOfBirth.getTime()) ? dateOfBirth : null,
+    company: company || null,
+    about: about || null,
+    logoUrl: logoUrl || null,
+    address: address || null,
+    website: website || null,
+    instagramUrl: instagramUrl || null,
+    facebookUrl: facebookUrl || null,
+    panNumber: panNumber || null,
+    panCardUrl: panCardUrl || null,
+    aadhaarNumber: aadhaarNumber || null,
+    aadhaarFrontUrl: aadhaarFrontUrl || null,
+    aadhaarBackUrl: aadhaarBackUrl || null,
+    bankAccountName: bankAccountName || null,
+    bankAccountNumber: bankAccountNumber || null,
+    bankIfsc: bankIfsc || null,
+    bankName: bankName || null,
+    bankBranch: bankBranch || null,
+    cancelledChequeUrl: cancelledChequeUrl || null,
+  };
+  await prisma.userIdentity.upsert({
+    where: { userId: session.user.id },
+    update: identityData,
+    create: { userId: session.user.id, ...identityData },
   });
 
   revalidatePath("/dashboard/profile");

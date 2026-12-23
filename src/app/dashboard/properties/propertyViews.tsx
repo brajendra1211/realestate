@@ -196,11 +196,12 @@ export async function NewPropertyView({
     ? (
         await prisma.user.findMany({
           where: { role: "OWNER" },
+          include: { identity: { select: { company: true } } },
           orderBy: [{ role: "asc" }, { name: "asc" }],
         })
       ).map((user) => ({
         id: user.id,
-        label: `${user.company ?? user.name} (${"Owner"})`,
+        label: `${user.identity?.company ?? user.name} (${"Owner"})`,
       }))
     : undefined;
 

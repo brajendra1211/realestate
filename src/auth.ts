@@ -262,7 +262,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
-    jwt: ({ token, user }) => {
+    jwt: async ({ token, user }) => {
       if (user) {
         token.id = user.id as string;
         token.role = user.role as
@@ -272,6 +272,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           | "BUYER"
           | "AGENT"
           | "INVESTOR";
+        return token;
+      }
+      // Old session cookie for an account that no longer exists (e.g. an admin
+      // deleted it): drop the token so auth() reports signed-out instead of a
+      // stale id/role that every later lookup would 404 or crash on.
+      if (token.id) {
+        const stillExists = await prisma.user.findUnique({ where: { id: token.id as string }, select: { id: true } });
+        if (!stillExists) return null;
       }
       return token;
     },

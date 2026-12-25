@@ -328,7 +328,7 @@ export function PropertyForm({
                 <PropertyTypeOptions only={(v) => ["APARTMENT", "PG", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND"].includes(v)} />
                 <optgroup label="Commercial">
                   <option value={selectedPropertyType === "COMMERCIAL_PLOT" ? "COMMERCIAL_PLOT" : "PLOT"}>Plot / Commercial Plot</option>
-                  <option value="BUSINESS_SETUP">Business Setups</option>
+                  <option value="BUSINESS_SETUP">Commercial Property</option>
                   <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                   <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
                 </optgroup>

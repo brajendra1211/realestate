@@ -147,7 +147,7 @@ export const PROPERTY_TYPE_LABELS: Record<string, string> = {
   LAND: "Land",
   COMMERCIAL_PLOT: "Commercial Plot",
   CAFE_RESTAURANT: "Cafe / Restaurant",
-  BUSINESS_SETUP: "Business Setup",
+  BUSINESS_SETUP: "Commercial Property",
   COMMERCIAL: "Commercial Space",
   OFFICE: "Office Space",
   SHOP: "Retail Shop",
@@ -178,7 +178,7 @@ export const PROPERTY_TYPE_SECTIONS: { label: string; types: [string, string][] 
     label: "Commercial",
     types: [
       ["PLOT", "Plot / Commercial Plot"],
-      ["BUSINESS_SETUP", "Business Setups"],
+      ["BUSINESS_SETUP", "Commercial Property"],
       ["OFFICE", "Office"],
       ["SHOP", "Shop"],
       ["CAFE_RESTAURANT", "Cafe / Restaurant"],

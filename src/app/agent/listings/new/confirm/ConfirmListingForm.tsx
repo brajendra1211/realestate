@@ -216,7 +216,7 @@ export function ConfirmListingForm({
                 <PropertyTypeOptions only={(v) => !["PLOT", "OFFICE", "SHOP", "WAREHOUSE", "CAFE_RESTAURANT", "BUSINESS_SETUP"].includes(v)} />
                 <optgroup label="Commercial">
                   <option value="PLOT">Plot / Commercial Plot</option>
-                  <option value="BUSINESS_SETUP">Business Setups</option>
+                  <option value="BUSINESS_SETUP">Commercial Property</option>
                   <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                   <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
                 </optgroup>

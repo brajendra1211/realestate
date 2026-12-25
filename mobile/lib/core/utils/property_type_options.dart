@@ -14,7 +14,7 @@ const kResidentialTypeOptions = <(String, String)>[
 
 const kCommercialTypeOptions = <(String, String)>[
   ('Plot / Commercial Plot', 'PLOT'),
-  ('Business Setups', 'BUSINESS_SETUP'),
+  ('Commercial Property', 'BUSINESS_SETUP'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),
   ('Cafe / Restaurant', 'CAFE_RESTAURANT'),

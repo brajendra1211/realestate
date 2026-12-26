@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Calculator, Copy, Check, Printer, RotateCcw } from "lucide-react";
-import { amountInWords } from "@/lib/amountInWords";
+import { amountInWords, shortInr } from "@/lib/amountInWords";
 
 const DEFAULTS = { amount: 5000000, rate: 8.5, years: 20 };
 
@@ -49,6 +49,60 @@ function calculate(amount: number, rate: number, years: number) {
 
   const totalPayment = emi * n;
   return { emi, totalInterest: totalPayment - amount, totalPayment, rows };
+}
+
+/** Loan cost split (ring) and principal vs interest for every year (stacked bars). */
+function Charts({ principal, interest, rows }: { principal: number; interest: number; rows: YearRow[] }) {
+  const share = principal + interest > 0 ? (principal / (principal + interest)) * 100 : 0;
+  const top = Math.max(...rows.map((r) => r.principal + r.interest));
+  const every = Math.ceil(rows.length / 10);
+  const key = (color: string, label: string) => (
+    <span className="flex items-center gap-1.5">
+      <span className={`h-3 w-3 ${color}`} /> {label}
+    </span>
+  );
+  const box = "rounded-2xl border border-slate-100 bg-slate-50/70 p-5";
+  const title = "text-center text-xs font-bold uppercase tracking-wider text-slate-500";
+  return (
+    <div className="mt-5 grid gap-4 md:grid-cols-2">
+      <div className={box}>
+        <h4 className={title}>Loan cost split</h4>
+        <svg viewBox="0 0 42 42" className="mx-auto mt-4 h-52 w-52 -rotate-90" role="img" aria-label={`Principal ${Math.round(share)}%, interest ${100 - Math.round(share)}%`}>
+          <circle cx="21" cy="21" r="15.9155" fill="none" strokeWidth="6" className="stroke-indigo-500" />
+          <circle cx="21" cy="21" r="15.9155" fill="none" strokeWidth="6" className="stroke-blue-600" strokeDasharray={`${share} ${100 - share}`} />
+        </svg>
+        <div className="mt-4 flex justify-center gap-4 text-xs font-semibold text-slate-600">
+          {key("bg-blue-600", "Principal Amount")}
+          {key("bg-indigo-500", "Total Interest")}
+        </div>
+      </div>
+      <div className={box}>
+        <h4 className={title}>Yearly principal vs interest</h4>
+        <div className="mt-4 flex gap-2">
+          <div className="flex h-44 flex-col justify-between text-right text-[10px] text-slate-400">
+            <span>{shortInr(top)}</span>
+            <span>{shortInr(top / 2)}</span>
+            <span>₹0</span>
+          </div>
+          <div className="flex min-w-0 flex-1 gap-px sm:gap-1">
+            {rows.map((r, i) => (
+              <div key={r.year} className="min-w-0 flex-1" title={`Year ${r.year}: principal ${inr(r.principal)}, interest ${inr(r.interest)}`}>
+                <div className="flex h-44 flex-col justify-end">
+                  <div className="rounded-t bg-indigo-400" style={{ height: `${(r.interest / top) * 100}%` }} />
+                  <div className="bg-blue-600" style={{ height: `${(r.principal / top) * 100}%` }} />
+                </div>
+                <div className="mt-1 h-4 whitespace-nowrap text-[9px] text-slate-400">{i % every === 0 ? `Yr ${r.year}` : ""}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="mt-2 flex justify-center gap-4 text-xs font-semibold text-slate-600">
+          {key("bg-blue-600", "Principal Paid")}
+          {key("bg-indigo-400", "Interest Paid")}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
@@ -128,35 +182,6 @@ function Field({
   );
 }
 
-function Donut({ principal, interest }: { principal: number; interest: number }) {
-  const total = principal + interest;
-  const pShare = total > 0 ? principal / total : 1;
-  const R = 70;
-  const C = 2 * Math.PI * R;
-  return (
-    <div className="relative mx-auto h-48 w-48">
-      <svg viewBox="0 0 180 180" className="h-full w-full -rotate-90">
-        <circle cx="90" cy="90" r={R} fill="none" stroke="#f59e0b" strokeWidth="24" />
-        <circle
-          cx="90"
-          cy="90"
-          r={R}
-          fill="none"
-          stroke="var(--color-brand-600, #2563eb)"
-          strokeWidth="24"
-          strokeDasharray={`${pShare * C} ${C}`}
-          className="transition-all duration-500"
-        />
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Interest</span>
-        <span className="text-2xl font-black text-ink">{total > 0 ? Math.round((1 - pShare) * 100) : 0}%</span>
-        <span className="text-[11px] text-slate-400">of total paid</span>
-      </div>
-    </div>
-  );
-}
-
 /** `bare` drops the section and heading, for use inside CalculatorTabs. */
 export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
   const [amount, setAmount] = useState(DEFAULTS.amount);
@@ -178,7 +203,7 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
   };
 
   const summaryText = [
-    "Loan EMI Calculation",
+    "Loan Payment Summary",
     `Loan Amount: ${inr(a)}`,
     `Interest Rate: ${r}% p.a.`,
     `Tenure: ${y} years (${Math.round(y * 12)} months)`,
@@ -206,7 +231,7 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
           `<tr><td>${row.year}</td><td>${inr(row.principal)}</td><td>${inr(row.interest)}</td><td>${inr(row.balance)}</td></tr>`,
       )
       .join("");
-    w.document.write(`<!DOCTYPE html><html><head><title>EMI Calculation</title><style>
+    w.document.write(`<!DOCTYPE html><html><head><title>Loan Payment Summary</title><style>
       body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}
       h1{font-size:22px;margin:0 0 16px}
       .s{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:24px;font-size:14px}
@@ -215,7 +240,7 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
       th,td{border:1px solid #cbd5e1;padding:6px 10px;text-align:right}
       th{background:#f1f5f9}td:first-child,th:first-child{text-align:center}
     </style></head><body>
-      <h1>Loan EMI Calculation</h1>
+      <h1>Loan Payment Summary</h1>
       <div class="s">
         <div>Loan Amount<b>${inr(a)}</b></div>
         <div>Interest Rate<b>${r}% p.a.</b></div>
@@ -297,50 +322,39 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
           </div>
 
           {/* Summary */}
-          <div className="relative overflow-hidden rounded-[28px] bg-brand-950 p-6 text-white shadow-soft sm:p-8 lg:col-span-5">
-            <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/40 blur-3xl" />
-            <div className="relative">
-              <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Monthly EMI</span>
-              <div className="mt-1 text-4xl font-black text-gold-300">{inr(emi)}</div>
-              <Words n={emi} className="text-sm text-slate-200" />
-
-              <div className="mt-6 rounded-2xl bg-white p-4">
-                <Donut principal={a} interest={totalInterest} />
-                <div className="mt-3 flex justify-center gap-5 text-xs font-semibold text-slate-600">
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-full bg-brand-600" /> Principal
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-full bg-amber-500" /> Interest
-                  </span>
+          <div className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-soft sm:p-8 lg:col-span-5">
+            <h3 className="text-lg font-bold text-ink">Loan Payment Summary</h3>
+            <dl className="mt-6 space-y-4">
+              <div className="rounded-2xl bg-brand-950 p-5 text-white">
+                <dt className="text-xs font-bold uppercase tracking-widest text-slate-300">Monthly EMI Amount</dt>
+                <dd className="mt-1 text-4xl font-black text-gold-300">{inr(emi)}<Words n={emi} className="text-slate-200" /></dd>
+              </div>
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <dt className="text-xs font-bold uppercase tracking-widest text-slate-500">Total Payment</dt>
+                <dd className="mt-1 text-2xl font-black text-ink">{inr(totalPayment)}<Words n={totalPayment} /></dd>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="rounded-2xl bg-brand-50 p-4">
+                  <dt className="text-xs font-semibold text-slate-500">Principal Amount</dt>
+                  <dd className="mt-1 font-bold text-ink">{inr(a)}<Words n={a} /></dd>
+                </div>
+                <div className="rounded-2xl bg-amber-50 p-4">
+                  <dt className="text-xs font-semibold text-slate-500">Total Interest</dt>
+                  <dd className="mt-1 font-bold text-amber-700">{inr(totalInterest)}<Words n={totalInterest} /></dd>
                 </div>
               </div>
-
-              <dl className="mt-6 space-y-3 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="shrink-0 text-slate-300">Principal amount</dt>
-                  <dd className="font-bold text-right">{inr(a)}<Words n={a} /></dd>
-                </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="shrink-0 text-slate-300">Total interest</dt>
-                  <dd className="font-bold text-gold-300 text-right">{inr(totalInterest)}<Words n={totalInterest} /></dd>
-                </div>
-                <div className="flex justify-between gap-4 border-t border-white/15 pt-3 text-base">
-                  <dt className="shrink-0">Total payment</dt>
-                  <dd className="font-black text-right">{inr(totalPayment)}<Words n={totalPayment} /></dd>
-                </div>
-              </dl>
-            </div>
+            </dl>
           </div>
         </div>
 
         {/* Yearly schedule */}
         {rows.length > 0 && (
           <div className="mt-6 rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-soft sm:p-8">
-            <h3 className="text-lg font-bold text-ink">Yearly amortization schedule</h3>
+            <h3 className="text-lg font-bold text-ink">Yearly Amortization Schedule</h3>
             <p className="mt-1 text-sm text-slate-500">
-              How much of each year&apos;s EMIs goes to principal and to interest, and what is still owed.
+              This table shows how each EMI gradually shifts from interest payment to principal repayment over the loan tenure.
             </p>
+            <Charts principal={a} interest={totalInterest} rows={rows} />
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[560px] text-sm">
                 <thead>
@@ -391,7 +405,7 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">
             <Calculator className="h-3.5 w-3.5" /> Home loan tools
           </span>
-          <h2 className="font-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">Loan EMI Calculator</h2>
+          <h2 className="font-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">Loan Payment Summary</h2>
           <p className="mt-2 text-sm text-slate-500">
             Work out your monthly instalment, total interest and the year-by-year repayment schedule.
           </p>

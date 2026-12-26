@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Calculator, Landmark, Ruler } from "lucide-react";
+import { Calculator, Landmark, Ruler, Scan } from "lucide-react";
 import { EmiCalculator } from "./EmiCalculator";
 import { StampDutyCalculator } from "./StampDutyCalculator";
 import { LandUnitCalculator } from "./LandUnitCalculator";
+import { CarpetAreaCalculator } from "./CarpetAreaCalculator";
 
 const TABS = [
-  { id: "emi-calculator", label: "EMI Calculator", icon: Calculator, sub: "Monthly instalment, total interest and the yearly schedule." },
+  { id: "emi-calculator", label: "Loan Payment Summary", icon: Calculator, sub: "Monthly instalment, total interest and the yearly schedule." },
   { id: "stamp-duty-calculator", label: "Stamp Duty", icon: Landmark, sub: "Stamp duty, registration fee and total buying cost in your state." },
   { id: "land-unit-converter", label: "Land Unit Converter", icon: Ruler, sub: "Gaj, Bigha, Guntha, Kanal, Acre and more, with the total land price." },
+  { id: "carpet-area-calculator", label: "Carpet Area & Loading", icon: Scan, sub: "RERA carpet vs super built-up area, loading % and the true cost per usable sq ft." },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -84,6 +86,7 @@ export function CalculatorTabs() {
           {active === "emi-calculator" && <EmiCalculator bare />}
           {active === "stamp-duty-calculator" && <StampDutyCalculator bare />}
           {active === "land-unit-converter" && <LandUnitCalculator bare />}
+          {active === "carpet-area-calculator" && <CarpetAreaCalculator />}
         </div>
       </div>
     </section>

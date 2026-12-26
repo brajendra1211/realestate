@@ -1,6 +1,8 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../../../core/utils/amount_words.dart';
+import '../../../core/widgets/area_rate.dart';
 import '../../../core/utils/budget_options.dart';
 import '../../../core/utils/property_type_options.dart';
 import 'package:go_router/go_router.dart';
@@ -787,6 +789,14 @@ class _HomeScreenState extends State<HomeScreen> {
             GajConverter(controller: _ownerArea, sqftLabel: 'Area in Sq ft', gajLabel: 'Area in Gaj'),
             const SizedBox(height: AppSpacing.sm),
           ],
+          AreaRate(
+            price: _ownerPrice,
+            area: _ownerArea,
+            perMonth: !sell,
+            sqft: () => _ownerPropertyType == 'LAND'
+                ? (sqftOfArea(_ownerLand.text, _ownerLandUnit == 'Acre' ? 'ACRE' : 'BIGHA_UP') ?? 0)
+                : num.tryParse(_ownerArea.text) ?? 0,
+          ),
           if (sell && propertyTypeHasStatus(_ownerPropertyType)) ...[
             DropdownButtonFormField<String?>(
               key: ValueKey('owner-status-$_ownerPropertyType'),

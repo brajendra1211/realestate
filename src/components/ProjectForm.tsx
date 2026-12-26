@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useState, type ChangeEvent } from "react";
 import { parseAmenitiesString } from "@/lib/amenities";
 
@@ -148,7 +149,7 @@ export function ProjectForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700">Price from (INR)</label>
-          <input
+          <MoneyInput
             type="number"
             name="priceMin"
             min={0}
@@ -159,7 +160,7 @@ export function ProjectForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700">Price to (INR)</label>
-          <input
+          <MoneyInput
             type="number"
             name="priceMax"
             min={0}

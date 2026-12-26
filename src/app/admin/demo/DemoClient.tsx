@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useEffect, useRef, useState } from "react";
 
 type Agent = { id: string; code: string; name: string; area: string; pincode: string; km: number };
@@ -196,11 +197,11 @@ function CommissionDemo() {
       <div className="flex flex-wrap gap-4">
         <label className="text-sm font-semibold text-slate-600">
           Property value (₹)
-          <input type="number" value={value} onChange={(e) => setValue(Number(e.target.value) || 0)} className="mt-1 block w-52 rounded-lg border border-slate-300 px-3 py-2" />
+          <MoneyInput type="number" value={value} onChange={(e) => setValue(Number(e.target.value) || 0)} className="mt-1 block w-52 rounded-lg border border-slate-300 px-3 py-2" />
         </label>
         <label className="text-sm font-semibold text-slate-600">
           Joint-deal profit (₹)
-          <input type="number" value={profit} onChange={(e) => setProfit(Number(e.target.value) || 0)} className="mt-1 block w-52 rounded-lg border border-slate-300 px-3 py-2" />
+          <MoneyInput type="number" value={profit} onChange={(e) => setProfit(Number(e.target.value) || 0)} className="mt-1 block w-52 rounded-lg border border-slate-300 px-3 py-2" />
         </label>
       </div>
       <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">

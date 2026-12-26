@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { amenitiesForType, specFor } from "@/lib/propertyTypeSpec";
 import { ListingTypeFields, typeFieldInitialValues } from "@/components/listing/ListingTypeFields";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
@@ -328,7 +329,7 @@ export function PropertyForm({
                 <PropertyTypeOptions only={(v) => ["APARTMENT", "PG", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND"].includes(v)} />
                 <optgroup label="Commercial">
                   <option value={selectedPropertyType === "COMMERCIAL_PLOT" ? "COMMERCIAL_PLOT" : "PLOT"}>Plot / Commercial Plot</option>
-                  <option value="BUSINESS_SETUP">Commercial Property</option>
+                  <option value="BUSINESS_SETUP">Commercial Properties</option>
                   <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                   <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
                 </optgroup>
@@ -343,7 +344,7 @@ export function PropertyForm({
           <label className="text-sm font-medium text-slate-700">
             {listingType === "RENT" ? "Monthly Rent (INR)" : "Total Price (INR)"}
           </label>
-          <input
+          <MoneyInput
             type="number"
             name="price"
             required

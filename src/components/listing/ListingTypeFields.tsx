@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import MoneyInput from "@/components/MoneyInput";
+import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import {
   COMMERCIAL_SUBTYPES,
   FACING,
@@ -101,6 +102,26 @@ export function ListingTypeFields({
       return next;
     });
   }
+
+  // The form's price box, so the rate per sq ft / gaj can be shown next to the area.
+  const anchor = useRef<HTMLSpanElement>(null);
+  const [price, setPrice] = useState(0);
+  useEffect(() => {
+    const form = anchor.current?.closest("form");
+    if (!form) return;
+    const read = () => setPrice(Number((form.elements.namedItem("price") as HTMLInputElement | null)?.value) || 0);
+    read();
+    form.addEventListener("input", read);
+    return () => form.removeEventListener("input", read);
+  }, []);
+  const sqftNow = Number(values.areaSqft) || sqftOfArea(values.td_areaValue, values.td_areaUnit ?? "SQFT") || 0;
+  const rate = (x: number) => `₹${(x < 100 ? Math.round(x * 100) / 100 : Math.round(x)).toLocaleString("en-IN")}`;
+  const rateLine =
+    price > 0 && sqftNow > 0 ? (
+      <p className="sm:col-span-2 text-sm font-semibold text-blue-600">
+        {rate(price / sqftNow)} per sq ft · {rate((price * 9) / sqftNow)} per gaj{listingType === "RENT" ? " / month" : ""}
+      </p>
+    ) : null;
 
   const hasConverter = usesAreaConverter(type);
 
@@ -261,17 +282,18 @@ export function ListingTypeFields({
     }
 
     const isNumber = NUMBER_STD.includes(field);
+    const StdInput = label.includes("₹") ? MoneyInput : "input";
     return (
       <div key={field}>
         <label className="text-sm font-medium text-slate-700">
           {label}
           {star}
         </label>
-        <input
+        <StdInput
           type={isNumber ? "number" : "text"}
           min={isNumber ? 0 : undefined}
           required={required}
-          placeholder={PLACEHOLDER[field]}
+          placeholder={label === "Number of floors" ? "Floor number (e.g. 1/2/3/4/5)" : PLACEHOLDER[field]}
           className={inputClass}
           value={values[field] ?? ""}
           onChange={(e) => set(field, e.target.value)}
@@ -305,13 +327,22 @@ export function ListingTypeFields({
         </div>
       );
     }
+    const ExtraInput = e.label.includes("₹") ? MoneyInput : "input";
+    if (e.long) {
+      return (
+        <div key={key} className="sm:col-span-2">
+          <label className="text-sm font-medium text-slate-700">{e.label}</label>
+          <textarea rows={3} maxLength={500} placeholder={e.placeholder} className={inputClass} value={values[key] ?? ""} onChange={(ev) => set(key, ev.target.value)} />
+        </div>
+      );
+    }
     return (
       <div key={key}>
         <label className="text-sm font-medium text-slate-700">
           {e.label}
           {e.unit ? <span className="text-slate-400"> ({e.unit})</span> : null}
         </label>
-        <input
+        <ExtraInput
           type={e.kind === "number" ? "number" : "text"}
           min={e.kind === "number" ? 0 : undefined}
           placeholder={e.placeholder}
@@ -329,7 +360,7 @@ export function ListingTypeFields({
   const boolExtras = spec.extras.filter((e) => e.kind === "bool" && !PG_AIRBNB_KEYS.includes(e.key));
   // The converter covers these: they are filled from it, not typed separately.
   const CONVERTER_KEYS = ["areaGaj", "landBigha", "landAcre", "areaValue", "areaUnit"];
-  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)) && !(hasConverter && CONVERTER_KEYS.includes(e.key)) && !(listingType === "RENT" && e.key === "propertyStatus"));
+  const otherExtras = spec.extras.filter((e) => e.kind !== "bool" && !(e.key === "areaGaj" && showsGaj(type)) && !(hasConverter && CONVERTER_KEYS.includes(e.key)) && !(listingType === "RENT" && e.key === "propertyStatus") && !(listingType === "SALE" && (e.key === "leaseTenure" || (e.key === "transactionType" && type !== "PLOT"))));
 
   return (
     <>
@@ -340,8 +371,23 @@ export function ListingTypeFields({
       {/* A checkbox that is unchecked must still tell the server "off" for the default-on fields. */}
       {spec.fields.includes("bachelorFriendly") && listingType === "RENT" && values.bachelorFriendly === undefined && <input type="hidden" name="bachelorFriendly" value="on" />}
 
-      {hasConverter && !spec.fields.includes("areaSqft") && renderConverter()}
-      {spec.fields.map(renderStd)}
+      <span ref={anchor} hidden />
+      {hasConverter && !spec.fields.includes("areaSqft") && (
+        <>
+          {renderConverter()}
+          {rateLine}
+        </>
+      )}
+      {spec.fields.map((f) =>
+        f === "areaSqft" ? (
+          <Fragment key={f}>
+            {renderStd(f)}
+            {rateLine}
+          </Fragment>
+        ) : (
+          renderStd(f)
+        ),
+      )}
 
       {pgAirbnb.length > 0 && (
         <div className="sm:col-span-2 rounded-2xl border border-violet-200 bg-violet-50/70 p-4">

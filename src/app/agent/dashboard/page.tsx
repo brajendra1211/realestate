@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import { ProspectBoard } from "@/components/agent/ProspectBoard";
 import { prospectRowsFor } from "@/lib/prospectRows";
@@ -353,7 +354,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-400">
               Amount (₹) · available {formatINR(agent.walletBalance)}
             </label>
-            <input type="number" name="amount" min={1} max={agent.walletBalance} required className={inputCls} placeholder="Enter amount" />
+            <MoneyInput type="number" name="amount" min={1} max={agent.walletBalance} required className={inputCls} placeholder="Enter amount" />
           </div>
           <button
             type="submit"

@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useActionState, useEffect, useState } from "react";
 import { submitAgentListing, submitSelfListing, type SubmitAgentListingState } from "./actions";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
@@ -216,7 +217,7 @@ export function ConfirmListingForm({
                 <PropertyTypeOptions only={(v) => !["PLOT", "OFFICE", "SHOP", "WAREHOUSE", "CAFE_RESTAURANT", "BUSINESS_SETUP"].includes(v)} />
                 <optgroup label="Commercial">
                   <option value="PLOT">Plot / Commercial Plot</option>
-                  <option value="BUSINESS_SETUP">Commercial Property</option>
+                  <option value="BUSINESS_SETUP">Commercial Properties</option>
                   <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                   <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
                 </optgroup>
@@ -227,7 +228,7 @@ export function ConfirmListingForm({
 
         <div>
           <label className="text-sm font-medium text-slate-700">{self && listingType === "SALE" ? "Expected Price (₹)" : "Monthly Rent (₹)"}</label>
-          <input
+          <MoneyInput
             type="number"
             name="price"
             required

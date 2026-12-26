@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MapPin } from "lucide-react";
@@ -113,7 +114,7 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-slate-700">
           Monthly rent (₹)
-          <input name="price" type="number" min={1} required className={input} />
+          <MoneyInput name="price" type="number" min={1} required className={input} />
         </label>
       </div>
 

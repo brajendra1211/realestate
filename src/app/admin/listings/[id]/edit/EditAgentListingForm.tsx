@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useState } from "react";
 import { ListingTypeFields, typeFieldInitialValues } from "@/components/listing/ListingTypeFields";
 import { updateAgentListingAction, deleteAgentListingAction } from "../../actions";
@@ -61,7 +62,7 @@ export function EditAgentListingForm({ listing }: { listing: EditableListing }) 
         </div>
         <div>
           <label className={label}>{listingType === "RENT" ? "Rent (₹ / month)" : "Price (₹)"}</label>
-          <input name="price" type="number" min={1} required defaultValue={listing.price} className={input} />
+          <MoneyInput name="price" type="number" min={1} required defaultValue={listing.price} className={input} />
         </div>
         <div>
           <label className={label}>Exact address</label>

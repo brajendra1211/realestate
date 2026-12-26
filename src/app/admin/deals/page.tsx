@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -852,7 +853,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       Total Deal Value (₹) *
                     </label>
-                    <input type="number" name="dealValue" min={1} required placeholder="e.g. 10000000 (1 Crore)" className={inputClass} />
+                    <MoneyInput type="number" name="dealValue" min={1} required placeholder="e.g. 10000000 (1 Crore)" className={inputClass} />
                   </div>
 
                   <div>
@@ -946,7 +947,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       Total Realized Profit Pool (₹) *
                     </label>
-                    <input
+                    <MoneyInput
                       type="number"
                       name="totalProfit"
                       min={1}

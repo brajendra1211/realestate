@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/utils/property_type_options.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -376,19 +377,19 @@ class _FilterSheetState extends State<_FilterSheet> {
             Row(
               children: [
                 Expanded(
-                  child: TextField(
+                  child: WithAmountWords(controller: _minPriceController, child: TextField(
                     controller: _minPriceController,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(labelText: 'Min price'),
-                  ),
+                  )),
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: TextField(
+                  child: WithAmountWords(controller: _maxPriceController, child: TextField(
                     controller: _maxPriceController,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(labelText: 'Max price'),
-                  ),
+                  )),
                 ),
               ],
             ),

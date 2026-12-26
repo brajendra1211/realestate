@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -63,7 +64,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
               style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.s12),
-            TextField(
+            WithAmountWords(controller: amountController, child: TextField(
               controller: amountController,
               keyboardType: TextInputType.number,
               autofocus: true,
@@ -72,7 +73,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 hintText: 'e.g. 2000',
                 prefixText: '₹ ',
               ),
-            ),
+            )),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'TDS will be deducted automatically before admin transfer.',

@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -42,10 +43,12 @@ function Field({
   type?: string;
   span?: boolean;
 }) {
+  // A rupee setting also shows its amount in words.
+  const Input = type === "number" && label.includes("(₹)") ? MoneyInput : "input";
   return (
     <div className={span ? "sm:col-span-2" : undefined}>
       <label className="text-sm font-medium text-slate-700">{label}</label>
-      <input
+      <Input
         type={type}
         name={name}
         defaultValue={defaultValue ?? undefined}

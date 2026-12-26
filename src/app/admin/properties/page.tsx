@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -389,11 +390,11 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
           </div>
           <div>
             <label className={label}>Min price (₹)</label>
-            <input name="min" defaultValue={sp.min ?? ""} inputMode="numeric" placeholder="0" className={field} />
+            <MoneyInput name="min" defaultValue={sp.min ?? ""} inputMode="numeric" placeholder="0" className={field} />
           </div>
           <div>
             <label className={label}>Max price (₹)</label>
-            <input name="max" defaultValue={sp.max ?? ""} inputMode="numeric" placeholder="No limit" className={field} />
+            <MoneyInput name="max" defaultValue={sp.max ?? ""} inputMode="numeric" placeholder="No limit" className={field} />
           </div>
           <div>
             <label className={label}>Sort</label>

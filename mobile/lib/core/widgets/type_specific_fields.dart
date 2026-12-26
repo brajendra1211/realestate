@@ -4,10 +4,12 @@ import 'package:flutter/services.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
+import '../utils/amount_words.dart';
 import '../utils/area_units.dart';
 import '../utils/property_type_options.dart';
 import '../utils/property_type_spec.dart';
 import 'area_converter.dart';
+import 'area_rate.dart';
 import 'gaj_converter.dart';
 
 /// The BHK drop-down: 1 to 5, then "6+" (stored as 6).
@@ -27,7 +29,7 @@ const bhkOptions = [
 /// When the parent changes the property type it must call `values.setType(...)` and rebuild; the widget is keyed by
 /// type so it starts clean.
 class TypeSpecificFields extends StatefulWidget {
-  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}, this.onlyFields, this.onlyExtras, this.hiddenExtras = const {}, this.noDefaults = false}) : super(key: ValueKey('${values.type}|${onlyFields?.join(',')}|${onlyExtras?.join(',')}'));
+  TypeSpecificFields({required this.values, this.listingType = 'RENT', this.hiddenFields = const {}, this.onlyFields, this.onlyExtras, this.hiddenExtras = const {}, this.noDefaults = false, this.price}) : super(key: ValueKey('${values.type}|${onlyFields?.join(',')}|${onlyExtras?.join(',')}'));
 
   /// When set, only these standard fields are drawn (and not the "More about" box), so a parent can place a few of them
   /// elsewhere, for example the charges next to the price.
@@ -40,6 +42,9 @@ class TypeSpecificFields extends StatefulWidget {
   final Set<String> hiddenExtras;
 
   final TypeFieldsValues values;
+
+  /// The price box of the form: with it, the rate per sq ft and per gaj is shown under the area.
+  final TextEditingController? price;
 
   /// A customer's requirement: nothing is pre-picked, so only what they choose is sent.
   final bool noDefaults;
@@ -60,7 +65,31 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
   InputDecoration _decoration(String label, {String? hint, String? suffix}) =>
       InputDecoration(labelText: label, hintText: hint, suffixText: suffix);
 
+  /// A rupee box writes its amount in words underneath.
+  String? _words(String label, String key) {
+    final words = label.contains('₹') ? amountInWords(num.tryParse(v.get(key) ?? '') ?? 0) : '';
+    return words.isEmpty ? null : words;
+  }
+
+  void _typed(String label, String key, String x) => label.contains('₹') ? setState(() => v.set(key, x)) : v.set(key, x);
+
   Widget _gap(Widget w) => Padding(padding: const EdgeInsets.only(bottom: AppSpacing.s12), child: w);
+
+  Widget _withRate(Widget areaBox) {
+    final price = widget.price;
+    if (price == null) return areaBox;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        areaBox,
+        AreaRate(
+          price: price,
+          perMonth: widget.listingType == 'RENT',
+          sqft: () => num.tryParse(v.get('areaSqft') ?? '') ?? sqftOfArea(v.get('td_areaValue') ?? '', v.get('td_areaUnit') ?? 'SQFT') ?? 0,
+        ),
+      ],
+    );
+  }
 
   Widget _std(TypeSpec spec, String field) {
     if (field == 'bachelorFriendly' && widget.listingType == 'SALE') return const SizedBox.shrink();
@@ -127,36 +156,42 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
     }
 
     final numeric = numericStdFields.contains(field);
-    if (field == 'areaSqft' && propertyTypeUsesAreaConverter(spec.type)) return _converter(spec);
+    if (field == 'areaSqft' && propertyTypeUsesAreaConverter(spec.type)) return _withRate(_converter(spec));
     if (field == 'areaSqft' && propertyTypeShowsGaj(spec.type)) {
       // A listing saved with gaj only starts from that.
       final sqft = v.get(field) ?? sqftOfGaj(v.get('td_areaGaj') ?? '');
       if (sqft.isNotEmpty) v.set(field, sqft);
-      return _gap(
+      return _withRate(_gap(
         GajConverter(
           initialSqft: sqft,
           sqftLabel: required ? 'Sq ft *' : 'Sq ft',
           validator: required ? (x) => (x == null || x.trim().isEmpty) ? '$label is required' : null : null,
-          onChanged: (x) {
+          onChanged: (x) => setState(() {
             v.set(field, x);
             v.set('td_areaGaj', gajOfSqft(x)); // the listing shows both units
-          },
+          }),
         ),
-      );
+      ));
     }
-    return _gap(
+    final box = _gap(
       TextFormField(
         initialValue: v.get(field),
         keyboardType: numeric ? TextInputType.number : TextInputType.text,
         inputFormatters: numeric ? [FilteringTextInputFormatter.digitsOnly] : null,
-        decoration: _decoration(decorated),
+        decoration: _decoration(decorated).copyWith(
+          helperText: _words(label, field),
+          helperMaxLines: 2,
+          hintText: label == 'Number of floors' ? 'Floor number (e.g. 1/2/3/4/5)' : null,
+          floatingLabelBehavior: label == 'Number of floors' ? FloatingLabelBehavior.always : null,
+        ),
         // Where gaj is offered, either unit will do.
         validator: required
             ? (x) => (x == null || x.trim().isEmpty) && !(field == 'areaSqft' && v.get('td_areaGaj') != null) ? '$label is required' : null
             : null,
-        onChanged: (x) => v.set(field, x),
+        onChanged: (x) => field == 'areaSqft' ? setState(() => v.set(field, x)) : _typed(label, field, x),
       ),
     );
+    return field == 'areaSqft' ? _withRate(box) : box;
   }
 
   /// Plots, commercial plots, land and warehouses: the area in any unit. What was typed is kept (areaValue +
@@ -184,7 +219,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
         initialValue: qty,
         initialUnit: unit,
         validator: required ? (x) => (x == null || x.trim().isEmpty) ? '$label is required' : null : null,
-        onChanged: (value, u, sqft) {
+        onChanged: (value, u, sqft) => setState(() {
           v.set('td_areaValue', value);
           v.set('td_areaUnit', u);
           String put(double Function(double) f) => sqft == null ? '' : areaPlain(f(sqft));
@@ -192,7 +227,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
           if (hasExtra.contains('areaGaj')) v.set('td_areaGaj', put((x) => areaInUnit(x, 'GAJ')));
           if (hasExtra.contains('landBigha')) v.set('td_landBigha', put((x) => areaInUnit(x, 'BIGHA_UP')));
           if (hasExtra.contains('landAcre')) v.set('td_landAcre', put((x) => areaInUnit(x, 'ACRE')));
-        },
+        }),
       ),
     );
   }
@@ -211,7 +246,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
       case ExtraKind.select:
         return _gap(
           DropdownButtonFormField<String>(
-            initialValue: v.get(key),
+            initialValue: e.options.any((o) => o.value == v.get(key)) ? v.get(key) : null, // an old typed value is not an option
             isExpanded: true,
             decoration: _decoration(e.label),
             items: [
@@ -227,10 +262,12 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
         return _gap(
           TextFormField(
             initialValue: v.get(key),
-            keyboardType: numeric ? TextInputType.number : TextInputType.text,
-            inputFormatters: numeric ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : null,
-            decoration: _decoration(e.label, hint: e.placeholder, suffix: e.unit),
-            onChanged: (x) => v.set(key, x),
+            keyboardType: numeric ? TextInputType.number : (e.long ? TextInputType.multiline : TextInputType.text),
+            minLines: e.long ? 3 : 1,
+            maxLines: e.long ? 5 : 1,
+            inputFormatters: e.long ? [LengthLimitingTextInputFormatter(500)] : numeric ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : null,
+            decoration: _decoration(e.label, hint: e.placeholder, suffix: e.unit).copyWith(helperText: _words(e.label, key), helperMaxLines: 2, floatingLabelBehavior: e.placeholder == null ? null : FloatingLabelBehavior.always, hintMaxLines: e.long ? 4 : 1),
+            onChanged: (x) => _typed(e.label, key, x),
           ),
         );
     }
@@ -239,8 +276,8 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
   @override
   Widget build(BuildContext context) {
     final spec = v.spec;
-    // Property status (ready / under construction / new launch) is a sale thing; rentals do not ask it.
-    final shownExtras = spec.extras.where((e) => !widget.hiddenExtras.contains(e.key) && !(e.key == 'propertyStatus' && widget.listingType == 'RENT')).toList();
+    // Property status (ready / under construction / new launch) is a sale thing; lease tenure and transaction type are rental things.
+    final shownExtras = spec.extras.where((e) => !widget.hiddenExtras.contains(e.key) && !(e.key == 'propertyStatus' && widget.listingType == 'RENT') && !((e.key == 'leaseTenure' || (e.key == 'transactionType' && spec.type != 'PLOT')) && widget.listingType == 'SALE')).toList();
     // Rent Out only: the home can also run as a PG or an Airbnb / short stay. Shown in its own box, not with the rest.
     const pgAirbnbKeys = {'usableAsPg', 'usableAsAirbnb'};
     final pgAirbnb = widget.listingType == 'RENT' ? shownExtras.where((e) => pgAirbnbKeys.contains(e.key)).toList() : const <ExtraField>[];
@@ -295,7 +332,7 @@ class _TypeSpecificFieldsState extends State<TypeSpecificFields> {
                   Text('More about this ${spec.label.toLowerCase()}', style: AppTextStyles.bodyBold),
                   const SizedBox(height: AppSpacing.s12),
                   // Land has no sq ft column, so its converter sits here.
-                  if (spec.type == 'LAND') KeyedSubtree(key: const ValueKey('LAND-area'), child: _converter(spec)),
+                  if (spec.type == 'LAND') KeyedSubtree(key: const ValueKey('LAND-area'), child: _withRate(_converter(spec))),
                   for (final e in others) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                   for (final e in bools) KeyedSubtree(key: ValueKey('${spec.type}-${v.get('commercialSubtype')}-${e.key}'), child: _extra(e)),
                 ],

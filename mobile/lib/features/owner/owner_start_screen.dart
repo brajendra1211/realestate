@@ -10,7 +10,8 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/utils/budget_options.dart';
+import '../../core/utils/amount_words.dart';
+import '../../core/widgets/area_rate.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/location_helper.dart';
 import '../../core/utils/property_type_options.dart';
@@ -270,6 +271,12 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
           GajConverter(controller: _area, sqftLabel: 'Area in Sq ft', gajLabel: 'Area in Gaj'),
           const SizedBox(height: AppSpacing.sm),
         ],
+        AreaRate(
+          price: _price,
+          area: _area,
+          perMonth: !_sell,
+          sqft: () => _type == 'LAND' ? (double.tryParse(_bigha) ?? 0) * areaUnitSqft['BIGHA_UP']! : num.tryParse(_area.text) ?? 0,
+        ),
         if (_sell && propertyTypeHasStatus(_type)) ...[
           DropdownButtonFormField<String?>(
             initialValue: _status,

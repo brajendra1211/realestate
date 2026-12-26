@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -140,7 +141,7 @@ export default async function AdminDocumentsPage({ searchParams }: { searchParam
                 <label className="text-sm font-medium text-slate-700">
                   Referral Partner → customer payment (₹)
                 </label>
-                <input type="number" name="paymentAmount" min={0} className={inputClass} />
+                <MoneyInput type="number" name="paymentAmount" min={0} className={inputClass} />
               </div>
               <div>
                 <label className="text-sm font-medium text-slate-700">Payment mode</label>

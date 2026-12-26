@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -181,13 +182,13 @@ export default async function AdminInvestorsPage({ searchParams }: { searchParam
               {investor.feeStatus === "PAID" && (
                 <form action={updateInvestorCapitalAction} className="flex items-center gap-2">
                   <input type="hidden" name="id" value={investor.id} />
-                  <input
+                  <div><MoneyInput
                     type="number"
                     name="totalInvested"
                     min={0}
                     defaultValue={investor.totalInvested}
                     className="w-32 rounded-lg border border-slate-200 px-2 py-1.5 text-sm"
-                  />
+                  /></div>
                   <button
                     type="submit"
                     className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"

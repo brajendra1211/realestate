@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -123,14 +124,14 @@ export function DealLifecycleCard({
           </button>
         ) : (
           <form onSubmit={handleCreateDeal} className="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <input
+            <div><MoneyInput
               type="number"
               value={dealValue}
               onChange={(e) => setDealValue(e.target.value)}
               placeholder="Deal Value (₹)"
               className="w-36 rounded-lg border border-slate-300 px-2.5 py-1 text-xs"
               required
-            />
+            /></div>
             <button
               type="submit"
               disabled={loading}

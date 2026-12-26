@@ -1,5 +1,5 @@
 /// The property kinds a customer can ask for (value = backend PropertyType), in two sections.
-/// "Plot / Commercial Plot" is one choice: it is saved as PLOT and the plot's "Land type" says which kind it is.
+/// "Plot / Commercial Plot" is one choice: it is saved as PLOT and the plot's "Plot type" says which kind it is.
 const kResidentialTypeOptions = <(String, String)>[
   ('Flat', 'APARTMENT'),
   ('Builder Apartment', 'BUILDER_FLOOR'),
@@ -9,12 +9,12 @@ const kResidentialTypeOptions = <(String, String)>[
   ('Penthouse', 'PENTHOUSE'),
   ('Duplex', 'DUPLEX'),
   ('PG', 'PG'),
-  ('Land', 'LAND'),
+  ('Land / Commercial Land', 'LAND'),
 ];
 
 const kCommercialTypeOptions = <(String, String)>[
   ('Plot / Commercial Plot', 'PLOT'),
-  ('Commercial Property', 'BUSINESS_SETUP'),
+  ('Commercial Properties', 'BUSINESS_SETUP'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),
   ('Cafe / Restaurant', 'CAFE_RESTAURANT'),

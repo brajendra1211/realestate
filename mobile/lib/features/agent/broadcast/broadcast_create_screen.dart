@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -118,7 +119,7 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
                     Row(
                       children: [
                         Expanded(
-                          child: TextFormField(
+                          child: WithAmountWords(controller: _budgetMinController, child: TextFormField(
                             controller: _budgetMinController,
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(
@@ -126,16 +127,16 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
                               prefixIcon: Icon(Icons.currency_rupee),
                             ),
                             validator: (v) => Validators.required(v, label: 'Budget min'),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: TextFormField(
+                          child: WithAmountWords(controller: _budgetMaxController, child: TextFormField(
                             controller: _budgetMaxController,
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(labelText: 'Budget max'),
                             validator: (v) => Validators.required(v, label: 'Budget max'),
-                          ),
+                          )),
                         ),
                       ],
                     ),

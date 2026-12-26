@@ -8,7 +8,7 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/property_type_options.dart';
-import '../../core/utils/budget_options.dart';
+import '../../core/utils/amount_words.dart';
 import '../../core/utils/location_helper.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_button.dart';
@@ -214,7 +214,9 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                     decoration: const InputDecoration(labelText: 'Title', hintText: 'e.g. 2 BHK in Sector 62'),
                     validator: (v) => Validators.required(v, label: 'Title'),
                   ),
-                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: const {'securityDeposit', 'societyName'}, hiddenExtras: const {'pinCode'}),
+                  // A warehouse asks for its total land area right under the title.
+                  if (_type == 'WAREHOUSE') TypeSpecificFields(values: _typeValues, onlyFields: const {}, onlyExtras: const {'landAreaSqft'}),
+                  TypeSpecificFields(values: _typeValues, price: _rent, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: const {'securityDeposit', 'societyName'}, hiddenExtras: {'pinCode', if (_type == 'WAREHOUSE') 'landAreaSqft'}),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,

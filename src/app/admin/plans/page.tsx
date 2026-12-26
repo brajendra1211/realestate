@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -66,7 +67,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: S
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="text-sm font-medium text-slate-700">Price (INR)</label>
-              <input type="number" name="price" min={0} defaultValue={0} className={inputClass} />
+              <MoneyInput type="number" name="price" min={0} defaultValue={0} className={inputClass} />
             </div>
             <div>
               <label className="text-sm font-medium text-slate-700">Duration (days)</label>
@@ -133,7 +134,7 @@ export default async function AdminPlansPage({ searchParams }: { searchParams: S
                 </div>
                 <div>
                   <label className="text-xs font-medium text-slate-500">Price (INR)</label>
-                  <input type="number" name="price" min={0} defaultValue={plan.price} className={inputClass} />
+                  <MoneyInput type="number" name="price" min={0} defaultValue={plan.price} className={inputClass} />
                 </div>
                 <div>
                   <label className="text-xs font-medium text-slate-500">Applies to</label>

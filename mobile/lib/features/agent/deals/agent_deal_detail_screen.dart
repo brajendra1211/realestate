@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -45,11 +46,11 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Token amount received'),
-          content: TextField(
+          content: WithAmountWords(controller: controller, child: TextField(
             controller: controller,
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(labelText: 'Amount (INR)'),
-          ),
+          )),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),

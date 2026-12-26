@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -94,11 +95,11 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
               decoration: const InputDecoration(labelText: 'Property title (optional)'),
             ),
             const SizedBox(height: AppSpacing.sm),
-            TextField(
+            WithAmountWords(controller: dealValueController, child: TextField(
               controller: dealValueController,
               keyboardType: TextInputType.number,
               decoration: const InputDecoration(labelText: 'Agreed deal value (INR)'),
-            ),
+            )),
           ],
         ),
         actions: [

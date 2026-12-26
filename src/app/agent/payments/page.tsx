@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -152,7 +153,7 @@ export default async function AgentPaymentsPage({
         <form action={requestPayoutAction} className="mt-4 flex flex-wrap items-end gap-3">
           <div>
             <label className="text-xs font-semibold text-slate-700">Amount (₹)</label>
-            <input
+            <MoneyInput
               type="number"
               name="amount"
               min={100}

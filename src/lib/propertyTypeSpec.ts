@@ -54,6 +54,8 @@ export type ExtraField = {
   key: string;
   label: string;
   kind: "number" | "text" | "select" | "bool";
+  /** A bigger, multi-line text box. */
+  long?: boolean;
   options?: Option[];
   unit?: string;
   placeholder?: string;
@@ -133,7 +135,8 @@ const OPT_POS_CAFE: Option[] = [{ value: "MAIN_ROAD", label: "Main-road facing" 
 const OPT_TX_LEASE: Option[] = [{ value: "SALE", label: "Sale" }, { value: "LEASE", label: "Long-term lease" }];
 const OPT_TX_RENT: Option[] = [{ value: "RENT", label: "Rent" }, { value: "LEASE", label: "Lease" }];
 const OPT_TX_WH: Option[] = [{ value: "RENT", label: "Rent" }, { value: "LEASE", label: "Lease" }, { value: "SALE", label: "Outright sale" }];
-const OPT_LAND_TYPE: Option[] = [{ value: "RESIDENTIAL", label: "Residential plot" }, { value: "COMMERCIAL", label: "Commercial plot" }, { value: "INDUSTRIAL", label: "Industrial plot" }, { value: "INSTITUTIONAL", label: "Institutional land" }, { value: "AGRICULTURAL", label: "Agricultural land" }];
+const OPT_LAND_TYPE: Option[] = [{ value: "RESIDENTIAL", label: "Residential land" }, { value: "COMMERCIAL", label: "Commercial land" }, { value: "INDUSTRIAL", label: "Industrial land" }, { value: "INSTITUTIONAL", label: "Institutional land" }, { value: "AGRICULTURAL", label: "Agricultural land" }];
+const OPT_PLOT_TYPE: Option[] = [{ value: "RESIDENTIAL", label: "Residential plot" }, { value: "COMMERCIAL", label: "Commercial plot" }, { value: "INDUSTRIAL", label: "Industrial plot" }, { value: "INSTITUTIONAL", label: "Institutional plot" }, { value: "AGRICULTURAL", label: "Agricultural plot" }];
 const OPT_OWNERSHIP: Option[] = [{ value: "FREEHOLD", label: "Freehold" }, { value: "LEASEHOLD", label: "Leasehold (authority allotted)" }];
 const OPT_TENURE: Option[] = [{ value: "11M", label: "11 months" }, { value: "1Y", label: "1 year" }, { value: "3Y", label: "3 years" }, { value: "5Y", label: "5 years" }, { value: "9Y", label: "9 years" }, { value: "15Y", label: "15 years" }, { value: "30Y", label: "30 years" }, { value: "99Y", label: "99 years" }];
 const OPT_LAND_UNIT: Option[] = [{ value: "BIGHA", label: "Bigha" }, { value: "ACRE", label: "Acre" }];
@@ -142,14 +145,15 @@ const OPT_TENANTS: Option[] = [{ value: "STUDENTS", label: "Students" }, { value
 const OPT_MEAL: Option[] = [{ value: "BREAKFAST_DINNER", label: "Breakfast + dinner" }, { value: "BREAKFAST_LUNCH_DINNER", label: "Breakfast + lunch + dinner (3 times)" }];
 const OPT_ROOMAC: Option[] = [{ value: "AC", label: "AC" }, { value: "NON_AC", label: "Non-AC" }];
 const OPT_SHOP_TYPE: Option[] = [{ value: "MARKET", label: "Market shop" }, { value: "COMPLEX", label: "Society / commercial complex shop" }, { value: "MALL", label: "Mall retail shop" }];
-const OPT_SHOP_USE: Option[] = [{ value: "RETAIL", label: "Retail / showroom" }, { value: "GROCERY", label: "Grocery / pharmacy" }, { value: "SALON", label: "Salon / clinic" }, { value: "BANK", label: "Bank / ATM" }, { value: "OTHER", label: "Other" }];
-const OPT_WH_USE: Option[] = [{ value: "RETAIL", label: "Retail / showroom" }, { value: "GROCERY", label: "Grocery" }];
+const OPT_CUSTOMER_PARKING: Option[] = [{ value: "OPEN", label: "Open Parking" }, { value: "RESERVED", label: "Reserved / Personal Parking" }, { value: "COVERED", label: "Covered / Basement Parking" }, { value: "VALET", label: "Valet Parking" }, { value: "SHARED", label: "Shared / Common Parking" }, { value: "NONE", label: "No Parking" }];
+const OPT_WH_USE: Option[] = [{ value: "ECOMMERCE", label: "E-commerce Fulfillment / Dark Store" }, { value: "QUICK_COMMERCE", label: "Quick-commerce Delivery Hub" }, { value: "RETAIL", label: "Retail Store / Supermarket" }, { value: "SHOWROOM", label: "Showroom / Display Center" }, { value: "GROCERY", label: "Grocery / Kirana Distribution" }, { value: "FMCG", label: "FMCG Distribution & Stocking" }, { value: "PHARMA", label: "Pharma / Medical Storage" }, { value: "AUTO_EV", label: "Auto Parts / EV Service Center" }, { value: "ELECTRONICS", label: "Electronics & Appliances Storage" }, { value: "HARDWARE", label: "Hardware & Building Material" }, { value: "TILES", label: "Tiles and Sanitaryware Warehouse" }, { value: "GARMENTS", label: "Garments / Apparel Stockroom" }, { value: "FOOD", label: "Food Processing / Cloud Kitchen" }, { value: "PACKAGING", label: "Packaging / Printing Unit" }, { value: "COURIER", label: "Courier / Parcel Sorting Hub" }, { value: "PAINTS_CHEM", label: "Paints & Chemicals Storage" }, { value: "FURNITURE", label: "Furniture & Home Decor" }, { value: "FITNESS", label: "Gym / Fitness Studio / Sports Arena" }, { value: "EVENTS", label: "Banquet / Event Setup Storage" }, { value: "MANUFACTURING", label: "Light Manufacturing / Workshop" }, { value: "GENERAL", label: "General Storage / Other Commercial" }, { value: "OTHER", label: "Custom / Other" }];
 const OPT_SPACE: Option[] = [{ value: "FINE_DINE", label: "Fine dine" }, { value: "CASUAL", label: "Casual dine restaurant" }, { value: "LOUNGE_BAR", label: "Lounge / bar" }, { value: "ROOFTOP", label: "Rooftop / terrace dining" }];
 const OPT_LOCTYPE: Option[] = [{ value: "HIGH_STREET", label: "High-street market" }, { value: "PLAZA", label: "Society commercial plaza / ground floor" }, { value: "MALL", label: "Mall / food court" }, { value: "INDEPENDENT", label: "Independent building" }];
-const OPT_WH_FORMAT: Option[] = [{ value: "PEB", label: "Pre-engineered building shed" }, { value: "RCC", label: "RCC industrial godown" }, { value: "COLD", label: "Cold storage / temperature-controlled" }, { value: "LOGISTICS", label: "Logistics park" }, { value: "SHED", label: "Covered shed" }];
-const OPT_PLOT_FORMAT: Option[] = [{ value: "AUTHORITY", label: "Authority sector commercial plot" }, { value: "HIGH_STREET", label: "High-street market plot" }, { value: "MALL", label: "Mall / complex plot" }, { value: "MIXED", label: "Mixed-use commercial land" }];
+const OPT_WH_FORMAT: Option[] = [{ value: "PEB", label: "PEB Shed (Pre-engineered building)" }, { value: "RCC", label: "RCC Godown / Building" }, { value: "SHED", label: "Covered Shed (Tin / Sheet Roof)" }, { value: "OPEN_YARD", label: "Open Yard / Fenced Land" }, { value: "COLD", label: "Cold Storage / Temperature-Controlled" }, { value: "LOGISTICS", label: "Logistics Park Unit" }, { value: "BONDED", label: "Bonded Warehouse (Import / Export)" }, { value: "BASEMENT", label: "Basement / Ground Floor Hall" }, { value: "AGRO", label: "Agro / Silo Structure" }, { value: "CHEMICAL", label: "Chemical / Hazmat Approved Structure" }, { value: "OTHER", label: "Custom / Other" }];
+const OPT_PLOT_FORMAT: Option[] = [{ value: "AUTHORITY", label: "Authority sector commercial plot" }, { value: "HIGH_STREET", label: "High-street market plot" }, { value: "MALL", label: "Mall / complex plot" }, { value: "MIXED", label: "Mixed-use commercial plot" }];
 
 const cnt = (key: string, label: string, max: number): ExtraField => ({ key, label, kind: "select", options: Array.from({ length: max }, (_, i) => ({ value: String(i + 1), label: String(i + 1) })) });
+const long = (key: string, label: string, placeholder: string): ExtraField => ({ key, label, kind: "text", placeholder, long: true });
 const txt = (key: string, label: string, placeholder?: string): ExtraField => ({ key, label, kind: "text", placeholder });
 
 // Fields follow the client's per-type field list (tools/gen_type_specs.py generates this block and the Dart mirror).
@@ -394,18 +398,19 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
   },
   PLOT: {
     type: "PLOT",
-    label: "Plot / land",
+    label: "Plot",
     fields: ["areaSqft", "facingDirection", "securityDeposit"],
     labels: { areaSqft: "Total plot area" },
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
-      sel("plotType", "Land type", OPT_LAND_TYPE),
+      sel("plotType", "Plot type", OPT_PLOT_TYPE),
       sel("transactionType", "Transaction type", OPT_TX_LEASE),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       num("areaValue", "Area as listed"),
       sel("areaUnit", "Area unit", OPT_AREA_UNIT),
       yesNo("boundaryWall", "Boundary wall"),
+      yesNo("electricity", "Electricity connection"),
       sel("ownershipType", "Ownership & approval", OPT_OWNERSHIP),
       yesNo("bankLoan", "Bank loan available"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
@@ -416,7 +421,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
   },
   LAND: {
     type: "LAND",
-    label: "Agricultural land",
+    label: "Land / Commercial Land",
     fields: ["facingDirection", "securityDeposit"],
     required: [],
     furnishingOptions: FURNISHED_HOME,
@@ -467,17 +472,17 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
     type: "OFFICE",
     label: "Office space",
     fields: ["floorNumber", "totalFloors", "areaSqft", "carpetAreaSqft", "furnishing", "facingDirection", "maintenanceCharges", "securityDeposit"],
-    labels: { totalFloors: "Total floors in the building", areaSqft: "Super built-up area (sqft)", floorNumber: "Floor (1 to 8)" },
+    labels: { totalFloors: "Total floors in the building", areaSqft: "Super built-up area (sqft)", floorNumber: "Number of floors" },
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_COMMERCIAL,
     extras: [
       sel("propertyStatus", "Property status", OPT_PROP_STATUS),
-      cnt("cabins", "Cabins", 5),
-      num("seats", "Work stations"),
-      cnt("directorCabins", "Director cabins", 3),
-      cnt("managerCabins", "Manager cabins", 3),
-      cnt("conferenceRooms", "Conference rooms", 3),
-      cnt("meetingRooms", "Meeting rooms", 3),
+      num("cabins", "Cabins", undefined, "e.g. 1/2/3/4/5"),
+      num("seats", "Work stations", undefined, "e.g. 1/2/3/4/5"),
+      num("directorCabins", "Director cabins", undefined, "e.g. 1/2/3/4/5"),
+      num("managerCabins", "Manager cabins", undefined, "e.g. 1/2/3/4/5"),
+      num("conferenceRooms", "Conference rooms", undefined, "e.g. 1/2/3/4/5"),
+      num("meetingRooms", "Meeting rooms", undefined, "e.g. 1/2/3/4/5"),
       yesNo("reception", "Reception"),
       yesNo("waitingArea", "Waiting area"),
       sel("pantryType", "Pantry", OPT_PANTRY),
@@ -505,13 +510,16 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
       sel("shopType", "Shop title", OPT_SHOP_TYPE),
       sel("floorLevel", "Floor level", OPT_FLOOR_LEVEL),
+      num("numberOfFloors", "Number of floors", undefined, "Floor number (e.g. 1/2/3/4/5)"),
       sel("position", "Position", OPT_POS_SHOP),
       sel("entranceType", "Entrance type", OPT_ENTRANCE),
       sel("washroomType", "Washroom", OPT_WASHROOM),
       yesNo("waterConnection", "Water connection"),
       yesNo("commercialElectricity", "Commercial electricity"),
       yesNo("powerBackup", "Power load & backup"),
-      sel("shopUse", "Shop for use", OPT_SHOP_USE),
+      txt("shopUse", "Shop for use", "e.g. Grocery / ATM / Clinic / Salon"),
+      sel("titleStatus", "Bank loan / title", OPT_TITLE),
+      yesNo("bankLoan", "Bank loan available"),
       yesNo("security24x7", "24x7 security"),
       yesNo("cctv", "CCTV"),
       yesNo("fireNoc", "Fire NOC"),
@@ -534,6 +542,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       sel("locationType", "Location type", OPT_LOCTYPE),
       sel("position", "Position & visibility", OPT_POS_CAFE),
       sel("floorLevel", "Floor level", OPT_FLOOR_LEVEL),
+      num("numberOfFloors", "Number of floors", undefined, "Floor number (e.g. 1/2/3/4/5)"),
       num("seatingAreaSqft", "Seating area", "sqft"),
       num("kitchenAreaSqft", "Kitchen area", "sqft"),
       num("chairs", "Seating capacity: number of chairs"),
@@ -544,6 +553,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("lighting", "Lighting"),
       yesNo("ac", "AC installed"),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
+      yesNo("bankLoan", "Bank loan available"),
       sel("entranceType", "Entrance type", OPT_ENTRANCE),
       sel("washroomType", "Washroom", OPT_WASHROOM),
       yesNo("commercialElectricity", "Commercial electricity"),
@@ -553,7 +563,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("security24x7", "24x7 security"),
       sel("transactionType", "Transaction type", OPT_TX_RENT),
       yesNo("waterConnection", "Water supply"),
-      txt("customerParking", "Parking (customer car / two-wheeler / valet)"),
+      sel("customerParking", "Parking", OPT_CUSTOMER_PARKING),
       sel("leaseTenure", "Lease tenure", OPT_TENURE),
     ],
     amenityPattern: COMMERCIAL_AMENITIES,
@@ -577,6 +587,7 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       yesNo("fireNoc", "Fire NOC"),
       sel("transactionType", "Transaction type", OPT_TX_WH),
       sel("floorLevel", "Floor level", OPT_FLOOR_LEVEL_WH),
+      num("numberOfFloors", "Number of floors", undefined, "Floor number (e.g. 1/2/3/4/5)"),
       sel("position", "Position", OPT_POS_SHOP),
       yesNo("washroom", "Washroom"),
       yesNo("waterConnection", "Water connection"),
@@ -585,7 +596,10 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       sel("shopUse", "For use", OPT_WH_USE),
       yesNo("security24x7", "24x7 security"),
       yesNo("cctv", "CCTV"),
-      yesNo("officeCabin", "Office cabin"),
+      num("officeCabin", "Office cabin", undefined, "e.g. 1/2/3/4/5"),
+      yesNo("pantry", "Pantry"),
+      sel("titleStatus", "Bank loan / title", OPT_TITLE),
+      yesNo("bankLoan", "Bank loan available"),
       sel("leaseTenure", "Lease tenure", OPT_TENURE),
     ],
     amenityPattern: COMMERCIAL_AMENITIES,
@@ -593,15 +607,23 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
   },
   BUSINESS_SETUP: {
     type: "BUSINESS_SETUP",
-    label: "Business setup",
-    fields: ["societyName", "areaSqft", "securityDeposit"],
+    label: "Commercial Properties",
+    fields: ["societyName", "areaSqft", "facingDirection", "securityDeposit"],
     labels: { societyName: "Property name", areaSqft: "Total area" },
     required: ["areaSqft"],
     furnishingOptions: FURNISHED_HOME,
     extras: [
-      txt("businessType", "Business type", "e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym..."),
+      long("businessType", "Business type", "Hotel / Paying Guest, School / College / Institute, Banquet Hall / Event Venue, Hospital, Petrol Pump, Gym, etc."),
+      long("capacity", "Capacity", "Rooms, Baths, Seats, Dispensing Units or Sq. Ft. (e.g. 20 Rooms, 4 Baths)"),
+      long("facilities", "Facilities & Amenities", "AC, Attached Washrooms, Wi-Fi, Power Backup, Lift, Parking, CCTV, Fire Safety NOC"),
       sel("operationalStatus", "Running / vacant status", OPT_BIZ_STATUS),
       num("monthlyIncome", "Monthly income / yield (₹)"),
+      sel("propertyStatus", "Property status", OPT_PROP_STATUS),
+      sel("position", "Position & visibility", OPT_POS_CAFE),
+      sel("locationType", "Location type", OPT_LOCTYPE),
+      sel("customerParking", "Parking", OPT_CUSTOMER_PARKING),
+      sel("titleStatus", "Bank loan / title", OPT_TITLE),
+      yesNo("bankLoan", "Bank loan available"),
       num("areaGaj", "Area in gaj (if not in sqft)", "gaj"),
     ],
     amenityPattern: COMMERCIAL_AMENITIES,
@@ -681,6 +703,8 @@ export function amenitiesForType<T extends { name: string }>(spec: TypeSpec, all
   return matched.length > 0 ? matched : all;
 }
 
+const OLD_SHOP_USE: Record<string, string> = { RETAIL: "Retail / showroom", GROCERY: "Grocery", BANK: "ATM", CLINIC: "Clinic", SALON: "Salon", OTHER: "Other" };
+
 /** Cleans the type-specific extras: only the keys this type defines, with numbers, yes/no and options validated. */
 export function cleanTypeDetails(spec: TypeSpec, raw: unknown): Record<string, string | number | boolean> | null {
   if (!raw || typeof raw !== "object") return null;
@@ -694,15 +718,19 @@ export function cleanTypeDetails(spec: TypeSpec, raw: unknown): Record<string, s
     const v = src[f.key];
     if (v === undefined || v === null || v === "") continue;
     if (f.kind === "number") {
-      const n = Number(v);
+      // "Office cabin" was a yes / no switch before it became a count: an old "yes" is one cabin, an old "no" is nothing.
+      if (f.key === "officeCabin" && (v === false || v === "off")) continue;
+      const n = f.key === "officeCabin" && (v === true || v === "on") ? 1 : Number(v);
       if (Number.isFinite(n) && n >= 0) out[f.key] = n;
     } else if (f.kind === "bool") {
       if (v === true || v === "true" || v === "on" || v === "yes") out[f.key] = true;
       else if (v === false || v === "false" || v === "off" || v === "no") out[f.key] = false;
     } else if (f.kind === "select") {
-      if (f.options?.some((o) => o.value === String(v))) out[f.key] = String(v);
+      // Parking used to be typed by hand: keep what was saved until one of the options is picked.
+      if (f.key === "customerParking" || f.options?.some((o) => o.value === String(v))) out[f.key] = String(v).slice(0, 120);
     } else {
-      const t = String(v).trim().slice(0, 120);
+      // "Shop for use" was a drop-down before: show its saved codes as words.
+      const t = ((f.key === "shopUse" && OLD_SHOP_USE[String(v)]) || String(v)).trim().slice(0, f.long ? 500 : 120);
       if (t) out[f.key] = t;
     }
   }
@@ -741,6 +769,11 @@ export function normalizeForType<T extends StdValues>(type: string, input: T): T
     out[f] = f === "foodIncluded" ? false : f === "bachelorFriendly" ? true : null;
   }
   const details = cleanTypeDetails(spec, input.typeDetails);
+  // Something being sold has no lease tenure or rent / lease choice, even if the form still held one from before "Rent" was switched to "Sale".
+  if ((input as { listingType?: unknown }).listingType === "SALE") {
+    delete details?.leaseTenure;
+    if (type !== "PLOT") delete details?.transactionType; // a plot for sale does ask Sale / Long-term lease
+  }
   out.typeDetails = details;
   // The converter's own entry wins when the form did not also send the derived values (an older app, for example).
   const convSqft = sqftOfArea(details?.areaValue, details?.areaUnit);
@@ -889,7 +922,8 @@ export function buildSpecRows(type: string, row: StdValues & Record<string, unkn
     }
     rows.push({ label, value });
   }
-  rows.push(...describeTypeDetails(type, row.typeDetails, row.commercialSubtype));
+  // Sale listings saved earlier may still carry rental-only details: do not show them.
+  rows.push(...describeTypeDetails(type, row.typeDetails, row.commercialSubtype).filter((r) => !(row.listingType === "SALE" && (r.label === "Lease tenure" || (r.label === "Transaction type" && type !== "PLOT")))));
   return rows;
 }
 

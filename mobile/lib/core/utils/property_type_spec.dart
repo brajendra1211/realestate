@@ -14,13 +14,16 @@ class FieldOption {
 enum ExtraKind { number, text, select, boolean }
 
 class ExtraField {
-  const ExtraField(this.key, this.label, this.kind, {this.options = const [], this.unit, this.placeholder});
+  const ExtraField(this.key, this.label, this.kind, {this.options = const [], this.unit, this.placeholder, this.long = false});
   final String key;
   final String label;
   final ExtraKind kind;
   final List<FieldOption> options;
   final String? unit;
   final String? placeholder;
+
+  /// A bigger, multi-line text box.
+  final bool long;
 }
 
 class TypeSpec {
@@ -111,7 +114,8 @@ const _optPosCafe = [FieldOption('MAIN_ROAD', 'Main-road facing'), FieldOption('
 const _optTxLease = [FieldOption('SALE', 'Sale'), FieldOption('LEASE', 'Long-term lease')];
 const _optTxRent = [FieldOption('RENT', 'Rent'), FieldOption('LEASE', 'Lease')];
 const _optTxWh = [FieldOption('RENT', 'Rent'), FieldOption('LEASE', 'Lease'), FieldOption('SALE', 'Outright sale')];
-const _optLandType = [FieldOption('RESIDENTIAL', 'Residential plot'), FieldOption('COMMERCIAL', 'Commercial plot'), FieldOption('INDUSTRIAL', 'Industrial plot'), FieldOption('INSTITUTIONAL', 'Institutional land'), FieldOption('AGRICULTURAL', 'Agricultural land')];
+const _optLandType = [FieldOption('RESIDENTIAL', 'Residential land'), FieldOption('COMMERCIAL', 'Commercial land'), FieldOption('INDUSTRIAL', 'Industrial land'), FieldOption('INSTITUTIONAL', 'Institutional land'), FieldOption('AGRICULTURAL', 'Agricultural land')];
+const _optPlotType = [FieldOption('RESIDENTIAL', 'Residential plot'), FieldOption('COMMERCIAL', 'Commercial plot'), FieldOption('INDUSTRIAL', 'Industrial plot'), FieldOption('INSTITUTIONAL', 'Institutional plot'), FieldOption('AGRICULTURAL', 'Agricultural plot')];
 const _optOwnership = [FieldOption('FREEHOLD', 'Freehold'), FieldOption('LEASEHOLD', 'Leasehold (authority allotted)')];
 const _optTenure = [FieldOption('11M', '11 months'), FieldOption('1Y', '1 year'), FieldOption('3Y', '3 years'), FieldOption('5Y', '5 years'), FieldOption('9Y', '9 years'), FieldOption('15Y', '15 years'), FieldOption('30Y', '30 years'), FieldOption('99Y', '99 years')];
 const _optLandUnit = [FieldOption('BIGHA', 'Bigha'), FieldOption('ACRE', 'Acre')];
@@ -120,14 +124,15 @@ const _optTenants = [FieldOption('STUDENTS', 'Students'), FieldOption('PROFESSIO
 const _optMeal = [FieldOption('BREAKFAST_DINNER', 'Breakfast + dinner'), FieldOption('BREAKFAST_LUNCH_DINNER', 'Breakfast + lunch + dinner (3 times)')];
 const _optRoomac = [FieldOption('AC', 'AC'), FieldOption('NON_AC', 'Non-AC')];
 const _optShopType = [FieldOption('MARKET', 'Market shop'), FieldOption('COMPLEX', 'Society / commercial complex shop'), FieldOption('MALL', 'Mall retail shop')];
-const _optShopUse = [FieldOption('RETAIL', 'Retail / showroom'), FieldOption('GROCERY', 'Grocery / pharmacy'), FieldOption('SALON', 'Salon / clinic'), FieldOption('BANK', 'Bank / ATM'), FieldOption('OTHER', 'Other')];
-const _optWhUse = [FieldOption('RETAIL', 'Retail / showroom'), FieldOption('GROCERY', 'Grocery')];
+const _optWhUse = [FieldOption('ECOMMERCE', 'E-commerce Fulfillment / Dark Store'), FieldOption('QUICK_COMMERCE', 'Quick-commerce Delivery Hub'), FieldOption('RETAIL', 'Retail Store / Supermarket'), FieldOption('SHOWROOM', 'Showroom / Display Center'), FieldOption('GROCERY', 'Grocery / Kirana Distribution'), FieldOption('FMCG', 'FMCG Distribution & Stocking'), FieldOption('PHARMA', 'Pharma / Medical Storage'), FieldOption('AUTO_EV', 'Auto Parts / EV Service Center'), FieldOption('ELECTRONICS', 'Electronics & Appliances Storage'), FieldOption('HARDWARE', 'Hardware & Building Material'), FieldOption('TILES', 'Tiles and Sanitaryware Warehouse'), FieldOption('GARMENTS', 'Garments / Apparel Stockroom'), FieldOption('FOOD', 'Food Processing / Cloud Kitchen'), FieldOption('PACKAGING', 'Packaging / Printing Unit'), FieldOption('COURIER', 'Courier / Parcel Sorting Hub'), FieldOption('PAINTS_CHEM', 'Paints & Chemicals Storage'), FieldOption('FURNITURE', 'Furniture & Home Decor'), FieldOption('FITNESS', 'Gym / Fitness Studio / Sports Arena'), FieldOption('EVENTS', 'Banquet / Event Setup Storage'), FieldOption('MANUFACTURING', 'Light Manufacturing / Workshop'), FieldOption('GENERAL', 'General Storage / Other Commercial'), FieldOption('OTHER', 'Custom / Other')];
+const _optCustomerParking = [FieldOption('OPEN', 'Open Parking'), FieldOption('RESERVED', 'Reserved / Personal Parking'), FieldOption('COVERED', 'Covered / Basement Parking'), FieldOption('VALET', 'Valet Parking'), FieldOption('SHARED', 'Shared / Common Parking'), FieldOption('NONE', 'No Parking')];
 const _optSpace = [FieldOption('FINE_DINE', 'Fine dine'), FieldOption('CASUAL', 'Casual dine restaurant'), FieldOption('LOUNGE_BAR', 'Lounge / bar'), FieldOption('ROOFTOP', 'Rooftop / terrace dining')];
 const _optLoctype = [FieldOption('HIGH_STREET', 'High-street market'), FieldOption('PLAZA', 'Society commercial plaza / ground floor'), FieldOption('MALL', 'Mall / food court'), FieldOption('INDEPENDENT', 'Independent building')];
-const _optWhFormat = [FieldOption('PEB', 'Pre-engineered building shed'), FieldOption('RCC', 'RCC industrial godown'), FieldOption('COLD', 'Cold storage / temperature-controlled'), FieldOption('LOGISTICS', 'Logistics park'), FieldOption('SHED', 'Covered shed')];
-const _optPlotFormat = [FieldOption('AUTHORITY', 'Authority sector commercial plot'), FieldOption('HIGH_STREET', 'High-street market plot'), FieldOption('MALL', 'Mall / complex plot'), FieldOption('MIXED', 'Mixed-use commercial land')];
+const _optWhFormat = [FieldOption('PEB', 'PEB Shed (Pre-engineered building)'), FieldOption('RCC', 'RCC Godown / Building'), FieldOption('SHED', 'Covered Shed (Tin / Sheet Roof)'), FieldOption('OPEN_YARD', 'Open Yard / Fenced Land'), FieldOption('COLD', 'Cold Storage / Temperature-Controlled'), FieldOption('LOGISTICS', 'Logistics Park Unit'), FieldOption('BONDED', 'Bonded Warehouse (Import / Export)'), FieldOption('BASEMENT', 'Basement / Ground Floor Hall'), FieldOption('AGRO', 'Agro / Silo Structure'), FieldOption('CHEMICAL', 'Chemical / Hazmat Approved Structure'), FieldOption('OTHER', 'Custom / Other')];
+const _optPlotFormat = [FieldOption('AUTHORITY', 'Authority sector commercial plot'), FieldOption('HIGH_STREET', 'High-street market plot'), FieldOption('MALL', 'Mall / complex plot'), FieldOption('MIXED', 'Mixed-use commercial plot')];
 
 ExtraField _cnt(String key, String label, int max) => ExtraField(key, label, ExtraKind.select, options: [for (var i = 1; i <= max; i++) FieldOption('$i', '$i')]);
+ExtraField _long(String key, String label, String hint) => ExtraField(key, label, ExtraKind.text, placeholder: hint, long: true);
 ExtraField _txt(String key, String label, [String? hint]) => ExtraField(key, label, ExtraKind.text, placeholder: hint);
 
 /// Fields follow the client's per-type field list (tools/gen_type_specs.py generates this block and the TypeScript mirror).
@@ -350,17 +355,18 @@ final Map<String, TypeSpec> typeSpecs = {
   ),
   'PLOT': TypeSpec(
     type: 'PLOT',
-    label: 'Plot / land',
+    label: 'Plot',
     fields: const ['areaSqft', 'facingDirection', 'securityDeposit'],
     labels: const {'areaSqft': 'Total plot area'},
     required: const ['areaSqft'],
     extras: [
-      _sel('plotType', 'Land type', _optLandType),
+      _sel('plotType', 'Plot type', _optPlotType),
       _sel('transactionType', 'Transaction type', _optTxLease),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _num('areaValue', 'Area as listed'),
       _sel('areaUnit', 'Area unit', _optAreaUnit),
       _bool('boundaryWall', 'Boundary wall'),
+      _bool('electricity', 'Electricity connection'),
       _sel('ownershipType', 'Ownership & approval', _optOwnership),
       _bool('bankLoan', 'Bank loan available'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
@@ -369,7 +375,7 @@ final Map<String, TypeSpec> typeSpecs = {
   ),
   'LAND': TypeSpec(
     type: 'LAND',
-    label: 'Agricultural land',
+    label: 'Land / Commercial Land',
     fields: const ['facingDirection', 'securityDeposit'],
     required: const [],
     extras: [
@@ -414,17 +420,17 @@ final Map<String, TypeSpec> typeSpecs = {
     type: 'OFFICE',
     label: 'Office space',
     fields: const ['floorNumber', 'totalFloors', 'areaSqft', 'carpetAreaSqft', 'furnishing', 'facingDirection', 'maintenanceCharges', 'securityDeposit'],
-    labels: const {'totalFloors': 'Total floors in the building', 'areaSqft': 'Super built-up area (sqft)', 'floorNumber': 'Floor (1 to 8)'},
+    labels: const {'totalFloors': 'Total floors in the building', 'areaSqft': 'Super built-up area (sqft)', 'floorNumber': 'Number of floors'},
     required: const ['areaSqft'],
     furnishingOptions: _furnishedCommercial,
     extras: [
       _sel('propertyStatus', 'Property status', _optPropStatus),
-      _cnt('cabins', 'Cabins', 5),
-      _num('seats', 'Work stations'),
-      _cnt('directorCabins', 'Director cabins', 3),
-      _cnt('managerCabins', 'Manager cabins', 3),
-      _cnt('conferenceRooms', 'Conference rooms', 3),
-      _cnt('meetingRooms', 'Meeting rooms', 3),
+      _num('cabins', 'Cabins', hint: 'e.g. 1/2/3/4/5'),
+      _num('seats', 'Work stations', hint: 'e.g. 1/2/3/4/5'),
+      _num('directorCabins', 'Director cabins', hint: 'e.g. 1/2/3/4/5'),
+      _num('managerCabins', 'Manager cabins', hint: 'e.g. 1/2/3/4/5'),
+      _num('conferenceRooms', 'Conference rooms', hint: 'e.g. 1/2/3/4/5'),
+      _num('meetingRooms', 'Meeting rooms', hint: 'e.g. 1/2/3/4/5'),
       _bool('reception', 'Reception'),
       _bool('waitingArea', 'Waiting area'),
       _sel('pantryType', 'Pantry', _optPantry),
@@ -450,13 +456,16 @@ final Map<String, TypeSpec> typeSpecs = {
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
       _sel('shopType', 'Shop title', _optShopType),
       _sel('floorLevel', 'Floor level', _optFloorLevel),
+      _num('numberOfFloors', 'Number of floors', hint: 'Floor number (e.g. 1/2/3/4/5)'),
       _sel('position', 'Position', _optPosShop),
       _sel('entranceType', 'Entrance type', _optEntrance),
       _sel('washroomType', 'Washroom', _optWashroom),
       _bool('waterConnection', 'Water connection'),
       _bool('commercialElectricity', 'Commercial electricity'),
       _bool('powerBackup', 'Power load & backup'),
-      _sel('shopUse', 'Shop for use', _optShopUse),
+      _txt('shopUse', 'Shop for use', 'e.g. Grocery / ATM / Clinic / Salon'),
+      _sel('titleStatus', 'Bank loan / title', _optTitle),
+      _bool('bankLoan', 'Bank loan available'),
       _bool('security24x7', '24x7 security'),
       _bool('cctv', 'CCTV'),
       _bool('fireNoc', 'Fire NOC'),
@@ -477,6 +486,7 @@ final Map<String, TypeSpec> typeSpecs = {
       _sel('locationType', 'Location type', _optLoctype),
       _sel('position', 'Position & visibility', _optPosCafe),
       _sel('floorLevel', 'Floor level', _optFloorLevel),
+      _num('numberOfFloors', 'Number of floors', hint: 'Floor number (e.g. 1/2/3/4/5)'),
       _num('seatingAreaSqft', 'Seating area', unit: 'sqft'),
       _num('kitchenAreaSqft', 'Kitchen area', unit: 'sqft'),
       _num('chairs', 'Seating capacity: number of chairs'),
@@ -487,6 +497,7 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('lighting', 'Lighting'),
       _bool('ac', 'AC installed'),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
+      _bool('bankLoan', 'Bank loan available'),
       _sel('entranceType', 'Entrance type', _optEntrance),
       _sel('washroomType', 'Washroom', _optWashroom),
       _bool('commercialElectricity', 'Commercial electricity'),
@@ -496,7 +507,7 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('security24x7', '24x7 security'),
       _sel('transactionType', 'Transaction type', _optTxRent),
       _bool('waterConnection', 'Water supply'),
-      _txt('customerParking', 'Parking (customer car / two-wheeler / valet)'),
+      _sel('customerParking', 'Parking', _optCustomerParking),
       _sel('leaseTenure', 'Lease tenure', _optTenure),
     ],
   ),
@@ -517,6 +528,7 @@ final Map<String, TypeSpec> typeSpecs = {
       _bool('fireNoc', 'Fire NOC'),
       _sel('transactionType', 'Transaction type', _optTxWh),
       _sel('floorLevel', 'Floor level', _optFloorLevelWh),
+      _num('numberOfFloors', 'Number of floors', hint: 'Floor number (e.g. 1/2/3/4/5)'),
       _sel('position', 'Position', _optPosShop),
       _bool('washroom', 'Washroom'),
       _bool('waterConnection', 'Water connection'),
@@ -525,20 +537,31 @@ final Map<String, TypeSpec> typeSpecs = {
       _sel('shopUse', 'For use', _optWhUse),
       _bool('security24x7', '24x7 security'),
       _bool('cctv', 'CCTV'),
-      _bool('officeCabin', 'Office cabin'),
+      _num('officeCabin', 'Office cabin', hint: 'e.g. 1/2/3/4/5'),
+      _bool('pantry', 'Pantry'),
+      _sel('titleStatus', 'Bank loan / title', _optTitle),
+      _bool('bankLoan', 'Bank loan available'),
       _sel('leaseTenure', 'Lease tenure', _optTenure),
     ],
   ),
   'BUSINESS_SETUP': TypeSpec(
     type: 'BUSINESS_SETUP',
-    label: 'Business setup',
-    fields: const ['societyName', 'areaSqft', 'securityDeposit'],
+    label: 'Commercial Properties',
+    fields: const ['societyName', 'areaSqft', 'facingDirection', 'securityDeposit'],
     labels: const {'societyName': 'Property name', 'areaSqft': 'Total area'},
     required: const ['areaSqft'],
     extras: [
-      _txt('businessType', 'Business type', 'e.g. Hotel, Hospital, School, PG, Petrol Pump, Gym...'),
+      _long('businessType', 'Business type', 'Hotel / Paying Guest, School / College / Institute, Banquet Hall / Event Venue, Hospital, Petrol Pump, Gym, etc.'),
+      _long('capacity', 'Capacity', 'Rooms, Baths, Seats, Dispensing Units or Sq. Ft. (e.g. 20 Rooms, 4 Baths)'),
+      _long('facilities', 'Facilities & Amenities', 'AC, Attached Washrooms, Wi-Fi, Power Backup, Lift, Parking, CCTV, Fire Safety NOC'),
       _sel('operationalStatus', 'Running / vacant status', _optBizStatus),
       _num('monthlyIncome', 'Monthly income / yield (₹)'),
+      _sel('propertyStatus', 'Property status', _optPropStatus),
+      _sel('position', 'Position & visibility', _optPosCafe),
+      _sel('locationType', 'Location type', _optLoctype),
+      _sel('customerParking', 'Parking', _optCustomerParking),
+      _sel('titleStatus', 'Bank loan / title', _optTitle),
+      _bool('bankLoan', 'Bank loan available'),
       _num('areaGaj', 'Area in gaj (if not in sqft)', unit: 'gaj'),
     ],
   ),

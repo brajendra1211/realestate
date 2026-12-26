@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
@@ -67,11 +68,11 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-slate-700">Budget min (₹)</label>
-            <input type="number" name="budgetMin" min={0} required className={inputClass} />
+            <MoneyInput type="number" name="budgetMin" min={0} required className={inputClass} />
           </div>
           <div>
             <label className="text-sm font-medium text-slate-700">Budget max (₹)</label>
-            <input type="number" name="budgetMax" min={0} required className={inputClass} />
+            <MoneyInput type="number" name="budgetMax" min={0} required className={inputClass} />
           </div>
         </div>
 

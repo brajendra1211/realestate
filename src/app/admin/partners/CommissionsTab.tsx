@@ -1,3 +1,4 @@
+import MoneyInput from "@/components/MoneyInput";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/format";
@@ -154,7 +155,7 @@ export async function CommissionsTab({
           </div>
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Amount (₹)</label>
-            <input name="amount" type="number" min={1} step={1} required placeholder="0" className={inputCls} />
+            <MoneyInput name="amount" type="number" min={1} step={1} required placeholder="0" className={inputCls} />
           </div>
           <div>
             <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-400">Note (optional)</label>

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/utils/property_type_spec.dart';
 import '../../../core/widgets/type_specific_fields.dart';
 import '../../../core/widgets/property_type_field.dart';
@@ -395,7 +396,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   ),
                 ],
               ),
-              TypeSpecificFields(values: _typeValues, listingType: _listingType, hiddenFields: {..._chargeFields, 'societyName'}, hiddenExtras: const {'pinCode'}),
+              TypeSpecificFields(values: _typeValues, price: _priceController, listingType: _listingType, hiddenFields: {..._chargeFields, 'societyName'}, hiddenExtras: const {'pinCode'}),
               if (_dedupResult != null) NearbyPlacesCard(latitude: _dedupResult!.latitude, longitude: _dedupResult!.longitude),
               const SizedBox(height: AppSpacing.sm),
               Row(
@@ -453,7 +454,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
             title: 'Price & charges',
             stepNumber: 3,
             children: [
-              TextFormField(
+              WithAmountWords(controller: _priceController, child: TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
@@ -461,7 +462,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   prefixIcon: const Icon(Icons.currency_rupee),
                 ),
                 validator: (v) => Validators.required(v, label: 'Price'),
-              ),
+              )),
               TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: _chargeFields),
             ],
           ),

@@ -58,6 +58,7 @@ export async function updateAgentListingAction(formData: FormData) {
   if (!listingType || !propertyType || !approvalStatus) back("error=" + encodeURIComponent("Choose sale/rent, property type and approval status."));
 
   const std = normalizeForType(propertyType!, {
+    listingType,
     bedrooms: optInt(formData, "bedrooms"),
     bathrooms: optInt(formData, "bathrooms"),
     areaSqft: optInt(formData, "areaSqft"),

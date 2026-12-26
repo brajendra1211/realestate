@@ -1,5 +1,6 @@
 "use client";
 
+import MoneyInput from "@/components/MoneyInput";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AgentListingImagesField } from "@/components/agent/AgentListingImagesField";
@@ -161,7 +162,7 @@ export function GoldListingForm() {
       </div>
       <div>
         <label className="text-sm font-medium text-slate-700">Price expectation (₹)</label>
-        <input type="number" name="price" min={1} required className={inputClass} />
+        <MoneyInput type="number" name="price" min={1} required className={inputClass} />
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div>

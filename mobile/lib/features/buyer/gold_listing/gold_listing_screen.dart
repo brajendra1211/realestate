@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/utils/property_type_spec.dart';
 import '../../../core/widgets/property_type_sections.dart';
 import '../../../core/widgets/type_specific_fields.dart';
@@ -287,8 +288,8 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                   ),
                 ],
               ),
-              TypeSpecificFields(values: _typeValues, listingType: _listingType),
-              TextFormField(
+              TypeSpecificFields(values: _typeValues, price: _priceController, listingType: _listingType),
+              WithAmountWords(controller: _priceController, child: TextFormField(
                 controller: _priceController,
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(
@@ -296,7 +297,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                   prefixIcon: Icon(Icons.currency_rupee),
                 ),
                 validator: (v) => Validators.required(v, label: 'Price'),
-              ),
+              )),
               TextFormField(
                 controller: _amenitiesController,
                 decoration:

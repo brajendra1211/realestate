@@ -12,8 +12,8 @@ import { uniqueLocalitySlug } from "@/lib/locality";
 import { notifyUser } from "@/lib/notify";
 import { hashPassword } from "@/lib/password";
 import { getSiteSettings } from "@/lib/site-settings";
-import { ensureDefaultAgentPlans } from "@/lib/agentPlans";
-import { ensureDefaultOwnerPlans } from "@/lib/ownerPlans";
+import { ensureAgentPlan } from "@/lib/agentPlans";
+import { ensureOwnerPlan } from "@/lib/ownerPlans";
 
 async function requireAdmin() {
   const session = await auth();
@@ -584,17 +584,12 @@ function commissionSettingsFrom(formData: FormData) {
     profitInvestorSharePercent: intFrom(formData, "profitInvestorSharePercent", 40, 0, 100),
     investorRegistrationFee: intFrom(formData, "investorRegistrationFee", 20000, 0, 100_000_000),
     investorReferralPercent: intFrom(formData, "investorReferralPercent", 10, 0, 100),
-    agentReferralPercent: intFrom(formData, "agentReferralPercent", 10, 0, 100),
-    unlockPassAmount: intFrom(formData, "unlockPassAmount", 100, 1, 100_000_000),
+    unlockPassAmount: intFrom(formData, "unlockPassAmount", 9, 1, 100_000_000),
     unlockAgentSplitPercent: intFrom(formData, "unlockAgentSplitPercent", 50, 0, 100),
-    goldListingAmount: intFrom(formData, "goldListingAmount", 500, 1, 100_000_000),
-    goldAgentSplitPercent: intFrom(formData, "goldAgentSplitPercent", 50, 0, 100),
-    agentBasicPlanPrice: intFrom(formData, "agentBasicPlanPrice", 999, 0, 100_000_000),
-    agentPrimePlanPrice: intFrom(formData, "agentPrimePlanPrice", 1999, 0, 100_000_000),
+    agentPrimePlanPrice: intFrom(formData, "agentPrimePlanPrice", 9, 1, 100_000_000),
     agentPlanSplitPercent: intFrom(formData, "agentPlanSplitPercent", 50, 0, 100),
-    basicListingFee: intFrom(formData, "basicListingFee", 200, 0, 100_000_000),
-    goldListingFee: intFrom(formData, "goldListingFee", 500, 0, 100_000_000),
-    listingSplitPercent: intFrom(formData, "listingSplitPercent", 50, 0, 100),
+    basicListingFee: intFrom(formData, "basicListingFee", 249, 1, 100_000_000),
+    listingAgentShare: intFrom(formData, "listingAgentShare", 240, 0, 100_000_000),
     partnerTargetDays: intFrom(formData, "partnerTargetDays", 30, 1, 365),
     partnerTargetProperties: intFrom(formData, "partnerTargetProperties", 20, 1, 10000),
     partnerTargetSubPartners: intFrom(formData, "partnerTargetSubPartners", 10, 1, 10000),
@@ -665,59 +660,9 @@ export async function updateSiteSettings(formData: FormData) {
     },
   });
 
-  // Sync active agent & owner plans in DB with the configured prices, limits, and durations
-  await Promise.all([
-    // Agent Basic: price = agentBasicPlanPrice, listingLimit = 10
-    prisma.plan.updateMany({
-      where: {
-        OR: [
-          { id: "plan-agent-basic" },
-          { name: { contains: "Basic" }, role: "AGENT" },
-        ],
-      },
-      data: { price: commissionSettings.agentBasicPlanPrice, listingLimit: 10, durationDays: 30, active: true },
-    }),
-    // Agent Prime: price = agentPrimePlanPrice, listingLimit = 999999 (Unlimited)
-    prisma.plan.updateMany({
-      where: {
-        OR: [
-          { id: "plan-agent-prime" },
-          { name: { contains: "Prime" }, role: "AGENT" },
-        ],
-      },
-      data: { price: commissionSettings.agentPrimePlanPrice, listingLimit: 999999, durationDays: 30, active: true },
-    }),
-    // Owner Basic: price = basicListingFee (₹200), durationDays = 30
-    prisma.plan.updateMany({
-      where: {
-        OR: [
-          { id: "plan-owner-basic" },
-          { name: { contains: "Basic" }, role: "OWNER" },
-        ],
-      },
-      data: { price: commissionSettings.basicListingFee, durationDays: 30, listingLimit: 1, active: true },
-    }),
-    // Owner Gold: price = goldListingFee (₹500), durationDays = 90
-    prisma.plan.updateMany({
-      where: {
-        OR: [
-          { id: "plan-owner-gold" },
-          { name: { contains: "Gold" }, role: "OWNER" },
-        ],
-      },
-      data: { price: commissionSettings.goldListingFee, durationDays: 90, listingLimit: 3, active: true },
-    }),
-    // Deactivate any legacy free plans
-    prisma.plan.updateMany({
-      where: { price: 0 },
-      data: { active: false },
-    }),
-  ]);
-
-  await Promise.all([
-    ensureDefaultAgentPlans(),
-    ensureDefaultOwnerPlans(),
-  ]);
+  // The one partner plan and the one owner plan take the prices saved above; older free plans are switched off.
+  await prisma.plan.updateMany({ where: { price: 0 }, data: { active: false } });
+  await Promise.all([ensureAgentPlan(), ensureOwnerPlan()]);
 
   revalidatePath("/admin/settings");
   revalidatePath("/admin/targets");

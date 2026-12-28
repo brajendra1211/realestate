@@ -3,6 +3,7 @@
 import MoneyInput from "@/components/MoneyInput";
 import { useState, type ChangeEvent } from "react";
 import { parseAmenitiesString } from "@/lib/amenities";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 type ImageItem = { url: string };
 
@@ -139,9 +140,9 @@ export function ProjectForm({
 
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-slate-700">Address</label>
-          <input
-            type="text"
+          <PlaceInput
             name="address"
+            whole
             defaultValue={defaultValues?.address ?? undefined}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { SingleImageField } from "@/components/SingleImageField";
 import { updateProfile } from "./actions";
 import { SmartInput } from "@/components/forms/FormKit";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 type SearchParams = Promise<{ saved?: string; error?: string }>;
 
@@ -102,9 +103,9 @@ export default async function ProfilePage({ searchParams }: { searchParams: Sear
               <label className="text-sm font-medium text-slate-700">
                 Address / area you serve
               </label>
-              <input
-                type="text"
+              <PlaceInput
                 name="address"
+                whole
                 defaultValue={user.identity?.address ?? undefined}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />

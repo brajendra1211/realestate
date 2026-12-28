@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -10,7 +11,10 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_rating.dart';
 import '../../../services/agent_ratings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/brand_page.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/utils/formatters.dart';
 
 class AgentRatingsScreen extends StatefulWidget {
   const AgentRatingsScreen({super.key});
@@ -38,7 +42,7 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -63,19 +67,12 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  gradient: AppColors.gradientPrimary,
-                  boxShadow: AppColors.neonGlow,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
+              NightPanel(
                 child: Row(
                   children: [
                     Text(
                       average.toStringAsFixed(1),
-                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.onNight),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Column(
@@ -86,14 +83,14 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                             5,
                             (i) => Icon(
                               i < average.round() ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.primaryLight,
+                              color: AppColors.primaryNeon,
                               size: 20,
                             ),
                           ),
                         ),
                         Text(
                           '${data.count} ${data.count == 1 ? 'rating' : 'ratings'}',
-                          style: AppTextStyles.caption.copyWith(color: AppColors.border),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
                         ),
                       ],
                     ),
@@ -101,26 +98,18 @@ class _AgentRatingsScreenState extends State<AgentRatingsScreen> {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              ...data.ratings.map((r) => Padding(
-                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: Card(
-                      child: ListTile(
-                        leading: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(
-                            5,
-                            (i) => Icon(
-                              i < r.stars ? Icons.star_rounded : Icons.star_outline_rounded,
-                              color: AppColors.primary,
-                              size: 16,
-                            ),
-                          ),
-                        ),
-                        title: Text(r.review ?? 'No written review'),
-                        subtitle: Text('${r.createdAt.toLocal()}'.split(' ').first),
+              ...data.ratings.map((r) => InfoCard(
+                      icon: Icons.reviews_outlined,
+                      title: r.review ?? 'No written review',
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('${r.stars}', style: AppTextStyles.h3),
+                          const Icon(Icons.star_rounded, color: AppColors.warning, size: 20),
+                        ],
                       ),
-                    ),
-                  )),
+                      facts: [(Icons.event_outlined, Formatters.date(r.createdAt))],
+                    )),
             ],
           );
         },

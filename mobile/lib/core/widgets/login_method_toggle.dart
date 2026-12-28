@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// "OTP on WhatsApp" / "ID & password" switch shown on every login screen.
+import 'slide_toggle.dart';
+
+/// "OTP" / "ID & password" switch shown on every login screen.
 class LoginMethodToggle extends StatelessWidget {
   const LoginMethodToggle({super.key, required this.usePassword, required this.onChanged});
 
@@ -8,15 +10,10 @@ class LoginMethodToggle extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return SegmentedButton<bool>(
-      showSelectedIcon: false,
-      segments: const [
-        ButtonSegment(value: false, icon: Icon(Icons.chat_outlined, size: 20), label: Text('OTP')),
-        ButtonSegment(value: true, icon: Icon(Icons.lock_outline, size: 20), label: Text('ID & password')),
-      ],
-      selected: {usePassword},
-      onSelectionChanged: (s) => onChanged(s.first),
-    );
-  }
+  Widget build(BuildContext context) => SlideToggle(
+        labels: const ['OTP', 'ID & password'],
+        icons: const [Icons.chat_outlined, Icons.lock_outline],
+        index: usePassword ? 1 : 0,
+        onChanged: (i) => onChanged(i == 1),
+      );
 }

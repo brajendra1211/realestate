@@ -1,9 +1,11 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { NOT_UNPAID } from "@/lib/listing";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { mapsLink } from "@/lib/booking";
 import { BookingCreator } from "./BookingCreator";
+import { bookingReason } from "@/lib/statusReason";
 
 const dt = (d: Date | null) => (d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—");
 const tone: Record<string, string> = {
@@ -21,7 +23,7 @@ export default async function AgentBookingsPage() {
 
   const [listings, rows] = await Promise.all([
     prisma.agentListing.findMany({
-      where: { agentId: agent.id, isDelisted: false, isBooked: false },
+      where: { ...NOT_UNPAID, agentId: agent.id, isDelisted: false, isBooked: false },
       select: { id: true, title: true, price: true, listingType: true },
       orderBy: { createdAt: "desc" },
     }),
@@ -43,12 +45,13 @@ export default async function AgentBookingsPage() {
       <div className="overflow-x-auto rounded-3xl border border-slate-200/80 bg-white shadow-soft">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
-            <tr>{["Date", "Buyer", "Property", "Token money", "Status"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
+            <tr>{["Status", "Date", "Buyer", "Property", "Token money"].map((h) => <th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-400">No bookings yet.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-slate-400">No bookings yet.</td></tr>}
             {rows.map((r) => (
               <tr key={r.id}>
+                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status] ?? tone.PENDING}`}>{r.status}</span><p className="mt-1.5 min-w-48 text-xs text-slate-600">{bookingReason(r)}</p></td>
                 <td className="px-4 py-3 whitespace-nowrap">{dt(r.paidAt ?? r.createdAt)}</td>
                 <td className="px-4 py-3">
                   <b className="text-ink">{r.buyerName}</b>
@@ -74,7 +77,6 @@ export default async function AgentBookingsPage() {
                   {r.status === "PAID" && r.agentShare > 0 && <div className="text-xs font-medium text-emerald-700">Your share ₹{r.agentShare.toLocaleString("en-IN")}</div>}
                   {r.selfBooked && <div className="text-xs font-normal text-slate-500">Booked by the buyer in the app</div>}
                 </td>
-                <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status] ?? tone.PENDING}`}>{r.status}</span></td>
               </tr>
             ))}
           </tbody>

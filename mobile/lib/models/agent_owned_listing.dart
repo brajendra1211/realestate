@@ -1,3 +1,4 @@
+import 'listing_status.dart';
 import 'public_listing.dart';
 
 /// Matches an agent's own listing as returned by `GET /api/agent/listings`
@@ -42,12 +43,19 @@ class AgentOwnedListing {
   /// The full server row (description, address, rooms, owner, verification...) for the details sheet.
   final Map<String, dynamic> raw;
 
-  /// Mirrors the backend's own near-expiry window (it warns at 7d/2d) —
-  /// used to decide when to surface the "Renew" action.
-  bool get needsRenewal =>
-      isDelisted ||
-      (listingExpiresAt != null &&
-          listingExpiresAt!.difference(DateTime.now()).inDays <= 7);
+  /// Why it is live or not, and what to do; null from a server that does not send it yet.
+  ListingStatus? get status => ListingStatus.fromJson(raw['statusInfo']);
+
+  /// The partner's own new listing: hidden until its plan is paid.
+  bool get unpaid => raw['selfListed'] == true && approvalStatus == 'PENDING';
+
+  /// The server decides (a listing our team has hidden cannot be renewed). Without its answer: ended, or ends within 7 days.
+  bool get needsRenewal => raw.containsKey('due')
+      ? raw['due'] == 'RENEWAL'
+      : approvalStatus == 'APPROVED' &&
+          (isDelisted ||
+              (listingExpiresAt != null &&
+                  listingExpiresAt!.difference(DateTime.now()) <= const Duration(days: 7)));
 
   String get coverImageUrl => images.isNotEmpty
       ? (images..sort((a, b) => a.order.compareTo(b.order))).first.url
@@ -74,7 +82,7 @@ class AgentOwnedListing {
       listingPlan: json['listingPlan'] as String? ?? 'BASIC',
       isDelisted: json['isDelisted'] as bool? ?? false,
       listingExpiresAt: json['listingExpiresAt'] != null
-          ? DateTime.parse(json['listingExpiresAt'] as String)
+          ? DateTime.parse(json['listingExpiresAt'] as String).toLocal()
           : null,
       raw: json,
     );

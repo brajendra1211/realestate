@@ -16,8 +16,8 @@ export default async function AgentGoldFeedPage() {
     <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900">Direct Customer Listings</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Gold Membership self-listings auto-injected within 5 km of your shop — zero manual
-        searching (§3.4). Visit and upload your own better-quality photos on top of the same
+        Properties that owners uploaded themselves, auto-injected within 5 km of your shop — zero manual
+        searching. Visit and upload your own better-quality photos on top of the same
         Master ID if you want to represent it.
       </p>
 
@@ -26,7 +26,7 @@ export default async function AgentGoldFeedPage() {
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
             {agent.primeStatus
               ? "No direct customer listings nearby right now."
-              : "Activate Prime to see nearby direct customer listings."}
+              : "Activate your plan to see nearby direct customer listings."}
           </p>
         ) : (
           listings.map((listing) => (

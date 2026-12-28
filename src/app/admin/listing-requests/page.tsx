@@ -8,7 +8,7 @@ import { REQUEST_STATUS_LABEL, VERIFY_WITHIN_MS, advanceListingRequests, formLin
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnPrimary, btnDanger, inputCls } from "@/components/admin/ui";
 import { deleteAgentListingAction, setAgentListingStateAction } from "../listings/actions";
-import { ConfirmForm } from "../properties/ConfirmForm";
+import { ConfirmForm, ReasonForm } from "../properties/ConfirmForm";
 import { assignRequestAction, realertRequestAction, cancelRequestAction, completeRequestAction } from "./actions";
 
 type SearchParams = Promise<{ status?: string }>;
@@ -130,7 +130,7 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                 <div className="flex flex-wrap items-center gap-2">
                   <Pill tone={r.purpose === "SELL" ? "red" : "green"}>{r.status === "ADMIN_DESK" ? "SELL · admin only" : r.purpose === "SELL" ? "SELL" : "RENT OUT"}</Pill>
                   {r.propertyType && <Pill tone="slate">{r.propertyType.replace(/_/g, " ")}</Pill>}
-                  <Pill tone={r.plan === "GOLD" ? "violet" : "blue"}>{r.plan === "GOLD" ? "Pro" : "Basic"} · {formatINR(r.amount)}</Pill>
+                  <Pill tone="blue">{formatINR(r.amount)}</Pill>
                   <Pill tone={tone[r.status]}>{REQUEST_STATUS_LABEL[r.status]}</Pill>
                 </div>
               </div>
@@ -213,10 +213,10 @@ export default async function AdminListingRequestsPage({ searchParams }: { searc
                       <Link2 className="h-4 w-4" /> Preview
                     </Link>
                     {r.agentListing.approvalStatus === "PENDING" && (
-                      <form action={setAgentListingStateAction}>
+                      <ReasonForm action={setAgentListingStateAction} message="Why are you rejecting it? The partner and the owner will see this.">
                         <input type="hidden" name="id" value={r.agentListing.id} />
                         <button name="action" value="reject" className={btnGhost}>Reject</button>
-                      </form>
+                      </ReasonForm>
                     )}
                     <ConfirmForm action={deleteAgentListingAction} message="Delete this property for good?">
                       <input type="hidden" name="id" value={r.agentListing.id} />

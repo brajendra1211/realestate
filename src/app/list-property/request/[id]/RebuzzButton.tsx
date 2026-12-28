@@ -38,7 +38,7 @@ export function RebuzzButton({
     setMessage(null);
     try {
       const r = await rebuzzAction(requestId, statusToken);
-      setMessage(r ? `Buzzer sent to ${r.reached} partner${r.reached === 1 ? "" : "s"}.` : "Buzzer sent.");
+      setMessage(r.ok ? `Buzzer sent to ${r.reached} partner${r.reached === 1 ? "" : "s"}.` : r.error);
       router.refresh();
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Could not buzz right now.");

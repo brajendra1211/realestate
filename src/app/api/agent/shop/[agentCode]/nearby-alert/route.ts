@@ -4,6 +4,8 @@ import { getAgentByCode } from "@/lib/agent";
 import { findNearbyAgents } from "@/lib/agentGeo";
 import { emitToAgent } from "@/lib/socket";
 import { sendPushToUser } from "@/lib/push";
+import { filterAgentsByAlert } from "@/lib/agentAlerts";
+import { isQuietHours } from "@/lib/quietHours";
 import { redis, isRedisConfigured } from "@/lib/redis";
 
 const ALERT_RADIUS_KM = 0.5;
@@ -28,6 +30,8 @@ export async function POST(request: Request, context: { params: Promise<{ agentC
     return NextResponse.json({ error: "notFound" }, { status: 404 });
   }
 
+  if (isQuietHours()) return NextResponse.json({ alerted: 0 });
+
   // Debounce repeat scans/reloads of the same partner's QR so nearby
   // partners aren't pinged every few seconds for the same buyer.
   const cooldownKey = `shop-scan-alert:${scannedAgent.agentCode}`;
@@ -36,9 +40,10 @@ export async function POST(request: Request, context: { params: Promise<{ agentC
     if (set === null) return NextResponse.json({ alerted: 0, cooldown: true });
   }
 
-  const nearby = await findNearbyAgents(latitude, longitude, ALERT_RADIUS_KM, MAX_PARTNERS_ALERTED, [
-    scannedAgent.id,
-  ]);
+  const nearby = await filterAgentsByAlert(
+    await findNearbyAgents(latitude, longitude, ALERT_RADIUS_KM, MAX_PARTNERS_ALERTED, [scannedAgent.id]),
+    "buzzerAlerts",
+  );
   if (nearby.length === 0) return NextResponse.json({ alerted: 0 });
 
   const partners = await prisma.agentProfile.findMany({

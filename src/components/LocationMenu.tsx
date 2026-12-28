@@ -97,20 +97,20 @@ export function LocationMenu({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={`Location: ${activeCityName}`}
-        className="flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-ink transition hover:border-brand-600"
+        className="flex cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3 py-2 text-[13px] font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15"
       >
-        <svg className="h-3.5 w-3.5 text-brand-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="h-3.5 w-3.5 shrink-0 text-neon-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span className="truncate max-w-[100px] sm:max-w-[130px]">{activeCityName}</span>
-        <svg className={`h-3 w-3 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <span className="truncate max-w-[72px] sm:max-w-[130px]">{activeCityName}</span>
+        <svg className={`h-3 w-3 shrink-0 text-white/60 transition-transform ${open ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-2 w-80 sm:w-96 rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_30px_80px_-20px_rgba(10,18,48,0.3)] animate-fade-in-up">
+        <div className="absolute left-0 top-full z-50 mt-2 w-96 text-ink max-sm:fixed max-sm:inset-x-3 max-sm:top-[68px] max-sm:w-auto rounded-3xl border border-slate-200/80 bg-white p-4 shadow-[0_30px_80px_-20px_rgba(10,18,48,0.3)] animate-fade-in-up">
           {/* Header */}
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
             <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">Select City / Hub</span>

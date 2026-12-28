@@ -15,6 +15,7 @@ import { createPlanPurchaseOrder, confirmPlanPurchase, PlanPurchaseError } from 
 import { geocodeWithFallback } from "@/lib/geocode";
 import { fillNearbyForProperty } from "@/lib/amenityLookup";
 import { Prisma, type PropertyImageCategory } from "@/generated/prisma/client";
+import { chosenPoint } from "@/lib/places";
 
 async function requireListerOrAdmin() {
   const session = await auth();
@@ -85,7 +86,7 @@ async function readPropertyFields(formData: FormData) {
   // Never blocks listing creation: on any failure these just stay null.
   let latitude: number | null = null;
   let longitude: number | null = null;
-  const coords = await geocodeWithFallback([address, locality, city]).catch(() => null);
+  const coords = chosenPoint(formData.get("placePoint")) ?? (await geocodeWithFallback([address, locality, city]).catch(() => null));
   if (coords) {
     latitude = coords.latitude;
     longitude = coords.longitude;
@@ -180,6 +181,7 @@ export async function createProperty(formData: FormData): Promise<{ redirectTo?:
   if (session.user.role === "OWNER") {
     return { redirectTo: "/list-property/request" };
   }
+  if (session.user.role === "AGENT") return { redirectTo: "/agent/self-listing/new" };
   const { ownerId, ownerRole } = await resolveOwnerId(session, formData);
 
   // The admin works inside the admin console; everyone else stays in the owner dashboard.

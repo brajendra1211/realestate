@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -12,6 +13,8 @@ import '../../../models/visit_log.dart';
 import '../../../services/agent_visits_service.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/utils/formatters.dart';
 
 class AgentVisitsScreen extends StatefulWidget {
   const AgentVisitsScreen({super.key});
@@ -152,7 +155,7 @@ class _AgentVisitsScreenState extends State<AgentVisitsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -171,35 +174,19 @@ class _AgentVisitsScreenState extends State<AgentVisitsScreen> {
                 icon: Icons.qr_code_scanner_outlined,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: visits.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final visit = visits[index];
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: (visit.otpVerified ? AppColors.success : AppColors.warning)
-                            .withValues(alpha: 0.12),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        visit.otpVerified ? Icons.verified_outlined : Icons.warning_amber_outlined,
-                        color: visit.otpVerified ? AppColors.success : AppColors.warning,
-                        size: 20,
-                      ),
-                    ),
-                    title: Text(visit.customerName ?? visit.customerPhone),
-                    subtitle: Text(
-                      '${visit.masterId ?? "Unknown property"} · '
-                      '${visit.visitedAt.toLocal()}'.split('.').first,
-                    ),
-                  ),
+                return InfoCard(
+                  icon: visit.otpVerified ? Icons.verified_outlined : Icons.warning_amber_outlined,
+                  color: visit.otpVerified ? AppColors.successDark : AppColors.warningDark,
+                  title: visit.customerName ?? visit.customerPhone,
+                  facts: [
+                    (Icons.home_outlined, visit.masterId ?? 'Unknown property'),
+                    (Icons.event_outlined, Formatters.dateTime(visit.visitedAt)),
+                  ],
                 );
               },
             );

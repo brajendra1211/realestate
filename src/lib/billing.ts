@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
 import { removeAgentFromIndex } from "@/lib/agentGeo";
+import { ensureAgentPlan } from "@/lib/agentPlans";
 
 // PDF 1 & PDF 2:
 // - Auto-debit from wallet first.
@@ -11,7 +12,6 @@ import { removeAgentFromIndex } from "@/lib/agentGeo";
 export async function renewOrDemoteAgent(agentProfileId: string, subscriptionId: string) {
   const subscription = await prisma.subscription.findUnique({
     where: { id: subscriptionId },
-    include: { plan: true },
   });
   if (!subscription || subscription.status !== "ACTIVE") return null;
 
@@ -21,7 +21,9 @@ export async function renewOrDemoteAgent(agentProfileId: string, subscriptionId:
   });
   if (!agent) return null;
 
-  const planPrice = subscription.plan.price;
+  // Whatever plan they had before, it renews as the one current plan at its current price.
+  const plan = await ensureAgentPlan();
+  const planPrice = plan.price;
   const canAffordWallet = agent.walletBalance >= planPrice;
 
   // 1. First attempt: Wallet Balance deduction
@@ -40,12 +42,10 @@ export async function renewOrDemoteAgent(agentProfileId: string, subscriptionId:
       prisma.subscription.create({
         data: {
           userId: agent.userId,
-          planId: subscription.planId,
+          planId: plan.id,
           status: "ACTIVE",
           amount: planPrice,
-          endDate: subscription.plan.durationDays
-            ? new Date(Date.now() + subscription.plan.durationDays * 24 * 60 * 60 * 1000)
-            : null,
+          endDate: plan.durationDays ? new Date(Date.now() + plan.durationDays * 24 * 60 * 60 * 1000) : null,
         },
       }),
     ]);
@@ -73,12 +73,10 @@ export async function renewOrDemoteAgent(agentProfileId: string, subscriptionId:
       prisma.subscription.create({
         data: {
           userId: agent.userId,
-          planId: subscription.planId,
+          planId: plan.id,
           status: "ACTIVE",
           amount: planPrice,
-          endDate: subscription.plan.durationDays
-            ? new Date(Date.now() + subscription.plan.durationDays * 24 * 60 * 60 * 1000)
-            : null,
+          endDate: plan.durationDays ? new Date(Date.now() + plan.durationDays * 24 * 60 * 60 * 1000) : null,
         },
       }),
     ]);
@@ -132,8 +130,8 @@ export async function checkUpcomingRenewalAlerts() {
         lte: fiveDaysOut,
       },
     },
-    include: { plan: true },
   });
+  const { price } = await ensureAgentPlan();
 
   let alertsSent = 0;
   for (const sub of upcomingSubscriptions) {
@@ -144,7 +142,7 @@ export async function checkUpcomingRenewalAlerts() {
     if (!agent || !sub.endDate) continue;
 
     // Check if wallet balance is insufficient for renewal
-    if (agent.walletBalance < sub.plan.price) {
+    if (agent.walletBalance < price) {
       // Avoid sending duplicate alerts multiple times per day
       const lastSent = agent.renewalAlertSentAt;
       const hoursSinceLast = lastSent ? (now.getTime() - lastSent.getTime()) / (1000 * 60 * 60) : 999;
@@ -153,7 +151,7 @@ export async function checkUpcomingRenewalAlerts() {
         const daysLeft = Math.max(1, Math.ceil((sub.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
         await notifyUser(
           agent.user,
-          `Renewal Alert: Your channel partner code subscription expires in ${daysLeft} day${daysLeft > 1 ? "s" : ""}. Current wallet balance is ₹${agent.walletBalance} (₹${sub.plan.price} required). Please top up your wallet or configure Auto-Pay to prevent property visibility pushback.`,
+          `Renewal Alert: Your channel partner code subscription expires in ${daysLeft} day${daysLeft > 1 ? "s" : ""}. Current wallet balance is ₹${agent.walletBalance} (₹${price} required). Please top up your wallet or configure Auto-Pay to prevent property visibility pushback.`,
           "Upcoming renewal alert"
         );
 

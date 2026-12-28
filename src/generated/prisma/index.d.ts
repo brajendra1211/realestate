@@ -29086,6 +29086,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     partnerTargetDays: number | null
@@ -29111,6 +29112,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     partnerTargetDays: number | null
@@ -29160,6 +29162,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     manualCommissionTypes: string | null
@@ -29211,6 +29214,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     manualCommissionTypes: string | null
@@ -29262,6 +29266,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number
     agentPlanSplitPercent: number
     basicListingFee: number
+    listingAgentShare: number
     goldListingFee: number
     listingSplitPercent: number
     manualCommissionTypes: number
@@ -29291,6 +29296,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     partnerTargetDays?: true
@@ -29316,6 +29322,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     partnerTargetDays?: true
@@ -29365,6 +29372,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29416,6 +29424,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29467,6 +29476,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29605,6 +29615,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number
     agentPlanSplitPercent: number
     basicListingFee: number
+    listingAgentShare: number
     goldListingFee: number
     listingSplitPercent: number
     manualCommissionTypes: string
@@ -29675,6 +29686,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: boolean
     agentPlanSplitPercent?: boolean
     basicListingFee?: boolean
+    listingAgentShare?: boolean
     goldListingFee?: boolean
     listingSplitPercent?: boolean
     manualCommissionTypes?: boolean
@@ -29728,6 +29740,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: boolean
     agentPlanSplitPercent?: boolean
     basicListingFee?: boolean
+    listingAgentShare?: boolean
     goldListingFee?: boolean
     listingSplitPercent?: boolean
     manualCommissionTypes?: boolean
@@ -29738,7 +29751,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "updatedAt", ExtArgs["result"]["siteSettings"]>
+  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "listingAgentShare" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "updatedAt", ExtArgs["result"]["siteSettings"]>
 
   export type $SiteSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SiteSettings"
@@ -29784,6 +29797,7 @@ export namespace Prisma {
       agentPrimePlanPrice: number
       agentPlanSplitPercent: number
       basicListingFee: number
+      listingAgentShare: number
       goldListingFee: number
       listingSplitPercent: number
       manualCommissionTypes: string
@@ -30201,6 +30215,7 @@ export namespace Prisma {
     readonly agentPrimePlanPrice: FieldRef<"SiteSettings", 'Int'>
     readonly agentPlanSplitPercent: FieldRef<"SiteSettings", 'Int'>
     readonly basicListingFee: FieldRef<"SiteSettings", 'Int'>
+    readonly listingAgentShare: FieldRef<"SiteSettings", 'Int'>
     readonly goldListingFee: FieldRef<"SiteSettings", 'Int'>
     readonly listingSplitPercent: FieldRef<"SiteSettings", 'Int'>
     readonly manualCommissionTypes: FieldRef<"SiteSettings", 'String'>
@@ -38148,6 +38163,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource | null
     approvalStatus: $Enums.ApprovalStatus | null
+    statusNote: string | null
     slug: string | null
     title: string | null
     description: string | null
@@ -38206,6 +38222,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource | null
     approvalStatus: $Enums.ApprovalStatus | null
+    statusNote: string | null
     slug: string | null
     title: string | null
     description: string | null
@@ -38264,6 +38281,7 @@ export namespace Prisma {
     agentId: number
     source: number
     approvalStatus: number
+    statusNote: number
     slug: number
     title: number
     description: number
@@ -38359,6 +38377,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38417,6 +38436,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38475,6 +38495,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38621,6 +38642,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource
     approvalStatus: $Enums.ApprovalStatus
+    statusNote: string | null
     slug: string
     title: string
     description: string
@@ -38699,6 +38721,7 @@ export namespace Prisma {
     agentId?: boolean
     source?: boolean
     approvalStatus?: boolean
+    statusNote?: boolean
     slug?: boolean
     title?: boolean
     description?: boolean
@@ -38773,6 +38796,7 @@ export namespace Prisma {
     agentId?: boolean
     source?: boolean
     approvalStatus?: boolean
+    statusNote?: boolean
     slug?: boolean
     title?: boolean
     description?: boolean
@@ -38826,7 +38850,7 @@ export namespace Prisma {
     paidAt?: boolean
   }
 
-  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt" | "selfListed" | "paymentStatus" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt", ExtArgs["result"]["agentListing"]>
+  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "statusNote" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt" | "selfListed" | "paymentStatus" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt", ExtArgs["result"]["agentListing"]>
   export type AgentListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
@@ -38865,6 +38889,7 @@ export namespace Prisma {
       agentId: string | null
       source: $Enums.ListingSource
       approvalStatus: $Enums.ApprovalStatus
+      statusNote: string | null
       slug: string
       title: string
       description: string
@@ -39302,6 +39327,7 @@ export namespace Prisma {
     readonly agentId: FieldRef<"AgentListing", 'String'>
     readonly source: FieldRef<"AgentListing", 'ListingSource'>
     readonly approvalStatus: FieldRef<"AgentListing", 'ApprovalStatus'>
+    readonly statusNote: FieldRef<"AgentListing", 'String'>
     readonly slug: FieldRef<"AgentListing", 'String'>
     readonly title: FieldRef<"AgentListing", 'String'>
     readonly description: FieldRef<"AgentListing", 'String'>
@@ -48244,6 +48270,7 @@ export namespace Prisma {
     netAmount: number | null
     status: $Enums.PayoutStatus | null
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date | null
     processedAt: Date | null
   }
@@ -48257,6 +48284,7 @@ export namespace Prisma {
     netAmount: number | null
     status: $Enums.PayoutStatus | null
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date | null
     processedAt: Date | null
   }
@@ -48270,6 +48298,7 @@ export namespace Prisma {
     netAmount: number
     status: number
     paymentMode: number
+    note: number
     requestedAt: number
     processedAt: number
     _all: number
@@ -48299,6 +48328,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
   }
@@ -48312,6 +48342,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
   }
@@ -48325,6 +48356,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
     _all?: true
@@ -48425,6 +48457,7 @@ export namespace Prisma {
     netAmount: number
     status: $Enums.PayoutStatus
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date
     processedAt: Date | null
     _count: PayoutRequestCountAggregateOutputType | null
@@ -48457,6 +48490,7 @@ export namespace Prisma {
     netAmount?: boolean
     status?: boolean
     paymentMode?: boolean
+    note?: boolean
     requestedAt?: boolean
     processedAt?: boolean
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
@@ -48473,11 +48507,12 @@ export namespace Prisma {
     netAmount?: boolean
     status?: boolean
     paymentMode?: boolean
+    note?: boolean
     requestedAt?: boolean
     processedAt?: boolean
   }
 
-  export type PayoutRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "grossAmount" | "tdsPercent" | "tdsAmount" | "netAmount" | "status" | "paymentMode" | "requestedAt" | "processedAt", ExtArgs["result"]["payoutRequest"]>
+  export type PayoutRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "grossAmount" | "tdsPercent" | "tdsAmount" | "netAmount" | "status" | "paymentMode" | "note" | "requestedAt" | "processedAt", ExtArgs["result"]["payoutRequest"]>
   export type PayoutRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
   }
@@ -48496,6 +48531,7 @@ export namespace Prisma {
       netAmount: number
       status: $Enums.PayoutStatus
       paymentMode: $Enums.PaymentMode | null
+      note: string | null
       requestedAt: Date
       processedAt: Date | null
     }, ExtArgs["result"]["payoutRequest"]>
@@ -48876,6 +48912,7 @@ export namespace Prisma {
     readonly netAmount: FieldRef<"PayoutRequest", 'Int'>
     readonly status: FieldRef<"PayoutRequest", 'PayoutStatus'>
     readonly paymentMode: FieldRef<"PayoutRequest", 'PaymentMode'>
+    readonly note: FieldRef<"PayoutRequest", 'String'>
     readonly requestedAt: FieldRef<"PayoutRequest", 'DateTime'>
     readonly processedAt: FieldRef<"PayoutRequest", 'DateTime'>
   }
@@ -81209,6 +81246,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -81224,6 +81263,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -81239,6 +81280,8 @@ export namespace Prisma {
     joinedAt: number
     stoppedAt: number
     stopReason: number
+    contactedAt: number
+    adminNote: number
     joinedUserId: number
     createdAt: number
     updatedAt: number
@@ -81256,6 +81299,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81271,6 +81316,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81286,6 +81333,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81374,6 +81423,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -81406,6 +81457,8 @@ export namespace Prisma {
     joinedAt?: boolean
     stoppedAt?: boolean
     stopReason?: boolean
+    contactedAt?: boolean
+    adminNote?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -81426,12 +81479,14 @@ export namespace Prisma {
     joinedAt?: boolean
     stoppedAt?: boolean
     stopReason?: boolean
+    contactedAt?: boolean
+    adminNote?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
+  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "contactedAt" | "adminNote" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
   export type PartnerProspectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
     messages?: boolean | PartnerProspect$messagesArgs<ExtArgs>
@@ -81454,6 +81509,8 @@ export namespace Prisma {
       joinedAt: Date | null
       stoppedAt: Date | null
       stopReason: string | null
+      contactedAt: Date | null
+      adminNote: string | null
       joinedUserId: string | null
       createdAt: Date
       updatedAt: Date
@@ -81837,6 +81894,8 @@ export namespace Prisma {
     readonly joinedAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly stoppedAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly stopReason: FieldRef<"PartnerProspect", 'String'>
+    readonly contactedAt: FieldRef<"PartnerProspect", 'DateTime'>
+    readonly adminNote: FieldRef<"PartnerProspect", 'String'>
     readonly joinedUserId: FieldRef<"PartnerProspect", 'String'>
     readonly createdAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly updatedAt: FieldRef<"PartnerProspect", 'DateTime'>
@@ -85657,6 +85716,7 @@ export namespace Prisma {
     agentPrimePlanPrice: 'agentPrimePlanPrice',
     agentPlanSplitPercent: 'agentPlanSplitPercent',
     basicListingFee: 'basicListingFee',
+    listingAgentShare: 'listingAgentShare',
     goldListingFee: 'goldListingFee',
     listingSplitPercent: 'listingSplitPercent',
     manualCommissionTypes: 'manualCommissionTypes',
@@ -85794,6 +85854,7 @@ export namespace Prisma {
     agentId: 'agentId',
     source: 'source',
     approvalStatus: 'approvalStatus',
+    statusNote: 'statusNote',
     slug: 'slug',
     title: 'title',
     description: 'description',
@@ -85981,6 +86042,7 @@ export namespace Prisma {
     netAmount: 'netAmount',
     status: 'status',
     paymentMode: 'paymentMode',
+    note: 'note',
     requestedAt: 'requestedAt',
     processedAt: 'processedAt'
   };
@@ -86535,6 +86597,8 @@ export namespace Prisma {
     joinedAt: 'joinedAt',
     stoppedAt: 'stoppedAt',
     stopReason: 'stopReason',
+    contactedAt: 'contactedAt',
+    adminNote: 'adminNote',
     joinedUserId: 'joinedUserId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -87014,6 +87078,7 @@ export namespace Prisma {
     id: 'id',
     masterPropertyId: 'masterPropertyId',
     agentId: 'agentId',
+    statusNote: 'statusNote',
     slug: 'slug',
     title: 'title',
     description: 'description',
@@ -87118,7 +87183,8 @@ export namespace Prisma {
 
   export const PayoutRequestOrderByRelevanceFieldEnum: {
     id: 'id',
-    agentId: 'agentId'
+    agentId: 'agentId',
+    note: 'note'
   };
 
   export type PayoutRequestOrderByRelevanceFieldEnum = (typeof PayoutRequestOrderByRelevanceFieldEnum)[keyof typeof PayoutRequestOrderByRelevanceFieldEnum]
@@ -87523,6 +87589,7 @@ export namespace Prisma {
     phone: 'phone',
     status: 'status',
     stopReason: 'stopReason',
+    adminNote: 'adminNote',
     joinedUserId: 'joinedUserId'
   };
 
@@ -89828,6 +89895,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntFilter<"SiteSettings"> | number
     basicListingFee?: IntFilter<"SiteSettings"> | number
+    listingAgentShare?: IntFilter<"SiteSettings"> | number
     goldListingFee?: IntFilter<"SiteSettings"> | number
     listingSplitPercent?: IntFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringFilter<"SiteSettings"> | string
@@ -89879,6 +89947,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -89934,6 +90003,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntFilter<"SiteSettings"> | number
     basicListingFee?: IntFilter<"SiteSettings"> | number
+    listingAgentShare?: IntFilter<"SiteSettings"> | number
     goldListingFee?: IntFilter<"SiteSettings"> | number
     listingSplitPercent?: IntFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringFilter<"SiteSettings"> | string
@@ -89985,6 +90055,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -90044,6 +90115,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntWithAggregatesFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntWithAggregatesFilter<"SiteSettings"> | number
     basicListingFee?: IntWithAggregatesFilter<"SiteSettings"> | number
+    listingAgentShare?: IntWithAggregatesFilter<"SiteSettings"> | number
     goldListingFee?: IntWithAggregatesFilter<"SiteSettings"> | number
     listingSplitPercent?: IntWithAggregatesFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringWithAggregatesFilter<"SiteSettings"> | string
@@ -90794,6 +90866,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     slug?: StringFilter<"AgentListing"> | string
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
@@ -90865,6 +90938,7 @@ export namespace Prisma {
     agentId?: SortOrderInput | SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrderInput | SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -90942,6 +91016,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
     listingType?: EnumListingTypeFilter<"AgentListing"> | $Enums.ListingType
@@ -91011,6 +91086,7 @@ export namespace Prisma {
     agentId?: SortOrderInput | SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrderInput | SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -91078,6 +91154,7 @@ export namespace Prisma {
     agentId?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
     source?: EnumListingSourceWithAggregatesFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusWithAggregatesFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
     slug?: StringWithAggregatesFilter<"AgentListing"> | string
     title?: StringWithAggregatesFilter<"AgentListing"> | string
     description?: StringWithAggregatesFilter<"AgentListing"> | string
@@ -91802,6 +91879,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
     agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
@@ -91816,6 +91894,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrderInput | SortOrder
     agent?: AgentProfileOrderByWithRelationInput
@@ -91834,6 +91913,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
     agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
@@ -91848,6 +91928,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrderInput | SortOrder
     _count?: PayoutRequestCountOrderByAggregateInput
@@ -91869,6 +91950,7 @@ export namespace Prisma {
     netAmount?: IntWithAggregatesFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusWithAggregatesFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableWithAggregatesFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableWithAggregatesFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeWithAggregatesFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableWithAggregatesFilter<"PayoutRequest"> | Date | string | null
   }
@@ -94692,6 +94774,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -94709,6 +94793,8 @@ export namespace Prisma {
     joinedAt?: SortOrderInput | SortOrder
     stoppedAt?: SortOrderInput | SortOrder
     stopReason?: SortOrderInput | SortOrder
+    contactedAt?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -94731,6 +94817,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -94748,6 +94836,8 @@ export namespace Prisma {
     joinedAt?: SortOrderInput | SortOrder
     stoppedAt?: SortOrderInput | SortOrder
     stopReason?: SortOrderInput | SortOrder
+    contactedAt?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -94769,6 +94859,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
@@ -97298,6 +97390,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97349,6 +97442,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97400,6 +97494,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97451,6 +97546,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97502,6 +97598,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97553,6 +97650,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97604,6 +97702,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -98475,6 +98574,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98546,6 +98646,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98613,6 +98714,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98684,6 +98786,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98753,6 +98856,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98810,6 +98914,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98869,6 +98974,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -99604,6 +99710,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
     agent: AgentProfileCreateNestedOneWithoutPayoutRequestsInput
@@ -99618,6 +99725,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -99630,6 +99738,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     agent?: AgentProfileUpdateOneRequiredWithoutPayoutRequestsNestedInput
@@ -99644,6 +99753,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -99657,6 +99767,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -99669,6 +99780,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -99682,6 +99794,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -102788,6 +102901,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102805,6 +102920,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102820,6 +102937,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102837,6 +102956,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102853,6 +102974,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102867,6 +102990,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102882,6 +103007,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105140,6 +105267,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105167,6 +105295,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     partnerTargetDays?: SortOrder
@@ -105216,6 +105345,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105267,6 +105397,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105294,6 +105425,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     partnerTargetDays?: SortOrder
@@ -106159,6 +106291,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106235,6 +106368,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106293,6 +106427,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106888,6 +107023,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -106908,6 +107044,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -106921,6 +107058,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -108962,6 +109100,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -108977,6 +109117,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -108992,6 +109134,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -122119,6 +122263,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -122188,6 +122333,7 @@ export namespace Prisma {
     masterPropertyId: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -122639,6 +122785,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -122651,6 +122798,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -123290,6 +123438,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -123305,6 +123455,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -123919,6 +124071,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     slug?: StringFilter<"AgentListing"> | string
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
@@ -124261,6 +124414,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
   }
@@ -124677,6 +124831,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -126564,6 +126720,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -126633,6 +126790,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128100,6 +128258,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128170,6 +128329,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128381,6 +128541,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -128451,6 +128612,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -128640,6 +128802,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128710,6 +128873,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128921,6 +129085,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -128991,6 +129156,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129057,6 +129223,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129127,6 +129294,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129209,6 +129377,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129279,6 +129448,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129345,6 +129515,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129415,6 +129586,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129854,6 +130026,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129924,6 +130097,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -130365,6 +130539,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -130435,6 +130610,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -130640,6 +130816,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -130710,6 +130887,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -138117,6 +138295,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138187,6 +138366,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138442,6 +138622,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -138512,6 +138693,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -138758,6 +138940,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138828,6 +139011,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -139074,6 +139258,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -139144,6 +139329,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -140362,6 +140548,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -140432,6 +140619,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -140691,6 +140879,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -140761,6 +140950,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -141289,6 +141479,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -141359,6 +141550,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -141612,6 +141804,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -141682,6 +141875,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -143221,6 +143415,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -143291,6 +143486,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -143544,6 +143740,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -143614,6 +143811,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -144276,6 +144474,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -144292,6 +144492,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -144322,6 +144524,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144338,6 +144542,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -146061,6 +146267,7 @@ export namespace Prisma {
     masterPropertyId: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -146271,6 +146478,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -146503,6 +146711,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -146967,6 +147177,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147036,6 +147247,7 @@ export namespace Prisma {
     masterPropertyId?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147104,6 +147316,7 @@ export namespace Prisma {
     masterPropertyId?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147614,6 +147827,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -147626,6 +147840,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -147638,6 +147853,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -148326,6 +148542,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148341,6 +148559,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148356,6 +148576,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148562,6 +148784,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -148654,6 +148877,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -148723,6 +148947,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -148791,6 +149016,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string

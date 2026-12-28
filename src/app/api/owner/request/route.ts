@@ -21,6 +21,7 @@ export async function POST(request: Request) {
       longitude: Number(body.longitude),
       city: body.city ? String(body.city) : undefined,
       locality: body.locality ? String(body.locality) : undefined,
+      placePoint: body.placePoint,
       propertyType: body.propertyType ? String(body.propertyType).slice(0, 30) : undefined,
       societyName: body.societyName ? String(body.societyName).slice(0, 120) : undefined,
       bhk: wholeNumber(body.bhk, 10),

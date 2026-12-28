@@ -57,14 +57,14 @@ export default async function AgentVisitsPage({ searchParams }: { searchParams: 
             This customer already viewed this Master Property ID with{" "}
             <span className="font-semibold">{originalAgent}</span>. That agent keeps Primary Lead
             Ownership — if this flat sells/rents to this customer, commission rules favor them
-            regardless of who closes it (§3.8).
+            regardless of who closes it.
           </p>
         </div>
       )}
 
       <section className="mt-6 rounded-xl border border-slate-200 bg-white p-4">
         <h2 className="text-sm font-bold text-slate-900">Customer ne ab tak kitni property dekhi?</h2>
-        <form method="get" className="mt-2 flex gap-2">
+        <form method="get" className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
           <SmartInput kind="mobile"
             name="phone"
             defaultValue={phone ?? ""}
@@ -76,9 +76,9 @@ export default async function AgentVisitsPage({ searchParams }: { searchParams: 
             name="code"
             defaultValue={code ?? ""}
             placeholder="Property code (optional)"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm"
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
-          <button type="submit" className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">
+          <button type="submit" className="cursor-pointer rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white">
             Check
           </button>
         </form>

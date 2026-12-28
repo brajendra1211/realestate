@@ -21,11 +21,17 @@ export async function register() {
   startBillingWorker();
   await scheduleDailyBillingCheck();
 
-  // Channel Partner prospect board: sends the admin's scheduled messages once a minute, with no outside cron or
-  // Redis needed (the cron route /api/cron/listing-requests also sends them, the sender guards against overlap).
-  const g = globalThis as { __prospectTimer?: ReturnType<typeof setInterval> };
-  if (!g.__prospectTimer) {
-    const { sendDueProspectMessages } = await import("@/lib/prospects");
-    g.__prospectTimer = setInterval(() => void sendDueProspectMessages().catch(() => 0), 60_000);
+  // Once a minute: starts the buzzers held for the morning and moves the running ones along, even if no screen is open.
+  // No outside cron or Redis needed (the cron route /api/cron/listing-requests also does it).
+  const g = globalThis as { __minuteTimer?: ReturnType<typeof setInterval> };
+  if (!g.__minuteTimer) {
+    const { advanceOpenInterests } = await import("@/lib/buyerInterest");
+    const { advanceListingRequestsThrottled } = await import("@/lib/listingRequest");
+    const { advanceDueDispatches } = await import("@/lib/dispatch");
+    g.__minuteTimer = setInterval(() => {
+      void advanceOpenInterests(false, "TIMER").catch(() => 0);
+      void advanceListingRequestsThrottled().catch(() => 0);
+      void advanceDueDispatches().catch(() => {});
+    }, 60_000);
   }
 }

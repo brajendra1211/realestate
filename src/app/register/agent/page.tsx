@@ -6,15 +6,7 @@ type PageProps = { searchParams: Promise<{ ref?: string }> };
 export default async function AgentRegisterPage({ searchParams }: PageProps) {
   const { ref } = await searchParams;
   const referredByCode = ref ? decodeURIComponent(ref) : "";
-  const plans = (await getAgentPlans()).map(({ id, name, tier, price, durationDays, months, listingLimit }) => ({
-    id,
-    name,
-    tier,
-    price,
-    durationDays,
-    months,
-    listingLimit,
-  }));
+  const plans = (await getAgentPlans()).map(({ id, name, price, durationDays }) => ({ id, name, price, durationDays }));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
@@ -38,7 +30,7 @@ export default async function AgentRegisterPage({ searchParams }: PageProps) {
               <span className="font-mono font-black text-emerald-700">{referredByCode}</span>
             </p>
             <p className="text-[11px] text-slate-500">
-              They will earn a referral income once your Prime plan activates.
+              They will earn a referral income once your plan activates.
             </p>
           </div>
         </div>

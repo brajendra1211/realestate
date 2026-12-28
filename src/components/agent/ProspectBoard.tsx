@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { BellOff, CheckCircle2, MessageCircle, UserPlus } from "lucide-react";
+import { CheckCircle2, UserPlus } from "lucide-react";
 import { addProspectAction, markProspectJoinedAction, type ProspectActionState } from "@/app/agent/prospects/actions";
+import type { StatusInfo } from "@/lib/statusReason";
 
 export type ProspectKind = "CP_JOINING" | "RENT_OUT" | "SALE";
 
@@ -12,18 +13,17 @@ export type ProspectRow = {
   name: string;
   phone: string;
   status: string; // ACTIVE | JOINED | STOPPED
-  stopReason: string | null;
   createdAt: string;
-  sent: number;
-  total: number;
-  nextAt: string | null;
+  statusInfo: StatusInfo;
 };
 
 const TABS: { kind: ProspectKind; label: string; hint: string }[] = [
-  { kind: "CP_JOINING", label: "Channel Partner Joining", hint: "Add people who could join as Channel Partners. The company sends them joining reminders until they pay the ₹1,000 joining fee. When they join you get the referral commission." },
-  { kind: "RENT_OUT", label: "Property Rent Out", hint: "Add owners who want to rent out a property. The company sends them reminders until they post their property." },
-  { kind: "SALE", label: "Property Sale", hint: "Add owners who want to sell a property. The company sends them reminders until they post their property." },
+  { kind: "CP_JOINING", label: "Channel Partner Joining", hint: "Add people who could join as Channel Partners. Our team will contact them. When they join with this number you get the referral commission." },
+  { kind: "RENT_OUT", label: "Property Rent Out", hint: "Add owners who want to rent out a property. Our team will contact them." },
+  { kind: "SALE", label: "Property Sale", hint: "Add owners who want to sell a property. Our team will contact them." },
 ];
+
+const TONE = { ok: "bg-emerald-100 text-emerald-700", wait: "bg-amber-100 text-amber-800", bad: "bg-rose-100 text-rose-700" };
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
@@ -43,7 +43,7 @@ export function ProspectBoard({ rows, compact = false }: { rows: ProspectRow[]; 
   const shown = compact ? list.slice(0, 5) : list;
 
   function stop(id: string, name: string) {
-    if (!confirm(`Mark ${name} as joined and stop all their messages?`)) return;
+    if (!confirm(`Mark ${name} as joined?`)) return;
     setRowError(null);
     startTransition(async () => {
       const r = await markProspectJoinedAction(id);
@@ -73,17 +73,17 @@ export function ProspectBoard({ rows, compact = false }: { rows: ProspectRow[]; 
 
       <p className="mt-3 text-xs text-slate-500">{current.hint}</p>
 
-      <form ref={formRef} action={formAction} className="mt-3 flex flex-wrap gap-2">
+      <form ref={formRef} action={formAction} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <input type="hidden" name="kind" value={tab} />
-        <input name="name" required placeholder="Name" className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none" />
+        <input name="name" required placeholder="Name" className="min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
         <input
           name="phone"
           required
           inputMode="numeric"
           placeholder="Mobile number"
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          className="min-w-0 rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none"
         />
-        <button type="submit" disabled={adding} className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">
+        <button type="submit" disabled={adding} className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60">
           <UserPlus className="h-4 w-4" /> {adding ? "Adding…" : "Add"}
         </button>
       </form>
@@ -100,26 +100,24 @@ export function ProspectBoard({ rows, compact = false }: { rows: ProspectRow[]; 
                 <p className="font-semibold text-slate-900">
                   {r.name} <a href={`tel:${r.phone}`} className="ml-1 text-sm font-medium text-blue-600">{r.phone}</a>
                 </p>
-                <p className="flex items-center gap-1 text-xs text-slate-500">
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  {r.sent}/{r.total} messages sent
-                  {r.status === "ACTIVE" && r.nextAt ? ` · next ${when(r.nextAt)}` : ""} · added {when(r.createdAt)}
+                <p className="mt-1 text-xs text-slate-600">
+                  <span className={`mr-1.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold ${TONE[r.statusInfo.tone]}`}>
+                    {r.statusInfo.tone === "ok" && <CheckCircle2 className="h-3 w-3" />}
+                    {r.statusInfo.label}
+                  </span>
+                  {r.statusInfo.reason}
                 </p>
+                <p className="mt-0.5 text-xs text-slate-400">Added {when(r.createdAt)}</p>
               </div>
-              {r.status === "ACTIVE" ? (
+              {r.status === "ACTIVE" && (
                 <button
                   type="button"
                   disabled={pending}
                   onClick={() => stop(r.id, r.name)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                  className="cursor-pointer rounded-lg border border-emerald-300 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-60"
                 >
-                  <BellOff className="h-3.5 w-3.5" /> Mark Joined / Stop Shoot
+                  Mark joined
                 </button>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  {r.status === "JOINED" ? (r.stopReason === "AUTO_MATCH" ? "Joined (auto)" : "Joined") : "Stopped"}
-                </span>
               )}
             </li>
           ))}

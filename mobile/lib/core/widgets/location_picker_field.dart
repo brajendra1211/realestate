@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'brand_logo.dart';
 
 import '../../models/geo_option.dart';
 import '../../services/geo_service.dart';
@@ -124,7 +125,7 @@ Future<List<GeoOption>?> _fetchWithLoadingDialog(
   showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const Center(child: CircularProgressIndicator(color: AppColors.primary)),
+    builder: (_) => const BrandLoader(),
   );
   try {
     final result = await future;
@@ -248,9 +249,7 @@ class _GeoListSheetState extends State<_GeoListSheet> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: AppColors.primary),
-                    );
+                    return const BrandLoader();
                   }
                   if (snapshot.hasError) {
                     final message = snapshot.error is ApiException

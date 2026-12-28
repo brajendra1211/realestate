@@ -175,7 +175,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4.5 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Deal Volume (GMV)</span>
-          <p className="mt-2 text-2xl font-black text-slate-900 tracking-tight">{formatINR(totalDealVolume)}</p>
+          <p className="mt-2 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{formatINR(totalDealVolume)}</p>
           <p className="mt-0.5 text-xs text-slate-500">{deals.length} recorded transactions</p>
         </div>
 

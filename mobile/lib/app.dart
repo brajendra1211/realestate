@@ -8,6 +8,7 @@ import 'core/config/app_brand.dart';
 import 'core/network/api_client.dart';
 import 'core/notifications/push_notifications.dart';
 import 'core/router/app_router.dart';
+import 'core/router/route_paths.dart';
 import 'core/router/back_dispatcher.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/live_location_gate.dart';
@@ -38,7 +39,7 @@ class _BayaEstateAppState extends State<BayaEstateApp> {
     _agentAuth = AgentAuthProvider(_authService);
     _customerAuth = CustomerAuthProvider(_authService);
     _router = buildAppRouter(_agentAuth, _customerAuth);
-    _backDispatcher = AppBackDispatcher(_router, _messengerKey);
+    _backDispatcher = AppBackDispatcher(_router, _messengerKey)..partnerSignedIn = () => _agentAuth.isLoggedIn;
 
     // Kept alive for the app's whole lifetime (unlike the splash screen's
     // one-shot cold-start check) — jumps straight to the incoming-ring
@@ -73,9 +74,10 @@ class _BayaEstateAppState extends State<BayaEstateApp> {
         routerDelegate: _router.routerDelegate,
         backButtonDispatcher: _backDispatcher,
         builder: (context, child) => AnimatedBuilder(
-          animation: Listenable.merge([_agentAuth, _customerAuth]),
+          animation: Listenable.merge([_agentAuth, _customerAuth, _router.routerDelegate]),
           builder: (context, _) => LiveLocationGate(
             signedIn: _agentAuth.isLoggedIn || _customerAuth.status == CustomerAuthStatus.loggedIn,
+            starting: _router.routerDelegate.currentConfiguration.uri.path == RoutePaths.splash,
             child: child ?? const SizedBox.shrink(),
           ),
         ),

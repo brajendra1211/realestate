@@ -9,6 +9,7 @@ class Appointment {
     this.area,
     required this.scheduledAt,
     required this.status,
+    this.statusReason,
   });
 
   final String id;
@@ -19,6 +20,9 @@ class Appointment {
   final String? area;
   final DateTime scheduledAt;
   final String status; // SCHEDULED | COMPLETED | NO_SHOW | CANCELLED
+
+  /// Why it is in this state and what to do next, written by the server.
+  final String? statusReason;
 
   factory Appointment.fromJson(Map<String, dynamic> json) {
     final buyer = json['buyer'] as Map<String, dynamic>?;
@@ -32,6 +36,7 @@ class Appointment {
       area: [masterProperty?['locality'], masterProperty?['city']].whereType<String>().join(', '),
       scheduledAt: DateTime.parse(json['scheduledAt'] as String),
       status: json['status'] as String? ?? 'SCHEDULED',
+      statusReason: json['statusReason'] as String?,
     );
   }
 }

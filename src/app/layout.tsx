@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Plus_Jakarta_Sans, Fraunces, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -8,19 +8,13 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { GuddyChatbot } from "@/components/GuddyChatbot";
 import { isChatbotConfigured } from "@/lib/chatbot";
 import { LocationDetector } from "@/components/LocationDetector";
-import { MobileBottomNav } from "@/components/MobileBottomNav";
+import { BottomBar } from "@/components/BottomBar";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getLocationCookie } from "@/lib/location-context";
 import { SITE_URL } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
   subsets: ["latin"],
   display: "swap",
 });
@@ -37,6 +31,9 @@ import { LiveLocationGate } from "@/components/LiveLocationGate";
 import { LiveRefresh } from "@/components/LiveRefresh";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+
+// The phone's own bars take the colour of our header.
+export const viewport: Viewport = { themeColor: "#0b2135", viewportFit: "cover" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getSiteSettings();
@@ -102,9 +99,9 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white text-ink font-sans">
+      <body className="flex min-h-full flex-col bg-canvas text-ink font-sans">
         {gaId && (
           <>
             <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
@@ -143,7 +140,7 @@ export default async function RootLayout({
           }
           whatsapp={<WhatsAppButton phoneNumber={settings.whatsappNumber} />}
           chatbot={isChatbotConfigured() ? <GuddyChatbot siteName={settings.siteName} /> : null}
-          mobileNav={<MobileBottomNav />}
+          bottomBar={<BottomBar role={session?.user.role ?? null} />}
         >
           {children}
         </SiteShell>

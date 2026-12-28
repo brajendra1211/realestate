@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAgentApi } from "@/lib/agentApi";
+import { listingStatus } from "@/lib/statusReason";
 import { parseOwnerDetails, advanceListingRequests, ownerAsk } from "@/lib/listingRequest";
 
 // Requests this partner accepted: owner contact, the property details to check, and whether it is verified.
@@ -12,7 +13,7 @@ export async function GET() {
     where: { acceptedByAgentId: g.agent.id, status: { in: ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT", "SUBMITTED"] } },
     orderBy: { acceptedAt: "desc" },
     take: 50,
-    include: { agentListing: { select: { slug: true } } },
+    include: { agentListing: { select: { slug: true, selfListed: true, approvalStatus: true, isDelisted: true, listingExpiresAt: true, statusNote: true, isBooked: true } } },
   });
   return NextResponse.json({
     requests: rows.map((r) => {
@@ -40,6 +41,8 @@ export async function GET() {
         longitude: r.longitude,
         acceptedAt: r.acceptedAt?.toISOString() ?? null,
         listingSlug: r.agentListing?.slug ?? null,
+        // How the listing made from this request is doing now.
+        statusInfo: r.agentListing ? listingStatus(r.agentListing) : null,
         details: d
           ? {
               title: d.title,

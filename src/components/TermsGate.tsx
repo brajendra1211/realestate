@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 import { acceptTermsAction } from "@/app/terms/actions";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const SKIP = ["/terms", "/privacy-policy", "/login", "/register", "/buyer/login", "/buyer/verify"];
 
@@ -20,6 +21,7 @@ export function TermsGate() {
   return (
     <div className="fixed inset-0 z-[100] flex items-end justify-center bg-ink/70 p-4 backdrop-blur-sm sm:items-center">
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+        <BrandLogo tone="light" className="mb-4 h-7" />
         <h2 className="font-display text-2xl font-semibold text-ink">Terms &amp; Conditions</h2>
         <p className="mt-2 text-sm text-slate-600">
           To keep using Pronesto as an agent, customer or referral partner, please read and accept our{" "}

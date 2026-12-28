@@ -13,7 +13,7 @@ export default async function AccountDeletionPage() {
 
   return (
     <div className="bg-slate-50">
-      <PageBanner
+      <PageBanner className="rounded-t-none"
         art="home"
         eyebrow="Legal"
         title="Account & Data Deletion"

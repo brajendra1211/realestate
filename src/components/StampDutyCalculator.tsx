@@ -214,7 +214,7 @@ export function StampDutyCalculator({ bare = false }: { bare?: boolean } = {}) {
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/40 blur-3xl" />
             <div className="relative">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Stamp duty + registration</span>
-              <div className="mt-1 text-4xl font-black text-gold-300">{inr(taxes)}</div>
+              <div className="mt-1 text-4xl font-black text-neon-300">{inr(taxes)}</div>
               <Words n={taxes} className="text-sm text-slate-200" />
               <p className="mt-1 text-sm text-slate-300">{effective.toFixed(2)}% of the property value</p>
 
@@ -238,13 +238,13 @@ export function StampDutyCalculator({ bare = false }: { bare?: boolean } = {}) {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="shrink-0 text-slate-300">Stamp duty ({dutyPct}%)</dt>
-                  <dd className="font-bold text-gold-300 text-right">{inr(duty)}<Words n={duty} /></dd>
+                  <dd className="font-bold text-neon-300 text-right">{inr(duty)}<Words n={duty} /></dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="shrink-0 text-slate-300">
                     Registration ({regPct}%{reg < regRaw ? `, max ${inr(state.regCap ?? 0)}` : ""})
                   </dt>
-                  <dd className="font-bold text-gold-300 text-right">{inr(reg)}<Words n={reg} /></dd>
+                  <dd className="font-bold text-neon-300 text-right">{inr(reg)}<Words n={reg} /></dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-white/15 pt-3 text-base">
                   <dt className="shrink-0">Total cost</dt>

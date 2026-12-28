@@ -22,6 +22,7 @@ import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/property_type_field.dart';
 import '../../core/widgets/nearby_places_card.dart';
 import '../../core/widgets/photo_tag_tile.dart';
+import '../../core/widgets/place_field.dart';
 
 /// The property details form. In the Sell / Rent Out flow the PARTNER fills it in at the property
 /// ([asAgent]); the old owner flow still opens it for the owner. At least one photo is required.
@@ -46,6 +47,8 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _desc = TextEditingController();
   final _address = TextEditingController();
   final _locality = TextEditingController();
+  final _place = PlacePick();
+  String _pin = '';
   final _rent = TextEditingController();
   final _token = TextEditingController();
   final Map<String, String> _photoTags = {};
@@ -146,6 +149,8 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
       setState(() { _error = 'Please add at least one photo of the property.'; });
       return;
     }
+    // The phone's own position is the better map point: this form is filled in at the property.
+    final chosen = _place.point?.split(',').map(double.parse).toList();
     if (_showToken) _typeValues.set('securityDeposit', _token.text.trim().replaceAll(',', ''));
     setState(() {
       _busy = true;
@@ -160,8 +165,8 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'price': _int(_rent) ?? 0,
         'locality': _txt(_locality.text),
         'exactAddress': _address.text.trim(),
-        'latitude': _lat,
-        'longitude': _lng,
+        'latitude': _lat ?? chosen?[0],
+        'longitude': _lng ?? chosen?[1],
         'videoUrl': null,
         'images': _photos,
         'imageTags': propertyTypeHasBhk(_typeValues.type) ? _photoTags : <String, String>{},
@@ -260,14 +265,26 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 children: [
                   // Society / tower name first (only for the types that have it), then area, address and pin code.
                   TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {'societyName'}),
-                  TextFormField(controller: _locality, decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
-                  TextFormField(
+                  PlaceField(controller: _locality, pick: _place, near: widget.owner['city'], decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
+                  PlaceField(
                     controller: _address,
-                    maxLines: 2,
+                    pick: _place,
+                    whole: true,
+                    near: widget.owner['city'],
+                    area: _locality,
+                    onPlace: (place) {
+                      if (place.pincode.isEmpty) return;
+                      _typeValues.set('td_pinCode', place.pincode);
+                      setState(() { _pin = place.pincode; });
+                    },
                     decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
                     validator: (v) => Validators.required(v, label: 'Address'),
                   ),
-                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {}, onlyExtras: const {'pinCode'}),
+                  // Keyed: a pin code filled in by the address has to show in its box.
+                  KeyedSubtree(
+                    key: ValueKey(_pin),
+                    child: TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {}, onlyExtras: const {'pinCode'}),
+                  ),
                   if (widget.asAgent && _lat != null && _lng != null) NearbyPlacesCard(latitude: _lat!, longitude: _lng!),
                 ],
               ),

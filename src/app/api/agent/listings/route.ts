@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { createSelfListing, SelfListingError } from "@/lib/selfListing";
+import { createSelfListing, listingPaymentDue, SelfListingError } from "@/lib/selfListing";
+import { listingStatus } from "@/lib/statusReason";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import {
-  createAgentListing,
   getListingsForAgent,
   ListingServiceError,
   type CreateAgentListingInput,
@@ -21,7 +21,7 @@ export async function GET() {
   if (!agent) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const listings = await getListingsForAgent(agent.id);
-  return NextResponse.json(listings);
+  return NextResponse.json(listings.map((l) => ({ ...l, statusInfo: listingStatus(l), due: listingPaymentDue(l) })));
 }
 
 export async function POST(request: Request) {
@@ -37,9 +37,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    // self: true = "Self Property Sell & Rent Out" (hidden until its plan is paid, see /api/agent/self-listings).
-    const create = body.self === true ? createSelfListing : createAgentListing;
-    const listing = await create(agent.id, {
+    // Hidden until the partner pays its plan (see /api/agent/self-listings).
+    const listing = await createSelfListing(agent.id, {
       masterPropertyId: body.masterPropertyId || null,
       city: String(body.city ?? ""),
       locality: body.locality ? String(body.locality) : null,
@@ -56,7 +55,6 @@ export async function POST(request: Request) {
       videoUrl: body.videoUrl ? String(body.videoUrl) : null,
       images: Array.isArray(body.images) ? body.images.map(String) : [],
       imageTags: body.imageTags && typeof body.imageTags === "object" ? body.imageTags : null,
-      listingPlan: body.listingPlan === "GOLD" ? "GOLD" : "BASIC",
     });
     return NextResponse.json(listing, { status: 201 });
   } catch (error) {

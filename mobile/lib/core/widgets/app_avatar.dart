@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
-/// Round avatar: shows the photo when there is one, otherwise the person's initials on light blue.
+/// Round avatar: shows the photo when there is one, otherwise the person's initials on the logo's blue.
 class AppAvatar extends StatelessWidget {
   const AppAvatar({super.key, this.name = '', this.imageUrl, this.size = 44});
 
@@ -28,13 +28,13 @@ class AppAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primaryLight,
-        border: Border.all(color: AppColors.border),
+        gradient: hasImage ? null : AppColors.gradientPrimary,
+        color: hasImage ? AppColors.primaryLight : null,
         image: hasImage ? DecorationImage(image: NetworkImage(imageUrl!), fit: BoxFit.cover) : null,
       ),
       child: hasImage
           ? null
-          : Text(_initials, style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark, fontSize: size * 0.34, height: 1)),
+          : Text(_initials, style: AppTextStyles.bodyBold.copyWith(color: AppColors.textOnPrimary, fontSize: size * 0.34, height: 1)),
     );
   }
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { getInvestorsForAgent, registerInvestor, InvestorServiceError } from "@/lib/investor";
+import { investorReason } from "@/lib/statusReason";
 
 async function requireAgent() {
   const session = await auth();
@@ -14,7 +15,7 @@ export async function GET() {
   if (!agent) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const investors = await getInvestorsForAgent(agent.id);
-  return NextResponse.json(investors);
+  return NextResponse.json(investors.map((i) => ({ ...i, statusReason: investorReason(i) })));
 }
 
 export async function POST(request: Request) {

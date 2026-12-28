@@ -9,6 +9,7 @@ import '../../core/theme/app_text_styles.dart';
 import '../../core/widgets/app_avatar.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/form_error_banner.dart';
+import '../../core/widgets/place_field.dart';
 import '../../services/owner_service.dart';
 
 /// "My details" at the top of My property: who is signed in, with an Edit button.
@@ -86,7 +87,7 @@ class _OwnerProfileCardState extends State<OwnerProfileCard> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -122,6 +123,7 @@ class _EditSheetState extends State<_EditSheet> {
   late final _name = TextEditingController(text: widget.me['name'] as String? ?? '');
   late final _email = TextEditingController(text: widget.me['email'] as String? ?? '');
   late final _address = TextEditingController(text: widget.me['address'] as String? ?? '');
+  final _place = PlacePick();
   bool _saving = false;
   String? _error;
 
@@ -167,7 +169,7 @@ class _EditSheetState extends State<_EditSheet> {
             const SizedBox(height: AppSpacing.sm),
             TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Email')),
             const SizedBox(height: AppSpacing.sm),
-            TextField(controller: _address, maxLines: 2, decoration: const InputDecoration(labelText: 'Address')),
+            PlaceField(controller: _address, pick: _place, whole: true, decoration: const InputDecoration(labelText: 'Address')),
             const SizedBox(height: AppSpacing.md),
             AppButton(label: 'Save', expand: true, loading: _saving, onPressed: _saving ? null : _save),
           ],

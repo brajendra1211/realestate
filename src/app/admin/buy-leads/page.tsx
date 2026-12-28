@@ -7,6 +7,8 @@ import { Prisma } from "@/generated/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState, btnPrimary, inputCls } from "@/components/admin/ui";
 import { updateBuyLeadAction, postCompanyRequirementAction, setRequirementFulfilledAction } from "./actions";
+import { PlaceInput } from "@/components/forms/PlaceInput";
+import { buyRequirementRows } from "@/lib/requirementRows";
 
 type SearchParams = Promise<{ f?: string }>;
 
@@ -18,26 +20,6 @@ const FILTERS = [
 ] as const;
 
 const dt = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
-
-const LABELS: Record<string, Record<string, string>> = {
-  buyingFor: { SELF_USE: "Self use", INVESTMENT: "Investment" },
-  timeline: { IMMEDIATE: "Immediately", "1_MONTH": "Within 1 month", "3_MONTHS": "1 to 3 months", "6_MONTHS": "3 to 6 months", EXPLORING: "Just exploring" },
-  loan: { YES: "Yes", NO: "No" },
-  furnishing: { ANY: "Any", FURNISHED: "Furnished", SEMI_FURNISHED: "Semi-furnished", UNFURNISHED: "Unfurnished" },
-  parking: { YES: "Needed", NO: "Not needed" },
-  contactTime: { MORNING: "Morning", AFTERNOON: "Afternoon", EVENING: "Evening", ANYTIME: "Anytime" },
-};
-const FIELD_NAMES: [string, string][] = [
-  ["name", "Name"], ["city", "City"], ["locality", "Area / sector"], ["society", "Society / project"], ["size", "Size wanted"],
-  ["buyingFor", "Buying for"], ["timeline", "Wants to buy"], ["loan", "Home loan"], ["furnishing", "Furnishing"],
-  ["parking", "Parking"], ["contactTime", "Best time to call"], ["notes", "Other needs"],
-];
-/** The customer's Buy requirement as label / value pairs (empty answers left out). */
-function reqDetails(json: unknown): [string, string][] {
-  if (!json || typeof json !== "object") return [];
-  const d = json as Record<string, string>;
-  return FIELD_NAMES.map(([k, label]) => [label, LABELS[k]?.[d[k]] ?? d[k]] as [string, string]).filter(([, v]) => v);
-}
 
 export default async function AdminBuyLeadsPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth();
@@ -99,8 +81,8 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
           <input name="name" required placeholder="Client name *" className={inputCls} />
           <input name="phone" required placeholder="Client phone *" className={inputCls} />
           <input name="city" required placeholder="City *" className={inputCls} />
-          <input name="locality" placeholder="Area / sector" className={inputCls} />
-          <input name="society" placeholder="Society / project" className={inputCls} />
+          <PlaceInput name="locality" placeholder="Area / sector" className={inputCls} />
+          <PlaceInput name="society" placeholder="Society / project" className={inputCls} />
           <input name="propertyType" placeholder="Property type (e.g. Flat, Plot)" className={inputCls} />
           <input name="budgetLabel" placeholder="Budget (e.g. 80 L – 1.2 Cr)" className={inputCls} />
           <input name="size" placeholder="Size wanted" className={inputCls} />
@@ -196,9 +178,9 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
                     Submitted {dt(r.createdAt)}
                     {r.latitude !== 0 || r.longitude !== 0 ? ` · ${r.latitude.toFixed(3)}, ${r.longitude.toFixed(3)}` : ""}
                   </p>
-                  {reqDetails(r.requirementDetails).length > 0 && (
+                  {buyRequirementRows(r.requirementDetails).length > 0 && (
                     <dl className="mt-3 grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                      {reqDetails(r.requirementDetails).map(([k, v]) => (
+                      {buyRequirementRows(r.requirementDetails).map(([k, v]) => (
                         <div key={k}>
                           <dt className="text-xs font-semibold uppercase tracking-wider text-slate-400">{k}</dt>
                           <dd className="font-semibold text-ink">{v}</dd>

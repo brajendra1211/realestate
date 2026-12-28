@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronLeft, ChevronRight, Expand, ImageOff, X } from "lucide-react";
+import { IMAGE_CATEGORY_LABELS } from "@/lib/format";
 
 type GalleryImage = { id: string; url: string; category?: string };
 
@@ -82,7 +83,7 @@ export function PropertyGallery({
               type="button"
               aria-label="Previous photo"
               onClick={() => go(-1)}
-              className="glass absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink opacity-0 shadow-lg transition group-hover:opacity-100 hover:scale-105"
+              className="glass absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink shadow-lg transition group-hover:opacity-100 md:opacity-0 hover:scale-105"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -90,7 +91,7 @@ export function PropertyGallery({
               type="button"
               aria-label="Next photo"
               onClick={() => go(1)}
-              className="glass absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink opacity-0 shadow-lg transition group-hover:opacity-100 hover:scale-105"
+              className="glass absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-ink shadow-lg transition group-hover:opacity-100 md:opacity-0 hover:scale-105"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -99,6 +100,7 @@ export function PropertyGallery({
 
         <div className="absolute bottom-3 left-3 glass-dark rounded-full px-3 py-1.5 text-xs font-semibold text-white">
           {index + 1} / {count}
+          {current.category && current.category !== "OTHER" && ` · ${IMAGE_CATEGORY_LABELS[current.category]}`}
         </div>
         <button
           type="button"
@@ -110,7 +112,7 @@ export function PropertyGallery({
       </div>
 
       {count > 1 && (
-        <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto py-1">
+        <div className="no-scrollbar flex items-center gap-2.5 overflow-x-auto p-1">
           {images.map((img, i) => (
             <button
               key={img.id || i}

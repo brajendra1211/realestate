@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
@@ -12,6 +12,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/dispatch_request.dart';
 import '../../../services/agent_dispatch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentDispatchListScreen extends StatefulWidget {
   const AgentDispatchListScreen({super.key});
@@ -59,7 +60,7 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -77,49 +78,26 @@ class _AgentDispatchListScreenState extends State<AgentDispatchListScreen> {
                 icon: Icons.radar,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: dispatches.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final dispatch = dispatches[index];
-                return Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: AppColors.primaryLight,
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                          ),
-                          child: const Icon(Icons.person_pin_circle_outlined,
-                              color: AppColors.primary, size: 24),
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Buyer request nearby', style: Theme.of(context).textTheme.titleMedium),
-                              Text(
-                                'Within ${dispatch.currentRadiusKm} km · ${Formatters.price(dispatch.amount)} lead fee',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        AppButton(
-                          label: 'Accept',
-                          loading: _acceptingId == dispatch.id,
-                          onPressed: () => _accept(dispatch.id),
-                        ),
-                      ],
+                return InfoCard(
+                  icon: Icons.person_pin_circle_outlined,
+                  title: 'Buyer request nearby',
+                  facts: [
+                    (Icons.location_on_outlined, 'Within ${dispatch.currentRadiusKm} km'),
+                    (Icons.payments_outlined, '${Formatters.price(dispatch.amount)} lead fee'),
+                  ],
+                  actions: [
+                    AppButton(
+                      label: 'Accept',
+                      icon: Icons.check,
+                      loading: _acceptingId == dispatch.id,
+                      onPressed: () => _accept(dispatch.id),
                     ),
-                  ),
+                  ],
                 );
               },
             );

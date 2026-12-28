@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { computeSplit } from "@/lib/commission";
 import { notifyUser } from "@/lib/notify";
+import { buyerHasPaidAccess } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import {
   createRazorpayOrder,
@@ -11,9 +12,8 @@ import {
   type RazorpayOrder,
 } from "@/lib/razorpay";
 
-// The QR "shop unlock" costs the same as the unlock pass (admin setting, default ₹100) and is
-// split with the channel partner the same way (default 50/50): half to the partner's wallet,
-// half stays with the company.
+// The QR "shop unlock" is the same one buyer plan as the listing unlock: paid once, on either, it opens every shop
+// and every listing. The partner whose QR was used gets the same share (admin setting).
 export async function getAgentShopUnlockFee() {
   return (await getSiteSettings()).unlockPassAmount;
 }
@@ -53,15 +53,11 @@ export async function isAgentShopUnlocked(
   });
   if (existing) return true;
 
-  // A buyer who already paid the unlock fee for one of this partner's listings, or whose
-  // buyer request this partner accepted, can see ALL of the partner's listings — that is
-  // what the partner's shop link is for.
+  // A buyer who paid once anywhere opens every shop; so does one whose buyer request this
+  // partner accepted — that is what the partner's shop link is for.
   if (buyerId) {
     const [paid, accepted] = await Promise.all([
-      prisma.propertyUnlock.findFirst({
-        where: { buyerId, OR: [{ assignedAgentId: agentProfileId }, { agentListing: { agentId: agentProfileId } }] },
-        select: { id: true },
-      }),
+      buyerHasPaidAccess(buyerId),
       prisma.buyerInterestAcceptance.findFirst({
         where: { agentId: agentProfileId, interest: { buyerId } },
         select: { id: true },

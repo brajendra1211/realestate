@@ -52,6 +52,7 @@ dependencies:
 
   # Camera-based QR scanning (channel partner shop QR)
   mobile_scanner: ^6.0.2
+  flutter_animate: ^4.5.2
 
 dev_dependencies:
   flutter_test:

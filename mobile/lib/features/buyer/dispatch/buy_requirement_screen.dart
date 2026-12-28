@@ -21,6 +21,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/area_converter.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/place_field.dart';
 import '../../../core/widgets/type_specific_fields.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_dispatch_service.dart';
@@ -45,6 +46,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   final _city = TextEditingController();
   final _locality = TextEditingController();
   final _society = TextEditingController();
+  final _place = PlacePick();
   final _size = TextEditingController();
   final _notes = TextEditingController();
   final _phone = TextEditingController();
@@ -194,6 +196,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
       'city': _city.text.trim(),
       'locality': _locality.text.trim(),
       'society': _society.text.trim(),
+      'placePoint': ?_place.point,
       'propertyType': _propertyType,
       if (_propertyType != null) 'fields': _fields.toPayload(),
       'budgetMin': _min,
@@ -250,10 +253,10 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BackAppBar(
-        title: Text(widget.rent ? 'Post your Rent requirement' : 'Post your Buy requirement'),
+        title: Text(widget.rent ? 'Rent requirement' : 'Buy requirement'),
         actions: [
           if (context.watch<CustomerAuthProvider>().isBuyer)
-            TextButton(onPressed: () => context.push(RoutePaths.buyerMyRequirements), child: const Text('My requirements')),
+            IconButton(icon: const Icon(Icons.receipt_long_outlined), tooltip: 'My requirements', onPressed: () => context.push(RoutePaths.buyerMyRequirements)),
         ],
       ),
       body: SafeArea(child: _done ? _success(context) : _form(context)),
@@ -337,11 +340,11 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
         _gap(),
         Text('Where', style: AppTextStyles.bodyBold),
         const SizedBox(height: AppSpacing.xs),
-        TextField(controller: _city, decoration: const InputDecoration(labelText: 'City *')),
+        PlaceField(controller: _locality, pick: _place, city: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Area / sector / locality', hintText: 'e.g. Sector 62')),
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _locality, decoration: const InputDecoration(labelText: 'Area / sector / locality')),
+        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'City *')),
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _society, decoration: const InputDecoration(labelText: 'Society / project (if you have one in mind)')),
+        PlaceField(controller: _society, pick: _place, city: _city, area: _locality, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Society / project (if you have one in mind)')),
         _gap(),
         Text('What', style: AppTextStyles.bodyBold),
         const SizedBox(height: AppSpacing.xs),

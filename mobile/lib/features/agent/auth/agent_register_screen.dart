@@ -13,6 +13,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/auth_header.dart';
 import '../../../core/widgets/form_section.dart';
+import '../../../core/widgets/place_field.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../services/agent_service.dart';
 import '../../../services/otp_service.dart';
@@ -40,6 +41,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
   final _shopName = TextEditingController();
   final _shopAddress = TextEditingController();
   final _city = TextEditingController();
+  final _place = PlacePick();
   final _yearsExperience = TextEditingController();
   final _staffCount = TextEditingController();
   final _reraNumber = TextEditingController();
@@ -200,6 +202,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
         shopName: _shopName.text.trim(),
         shopAddress: _shopAddress.text.trim(),
         city: _city.text.trim(),
+        placePoint: _place.point,
         yearsExperience: int.tryParse(_yearsExperience.text.trim()),
         staffCount: int.tryParse(_staffCount.text.trim()),
         reraNumber: _reraNumber.text.trim().isEmpty
@@ -247,7 +250,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: const Text('Become a Channel Partner')),
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -259,7 +262,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
                 subtitle:
                     'Tell us about you and your shop — we review every application.',
               ),
-              const SizedBox(height: AppSpacing.xl),
+              const SizedBox(height: AppSpacing.lg),
               FormSection(
                 title: 'Your details',
                 stepNumber: 1,
@@ -312,6 +315,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Mobile number (WhatsApp)',
                         hintText: '10 digits',
+                        helperMaxLines: 3,
                         helperText:
                             'One mobile number can only be used for one account.',
                         prefixIcon: Icon(Icons.call_outlined),
@@ -442,11 +446,14 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
                       validator: (v) =>
                           Validators.required(v, label: 'Shop name'),
                     ),
-                    TextFormField(
+                    PlaceField(
                       controller: _shopAddress,
-                      maxLines: 2,
+                      pick: _place,
+                      whole: true,
+                      city: _city,
                       decoration: const InputDecoration(
                         labelText: 'Shop address',
+                        hintText: 'Building, area or landmark',
                       ),
                       validator: (v) =>
                           Validators.required(v, label: 'Shop address'),

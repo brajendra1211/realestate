@@ -33,6 +33,7 @@ class GoldListingSubmissionService {
   Future<String> submit({
     required String address,
     required String city,
+    String? placePoint,
     required String title,
     required String description,
     required String listingType,
@@ -52,6 +53,7 @@ class GoldListingSubmissionService {
         data: {
           'address': address,
           'city': city,
+          'placePoint': ?placePoint,
           'title': title,
           'description': description,
           'listingType': listingType,
@@ -72,7 +74,7 @@ class GoldListingSubmissionService {
         keyId: data['keyId'] as String,
         orderId: order['id'] as String,
         amountPaise: (order['amount'] as num).toInt(),
-        description: 'Gold property listing',
+        description: 'Property listing fee',
       );
       if (paid == null) throw const ApiException('Payment cancelled.', null);
       final done = await _dio.post(Endpoints.goldListingsVerify, data: {

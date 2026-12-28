@@ -68,7 +68,7 @@ export async function processAgentPayout(payoutRequestId: string, paymentMode: P
   return updated;
 }
 
-export async function rejectAgentPayout(payoutRequestId: string) {
+export async function rejectAgentPayout(payoutRequestId: string, reason?: string) {
   const payout = await prisma.payoutRequest.findUnique({
     where: { id: payoutRequestId },
     include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
@@ -83,13 +83,13 @@ export async function rejectAgentPayout(payoutRequestId: string) {
     }),
     prisma.payoutRequest.update({
       where: { id: payoutRequestId },
-      data: { status: "REJECTED", processedAt: new Date() },
+      data: { status: "REJECTED", processedAt: new Date(), note: reason?.trim() || null },
     }),
   ]);
 
   await notifyUser(
     payout.agent.user,
-    `Your payout request for ₹${payout.grossAmount.toLocaleString("en-IN")} was rejected and credited back to your wallet.`,
+    `Your payout request for ₹${payout.grossAmount.toLocaleString("en-IN")} was rejected and credited back to your wallet.${reason?.trim() ? ` Reason: ${reason.trim()}` : ""}`,
     "Payout rejected"
   );
 

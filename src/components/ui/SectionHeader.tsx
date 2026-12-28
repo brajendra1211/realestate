@@ -30,10 +30,10 @@ export function SectionHeader({
         {eyebrow && (
           <span
             className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] ${
-              dark ? "text-gold-300" : "text-brand-600"
+              dark ? "text-neon-300" : "text-brand-600"
             }`}
           >
-            <span className={`h-px w-6 ${dark ? "bg-gold-300" : "bg-brand-600"}`} />
+            <span className={`h-px w-6 ${dark ? "bg-neon-300" : "bg-brand-600"}`} />
             {eyebrow}
           </span>
         )}

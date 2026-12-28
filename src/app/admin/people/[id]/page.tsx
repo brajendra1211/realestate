@@ -557,7 +557,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                               </span>
                             </div>
                             <p className="text-xs text-slate-500">
-                              {r.purpose === "SELL" ? "Sell" : "Rent"} · {r.plan === "GOLD" ? "Pro" : "Basic"} plan · {[r.locality, r.city].filter(Boolean).join(", ")}
+                              {r.purpose === "SELL" ? "Sell" : "Rent"} · {[r.locality, r.city].filter(Boolean).join(", ")}
                               {l ? ` · ${formatINR(l.price)}` : ""} · requested {dateTime(r.createdAt)}
                             </p>
                             {l && <p className="text-xs text-slate-500">Address: {l.exactAddress}</p>}

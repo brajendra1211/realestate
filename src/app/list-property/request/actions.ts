@@ -8,6 +8,7 @@ import { slugify } from "@/lib/slug";
 import { requestOtp, looksLikeEmail, otpWaitMessage, findAccountByPhone } from "@/lib/otp";
 import { phoneIsProven } from "@/lib/phoneProof";
 import { reverseGeocodePlace, geocodeWithFallback } from "@/lib/geocode";
+import { chosenPoint } from "@/lib/places";
 import {
   createListingRequest,
   createRequestPaymentOrder,
@@ -27,8 +28,9 @@ export type RequestFormInput = {
   phoneProof?: string;
   city: string;
   locality?: string;
+  /** The map point of the area chosen from the suggestions. */
+  placePoint?: string;
   propertyType?: string;
-  plan: "BASIC" | "GOLD";
   purpose?: "RENT" | "SELL";
   referredByAgentCode?: string;
 };
@@ -96,6 +98,8 @@ export type StartOwnerInput = {
   /** What the owner typed on the Sell / Rent Out card. */
   city?: string;
   locality?: string;
+  /** The map point of the area chosen from the suggestions. */
+  placePoint?: string;
   propertyType?: string;
   societyName?: string;
   bhk?: number;
@@ -156,7 +160,7 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
     let latitude = form.latitude;
     let longitude = form.longitude;
     if (typedCity) {
-      const found = await geocodeWithFallback([[typedLocality, typedCity].filter(Boolean).join(", "), typedCity]);
+      const found = chosenPoint(form.placePoint) ?? (await geocodeWithFallback([[typedLocality, typedCity].filter(Boolean).join(", "), typedCity]));
       if (found) {
         latitude = found.latitude;
         longitude = found.longitude;
@@ -189,11 +193,11 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
   }
 }
 
-/** After the partner verified the property: the owner picks the plan and pays. */
-export async function payVerifiedRequestAction(requestId: string, statusToken: string, plan: "BASIC" | "GOLD") {
+/** After the partner verified the property: the owner pays the listing plan. */
+export async function payVerifiedRequestAction(requestId: string, statusToken: string) {
   await assertToken(requestId, statusToken);
   try {
-    const { request, order, keyId } = await createRequestPaymentOrder(requestId, plan);
+    const { request, order, keyId } = await createRequestPaymentOrder(requestId);
     if (!order || !keyId) throw new ListingRequestError("Online payment is not set up yet. Please try again later.");
     return { ok: true as const, amount: request.amount, order, keyId };
   } catch (error) {
@@ -292,6 +296,8 @@ export async function rebuzzAction(requestId: string, statusToken: string) {
     const reached = await rebuzzRequest(requestId);
     return { ok: true as const, reached };
   } catch (error) {
-    friendly(error);
+    // Returned, not thrown: the live site hides the text of a thrown error.
+    if (error instanceof ListingRequestError) return { ok: false as const, error: error.message };
+    throw error;
   }
 }

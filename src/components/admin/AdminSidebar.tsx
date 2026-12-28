@@ -4,133 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  LayoutDashboard,
-  BarChart3,
-  Building2,
-  ShieldCheck,
-  Landmark,
-  MapPin,
-  ListChecks,
-  Handshake,
-  TrendingUp,
-  Users,
-  Mail,
-  UserCog,
-  FileLock2,
-  Settings,
-  CreditCard,
-  Receipt,
-  Tags,
-  Target,
-  Crown,
-  Network,
-  Route,
-  Globe,
-  Activity,
-  BellRing,
-  UserSearch,
-  ShoppingBag,
-  LifeBuoy,
-  Menu,
-  Presentation,
-  X,
-  FileText,
-  ChevronDown,
-  Contact,
-  BadgeIndianRupee,
-  Inbox,
-  Wallet,
-  Network as NetworkIcon,
-  Wrench,
-  type LucideIcon,
-} from "lucide-react";
-
-type NavItem = { href: string; label: string; icon: LucideIcon; badge?: string };
-type NavGroup = { key: string; title: string; icon: LucideIcon; items: NavItem[] };
-
-// The four screens an admin uses every day stay pinned at the top.
-const PINNED: NavItem[] = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard },
-  { href: "/admin/people", label: "All people", icon: Contact, badge: "Everyone" },
-  { href: "/admin/payment-tracker", label: "Payment tracker", icon: BadgeIndianRupee, badge: "Paid?" },
-  { href: "/admin/sales", label: "Sales & monitoring", icon: TrendingUp, badge: "Live" },
-  { href: "/admin/live-map", label: "Live map", icon: MapPin, badge: "Live" },
-];
-
-// Everything else is folded into five groups that open on demand.
-const GROUPS: NavGroup[] = [
-  {
-    key: "leads",
-    title: "Leads & requests",
-    icon: Inbox,
-    items: [
-      { href: "/admin/buyer-leads", label: "Buyer leads", icon: UserSearch },
-      { href: "/admin/buzzer-log", label: "Buzzer log", icon: BellRing },
-      { href: "/admin/listing-requests", label: "Owner requests", icon: BellRing },
-      { href: "/admin/buy-leads", label: "Buy leads desk", icon: ShoppingBag },
-      { href: "/admin/bookings", label: "Property bookings", icon: Building2 },
-      { href: "/admin/office-visits", label: "Office visits & reception", icon: Building2 },
-      { href: "/admin/watchlist", label: "Requirement watch-list", icon: UserSearch },
-      { href: "/admin/prospects", label: "Leads & invites automation", icon: UserSearch },
-      { href: "/admin/enquiries", label: "Lead inquiries", icon: Mail },
-      { href: "/admin/buzzer-control", label: "Buzzer & direct leads", icon: BellRing },
-      { href: "/admin/area-routing", label: "Area routing", icon: Route },
-      { href: "/admin/support", label: "Support & disputes", icon: LifeBuoy },
-    ],
-  },
-  {
-    key: "properties",
-    title: "Properties",
-    icon: Building2,
-    items: [
-      { href: "/admin/properties", label: "All properties", icon: Building2 },
-      { href: "/admin/gold-listings", label: "Listing moderation", icon: ShieldCheck },
-      { href: "/admin/developers", label: "Developers & builders", icon: Landmark },
-      { href: "/admin/locations", label: "Metros & localities", icon: MapPin },
-      { href: "/admin/amenities", label: "Amenities master", icon: ListChecks },
-    ],
-  },
-  {
-    key: "money",
-    title: "Money & plans",
-    icon: Wallet,
-    items: [
-      { href: "/admin/deals", label: "Deal closures", icon: Handshake },
-      { href: "/admin/investors", label: "Referral partners", icon: TrendingUp },
-      { href: "/admin/payments", label: "Payouts & history", icon: CreditCard },
-      { href: "/admin/billing", label: "Prime billing", icon: Receipt },
-      { href: "/admin/plans", label: "Plans & pricing", icon: Tags },
-      { href: "/admin/brochures", label: "Brochure credits", icon: FileText },
-    ],
-  },
-  {
-    key: "network",
-    title: "Channel partners",
-    icon: NetworkIcon,
-    items: [
-      { href: "/admin/partners", label: "Partners & money", icon: Users },
-      { href: "/admin/targets", label: "Partner targets", icon: Target },
-      { href: "/admin/prime-expiry", label: "Prime expiry tracker", icon: Crown },
-      { href: "/admin/hierarchy", label: "Hierarchy map", icon: Network },
-      { href: "/admin/demo", label: "Agent demo", icon: Presentation },
-    ],
-  },
-  {
-    key: "system",
-    title: "Team & system",
-    icon: Wrench,
-    items: [
-      { href: "/admin/subadmins", label: "Sub-admins & team", icon: UserCog },
-      { href: "/admin/analytics", label: "Analytics & traffic", icon: BarChart3 },
-      { href: "/admin/documents", label: "Document vault", icon: FileLock2 },
-      { href: "/admin/trust", label: "Trust & retention", icon: ShieldCheck },
-      { href: "/admin/sitemap", label: "Sitemap", icon: Globe },
-      { href: "/health", label: "Server & DB health", icon: Activity },
-      { href: "/admin/settings", label: "Website settings", icon: Settings },
-    ],
-  },
-];
+import { ChevronDown, Menu, X } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { ADMIN_GROUPS, ADMIN_PINNED, type NavItem } from "./adminNav";
 
 export function AdminSidebar({
   adminName,
@@ -148,7 +24,7 @@ export function AdminSidebar({
   };
 
   // A group stays open while you are inside it; the rest stay folded.
-  const activeGroup = GROUPS.find((g) => g.items.some((i) => isRouteActive(i.href)))?.key ?? null;
+  const activeGroup = ADMIN_GROUPS.find((g) => g.items.some((i) => isRouteActive(i.href)))?.key ?? null;
   const [openKey, setOpenKey] = useState<string | null>(activeGroup);
 
   useEffect(() => {
@@ -202,26 +78,19 @@ export function AdminSidebar({
       <div className="pointer-events-none absolute -bottom-24 -right-16 h-56 w-56 rounded-full bg-fuchsia-400/10 blur-3xl" />
 
       <div className="relative flex items-center justify-between border-b border-sky-400/20 px-5 py-5">
-        <Link href="/admin" className="flex items-center gap-3">
-          <span className="font-display flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-lg font-semibold text-white shadow-[0_0_22px_rgba(10,108,255,0.55)]">
-            p
+        <Link href="/admin" className="block">
+          <BrandLogo tone="light" className="h-10" />
+          <span className="mt-2 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-600/80">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#39ff88]" /> Admin console
           </span>
-          <div className="leading-tight">
-            <span className="font-display block text-xl font-semibold text-blue-700">
-              pronesto<span className="text-sky-500">.</span>
-            </span>
-            <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-sky-600/80">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_8px_#39ff88]" /> Admin console
-            </span>
-          </div>
         </Link>
       </div>
 
       <nav className="relative flex-1 space-y-4 overflow-y-auto px-3 py-5 [scrollbar-width:thin] [scrollbar-color:#26307a_transparent]">
-        <div className="space-y-1">{PINNED.map((item) => itemLink(item, layoutKey, true))}</div>
+        <div className="space-y-1">{ADMIN_PINNED.map((item) => itemLink(item, layoutKey, true))}</div>
 
         <div className="space-y-1 border-t border-sky-400/20 pt-4">
-          {GROUPS.map((group) => {
+          {ADMIN_GROUPS.map((group) => {
             const open = openKey === group.key;
             const GroupIcon = group.icon;
             const hasActive = group.key === activeGroup;
@@ -273,9 +142,9 @@ export function AdminSidebar({
     <>
       {/* Mobile top bar */}
       <div className="flex items-center justify-between border-b border-sky-400/25 bg-white px-4 py-3 text-ink md:hidden">
-        <Link href="/admin" className="font-display text-lg font-semibold text-blue-700">
-          pronesto<span className="text-sky-500">.</span>
-          <span className="ml-2 font-sans text-[10px] font-bold uppercase tracking-widest text-sky-600">Admin</span>
+        <Link href="/admin" className="flex items-end gap-2">
+          <BrandLogo tone="light" className="h-8" />
+          <span className="pb-0.5 text-[10px] font-bold uppercase tracking-widest text-sky-600">Admin</span>
         </Link>
         <button
           type="button"

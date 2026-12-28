@@ -345,22 +345,6 @@
 .admin-neon .ring-fuchsia-200,
 .admin-neon .ring-fuchsia-300 { --tw-ring-color: rgba(139,92,255, 0.55); }
 
-.admin-neon .bg-gold-50,
-.admin-neon .bg-gold-100 { background-color: rgba(255,212,0, 0.13); }
-.admin-neon .bg-gold-200 { background-color: rgba(255,212,0, 0.24); }
-.admin-neon .bg-gold-500,
-.admin-neon .bg-gold-600,
-.admin-neon .bg-gold-700 { background-image: linear-gradient(135deg,#ffb300,#ffd400); background-color: transparent; color: #fff; box-shadow: 0 0 18px rgba(255,212,0, 0.45); }
-.admin-neon .text-gold-500,
-.admin-neon .text-gold-600,
-.admin-neon .text-gold-700,
-.admin-neon .text-gold-800 { color: #b97f00; }
-.admin-neon .border-gold-100,
-.admin-neon .border-gold-200,
-.admin-neon .border-gold-300 { border-color: rgba(255,212,0, 0.55); }
-.admin-neon .ring-gold-100,
-.admin-neon .ring-gold-200,
-.admin-neon .ring-gold-300 { --tw-ring-color: rgba(255,212,0, 0.55); }
 
 .admin-neon [class*="hover:bg-"]:hover { filter: brightness(1.08); }
 .admin-neon .from-brand-600, .admin-neon .from-brand-500 { --tw-gradient-from: #0a6cff; }

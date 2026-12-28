@@ -2,14 +2,17 @@ import { prisma } from "@/lib/prisma";
 
 /**
  * A buyer who has paid once (a listing unlock or a partner-shop unlock) can open every
- * listing in full — they do not pay again per property.
+ * listing and every partner shop in full — they do not pay again.
  */
 export async function buyerHasPaidAccess(buyerId: string): Promise<boolean> {
-  const [unlock, shop] = await Promise.all([
-    prisma.propertyUnlock.findFirst({ where: { buyerId, amount: { gt: 0 } }, select: { id: true } }),
-    prisma.agentShopUnlock.findFirst({ where: { buyerId, amount: { gt: 0 } }, select: { id: true } }),
-  ]);
-  return Boolean(unlock || shop);
+  return (await buyersWithPaidAccess([buyerId])).has(buyerId);
+}
+
+/** The same for many buyers: the ids of those who have paid. */
+export async function buyersWithPaidAccess(buyerIds: string[]): Promise<Set<string>> {
+  const query = { where: { buyerId: { in: buyerIds }, amount: { gt: 0 } }, distinct: ["buyerId" as const], select: { buyerId: true } };
+  const [unlocks, shops] = await Promise.all([prisma.propertyUnlock.findMany(query), prisma.agentShopUnlock.findMany(query)]);
+  return new Set([...unlocks, ...shops].flatMap((r) => r.buyerId ?? []));
 }
 
 /** True when this signed-in owner is the one who listed this property (their own plan already covers it). */

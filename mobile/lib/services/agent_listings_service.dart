@@ -70,11 +70,12 @@ class AgentListingsService {
     required String city,
     String? locality,
     required String address,
+    String? placePoint,
   }) async {
     try {
       final res = await _dio.post(
         Endpoints.agentListingsDedupSearch,
-        data: {'city': city, 'locality': ?locality, 'address': address},
+        data: {'city': city, 'locality': ?locality, 'address': address, 'placePoint': ?placePoint},
       );
       return DedupSearchResult.fromJson(res.data as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -94,18 +95,8 @@ class AgentListingsService {
     }
   }
 
-  Future<void> renew(String id, {required String planTier}) async {
-    try {
-      await _dio.post(Endpoints.agentListingRenew(id), data: {'planTier': planTier});
-    } on DioException catch (e) {
-      throw ApiException.fromDioError(e);
-    }
-  }
-
-  /// Returns the new listing's id. [self]: a "Self Property Sell & Rent Out" listing, hidden until [listingPlan] is paid.
+  /// Returns the new listing's id. It stays hidden until its listing fee is paid.
   Future<String?> createListing({
-    bool self = false,
-    String? listingPlan,
     String? masterPropertyId,
     required String city,
     String? locality,
@@ -128,8 +119,7 @@ class AgentListingsService {
       final res = await _dio.post(
         Endpoints.agentListings,
         data: {
-          if (self) 'self': true,
-          'listingPlan': ?listingPlan,
+          'self': true, // servers from before every listing was paid need it
           'masterPropertyId': ?masterPropertyId,
           'city': city,
           'locality': ?locality,

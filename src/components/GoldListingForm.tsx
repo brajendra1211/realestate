@@ -8,6 +8,7 @@ import { submitGoldListingAction, verifyGoldListingPaymentAction, type GoldListi
 import type { CreateGoldListingInput } from "@/lib/goldListing";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
+import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
 
 declare global {
   interface Window {
@@ -33,7 +34,7 @@ const inputClass =
 // PropertyForm.tsx for the same gate applied to the main listing form.
 const IS_PRONESTO = process.env.NEXT_PUBLIC_SITE_URL?.includes("pronesto.in") ?? false;
 
-export function GoldListingForm() {
+export function GoldListingForm({ fee, partnerShare }: { fee: number; partnerShare: number }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "submitting">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +82,7 @@ export function GoldListingForm() {
       city: String(data.get("city") ?? ""),
       locality: String(data.get("locality") ?? ""),
       address: String(data.get("address") ?? ""),
+      placePoint: String(data.get("placePoint") ?? ""),
       amenities: String(data.get("amenities") ?? ""),
       videoUrl: joinedVideos || null,
       referredByAgentCode: String(data.get("referredByAgentCode") ?? ""),
@@ -97,7 +99,7 @@ export function GoldListingForm() {
         currency: result.order.currency,
         order_id: result.order.id,
         name: "Pronesto",
-        description: "Gold Membership self-listing",
+        description: "Property listing fee",
         handler: async (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -164,19 +166,20 @@ export function GoldListingForm() {
         <label className="text-sm font-medium text-slate-700">Price expectation (₹)</label>
         <MoneyInput type="number" name="price" min={1} required className={inputClass} />
       </div>
+      <div>
+        <label className="text-sm font-medium text-slate-700">Full address</label>
+        <PlaceInput name="address" whole required rows={2} className={inputClass} placeholder="Start typing the society, area or landmark" />
+        <PlacePoint />
+      </div>
       <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="text-sm font-medium text-slate-700">Locality (optional)</label>
+          <PlaceInput name="locality" className={inputClass} />
+        </div>
         <div>
           <label className="text-sm font-medium text-slate-700">City</label>
           <input type="text" name="city" required className={inputClass} />
         </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">Locality (optional)</label>
-          <input type="text" name="locality" className={inputClass} />
-        </div>
-      </div>
-      <div>
-        <label className="text-sm font-medium text-slate-700">Full address</label>
-        <textarea name="address" required rows={2} className={inputClass} />
       </div>
       <div>
         <label className="text-sm font-medium text-slate-700">Amenities (comma-separated, optional)</label>
@@ -229,7 +232,7 @@ export function GoldListingForm() {
         <label className="text-sm font-medium text-slate-700">Referred by Channel Partner Code (optional)</label>
         <input type="text" name="referredByAgentCode" placeholder="AGT-DEL-1024" className={inputClass} />
         <p className="mt-1 text-xs text-slate-400">
-          If an agent referred you, they&apos;ll earn 50% of the ₹500 fee instantly.
+          If an agent referred you, they&apos;ll earn ₹{partnerShare} of the ₹{fee} fee instantly.
         </p>
       </div>
 
@@ -240,7 +243,7 @@ export function GoldListingForm() {
         disabled={status === "submitting"}
         className="w-full rounded-xl bg-amber-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {status === "submitting" ? "Processing…" : "Pay ₹500 & submit for review"}
+        {status === "submitting" ? "Processing…" : `Pay ₹${fee} & submit for review`}
       </button>
     </form>
   );

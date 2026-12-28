@@ -16,6 +16,8 @@ const AGENTS: Agent[] = [
 const TABS = ["🔔 Buzzer", "🏠 Property listing", "💰 Commission"] as const;
 type Mode = "phases" | "selected" | "area" | "direct";
 
+type Fees = { buyerFee: number; buyerShare: number; listing: { fee: number; agent: number } };
+
 const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
 
 function Phone({ agent, ringing, got }: { agent: Agent; ringing: boolean; got: boolean }) {
@@ -36,7 +38,7 @@ function Phone({ agent, ringing, got }: { agent: Agent; ringing: boolean; got: b
   );
 }
 
-function BuzzerDemo() {
+function BuzzerDemo({ buyerFee }: Fees) {
   const [mode, setMode] = useState<Mode>("phases");
   const [picked, setPicked] = useState<string[]>(["a1", "a3"]);
   const [pincode, setPincode] = useState("560038");
@@ -102,7 +104,7 @@ function BuzzerDemo() {
       </div>
 
       <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700">
-        <b>Buyer lead:</b> 2 BHK apartment for rent · Indiranagar, Bengaluru · ₹35,000/mo — buyer just paid ₹100 to unlock it.
+        <b>Buyer lead:</b> 2 BHK apartment for rent · Indiranagar, Bengaluru · ₹35,000/mo — buyer just paid {inr(buyerFee)} to unlock it.
       </div>
 
       {mode === "selected" && (
@@ -143,11 +145,11 @@ function BuzzerDemo() {
   );
 }
 
-function ListingDemo() {
+function ListingDemo({ buyerFee, listing }: Fees) {
   const steps = [
     ["1", "Agent lists the property", "Agent adds photos, price and address. The system gives it a Master Property ID (property code)."],
-    ["2", "Admin approves it", "Listing goes live on the website under the agent's code."],
-    ["3", "Buyer pays ₹100 to unlock", "Buyer sees the exact address and contact for that property."],
+    ["2", `Owner pays ${inr(listing.fee)}`, "Listing goes live for 30 days on the website under the agent's code."],
+    ["3", `Buyer pays ${inr(buyerFee)} once`, "Buyer sees the exact address and contact of every property."],
     ["4", "Buzzer rings", "The listing's own agent rings first, then nearby agents, so no lead is missed."],
     ["5", "Agent shows the property", "The visit is logged with the customer's OTP, so everyone knows who showed what."],
   ];
@@ -162,7 +164,7 @@ function ListingDemo() {
           <div><dt className="text-xs text-slate-400">Property code</dt><dd className="font-mono font-semibold">MP-BLR-2001</dd></div>
           <div><dt className="text-xs text-slate-400">Listed by</dt><dd className="font-mono font-semibold">AGT-BLR-1000</dd></div>
         </dl>
-        <button type="button" className="mt-4 w-full rounded-xl bg-gold-400 py-2.5 text-sm font-bold text-ink">Unlock details · ₹100</button>
+        <button type="button" className="mt-4 w-full rounded-xl bg-neon-400 py-2.5 text-sm font-bold text-ink">Unlock details · {inr(buyerFee)}</button>
       </div>
       <ol className="space-y-3">
         {steps.map(([n, t, d]) => (
@@ -179,7 +181,7 @@ function ListingDemo() {
   );
 }
 
-function CommissionDemo() {
+function CommissionDemo({ buyerFee, buyerShare, listing }: Fees) {
   const [value, setValue] = useState(10000000);
   const [profit, setProfit] = useState(500000);
   const brokerage = value * 0.01;
@@ -187,8 +189,8 @@ function CommissionDemo() {
   const rows: [string, string, string][] = [
     ["Buyer's agent brokerage", "1% of property value", inr(brokerage)],
     ["Seller's agent brokerage", "1% of property value", inr(brokerage)],
-    ["Buyer unlock pass (₹100)", "50% to agent", inr(50)],
-    ["Gold self-list (₹500)", "50% to agent", inr(250)],
+    [`Buyer plan (${inr(buyerFee)}, once)`, "Share of the buyer fee", inr(buyerShare)],
+    [`Owner's property listing (${inr(listing.fee)})`, "Each new listing and each renewal", inr(listing.agent)],
     ["Referral Partner registration (₹20,000)", "10% to referring agent", inr(2000)],
     ["Joint deal profit share", "10% of profit to agent", inr(profit * 0.1)],
   ];
@@ -228,7 +230,7 @@ function CommissionDemo() {
   );
 }
 
-export default function DemoClient() {
+export default function DemoClient(fees: Fees) {
   const [tab, setTab] = useState(0);
   return (
     <div className="space-y-6">
@@ -244,9 +246,9 @@ export default function DemoClient() {
           </button>
         ))}
       </div>
-      {tab === 0 && <BuzzerDemo />}
-      {tab === 1 && <ListingDemo />}
-      {tab === 2 && <CommissionDemo />}
+      {tab === 0 && <BuzzerDemo {...fees} />}
+      {tab === 1 && <ListingDemo {...fees} />}
+      {tab === 2 && <CommissionDemo {...fees} />}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../models/listing_status.dart';
 
 /// One person on the partner's Leads & Invites board.
 class Prospect {
@@ -10,11 +11,8 @@ class Prospect {
     required this.name,
     required this.phone,
     required this.status,
-    required this.stopReason,
     required this.createdAt,
-    required this.sent,
-    required this.total,
-    required this.nextAt,
+    required this.statusInfo,
   });
 
   final String id;
@@ -22,11 +20,10 @@ class Prospect {
   final String name;
   final String phone;
   final String status; // ACTIVE | JOINED | STOPPED
-  final String? stopReason; // AUTO_MATCH | MANUAL
   final DateTime createdAt;
-  final int sent;
-  final int total;
-  final DateTime? nextAt;
+
+  /// How far our team has got with this person; null from a server that is not updated yet.
+  final ListingStatus? statusInfo;
 
   bool get active => status == 'ACTIVE';
 
@@ -36,19 +33,16 @@ class Prospect {
         name: j['name'] as String,
         phone: j['phone'] as String,
         status: j['status'] as String,
-        stopReason: j['stopReason'] as String?,
-        createdAt: DateTime.parse(j['createdAt'] as String).toLocal(),
-        sent: (j['sent'] as num?)?.toInt() ?? 0,
-        total: (j['total'] as num?)?.toInt() ?? 0,
-        nextAt: j['nextAt'] == null ? null : DateTime.parse(j['nextAt'] as String).toLocal(),
+        createdAt: DateTime.parse(j['createdAt'] as String),
+        statusInfo: ListingStatus.fromJson(j['statusInfo']),
       );
 }
 
 /// The three board columns, in order.
 const kProspectKinds = <(String, String, String)>[
-  ('CP_JOINING', 'CP Joining', 'People who could join as Channel Partners. The company sends them joining reminders until they pay the ₹1,000 joining fee. When they join you get the referral commission.'),
-  ('RENT_OUT', 'Rent Out', 'Owners who want to rent out a property. The company sends them reminders until they post their property.'),
-  ('SALE', 'Sale', 'Owners who want to sell a property. The company sends them reminders until they post their property.'),
+  ('CP_JOINING', 'CP Joining', 'People who could join as Channel Partners. Our team will contact them. When they join with this number you get the referral commission.'),
+  ('RENT_OUT', 'Rent Out', 'Owners who want to rent out a property. Our team will contact them.'),
+  ('SALE', 'Sale', 'Owners who want to sell a property. Our team will contact them.'),
 ];
 
 class ProspectService {
@@ -72,8 +66,8 @@ class ProspectService {
     }
   }
 
-  /// "Mark Joined / Stop Shoot".
-  Future<void> stop(String id) async {
+  /// "Mark joined": for when the person joined from another number.
+  Future<void> markJoined(String id) async {
     try {
       await _dio.post('/api/agent/prospects/$id/stop');
     } on DioException catch (e) {

@@ -146,7 +146,7 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
             <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/40 blur-3xl" />
             <div className="relative">
               <span className="text-xs font-bold uppercase tracking-widest text-slate-300">Total land value</span>
-              <div className="mt-1 text-4xl font-black text-gold-300">{total ? inr(total) : "₹—"}</div>
+              <div className="mt-1 text-4xl font-black text-neon-300">{total ? inr(total) : "₹—"}</div>
               <Words n={total} className="text-sm text-slate-200" />
 
               <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl bg-white/10 p-4">
@@ -173,7 +173,7 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
                 />
                 <p className="mt-2 text-[11px] text-slate-300">
                   Estimate at Uttar Pradesh rates.{" "}
-                  <a href="#stamp-duty-calculator" className="font-semibold text-gold-300 hover:underline">
+                  <a href="#stamp-duty-calculator" className="font-semibold text-neon-300 hover:underline">
                     Check your state
                   </a>
                 </p>
@@ -186,7 +186,7 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="shrink-0 text-slate-300">Rate per gaj</dt>
-                  <dd className="font-bold text-gold-300 text-right">{perGaj ? inr(perGaj) : "—"}<Words n={perGaj} /></dd>
+                  <dd className="font-bold text-neon-300 text-right">{perGaj ? inr(perGaj) : "—"}<Words n={perGaj} /></dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-white/15 pt-3 text-base">
                   <dt className="shrink-0">Acre</dt>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MapPin, ShieldCheck, Handshake, Eye } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
 import { TRUST_BADGES } from "@/content/site-copy";
 
 const COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
@@ -73,23 +74,22 @@ export function Footer({
   return (
     <footer className="relative overflow-hidden bg-brand-950 text-sm text-slate-400">
       <div className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-brand-500/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-gold-400/10 blur-[120px]" />
+      <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-neon-400/10 blur-[120px]" />
 
       <div className="relative mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-7">
           <div className="space-y-5 lg:col-span-2">
-            <Link href="/" className="font-display inline-block text-3xl font-semibold text-white">
-              {brandTitle.toLowerCase()}
-              <span className="text-gold-400">.</span>
+            <Link href="/" className="inline-block">
+              <BrandLogo alt={brandTitle} className="h-12" />
             </Link>
             <p className="max-w-sm leading-relaxed">
               {tagline ||
                 "Zero-brokerage rentals and admin-verified homes for sale across Noida, Gurgaon, Delhi NCR, Mumbai and Bengaluru."}
             </p>
             <ul className="space-y-2.5 text-[13px]">
-              <li className="flex items-center gap-2.5"><ShieldCheck className="h-4 w-4 text-gold-400" /> Title-audited buy inventory</li>
-              <li className="flex items-center gap-2.5"><Handshake className="h-4 w-4 text-gold-400" /> Zero-brokerage rental marketplace</li>
-              <li className="flex items-center gap-2.5"><Eye className="h-4 w-4 text-gold-400" /> Transparent direct-connect platform</li>
+              <li className="flex items-center gap-2.5"><ShieldCheck className="h-4 w-4 text-neon-400" /> Title-audited buy inventory</li>
+              <li className="flex items-center gap-2.5"><Handshake className="h-4 w-4 text-neon-400" /> Zero-brokerage rental marketplace</li>
+              <li className="flex items-center gap-2.5"><Eye className="h-4 w-4 text-neon-400" /> Transparent direct-connect platform</li>
             </ul>
           </div>
 
@@ -113,19 +113,19 @@ export function Footer({
             <ul className="space-y-3 text-[13px]">
               {contactEmail && (
                 <li className="flex items-start gap-2.5">
-                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
+                  <Mail className="mt-0.5 h-4 w-4 shrink-0 text-neon-400" />
                   <a href={`mailto:${contactEmail}`} className="break-all hover:text-white">{contactEmail}</a>
                 </li>
               )}
               {contactPhone && (
                 <li className="flex items-start gap-2.5">
-                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
+                  <Phone className="mt-0.5 h-4 w-4 shrink-0 text-neon-400" />
                   <a href={`tel:${contactPhone}`} className="hover:text-white">{contactPhone}</a>
                 </li>
               )}
               {contactAddress && (
                 <li className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold-400" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-neon-400" />
                   <span>{contactAddress}</span>
                 </li>
               )}

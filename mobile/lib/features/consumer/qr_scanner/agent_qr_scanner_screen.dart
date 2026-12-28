@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:provider/provider.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -12,13 +13,17 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/location_helper.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../providers/customer_auth_provider.dart';
 import '../../../services/agent_shop_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
 
 class AgentQrScannerScreen extends StatefulWidget {
-  const AgentQrScannerScreen({super.key});
+  const AgentQrScannerScreen({super.key, this.code});
+
+  /// A partner code already scanned (coming from the shop's Pay button or back from login): goes straight to paying.
+  final String? code;
 
   @override
   State<AgentQrScannerScreen> createState() => _AgentQrScannerScreenState();
@@ -45,6 +50,10 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
       duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
     _scannerController = MobileScannerController(detectionSpeed: DetectionSpeed.noDuplicates);
+    if (widget.code != null) {
+      _scanLocked = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _handleCodeScanned(widget.code!, newScan: false));
+    }
   }
 
   @override
@@ -107,7 +116,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
     await _service.sendNearbyAlert(code, latitude: position.latitude, longitude: position.longitude);
   }
 
-  Future<void> _handleCodeScanned(String rawInput) async {
+  Future<void> _handleCodeScanned(String rawInput, {bool newScan = true}) async {
     final code = _extractAgentCode(rawInput);
     if (code == null || code.isEmpty) {
       setState(() { _errorMessage = 'Invalid QR code. Please scan a valid Channel Partner QR.'; });
@@ -120,7 +129,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
     });
 
     // Best-effort, doesn't block the scan flow below.
-    unawaited(_triggerNearbyAlert(code));
+    if (newScan) unawaited(_triggerNearbyAlert(code));
 
     try {
       // 1. Fetch agent shop to verify code and check unlock status
@@ -134,8 +143,12 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
         return;
       }
 
-      // 2. Open ₹50 Razorpay payment sheet
-      _showPaymentSheet(code, shopData.agent.name, shopData.agent.shopName);
+      // 2. The payment belongs to an account: log in first, then come back here to pay
+      if (!context.read<CustomerAuthProvider>().isBuyer) {
+        context.pushReplacement('${RoutePaths.buyerLogin}?from=${Uri.encodeComponent('${RoutePaths.qrScanner}?code=$code')}');
+        return;
+      }
+      _showPaymentSheet(code, shopData.agent.name, shopData.agent.shopName, shopData.unlockAmount);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() { _errorMessage = errorMessageFor(e); });
@@ -149,7 +162,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
     }
   }
 
-  void _showPaymentSheet(String agentCode, String agentName, String? shopName) {
+  void _showPaymentSheet(String agentCode, String agentName, String? shopName, int fee) {
     // .then() fires on any dismissal (cancel, swipe-down, or after a
     // successful unlock navigates away) — harmless to resume scanning on a
     // screen that's already being replaced, guarded by `mounted` anyway.
@@ -201,7 +214,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Scan confirmed for ${shopName ?? agentName} ($agentCode). Pay ₹50 access fee to view direct contact details and all available properties.',
+                      'Scan confirmed for ${shopName ?? agentName} ($agentCode). Pay ₹$fee once to open every partner shop and every property.',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, height: 1.45),
                     ),
@@ -213,7 +226,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                       decoration: BoxDecoration(
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(AppRadius.lg),
-                        border: Border.all(color: AppColors.border),
+                        boxShadow: AppColors.cardShadow,
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -232,7 +245,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                             ],
                           ),
                           Text(
-                            '₹50',
+                            '₹$fee',
                             style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                           ),
                         ],
@@ -249,7 +262,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
 
                     const SizedBox(height: AppSpacing.lg),
                     AppButton(
-                      label: paying ? 'Processing Payment...' : 'Pay ₹50 with Razorpay',
+                      label: paying ? 'Processing Payment...' : 'Pay ₹$fee with Razorpay',
                       icon: Icons.payment_rounded,
                       loading: paying,
                       onPressed: paying
@@ -261,7 +274,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                               });
 
                               try {
-                                // 1. Create ₹50 Razorpay order
+                                // 1. Create the Razorpay order
                                 final orderRes = await _service.createUnlockOrder(agentCode);
 
                                 // If already unlocked or simulated test mode
@@ -321,13 +334,8 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark,
-      appBar: BackAppBar(
-        title: const Text('Scan Channel Partner QR Code'),
-        backgroundColor: AppColors.primaryDark,
-        foregroundColor: AppColors.surface,
-        elevation: 0,
-      ),
+      backgroundColor: AppColors.night,
+      appBar: const BackAppBar(title: Text('Scan partner QR')),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
@@ -417,7 +425,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
 
               const SizedBox(height: AppSpacing.lg),
               Text(
-                'Instant ₹50 Razorpay Gateway unlock for verified inventory.',
+                'One payment opens every partner shop and every property.',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.caption.copyWith(color: AppColors.surface.withValues(alpha: 0.6)),
               ),

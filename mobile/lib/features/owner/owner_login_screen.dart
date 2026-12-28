@@ -82,7 +82,7 @@ class _OwnerLoginScreenState extends State<OwnerLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(),
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Form(
           key: _formKey,

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/notifications/push_notifications.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -34,10 +35,9 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   List<BuyerBuzz> _buyers = [];
   List<DispatchBuzz> _dispatches = [];
   String? _callPhone; // number of the customer just accepted
-  Set<String>? _seen;
-  // Pop-ups are real-time: old ones already waiting when the app opened, ones the partner skipped and ones older than
-  // [kBuzzSeconds] stay out of the way (everything is still listed in Owner requests / Buyer leads).
-  final Set<String> _hidden = {};
+  // Pop-ups are real-time: only what was buzzed in the last few minutes, for [kBuzzSeconds] each. A skipped request
+  // stays away while its buzzer widens to more partners, until somebody starts the buzzer again.
+  final Set<String> _skipped = {};
   final Map<String, DateTime> _shownAt = {};
   String? _busyId;
   String? _message;
@@ -80,24 +80,17 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     try {
       final r = await _service.poll();
       if (!mounted) return;
-      final keys = {...r.owners.map((o) => o.key), ...r.buyers.map((b) => b.key), ...r.dispatches.map((d) => d.key)};
-      if (_seen == null) {
-        // First load: what was buzzed moments ago still rings (the partner opened the app to answer it).
-        _seen = keys;
-        _hidden.addAll(r.owners.where((o) => !o.fresh).map((o) => o.key));
-        _hidden.addAll(r.buyers.where((b) => !b.fresh).map((b) => b.key));
-        _hidden.addAll(r.dispatches.where((d) => !d.fresh).map((d) => d.key));
-      } else {
-        _seen = {..._seen!, ...keys};
-      }
-      for (final k in keys) {
+      final owners = r.owners.where((o) => o.fresh && !_skipped.contains(o.round)).toList();
+      final buyers = r.buyers.where((b) => b.fresh && !_skipped.contains(b.round)).toList();
+      final dispatches = r.dispatches.where((d) => d.fresh && !_skipped.contains(d.key)).toList();
+      for (final k in [...owners.map((o) => o.key), ...buyers.map((b) => b.key), ...dispatches.map((d) => d.key)]) {
         _shownAt.putIfAbsent(k, DateTime.now);
       }
       setState(() {
         if (r.missed > 0) _missed = r.missed;
-        _owners = r.owners;
-        _buyers = r.buyers;
-        _dispatches = r.dispatches;
+        _owners = owners;
+        _buyers = buyers;
+        _dispatches = dispatches;
       });
       _syncRing();
     } catch (_) {
@@ -121,7 +114,19 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     }
   }
 
+  void _skip(String id, String round) {
+    PushNotifications.stopRinging(id);
+    setState(() {
+      _skipped.add(round);
+      _owners = _owners.where((o) => o.round != round).toList();
+      _buyers = _buyers.where((b) => b.round != round).toList();
+      _dispatches = _dispatches.where((d) => d.key != round).toList();
+    });
+    _syncRing();
+  }
+
   Future<void> _acceptOwner(OwnerBuzz o) async {
+    PushNotifications.stopRinging(o.id);
     setState(() {
       _busyId = o.id;
       _message = null;
@@ -144,6 +149,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   }
 
   Future<void> _acceptBuyer(BuyerBuzz b) async {
+    PushNotifications.stopRinging(b.id);
     setState(() {
       _busyId = b.id;
       _message = null;
@@ -166,6 +172,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   }
 
   Future<void> _acceptDispatch(DispatchBuzz d) async {
+    PushNotifications.stopRinging(d.id);
     setState(() {
       _busyId = d.id;
       _message = null;
@@ -200,7 +207,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
     return left.clamp(0, kBuzzSeconds);
   }
 
-  bool _visible(String key) => !_hidden.contains(key) && _secondsLeft(key) > 0;
+  bool _visible(String key) => _secondsLeft(key) > 0;
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +344,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       busy: _busyId == o.id,
       moreWaiting: more,
       onAccept: () => _acceptOwner(o),
-      onSkip: () => setState(() { _hidden.add(o.key); }),
+      onSkip: () => _skip(o.id, o.round),
     );
   }
 
@@ -358,7 +365,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       busy: _busyId == d.id,
       moreWaiting: more,
       onAccept: () => _acceptDispatch(d),
-      onSkip: () => setState(() { _hidden.add(d.key); }),
+      onSkip: () => _skip(d.id, d.key),
     );
   }
 
@@ -384,7 +391,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       busy: _busyId == b.id,
       moreWaiting: more,
       onAccept: () => _acceptBuyer(b),
-      onSkip: () => setState(() { _hidden.add(b.key); }),
+      onSkip: () => _skip(b.id, b.round),
     );
   }
 

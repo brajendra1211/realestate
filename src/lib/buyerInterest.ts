@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
-import { sendPushToUser } from "@/lib/push";
+import { sendPushToUser, stopBuzzer } from "@/lib/push";
+import { isQuietHours, ringAt, QUIET_HELD_TEXT, QUIET_TEXT } from "@/lib/quietHours";
 import { emitToAgent } from "@/lib/socket";
 import { findNearbyAgents, agentPoint } from "@/lib/agentGeo";
 import { filterAgentIdsByAlert } from "@/lib/agentAlerts";
@@ -18,6 +19,7 @@ import type { BuyerInterest } from "@/generated/prisma";
  *   2 min -> within 10 km
  *   3 min -> within 15 km
  *   4 min -> every Prime partner
+ * At night nothing starts: cycleStartedAt is set to the morning and the ladder runs from there.
  * A partner who accepts gets the contact of the person ringing, and if they are not the partner who listed the
  * property they are attached to it (shown under the property and in the admin panel).
  *
@@ -67,7 +69,9 @@ function scheduleEscalations(interestId: string) {
 export async function advanceInterest(interestId: string, source = "POLL") {
   const i = await prisma.buyerInterest.findUnique({ where: { id: interestId } });
   if (!i || i.status === "CLOSED") return 0;
-  const target = phaseIndex(Date.now() - i.cycleStartedAt.getTime());
+  const age = Date.now() - i.cycleStartedAt.getTime();
+  if (age < 0) return 0; // held until the morning
+  const target = phaseIndex(age);
   let buzzed = 0;
   for (let step = i.phaseRun + 1; step <= target; step++) {
     // Claiming the step first means two callers never buzz the same step twice.
@@ -233,7 +237,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
   const open = await prisma.buyerInterest.findMany({
     where: {
       status: { in: ["OPEN", "ACCEPTED"] },
-      cycleStartedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) },
+      cycleStartedAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000), lte: new Date() },
       acceptances: { none: { agentId: agentProfileId } },
     },
     include: { _count: { select: { acceptances: true } } },
@@ -323,17 +327,23 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
   for (const other of ids(interest.notifiedAgentIds).filter((x) => x !== agentProfileId)) {
     emitToAgent(other, "buyer-interest:taken", { id: interestId });
   }
+  void stopBuzzer(ids(interest.notifiedAgentIds), interestId).catch(() => {});
   return prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
 }
 
 // An admin ring counts as ringing again; with phaseRun at the last step the ladder timer does not ring a second time.
 const restartedRinging = () => ({ cycleStartedAt: new Date(), phaseRun: PHASES.length - 1 });
 
+/** The ladder from its first step: now, or in the morning (phaseRun -1 = not even the first step has rung) if it is night. */
+const freshLadder = () => ({ cycleStartedAt: ringAt(), phaseRun: isQuietHours() ? -1 : 0 });
+
 /** Admin: buzz everyone again / assign a partner / close. */
 export async function adminRebuzzInterest(interestId: string) {
   const interest = await prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
   if (interest.status === "CLOSED") throw new BuyerInterestError("This request is closed.");
-  await prisma.buyerInterest.update({ where: { id: interestId }, data: { notifiedAgentIds: null, ...restartedRinging() } });
+  const quiet = isQuietHours();
+  await prisma.buyerInterest.update({ where: { id: interestId }, data: { notifiedAgentIds: null, ...(quiet ? freshLadder() : restartedRinging()) } });
+  if (quiet) return 0;
   return runPhase(interestId, PHASES.length - 1, "ADMIN");
 }
 
@@ -345,6 +355,7 @@ export async function adminBuzzSelectedAgents(interestId: string, agentProfileId
   const interest = await prisma.buyerInterest.findUniqueOrThrow({ where: { id: interestId } });
   if (interest.status === "CLOSED") throw new BuyerInterestError("This request is closed.");
   if (interest.status === "ACCEPTED") throw new BuyerInterestError('A partner has already accepted. Use "Assign directly" to add another partner.');
+  if (isQuietHours()) throw new BuyerInterestError(`${QUIET_TEXT} You can still assign the buyer to a partner directly.`);
 
   const agents = await prisma.agentProfile.findMany({
     where: { id: { in: [...new Set(agentProfileIds)] }, status: "APPROVED", primeStatus: true, buzzerAlerts: true },
@@ -414,7 +425,7 @@ export async function adminAssignInterest(interestId: string, agentProfileId: st
   if (agent) {
     const text = "Admin assigned you a buyer for a property. Open Buyer Leads to call them and share your listings.";
     emitToAgent(agentProfileId, "buyer-interest:new", { id: interestId });
-    await sendPushToUser(agent.user.id, { title: "Buyer assigned to you", body: text }, { type: "buyer-interest", interestId }).catch(() => {});
+    await sendPushToUser(agent.user.id, { title: "Buyer assigned to you", body: text }, { type: "buyer-assigned", interestId }).catch(() => {});
     await notifyUser(agent.user, text, "Buyer assigned to you").catch(() => {});
   }
 }
@@ -451,21 +462,20 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
   if (existing) {
     if (existing.status === "CLOSED") throw new BuyerInterestError("This request was closed by our team.");
     if (existing._count.acceptances > 0) throw new BuyerInterestError("A partner has already accepted. They will contact you.");
+    if (existing.cycleStartedAt.getTime() > Date.now()) throw new BuyerInterestError(QUIET_HELD_TEXT);
     const wait = existing.cycleStartedAt.getTime() + REBUZZ_COOLDOWN_MS - Date.now();
     if (wait > 0) throw new BuyerInterestError(`Please wait ${Math.ceil(wait / 1000)} seconds before buzzing again.`);
     await prisma.buyerInterest.update({
       where: { id: existing.id },
       data: {
-        cycleStartedAt: new Date(),
-        phaseRun: 0,
+        ...freshLadder(),
         rebuzzCount: { increment: 1 },
         notifiedAgentIds: null,
         status: "OPEN",
       },
     });
     void logBuzz({ event: "RING", source: "API", interestId: existing.id, agentListingId: l.id, city: l.masterProperty?.city, locality: l.masterProperty?.locality, result: "OK", detail: `${requester.role} pressed Buzz again.` });
-    await runPhase(existing.id, 0, "API");
-    scheduleEscalations(existing.id);
+    await startLadder(existing.id);
     return existing.id;
   }
 
@@ -489,12 +499,18 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
       propertyType: l.propertyType,
       listingPrice: l.price,
       bedrooms: l.bedrooms ?? null,
+      ...freshLadder(),
     },
   });
   void logBuzz({ event: "RING", source: "API", interestId: created.id, agentListingId: l.id, city: l.masterProperty?.city, locality: l.masterProperty?.locality, result: "OK", detail: `${requester.role} rang the buzzer${primaryAgentId ? "" : " (listing has no partner)"}.` });
-  await runPhase(created.id, 0, "API");
-  scheduleEscalations(created.id);
+  await startLadder(created.id);
   return created.id;
+}
+
+async function startLadder(interestId: string) {
+  if (isQuietHours()) return; // advanceOpenInterests() starts it in the morning
+  await runPhase(interestId, 0, "API");
+  scheduleEscalations(interestId);
 }
 
 export type ListingPartnerInfo = { code: string | null; name: string; shopName: string | null; phone: string | null; role: "LISTING" | "ATTACHED" };
@@ -521,6 +537,8 @@ export type BuzzStatus = {
   stage: string;
   rebuzzInSeconds: number;
   acceptedBy: string[];
+  /** Shown instead of the usual line, for example when the buzzer waits for the morning. */
+  note: string | null;
 };
 
 /** Where this person's buzz on this property stands (for the Buzzer button's status line). */
@@ -535,10 +553,12 @@ export async function buzzStatusFor(requesterId: string, agentListingId: string)
   if (i.status !== "CLOSED" && i.phaseRun < PHASES.length - 1) void advanceInterest(i.id, "POLL").catch(() => {});
   const age = Date.now() - i.cycleStartedAt.getTime();
   const phase = PHASES[phaseIndex(age)];
+  const held = age < 0 && i.status !== "CLOSED" && i.acceptances.length === 0;
   return {
-    ringing: i.status !== "CLOSED" && i.acceptances.length === 0 && age < RINGING_MS,
+    note: held ? QUIET_HELD_TEXT : null,
+    ringing: !held && i.status !== "CLOSED" && i.acceptances.length === 0 && age < RINGING_MS,
     stage: phase.radiusKm === 0 ? "the listing partner" : phase.radiusKm === Infinity ? "all partners" : `partners within ${phase.radiusKm} km`,
-    rebuzzInSeconds: Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),
+    rebuzzInSeconds: held ? 0 : Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),
     acceptedBy: i.acceptances.map((a) => a.agent.agentCode ?? a.agent.user.name),
   };
 }

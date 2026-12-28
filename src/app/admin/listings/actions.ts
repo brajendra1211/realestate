@@ -43,7 +43,7 @@ export async function updateAgentListingAction(formData: FormData) {
   const id = str(formData, "id");
   const back = (q: string) => redirect(`/admin/listings/${id}/edit?${q}`);
 
-  const existing = await prisma.agentListing.findUnique({ where: { id }, select: { id: true, approvalStatus: true } });
+  const existing = await prisma.agentListing.findUnique({ where: { id }, select: { id: true, approvalStatus: true, isDelisted: true } });
   if (!existing) redirect("/admin/properties");
 
   const title = str(formData, "title");
@@ -53,9 +53,13 @@ export async function updateAgentListingAction(formData: FormData) {
   const listingType = LISTING_TYPES.find((t) => t === str(formData, "listingType"));
   const propertyType = PROPERTY_TYPES.find((t) => t === str(formData, "propertyType"));
   const approvalStatus = APPROVALS.find((t) => t === str(formData, "approvalStatus"));
+  const isDelisted = flag(formData, "isDelisted");
+  const statusNote = str(formData, "statusNote");
   if (!title || !description || !exactAddress) back("error=" + encodeURIComponent("Title, description and address are required."));
   if (price === null || price <= 0) back("error=" + encodeURIComponent("Enter a valid price."));
   if (!listingType || !propertyType || !approvalStatus) back("error=" + encodeURIComponent("Choose sale/rent, property type and approval status."));
+  const stopping = (approvalStatus === "REJECTED" && existing!.approvalStatus !== "REJECTED") || (isDelisted && !existing!.isDelisted);
+  if (stopping && !statusNote) back("error=" + encodeURIComponent("Write the reason: the partner and the owner will see it."));
 
   const std = normalizeForType(propertyType!, {
     listingType,
@@ -90,7 +94,8 @@ export async function updateAgentListingAction(formData: FormData) {
       listingType,
       propertyType,
       approvalStatus,
-      isDelisted: flag(formData, "isDelisted"),
+      isDelisted,
+      statusNote: approvalStatus === "REJECTED" || isDelisted ? statusNote || null : null,
       amenities: amenities || str(formData, "amenitiesText") || null,
       videoUrl: str(formData, "videoUrl") || null,
       bedrooms: std.bedrooms,
@@ -136,15 +141,15 @@ export async function setAgentListingStateAction(formData: FormData) {
     // A Gold listing starts its 90-day clock and notifies the nearby partners when approved.
     if (row?.source === "CUSTOMER_GOLD" && row.approvalStatus !== "APPROVED") await approveGoldListing(id);
     else {
-      await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "APPROVED" } });
+      await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "APPROVED", statusNote: null } });
       if (row && row.approvalStatus !== "APPROVED") await onOwnerListingApproved(id);
     }
   } else if (action === "reject") {
-    await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "REJECTED" } });
+    await prisma.agentListing.updateMany({ where: { id }, data: { approvalStatus: "REJECTED", statusNote: str(formData, "reason") || null } });
   } else if (action === "delist") {
-    await prisma.agentListing.updateMany({ where: { id }, data: { isDelisted: true, delistedAt: new Date() } });
+    await prisma.agentListing.updateMany({ where: { id }, data: { isDelisted: true, delistedAt: new Date(), statusNote: str(formData, "reason") || null } });
   } else if (action === "relist") {
-    await prisma.agentListing.updateMany({ where: { id }, data: { isDelisted: false, delistedAt: null } });
+    await prisma.agentListing.updateMany({ where: { id }, data: { isDelisted: false, delistedAt: null, statusNote: null } });
   }
   refresh(id);
   redirect(str(formData, "returnTo") || "/admin/properties");

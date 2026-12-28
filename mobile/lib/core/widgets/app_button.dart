@@ -4,11 +4,11 @@ import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
 import '../theme/app_theme.dart';
+import 'pressable.dart';
 
 enum AppButtonVariant { primary, secondary, text }
 
-/// The app's CTA button. Primary = blue→neon gradient with a soft neon glow,
-/// secondary = white with a blue outline, text = ghost. 52 high, radius 12.
+/// The app's CTA button. Primary = the logo's blue gradient with a soft glow, secondary = light blue, text = ghost.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -78,11 +78,8 @@ class AppButton extends StatelessWidget {
       );
     } else if (variant == AppButtonVariant.secondary) {
       button = Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: radius,
-          side: BorderSide(color: active ? AppColors.primary : AppColors.border, width: 1.4),
-        ),
+        color: active ? AppColors.primaryLight : AppColors.background,
+        borderRadius: radius,
         child: InkWell(
           borderRadius: radius,
           onTap: _enabled ? onPressed : null,
@@ -100,7 +97,8 @@ class AppButton extends StatelessWidget {
       );
     }
 
-    return expand ? SizedBox(width: double.infinity, child: button) : button;
+    final pressable = Pressable(enabled: _enabled, child: button);
+    return expand ? SizedBox(width: double.infinity, child: pressable) : pressable;
   }
 
   Widget _body(Widget content) => ConstrainedBox(

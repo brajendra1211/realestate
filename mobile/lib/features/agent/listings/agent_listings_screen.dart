@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_client.dart';
@@ -7,6 +8,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/media.dart';
@@ -16,7 +18,10 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_owned_listing.dart';
 import '../../../services/agent_listings_service.dart';
+import '../../../services/agent_work_service.dart' show workError;
+import '../../../services/self_listing_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../self_listing/agent_self_listing_screen.dart';
 
 class AgentListingsScreen extends StatefulWidget {
   const AgentListingsScreen({super.key});
@@ -28,6 +33,7 @@ class AgentListingsScreen extends StatefulWidget {
 class _AgentListingsScreenState extends State<AgentListingsScreen> {
   late final AgentListingsService _service;
   late Future<List<AgentOwnedListing>> _future;
+  bool _paying = false;
 
   @override
   void initState() {
@@ -42,17 +48,21 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
         _ => BadgeKind.warning,
       };
 
-  Future<void> _renew(AgentOwnedListing listing) async {
+  Future<void> _pay(AgentOwnedListing listing) async {
+    if (_paying) return;
+    setState(() { _paying = true; });
     try {
-      await _service.renew(listing.id, planTier: listing.listingPlan);
-      if (!mounted) return;
+      final payments = SelfListingService(ApiClient.instance.dio);
+      if (!await payForListing(payments, listing.id) || !mounted) return;
       setState(() { _future = _service.getListings(); });
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Listing renewed.')));
-    } on ApiException catch (e) {
+          .showSnackBar(const SnackBar(content: Text('Paid. Your property is live!')));
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
+          .showSnackBar(SnackBar(content: Text(e is String ? e : workError(e))));
+    } finally {
+      if (mounted) setState(() { _paying = false; });
     }
   }
 
@@ -64,10 +74,8 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
-          final created = await context.push<bool>(RoutePaths.agentListingNew);
-          if (created == true) {
-            setState(() { _future = _service.getListings(); });
-          }
+          await context.push(RoutePaths.agentSelfListings);
+          if (mounted) setState(() { _future = _service.getListings(); });
         },
         child: const Icon(Icons.add),
       ),
@@ -77,7 +85,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -147,8 +155,8 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                             Row(
                               children: [
                                 StatusBadge(
-                                  label: listing.approvalStatus,
-                                  kind: _statusKind(listing.approvalStatus),
+                                  label: listing.status?.label ?? (listing.unpaid ? 'NOT PAID' : listing.approvalStatus),
+                                  kind: listing.status == null ? _statusKind(listing.approvalStatus) : BadgeKind.ofTone(listing.status!.tone),
                                 ),
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
@@ -161,15 +169,17 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                                 ),
                               ],
                             ),
-                            if (listing.needsRenewal) ...[
+                            if (listing.status != null) ...[
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(listing.status!.reason, style: AppTextStyles.caption),
+                            ],
+                            if (listing.unpaid || listing.needsRenewal) ...[
                               const SizedBox(height: AppSpacing.sm),
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: OutlinedButton(
-                                  onPressed: () => _renew(listing),
-                                  child: Text(
-                                    listing.isDelisted ? 'Renew (delisted)' : 'Renew soon',
-                                  ),
+                                  onPressed: _paying ? null : () => _pay(listing),
+                                  child: Text(listing.unpaid ? 'Pay to go live' : 'Pay & renew'),
                                 ),
                               ),
                             ],
@@ -198,7 +208,8 @@ void showListingDetails(BuildContext context, AgentOwnedListing l) {
 
   final req = r['listingRequest'] is Map ? Map<String, dynamic>.from(r['listingRequest'] as Map) : null;
   final rows = <(String, String?)>[
-    ('Status', '${l.approvalStatus}${l.isDelisted ? ' · delisted' : ''}'),
+    ('Status', l.status?.label ?? '${l.approvalStatus}${l.isDelisted ? ' · delisted' : ''}'),
+    ('Why', l.status?.reason),
     ('Type', '${l.listingType == 'RENT' ? 'Rent' : 'Sale'} · ${l.propertyType.replaceAll('_', ' ').toLowerCase()}'),
     ('Price', Formatters.price(l.price, perMonth: l.listingType == 'RENT')),
     ('Security deposit', s('securityDeposit') == null ? null : Formatters.price(num.parse(s('securityDeposit')!))),
@@ -211,12 +222,11 @@ void showListingDetails(BuildContext context, AgentOwnedListing l) {
     ('Exact address', s('exactAddress')),
     ('Location', [l.locality, l.city].where((e) => e != null && e.isNotEmpty).join(', ')),
     ('Amenities', s('amenities')),
-    ('Plan', l.listingPlan == 'GOLD' ? 'Pro' : 'Basic'),
     ('Live until', l.listingExpiresAt == null ? null : '${l.listingExpiresAt!.day}/${l.listingExpiresAt!.month}/${l.listingExpiresAt!.year}'),
     ('Unlocks', '${l.unlockCount}'),
     ('Owner', req == null ? null : '${req['ownerName'] ?? ''} · ${req['ownerPhone'] ?? ''}'),
     ('Verified on site', req == null ? null : (req['status'] == 'SUBMITTED' ? 'Yes, with the owner\'s OTP' : '${req['status']}')),
-    ('Owner plan', req == null ? null : '${req['plan'] == 'GOLD' ? 'Pro' : 'Basic'} · ₹${req['amount']}${req['paidAt'] != null ? ' paid' : ' not paid'}'),
+    ('Owner paid', req == null ? null : '₹${req['amount']}${req['paidAt'] != null ? ' paid' : ' not paid'}'),
   ];
   final description = s('description');
   showModalBottomSheet<void>(

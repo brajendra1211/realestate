@@ -17,13 +17,13 @@ class AppSpacing {
   static double screenPadding(double width) => width >= 600 ? screenHWide : screenH;
 }
 
-/// Corner radii: sm 8, md 12, lg 16, xl 24, pill 999.
+/// Corner radii: sm 10, md 14, lg 20, xl 28, pill 999.
 class AppRadius {
   AppRadius._();
 
-  static const double sm = 8;
-  static const double md = 12;
-  static const double lg = 16;
-  static const double xl = 24;
+  static const double sm = 10;
+  static const double md = 14;
+  static const double lg = 20;
+  static const double xl = 28;
   static const double pill = 999;
 }

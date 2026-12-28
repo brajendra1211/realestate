@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { getPayoutsForAgent, requestAgentPayout, PayoutServiceError } from "@/lib/payout";
+import { payoutReason } from "@/lib/statusReason";
 
 async function requireAgent() {
   const session = await auth();
@@ -14,7 +15,7 @@ export async function GET() {
   if (!agent) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const payouts = await getPayoutsForAgent(agent.id);
-  return NextResponse.json(payouts);
+  return NextResponse.json(payouts.map((p) => ({ ...p, statusReason: payoutReason(p) })));
 }
 
 export async function POST(request: Request) {

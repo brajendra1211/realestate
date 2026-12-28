@@ -112,7 +112,7 @@ export function AcresHero({
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950/70 via-brand-950/20 to-brand-950/60" />
       <div className="absolute inset-0 -z-10 bg-grid [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
       <div className="absolute -left-32 top-10 -z-10 h-96 w-96 rounded-full bg-brand-500/30 blur-[120px] animate-blob" />
-      <div className="absolute -right-24 top-40 -z-10 h-96 w-96 rounded-full bg-gold-400/20 blur-[120px] animate-blob animation-delay-4000" />
+      <div className="absolute -right-24 top-40 -z-10 h-96 w-96 rounded-full bg-neon-400/20 blur-[120px] animate-blob animation-delay-4000" />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         {/* Heading */}
@@ -121,7 +121,7 @@ export function AcresHero({
             style={{ animationDuration: "0.6s", animationDelay: "0s" }}
             className="hero-in glass-dark inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold"
           >
-            <Sparkles className="h-3.5 w-3.5 text-gold-300" />
+            <Sparkles className="h-3.5 w-3.5 text-neon-300" />
             <span>Zero-brokerage rentals</span>
             <span className="h-1 w-1 rounded-full bg-white/40" />
             <span>Admin-verified buying</span>
@@ -133,7 +133,7 @@ export function AcresHero({
           >
             Find a home that
             <br />
-            <span className="text-gradient-gold italic">feels like yours.</span>
+            <span className="text-gradient-neon italic">feels like yours.</span>
           </h1>
 
           <p
@@ -173,7 +173,7 @@ export function AcresHero({
                   <span className="relative z-10 flex items-center gap-1.5">
                     {tab.label}
                     {tab.badge && (
-                      <span className="rounded-full bg-gold-400 px-1.5 py-px text-[9px] font-black uppercase text-ink">
+                      <span className="rounded-full bg-neon-400 px-1.5 py-px text-[9px] font-black uppercase text-ink">
                         {tab.badge}
                       </span>
                     )}
@@ -288,9 +288,9 @@ export function AcresHero({
           RERA &amp; title checked
         </div>
       </Float>
-      <Float className="absolute right-[4%] top-[48%] hidden xl:block" delay={1.5}>
+      <Float className="absolute right-[4%] top-[24%] hidden xl:block" delay={1.5}>
         <div className="glass-dark flex items-center gap-2 rounded-2xl border border-white/15 px-4 py-3 text-sm font-semibold">
-          <BadgeCheck className="h-5 w-5 text-gold-300" />
+          <BadgeCheck className="h-5 w-5 text-neon-300" />
           0% brokerage on rent
         </div>
       </Float>

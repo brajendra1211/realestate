@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +16,7 @@ import '../../../models/agent_profile.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_button.dart';
 
 class AgentMyQrScreen extends StatefulWidget {
   const AgentMyQrScreen({super.key});
@@ -63,18 +65,15 @@ Scan QR or click below to view all my available verified properties:
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primaryDark, // Dark navy
+      backgroundColor: AppColors.night,
       appBar: BackAppBar(
         title: const Text('My Shop QR Code'),
-        backgroundColor: AppColors.primaryDark,
-        foregroundColor: AppColors.surface,
-        elevation: 0,
       ),
       body: FutureBuilder<AgentProfile>(
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -264,7 +263,7 @@ Scan QR or click below to view all my available verified properties:
                             const SizedBox(width: AppSpacing.sm),
                             Expanded(
                               child: Text(
-                                'Customers scan this QR code with any mobile camera or the ${AppBrand.name} app, pay ₹50 via Razorpay, and immediately see your verified contact & all properties.',
+                                'Customers scan this QR code with any mobile camera or the ${AppBrand.name} app, pay the one-time buyer fee, and immediately see your verified contact & all properties.',
                                 style: AppTextStyles.small.copyWith(color: AppColors.textSecondary, height: 1.4),
                               ),
                             ),
@@ -278,23 +277,11 @@ Scan QR or click below to view all my available verified properties:
                 const SizedBox(height: AppSpacing.s20),
 
                 // Action 1: View Public Shop Preview
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: AppColors.textPrimary,
-                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-                      elevation: 0,
-                    ),
-                    icon: const Icon(Icons.storefront_rounded),
-                    label: Text(
-                      'Preview My Public Storefront',
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
-                    ),
-                    onPressed: () => context.push(RoutePaths.agentShopPath(agentCode)),
-                  ),
+                AppButton(
+                  label: 'Preview My Public Storefront',
+                  icon: Icons.storefront_rounded,
+                  expand: true,
+                  onPressed: () => context.push(RoutePaths.agentShopPath(agentCode)),
                 ),
 
                 const SizedBox(height: AppSpacing.s12),
@@ -303,30 +290,19 @@ Scan QR or click below to view all my available verified properties:
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton.icon(
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(color: AppColors.surface.withValues(alpha: 0.24)),
-                          foregroundColor: AppColors.surface,
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                        ),
-                        icon: const Icon(Icons.link_rounded, size: 20),
-                        label: Text('Copy Link', style: AppTextStyles.caption),
+                      child: AppButton(
+                        label: 'Copy Link',
+                        icon: Icons.link_rounded,
+                        variant: AppButtonVariant.secondary,
                         onPressed: () => _copyToClipboard(publicShopUrl, 'Shop URL'),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.s12),
                     Expanded(
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.success,
-                          foregroundColor: AppColors.surface,
-                          padding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-                          elevation: 0,
-                        ),
-                        icon: const Icon(Icons.share_rounded, size: 20),
-                        label: Text('WhatsApp', style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.bold)),
+                      child: AppButton(
+                        label: 'WhatsApp',
+                        icon: Icons.share_rounded,
+                        variant: AppButtonVariant.secondary,
                         onPressed: () => _shareOnWhatsApp(profile),
                       ),
                     ),

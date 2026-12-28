@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getSiteSettings } from "@/lib/site-settings";
 
 // One place that answers "did this person actually pay?" for every kind of money
 // the platform takes. Each stream lists what was PAID and what is still UNPAID.
@@ -19,13 +20,14 @@ export type PayRow = {
 };
 
 export const STREAMS = [
-  { key: "partner", label: "Channel partner plans", hint: "Basic / Prime membership" },
+  { key: "partner", label: "Channel partner plans", hint: "Monthly membership" },
   { key: "referral", label: "Referral partner fee", hint: "Yearly registration fee" },
   { key: "owner", label: "Owner plans", hint: "Listing plans bought from the dashboard" },
   { key: "requests", label: "Owner requests", hint: "Plans bought on the list-property page" },
+  { key: "partnerListing", label: "Partner listings", hint: "Plans partners pay to list or renew a property (latest payment of each)" },
   { key: "unlock", label: "Buyer unlocks", hint: "Pay to reveal a listing's contact" },
   { key: "dispatch", label: "Buzzer / dispatch", hint: "Pay to alert nearby partners" },
-  { key: "gold", label: "Gold listings", hint: "Customer self-listings" },
+  { key: "gold", label: "Customer self-listings", hint: "Listing fee paid on the self-upload page" },
   { key: "shop", label: "Shop access", hint: "Pay to open a partner's shop" },
   { key: "brochure", label: "Brochure recharge", hint: "Credit packs bought by partners" },
 ] as const;
@@ -55,6 +57,7 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
     golds,
     shops,
     brochures,
+    partnerListings,
   ] = await Promise.all([
     prisma.subscription.findMany({
       where: { amount: { gt: 0 }, status: { not: "PENDING" }, ...byUser },
@@ -111,9 +114,15 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
       orderBy: { createdAt: "desc" },
       take: LIMIT,
     }),
+    prisma.agentListing.findMany({
+      where: { OR: [{ selfListed: true }, { paidAt: { not: null } }], ...(uid ? { agent: { userId: uid } } : {}) },
+      select: { id: true, title: true, listingPlan: true, listingFee: true, paidAt: true, razorpayPaymentId: true, createdAt: true, agent: { select: { user: userSel } } },
+      orderBy: { createdAt: "desc" },
+      take: LIMIT,
+    }),
   ]);
 
-  const partnerPlanPrice = (await prisma.plan.findFirst({ where: { id: "plan-agent-basic" } }))?.price ?? 1000;
+  const partnerPlanPrice = (await getSiteSettings()).agentPrimePlanPrice;
   const agentIds = new Set(subs.filter((s) => s.user.role === "AGENT").map((s) => s.userId));
 
   const out: Record<StreamKey, PayRow[]> = {
@@ -121,6 +130,7 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
     referral: [],
     owner: [],
     requests: [],
+    partnerListing: [],
     unlock: [],
     dispatch: [],
     gold: [],
@@ -219,7 +229,23 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
       status: paid ? "PAID" : "UNPAID",
       method: paid ? razorpay(r.razorpayOrderId) ?? "Confirmed" : "Awaiting payment",
       ref: r.razorpayOrderId,
-      detail: `${r.purpose === "SELL" ? "SELL" : "RENT"} · ${r.plan} plan · ${r.city}`,
+      detail: `${r.purpose === "SELL" ? "SELL" : "RENT"} · ${r.city}`,
+    });
+  }
+
+  // --- a partner's own listings and renewals ---
+  for (const l of partnerListings) {
+    out.partnerListing.push({
+      id: l.id,
+      at: l.paidAt ?? l.createdAt,
+      userId: l.agent?.user.id ?? null,
+      who: who(l.agent?.user),
+      contact: contact(l.agent?.user),
+      amount: l.listingFee,
+      status: l.paidAt ? "PAID" : "UNPAID",
+      method: l.paidAt ? razorpay(l.razorpayPaymentId) ?? "Online" : "Saved, not paid",
+      ref: l.razorpayPaymentId,
+      detail: l.title,
     });
   }
 

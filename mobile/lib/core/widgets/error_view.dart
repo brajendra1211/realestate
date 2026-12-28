@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import 'app_button.dart';
+import 'house_icon.dart';
 
 /// Retry-capable error state shown when a service call fails.
 class ErrorView extends StatelessWidget {
@@ -20,20 +21,7 @@ class ErrorView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 80,
-                height: 80,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.error.withValues(alpha: 0.10),
-                ),
-                child: const Icon(
-                  Icons.error_outline_rounded,
-                  color: AppColors.error,
-                  size: 36,
-                ),
-              ),
+              const HouseIcon(icon: Icons.error_outline_rounded, color: AppColors.error),
               const SizedBox(height: AppSpacing.md),
               Text(
                 message,

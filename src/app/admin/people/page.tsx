@@ -241,7 +241,7 @@ export default async function AdminPeoplePage({ searchParams }: { searchParams: 
                   } else if (u.role === "OWNER") {
                     const paid = paidByOwner.get(u.id);
                     pay = paid
-                      ? { cls: "is-green", label: `✓ ${paid.plan === "GOLD" ? "Pro" : "Basic"} listing paid` }
+                      ? { cls: "is-green", label: "✓ Listing paid" }
                       : planLive
                         ? { cls: "is-green", label: `✓ ${sub?.plan.name ?? "Plan active"}` }
                         : { cls: "is-muted", label: "No plan" };

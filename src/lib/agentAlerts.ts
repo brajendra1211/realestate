@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
  * Per-partner notification switches (Agent app -> Settings).
  *   buzzerAlerts  - off: the partner is never buzzed (buyer leads, owner requests, dispatch).
  *   listingAlerts - off: no alert when a new property is listed near them.
- * Leads stay visible in the partner's own lists; only the alert is skipped.
+ * Buyer leads stay visible in the partner's own list. Owner requests and dispatches reach a partner only by buzzer.
  */
 export type AlertKind = "buzzerAlerts" | "listingAlerts";
 

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { emitToAgent } from "@/lib/socket";
 import { sendPushToUser } from "@/lib/push";
+import { isQuietHours } from "@/lib/quietHours";
 import { buyerHasPaidAccess } from "@/lib/access";
 import { listingBriefFor, briefWhere } from "@/lib/listingBrief";
 
@@ -38,10 +39,11 @@ export async function ringAgentListing(buyerId: string, agentListingId: string) 
 
   const listing = await prisma.agentListing.findUnique({
     where: { id: agentListingId },
-    select: { title: true, isBooked: true, agent: { select: { id: true, userId: true } } },
+    select: { title: true, isBooked: true, agent: { select: { id: true, userId: true, buzzerAlerts: true } } },
   });
   if (listing?.isBooked) throw new AgentListingRingError("This property is already booked.");
   if (!listing?.agent) throw new AgentListingRingError("noChannelPartner");
+  if (isQuietHours()) throw new AgentListingRingError("quietHours");
 
   const usedToday = await getAgentListingRingsUsedToday(buyerId, agentListingId);
   if (usedToday >= MAX_RINGS_PER_DAY) throw new AgentListingRingError("dailyLimitReached");
@@ -55,7 +57,7 @@ export async function ringAgentListing(buyerId: string, agentListingId: string) 
 
   const brief = await listingBriefFor(agentListingId, listing.agent.id);
   const payload = { propertyId: agentListingId, propertyTitle: listing.title, buyerName: buyer.name };
-  emitToAgent(listing.agent.id, "property-ring", payload);
+  if (listing.agent.buzzerAlerts) emitToAgent(listing.agent.id, "property-ring", payload);
   await sendPushToUser(
     listing.agent.userId,
     { title: "Buyer is ringing you", body: `${buyer.name} wants to talk about "${listing.title}".` },

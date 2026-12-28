@@ -266,8 +266,8 @@ export default async function PropertyDetailPage({ params }: { params: Params })
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-brand-50/60 via-slate-50 to-white pb-24 text-ink">
       <JsonLd data={listingJsonLd} />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-br from-brand-100/80 via-gold-50/70 to-transparent" />
-      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-gold-300/30 blur-3xl" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[460px] bg-gradient-to-br from-brand-100/80 via-neon-50/70 to-transparent" />
+      <div className="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-neon-300/30 blur-3xl" />
       <div className="pointer-events-none absolute -left-24 top-40 h-72 w-72 rounded-full bg-brand-400/20 blur-3xl" />
 
       {/* Breadcrumbs */}
@@ -296,7 +296,7 @@ export default async function PropertyDetailPage({ params }: { params: Params })
         <Reveal className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0 max-w-3xl">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${isRent ? "bg-brand-600 text-white" : "bg-gradient-to-r from-gold-500 to-gold-400 text-ink"}`}>
+              <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider ${isRent ? "bg-brand-600 text-white" : "bg-gradient-to-r from-neon-500 to-neon-400 text-ink"}`}>
                 {isRent ? "For rent" : "For sale"}
               </span>
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">
@@ -438,9 +438,9 @@ export default async function PropertyDetailPage({ params }: { params: Params })
             {/* Details */}
             <Reveal>
               <section id="more-details" className={sectionCls}>
-                <div className="h-1.5 bg-gradient-to-r from-gold-500 to-gold-300" />
+                <div className="h-1.5 bg-gradient-to-r from-neon-500 to-neon-300" />
                 <div className="p-6 sm:p-8">
-                  <SectionTitle icon={<ListChecks className="h-5 w-5" />} tone="bg-gold-500">Property details</SectionTitle>
+                  <SectionTitle icon={<ListChecks className="h-5 w-5" />} tone="bg-neon-500">Property details</SectionTitle>
                   <dl className="mt-3 divide-y divide-slate-100 text-sm">
                     {detailRows.map(([k, v], i) => (
                       <div key={k} className={`${rowCls} ${i % 2 === 0 ? "" : "bg-slate-50/60"} -mx-3 rounded-lg px-3`}>
@@ -480,7 +480,7 @@ export default async function PropertyDetailPage({ params }: { params: Params })
             <div className="space-y-4 lg:sticky lg:top-24">
               <Reveal>
                 <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-brand-700 via-brand-600 to-indigo-700 p-6 text-white shadow-lift">
-                  <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-gold-300/50 blur-3xl" />
+                  <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-neon-300/50 blur-3xl" />
                   <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-sky-300/30 blur-3xl" />
                   <div className="relative">
                     <div className="text-xs font-semibold uppercase tracking-wider text-brand-100">{isRent ? "Monthly rent" : "Asking price"}</div>
@@ -490,13 +490,13 @@ export default async function PropertyDetailPage({ params }: { params: Params })
                       {property.maintenanceCharges ? (
                         <span className="rounded-full bg-white/15 px-3 py-1">+ ₹{property.maintenanceCharges.toLocaleString("en-IN")} maintenance</span>
                       ) : null}
-                      {pricePerSqft && <span className="rounded-full bg-gold-400 px-3 py-1 text-ink">₹{pricePerSqft.toLocaleString("en-IN")}/sq.ft</span>}
+                      {pricePerSqft && <span className="rounded-full bg-neon-400 px-3 py-1 text-ink">₹{pricePerSqft.toLocaleString("en-IN")}/sq.ft</span>}
                     </div>
                     {approxEmi && (
                       <div className="mt-4 flex items-center gap-2 rounded-xl bg-white/10 px-3.5 py-2.5 text-xs">
-                        <Landmark className="h-4 w-4 text-gold-300" />
+                        <Landmark className="h-4 w-4 text-neon-300" />
                         <span>
-                          Est. EMI <b className="text-gold-300">{formatIndianShortPrice(approxEmi)}</b>/mo (80% loan, 20 yrs)
+                          Est. EMI <b className="text-neon-300">{formatIndianShortPrice(approxEmi)}</b>/mo (80% loan, 20 yrs)
                         </span>
                       </div>
                     )}

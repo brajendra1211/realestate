@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { chosenPoint } from "@/lib/places";
+import { indexAgentLocation } from "@/lib/agentGeo";
 
 export async function updateAgentProfileAction(formData: FormData) {
   const session = await auth();
@@ -82,15 +84,19 @@ export async function updateAgentProfileAction(formData: FormData) {
   });
 
   // Update AgentProfile model
-  await prisma.agentProfile.update({
+  const point = chosenPoint(formData.get("placePoint"));
+  const agent = await prisma.agentProfile.update({
     where: { userId: session.user.id },
     data: {
       shopName: shopName || null,
       shopAddress: shopAddress || null,
       city: city || null,
       alternatePhone: secondaryPhone || null,
+      ...(point && { shopLatitude: point.latitude, shopLongitude: point.longitude }),
     },
   });
+  // Leads go by this index, which holds Prime partners only.
+  if (point && agent.primeStatus) await indexAgentLocation(agent.id, point.latitude, point.longitude);
 
   revalidatePath("/agent/profile");
   revalidatePath("/agent/dashboard");

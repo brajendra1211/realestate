@@ -139,12 +139,12 @@ export async function updateBuyerProfile(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
 
-  if (phone && !isValidMobile(phone)) redirect("/buyer/dashboard?error=invalidPhone");
+  if (phone && !isValidMobile(phone)) redirect("/buyer/dashboard?error=invalidPhone#profile");
 
   if (email) {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing && existing.id !== session.user.id) {
-      redirect("/buyer/dashboard?error=email");
+      redirect("/buyer/dashboard?error=email#profile");
     }
   }
 
@@ -158,4 +158,5 @@ export async function updateBuyerProfile(formData: FormData) {
   });
 
   revalidatePath("/buyer/dashboard");
+  redirect("/buyer/dashboard?saved=1#profile");
 }

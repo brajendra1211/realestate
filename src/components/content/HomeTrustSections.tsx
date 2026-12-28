@@ -16,7 +16,7 @@ export function HomeTrustSections() {
           <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">{PUNCHLINES.hero[0]}</p>
           <ul className="mt-8 flex flex-wrap items-center justify-center gap-2">
             {TRUST_BADGES.map((b) => (
-              <li key={b} className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-gold-300 ring-1 ring-white/15">
+              <li key={b} className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-neon-300 ring-1 ring-white/15">
                 {b}
               </li>
             ))}

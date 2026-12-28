@@ -13,6 +13,7 @@ import '../../../models/deal.dart';
 import '../../../services/agent_deals_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_card.dart';
 
 class AgentDealDetailScreen extends StatefulWidget {
   const AgentDealDetailScreen({super.key, required this.dealId, required this.initial});
@@ -101,7 +102,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.border),
+              boxShadow: AppColors.cardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,39 +136,22 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text('Stage', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppSpacing.sm),
-          ...Deal.stages.asMap().entries.map((entry) {
-            final index = entry.key;
-            final stage = entry.value;
-            final reached = index <= _stageIndex;
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-              child: Row(
-                children: [
-                  Icon(
-                    reached ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: reached ? AppColors.success : AppColors.textMuted,
-                    size: 20,
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    stage.replaceAll('_', ' '),
-                    style: TextStyle(
-                      fontWeight: reached ? FontWeight.w700 : FontWeight.w400,
-                      color: reached ? AppColors.textPrimary : AppColors.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Stage', style: AppTextStyles.h3),
+                const SizedBox(height: AppSpacing.sm),
+                for (final (i, stage) in Deal.stages.indexed) _stageRow(stage, reached: i <= _stageIndex, last: i == Deal.stages.length - 1),
+              ],
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
           if (deal.status == 'CANCELLED')
             const StatusBadge(label: 'CANCELLED', kind: BadgeKind.danger)
           else if (nextStage != null)
             AppButton(
-              label: 'Advance to ${nextStage.replaceAll('_', ' ')}',
+              label: 'Move to ${_stageName(nextStage)}',
               expand: true,
               loading: _advancing,
               onPressed: () => _advanceTo(nextStage),
@@ -178,6 +162,28 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
       ),
     );
   }
+
+  static String _stageName(String s) => s[0] + s.substring(1).toLowerCase().replaceAll('_', ' ');
+
+  /// One step of the deal, joined to the next one by a line.
+  Widget _stageRow(String stage, {required bool reached, required bool last}) => IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              children: [
+                Icon(reached ? Icons.check_circle : Icons.radio_button_unchecked, color: reached ? AppColors.success : AppColors.border, size: 24),
+                if (!last) Expanded(child: Container(width: 2, color: reached ? AppColors.success : AppColors.border)),
+              ],
+            ),
+            const SizedBox(width: AppSpacing.s12),
+            Padding(
+              padding: EdgeInsets.only(top: 2, bottom: last ? 0 : AppSpacing.md),
+              child: Text(_stageName(stage), style: reached ? AppTextStyles.bodyBold : AppTextStyles.body.copyWith(color: AppColors.textMuted)),
+            ),
+          ],
+        ),
+      );
 }
 
 class _InfoChip extends StatelessWidget {

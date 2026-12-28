@@ -207,15 +207,15 @@ export function OwnerRequestBuzzer() {
       ))}
 
       {owners.map((p) => (
-        <div key={p.id} className="animate-pulse-ring rounded-2xl border-2 border-gold-400 bg-white p-4 shadow-lift">
+        <div key={p.id} className="animate-pulse-ring rounded-2xl border-2 border-neon-400 bg-white p-4 shadow-lift">
           <div className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold-400 text-ink">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-neon-400 text-ink">
               <BellRing className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-sm font-black text-ink">New owner wants to list a property</p>
               <p className="text-xs text-slate-500">
-                {[p.locality, p.city].filter(Boolean).join(", ")} · {p.plan === "GOLD" ? "Pro" : "Basic"} plan · paid
+                {[p.locality, p.city].filter(Boolean).join(", ")} · paid
               </p>
               {p.property && (
                 <div className="mt-2 flex gap-3 rounded-xl bg-slate-50 p-2">

@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/amount_words.dart';
 import '../../../core/utils/area_units.dart';
+import '../../../core/widgets/slide_toggle.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/area_converter.dart';
 import '../../../core/widgets/donut_chart.dart';
@@ -32,51 +33,15 @@ class _PropertyCalculatorsCardState extends State<PropertyCalculatorsCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Property Calculators', style: AppTextStyles.h3),
+          Text('Property calculators', style: AppTextStyles.h2),
           const SizedBox(height: 2),
           Text('Loan payment, stamp duty, land units and carpet area', style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.s12),
-          // The small tab bar.
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.pill)),
-            child: Row(
-              children: [
-                for (var i = 0; i < _tabs.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => setState(() => _tab = i),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                        decoration: BoxDecoration(
-                          color: _tab == i ? AppColors.primary : Colors.transparent,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(_tabs[i].$1, size: 16, color: _tab == i ? AppColors.textOnPrimary : AppColors.textSecondary),
-                            const SizedBox(width: 4),
-                            Flexible(
-                              child: Text(
-                                _tabs[i].$2,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.small.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: _tab == i ? AppColors.textOnPrimary : AppColors.textSecondary,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+          SlideToggle(
+            labels: [for (final t in _tabs) t.$2],
+            icons: [for (final t in _tabs) t.$1],
+            index: _tab,
+            onChanged: (i) => setState(() => _tab = i),
           ),
           const SizedBox(height: AppSpacing.md),
           IndexedStack(
@@ -320,7 +285,7 @@ class _EmiCalculatorState extends State<_EmiCalculator> {
     }
     if (years.isEmpty) return const [];
     final top = years.map((y) => y.principal + y.interest).reduce(max);
-    const light = Color(0xFF818CF8);
+    const light = AppColors.primaryNeon;
     Widget key(Color color, String label) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [Container(width: 10, height: 10, color: color), const SizedBox(width: 4), Text(label, style: AppTextStyles.small)],

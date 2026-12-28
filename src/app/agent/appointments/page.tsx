@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { getAppointmentsForAgent, meetingTime } from "@/lib/appointment";
 import { markCompletedAction, cancelAppointmentAction } from "./actions";
+import { appointmentReason } from "@/lib/statusReason";
 
 type SearchParams = Promise<{ saved?: string; error?: string }>;
 
@@ -33,12 +34,12 @@ export default async function AgentAppointmentsPage({ searchParams }: { searchPa
         <p className="mt-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">Saved.</p>
       )}
 
-      <div className="mt-6 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+      <div className="mt-6 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
         {appointments.length === 0 ? (
           <p className="p-6 text-center text-sm text-slate-400">No visits scheduled yet.</p>
         ) : (
           appointments.map((appt) => (
-            <div key={appt.id} className="flex items-center justify-between px-4 py-3 text-sm">
+            <div key={appt.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
               <div>
                 <p className="font-medium text-slate-900">
                   {appt.buyer.name} {appt.masterProperty && `· ${appt.masterProperty.masterId}`}
@@ -51,22 +52,23 @@ export default async function AgentAppointmentsPage({ searchParams }: { searchPa
                   {appt.buyer.phone && <a href={`tel:${appt.buyer.phone}`} className="font-semibold text-blue-600">{appt.buyer.phone}</a>}
                   {appt.masterProperty && ` · ${[appt.masterProperty.locality, appt.masterProperty.city].filter(Boolean).join(", ")}`}
                 </p>
+                <p className="mt-1 text-xs text-slate-700">{appointmentReason(appt)}</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${STATUS_STYLES[appt.status]}`}>
+                <span className={`inline-block rounded-full px-2.5 py-1 text-xs font-semibold lowercase first-letter:uppercase ${STATUS_STYLES[appt.status]}`}>
                   {appt.status}
                 </span>
                 {appt.status === "SCHEDULED" && (
                   <>
                     <form action={markCompletedAction}>
                       <input type="hidden" name="id" value={appt.id} />
-                      <button type="submit" className="text-xs font-medium text-green-600 hover:underline">
+                      <button type="submit" className="cursor-pointer rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
                         Mark done
                       </button>
                     </form>
                     <form action={cancelAppointmentAction}>
                       <input type="hidden" name="id" value={appt.id} />
-                      <button type="submit" className="text-xs font-medium text-red-600 hover:underline">
+                      <button type="submit" className="cursor-pointer rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100">
                         Cancel
                       </button>
                     </form>

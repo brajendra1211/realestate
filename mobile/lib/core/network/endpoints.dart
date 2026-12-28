@@ -87,6 +87,7 @@ class Endpoints {
   static const geoLocalities = '/api/geo/localities';
   static const geoLocationListings = '/api/geo/location-listings';
   static const geoNearest = '/api/geo/nearest';
+  static const places = '/api/places';
 
   // --- Buyer direct visit + anti-bypass agreement ---
   static const buyerDirectVisitRequest = '/api/buyer/direct-visit/request';
@@ -113,13 +114,12 @@ class Endpoints {
 
   // --- Small gaps ---
   static const listingsHotDeals = '/api/listings/hot-deals';
-  static String agentListingRenew(String id) => '/api/agent/listings/$id/renew';
   static const agentLookup = '/api/agent/lookup';
   static const dispatchCreate = '/api/dispatch';
   static const dispatchVerify = '/api/dispatch/verify';
   static const uploadGeneric = '/api/upload';
 
-  // --- Agent Shop QR Unlock (₹50) ---
+  // --- Agent Shop QR Unlock ---
   static String agentShop(String agentCode) => '/api/agent/shop/$agentCode';
   static String agentShopUnlockOrder(String agentCode) =>
       '/api/agent/shop/$agentCode/unlock/order';

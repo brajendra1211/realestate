@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -13,6 +14,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/gold_listing.dart';
 import '../../../services/agent_gold_listings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentGoldListingsScreen extends StatefulWidget {
   const AgentGoldListingsScreen({super.key});
@@ -42,7 +44,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -61,44 +63,32 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
                 icon: Icons.star_border,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: listings.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final listing = listings[index];
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: listing.coverImageUrl.isNotEmpty
-                            ? CachedNetworkImage(
-                                imageUrl: resolveMediaUrl(listing.coverImageUrl),
-                                fit: BoxFit.cover,
-                                errorWidget: (context, url, error) =>
-                                    Container(color: AppColors.primaryLight),
-                              )
-                            : Container(color: AppColors.primaryLight),
-                      ),
-                    ),
-                    title: Text(
-                      listing.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      '${Formatters.price(listing.price)} · ${listing.distanceKm.toStringAsFixed(1)} km away',
-                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                return InfoCard(
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    child: SizedBox(
+                      width: 72,
+                      height: 72,
+                      child: listing.coverImageUrl.isNotEmpty
+                          ? CachedNetworkImage(
+                              imageUrl: resolveMediaUrl(listing.coverImageUrl),
+                              fit: BoxFit.cover,
+                              errorWidget: (context, url, error) =>
+                                  Container(color: AppColors.primaryLight),
+                            )
+                          : Container(color: AppColors.primaryLight),
                     ),
                   ),
+                  title: listing.title,
+                  facts: [
+                    (Icons.payments_outlined, Formatters.price(listing.price)),
+                    (Icons.location_on_outlined, '${listing.distanceKm.toStringAsFixed(1)} km away'),
+                  ],
                 );
               },
             );

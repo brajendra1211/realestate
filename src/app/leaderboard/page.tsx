@@ -42,7 +42,7 @@ export default async function LeaderboardPage() {
         </span>
         <h1 className="mt-3 text-2xl font-bold text-slate-900">Channel Partner Leaderboard</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Trust and momentum, computed live from real activity (§3.18) — not editorial picks.
+          Trust and momentum, computed live from real activity — not editorial picks.
         </p>
       </div>
 

@@ -313,7 +313,7 @@ export default async function AdminPage() {
           className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-blue-400 hover:shadow-xs transition"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Gold Listings</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Customer listings</span>
             <span className="text-blue-600 opacity-0 group-hover:opacity-100 transition">→</span>
           </div>
           <div className="mt-2 text-2xl font-black text-slate-900">{pendingGoldCount}</div>

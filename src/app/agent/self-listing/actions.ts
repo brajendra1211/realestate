@@ -15,9 +15,9 @@ async function agentId() {
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-export async function createSelfListingOrderAction(listingId: string, plan: "BASIC" | "GOLD"): Promise<Result<Awaited<ReturnType<typeof createSelfListingOrder>>>> {
+export async function createSelfListingOrderAction(listingId: string): Promise<Result<Awaited<ReturnType<typeof createSelfListingOrder>>>> {
   try {
-    return { ok: true, data: await createSelfListingOrder(await agentId(), listingId, plan) };
+    return { ok: true, data: await createSelfListingOrder(await agentId(), listingId) };
   } catch (e) {
     return { ok: false, error: e instanceof SelfListingError ? e.message : "Could not start the payment." };
   }
@@ -30,6 +30,7 @@ export async function confirmSelfListingPaymentAction(
   try {
     const l = await confirmSelfListingPayment(await agentId(), listingId, p);
     revalidatePath("/agent/self-listing");
+    revalidatePath("/agent/listings");
     return { ok: true, data: { slug: l!.slug } };
   } catch (e) {
     return { ok: false, error: e instanceof SelfListingError ? e.message : "Payment could not be confirmed." };

@@ -7,6 +7,7 @@ import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
 import { IMAGE_CATEGORY_LABELS } from "@/lib/format";
 import type { PropertyImageCategory } from "@/generated/prisma";
 import { getSiteSettings } from "@/lib/site-settings";
+import { listingPlanDays, splitListingFee } from "@/lib/commission";
 import { normalizeForType } from "@/lib/propertyTypeSpec";
 
 export class ListingServiceError extends Error {}
@@ -63,15 +64,22 @@ export type CreateAgentListingInput = {
   listingPlan?: "BASIC" | "GOLD";
 };
 
+/** Prisma filter: leaves out a partner's own listings whose plan is not paid yet. They are hidden and count for nothing. */
+export const NOT_UNPAID = { NOT: { selfListed: true, approvalStatus: "PENDING" as const } };
+
 function imageCategory(tag: unknown): PropertyImageCategory {
   return typeof tag === "string" && tag in IMAGE_CATEGORY_LABELS ? (tag as PropertyImageCategory) : "OTHER";
 }
 
+/**
+ * Saves a listing. An owner's listing is paid by the owner before this is called; one the partner makes must go through
+ * createSelfListing() in selfListing.ts, which keeps it hidden until the partner has paid.
+ */
 export async function createAgentListing(
   agentProfileId: string,
   rawInput: CreateAgentListingInput,
   // selfListed: the partner's own "Self Property Sell & Rent Out" listing. It is hidden until its listing plan is
-  // paid (see src/lib/selfListing.ts), is not counted against the membership's listing limit, and earns no split.
+  // paid (see src/lib/selfListing.ts) and earns no split.
   options: { needsAdminApproval?: boolean; selfListed?: boolean } = {},
 ) {
   const self = !!options.selfListed;
@@ -90,40 +98,10 @@ export async function createAgentListing(
     throw new ListingServiceError("noLocation");
   }
 
-  const agent = await prisma.agentProfile.findUnique({
-    where: { id: agentProfileId },
-    include: {
-      user: {
-        include: {
-          subscriptions: {
-            where: { status: "ACTIVE", OR: [{ endDate: null }, { endDate: { gte: new Date() } }] },
-            include: { plan: true },
-            orderBy: { createdAt: "desc" },
-            take: 1,
-          },
-        },
-      },
-    },
-  });
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId } });
 
   if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) {
     throw new ListingServiceError("Active Channel Partner membership is required to list properties.");
-  }
-
-  // Basic Plan: 10 listings limit. Prime Plan: Unlimited listings.
-  const activeSub = agent.user.subscriptions[0] ?? null;
-  const isBasic = agent.planTier === "BASIC" || (activeSub?.plan && activeSub.plan.listingLimit < 100);
-  const planLimit = activeSub?.plan?.listingLimit ?? (isBasic ? 10 : 999999);
-
-  if (!self && planLimit < 999999) {
-    const activeListingsCount = await prisma.agentListing.count({
-      where: { agentId: agentProfileId, isDelisted: false },
-    });
-    if (activeListingsCount >= planLimit) {
-      throw new ListingServiceError(
-        `Listing limit reached (${activeListingsCount}/${planLimit}) for Basic Channel Partner Plan (₹1,000/mo). Upgrade to Prime Plan (₹2,000/mo) for Unlimited listings.`
-      );
-    }
   }
 
   const masterProperty = await getOrCreateMasterProperty({
@@ -136,20 +114,15 @@ export async function createAgentListing(
 
   // §3.15 — nearest Metro/Railway/Bus/Hospital/Grocery
 
-  // PDF 1 P.1 & P.2: Basic vs Gold auto-delisting using admin-configured fees
-  const settings = await getSiteSettings();
   const listingPlan = input.listingPlan ?? "BASIC";
-  const fee = listingPlan === "GOLD" ? settings.goldListingFee : settings.basicListingFee;
-  const validityDays = listingPlan === "GOLD" ? 90 : 30;
-  const splitPercent = settings.listingSplitPercent ?? 50;
-  const agentSplit = Math.round(fee * (splitPercent / 100));
-  const companySplit = fee - agentSplit;
+  const settings = await getSiteSettings();
+  const { fee, agent: agentSplit, company: companySplit } = splitListingFee(settings.basicListingFee, settings);
 
   const now = new Date();
-  const listingExpiresAt = new Date(now.getTime() + validityDays * 24 * 60 * 60 * 1000);
+  const listingExpiresAt = new Date(now.getTime() + listingPlanDays(listingPlan) * 24 * 60 * 60 * 1000);
   const agreementExpiryDate = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000); // 6-Month agreement
 
-  const listingAuto = !self && await canAutoCredit(listingPlan === "GOLD" ? "GOLD_SPLIT" : "UNLOCK_SPLIT", agentProfileId);
+  const listingAuto = !self && await canAutoCredit("GOLD_SPLIT", agentProfileId);
   const [listing] = await prisma.$transaction([
     prisma.agentListing.create({
       data: {
@@ -189,8 +162,8 @@ export async function createAgentListing(
         typeDetails: input.typeDetails ?? undefined,
         listingPlan,
         listingFee: fee,
-        listingAgentSplit: agentSplit,
-        listingCompanySplit: companySplit,
+        listingAgentSplit: self ? 0 : agentSplit,
+        listingCompanySplit: self ? fee : companySplit,
         listingExpiresAt,
         isDelisted: false,
         agreementStartDate: now,
@@ -209,9 +182,9 @@ export async function createAgentListing(
           prisma.commissionLedgerEntry.create({
             data: {
               agentId: agentProfileId,
-              type: listingPlan === "GOLD" ? "GOLD_SPLIT" : "UNLOCK_SPLIT",
+              type: "GOLD_SPLIT",
               amount: agentSplit,
-              note: `50% split for new ${listingPlan} listing "${title}"`,
+              note: `Partner share of the ₹${fee} listing fee for "${title}"`,
             },
           }),
         ]

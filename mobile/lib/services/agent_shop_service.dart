@@ -24,7 +24,7 @@ class AgentShopService {
     }
   }
 
-  /// Initiates ₹50 Razorpay payment order for the agent shop.
+  /// Initiates the Razorpay payment order for the agent shop.
   Future<Map<String, dynamic>> createUnlockOrder(
     String agentCode, {
     String? phone,

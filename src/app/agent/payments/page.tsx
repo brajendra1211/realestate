@@ -7,6 +7,7 @@ import { getPayoutsForAgent } from "@/lib/payout";
 import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/format";
 import { requestPayoutAction } from "../dashboard/actions";
+import { payoutReason } from "@/lib/statusReason";
 
 type SearchParams = Promise<{
   tab?: string;
@@ -16,7 +17,7 @@ type SearchParams = Promise<{
 
 const COMMISSION_LABELS: Record<string, string> = {
   UNLOCK_SPLIT: "Unlock split (listing / shop QR)",
-  GOLD_SPLIT: "Gold Direct Listing Split",
+  GOLD_SPLIT: "Listing fee share",
   BOOKING_SPLIT: "Property booking token share",
   DEAL_PROFIT_SHARE: "5-Stage Deal Profit Split",
   BROKERAGE: "Property Brokerage",
@@ -87,7 +88,7 @@ export default async function AgentPaymentsPage({
       </div>
 
       {/* KPI Cards */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
             Available Wallet Balance
@@ -298,6 +299,7 @@ export default async function AgentPaymentsPage({
                           Net: {formatINR(payout.netAmount)}
                         </span>
                       </p>
+                      <p className="mt-1 text-xs text-slate-700">{payoutReason(payout)}</p>
                       <p className="text-[11px] text-slate-400 mt-0.5">
                         Requested: {payout.requestedAt.toLocaleDateString("en-IN")}
                         {payout.processedAt && (

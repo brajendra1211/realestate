@@ -56,9 +56,9 @@ const Label = ({ children }: { children: string }) => (
 );
 
 // Customer requirement form — pure dropdowns, no typing. Captures location,
-// then pays the same ₹100 as an unlock pass, then hands off to the live radar
+// then pays the same fee as the buyer plan, then hands off to the live radar
 // (RENT / SELL / LETOUT) or the company desk confirmation (BUY).
-export function DispatchTrigger() {
+export function DispatchTrigger({ fee }: { fee: number }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "locating" | "paying">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -233,7 +233,7 @@ export function DispatchTrigger() {
         disabled={status !== "idle"}
         className="w-full rounded-xl bg-brand-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {status === "locating" ? "Finding your location…" : status === "paying" ? "Opening payment…" : "Pay ₹100 & submit requirement"}
+        {status === "locating" ? "Finding your location…" : status === "paying" ? "Opening payment…" : `Pay ₹${fee} & submit requirement`}
       </button>
       {error && <p className="text-xs font-semibold text-red-600">{error}</p>}
       <p className="text-[11px] text-slate-400">

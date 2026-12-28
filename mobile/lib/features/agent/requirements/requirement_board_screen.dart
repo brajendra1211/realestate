@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,6 +15,7 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/requirement_board_service.dart';
+import '../../../core/widgets/app_card.dart';
 
 /// Every open Buy requirement (from clients and from the company) in the partner's area.
 /// "I can fulfil this" gives the partner the client's number and closes it for everyone else.
@@ -85,7 +87,7 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
         child: FutureBuilder<List<BoardItem>>(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+            if (snap.connectionState != ConnectionState.done) return const BrandLoader();
             if (snap.hasError) return ErrorView(message: snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : "Could not load. Try again.", onRetry: _reload);
             final items = snap.data ?? [];
             return ListView(
@@ -117,9 +119,9 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
       if (i.propertyType != null) i.propertyType!.replaceAll('_', ' '),
       if (i.bhk != null) '${i.bhk} BHK',
     ].join(' · ');
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: Padding(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: AppCard(
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

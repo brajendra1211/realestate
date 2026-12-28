@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PropertyCard } from "@/components/PropertyCard";
-import { LogoutButton } from "@/components/LogoutButton";
 import { canSwitchAgent } from "@/lib/agentSwitch";
 import { getAppointmentsForBuyer } from "@/lib/appointment";
 import { getRingsRemainingToday } from "@/lib/propertyRing";
@@ -18,6 +17,7 @@ import {
   ringAgentListingAction,
 } from "../actions";
 import { SmartInput } from "@/components/forms/FormKit";
+import { getSiteSettings } from "@/lib/site-settings";
 
 type SearchParams = Promise<{
   saved?: string;
@@ -39,6 +39,7 @@ const SWITCH_ERROR_MESSAGES: Record<string, string> = {
 const RING_ERROR_MESSAGES: Record<string, string> = {
   notSaved: "Save this property first, then you can ring its channel partner.",
   noChannelPartner: "No channel partner is attached to this property yet.",
+  quietHours: "Partners are not rung between 11 pm and 7 am. Please ring again in the morning.",
   dailyLimitReached: "You've used both rings for this property today. Try again tomorrow.",
 };
 
@@ -49,7 +50,7 @@ const APPOINTMENT_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export default async function BuyerDashboardPage({ searchParams }: { searchParams: SearchParams }) {
-  const session = await auth();
+  const [session, { unlockPassAmount }] = await Promise.all([auth(), getSiteSettings()]);
   if (!session) redirect("/buyer/login");
   if (session.user.role !== "BUYER") redirect("/dashboard");
 
@@ -183,67 +184,8 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">My account</h1>
-          <p className="mt-1 text-sm text-slate-500">Saved properties and enquiries in one place.</p>
-        </div>
-        <LogoutButton className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100" />
-      </div>
-
-      <div id="profile" className="mt-8 scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5">
-        <h2 className="font-semibold text-slate-900">My profile</h2>
-        {saved === "1" && (
-          <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">Saved.</p>
-        )}
-        {error === "invalidPhone" && (
-          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).
-          </p>
-        )}
-        {error === "email" && (
-          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            That email is already used by another account.
-          </p>
-        )}
-        <form action={updateBuyerProfile} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div>
-            <label className="text-xs font-medium text-slate-500">Name</label>
-            <input
-              type="text"
-              name="name"
-              defaultValue={user.name}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-slate-500">Phone</label>
-            <SmartInput kind="mobile"
-              name="phone"
-              defaultValue={user.phone ?? undefined}
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div>
-            <label className="text-xs font-medium text-slate-500">Email</label>
-            <input
-              type="email"
-              name="email"
-              defaultValue={user.email ?? undefined}
-              suppressHydrationWarning
-              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-          <div className="sm:col-span-3">
-            <button
-              type="submit"
-              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-            >
-              Save profile
-            </button>
-          </div>
-        </form>
-      </div>
+      <h1 className="font-display text-2xl text-ink sm:text-3xl">My activity</h1>
+      <p className="mt-1 text-sm text-slate-500">Your visits, unlocked homes, saved homes and enquiries.</p>
 
       {currentDispatch?.acceptedAgent && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
@@ -317,14 +259,15 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
           )}
           <div className="mt-3 space-y-3">
             {appointments.map((appt) => (
-              <div key={appt.id} className="flex items-center justify-between text-sm">
+              <div key={appt.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div>
-                  <p className="text-slate-700">
+                  <p className="font-semibold text-slate-900">
                     {appt.agent.agentCode}
                     {appt.masterProperty && ` · ${appt.masterProperty.masterId}`}
                   </p>
-                  <p className="text-xs text-slate-400">
-                    {appt.scheduledAt.toLocaleString("en-IN")} · {appt.status}
+                  <p className="text-xs text-slate-500">
+                    {appt.scheduledAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} ·{" "}
+                    <span className="inline-block lowercase first-letter:uppercase">{appt.status.replace(/_/g, " ")}</span>
                   </p>
                 </div>
                 {appt.status === "SCHEDULED" && appt.isDue && (
@@ -348,13 +291,13 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
             Unlocked Properties ({unlockedProperties.length})
           </h2>
           <p className="text-xs text-slate-500">
-            ₹100 Unlock Pass unlocks exact address and contact details with 24-hour exclusivity lock.
+            Pay ₹{unlockPassAmount} once and every property and partner shop opens for you.
           </p>
         </div>
 
         {unlockedProperties.length === 0 ? (
           <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">
-            No properties unlocked yet. Browse listings and unlock for ₹100 to reveal seller contact.
+            No properties unlocked yet. Pay ₹{unlockPassAmount} once on any property to open them all.
           </p>
         ) : (
           <div className="mt-3 space-y-3">
@@ -378,9 +321,9 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                       </p>
                     )}
                   </div>
-                    <div className="text-right">
+                    <div className="text-xs sm:text-right">
                       <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-                        ✓ Unlocked (₹100 Paid)
+                        ✓ Unlocked
                       </span>
                       <p className="mt-1 text-[11px] text-slate-400">
                         {u.createdAt.toLocaleDateString("en-IN")}
@@ -426,7 +369,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                         </p>
                       )}
                     </div>
-                    <div className="text-right">
+                    <div className="text-xs sm:text-right">
                       <span className="rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700">
                         ✓ ₹{s.amount} Paid
                       </span>
@@ -461,7 +404,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                       Visited: {v.createdAt.toLocaleDateString("en-IN")} · GPS: {v.latitude ?? "N/A"}, {v.longitude ?? "N/A"}
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="text-xs sm:text-right">
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
                       {v.otpVerified ? "✓ OTP Verified" : "Pending OTP"}
                     </span>
@@ -507,15 +450,15 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
               const unsaveAction = kind === "property" ? toggleSavedProperty : toggleSavedAgentListing;
               const ringAction = kind === "property" ? ringPropertyAction : ringAgentListingAction;
               return (
-                <div key={card.detailHref} className="relative">
+                <div key={card.detailHref} className="relative flex flex-col">
                   <PropertyCard property={card} />
-                  <form action={unsaveAction} className="absolute right-3 top-3">
+                  <form action={unsaveAction} className="absolute right-3 top-12">
                     <input type="hidden" name={idFieldName} value={id} />
                     <input type="hidden" name="redirectTo" value="/buyer/dashboard" />
                     <button
                       type="submit"
                       aria-label="Remove from saved"
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-red-500 shadow-sm hover:bg-white"
+                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/90 text-lg text-red-500 shadow-sm transition hover:bg-white active:scale-90"
                     >
                       ♥
                     </button>
@@ -526,10 +469,10 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                       <button
                         type="submit"
                         disabled={ringsRemainingToday <= 0}
-                        className="w-full rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="w-full cursor-pointer rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {ringsRemainingToday > 0
-                          ? `🔔 Ring partner (${ringsRemainingToday} left today)`
+                          ? `Ring partner (${ringsRemainingToday} left today)`
                           : "Ring used for today"}
                       </button>
                     </form>
@@ -569,6 +512,60 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
             ))}
           </div>
         )}
+      </div>
+
+      <div id="profile" className="mt-10 scroll-mt-20 rounded-2xl border border-slate-200 bg-white p-5">
+        <h2 className="font-semibold text-slate-900">My profile</h2>
+        {saved === "1" && (
+          <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">Saved.</p>
+        )}
+        {error === "invalidPhone" && (
+          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            Enter a valid 10-digit mobile number (starting with 6, 7, 8 or 9).
+          </p>
+        )}
+        {error === "email" && (
+          <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+            That email is already used by another account.
+          </p>
+        )}
+        <form action={updateBuyerProfile} className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div>
+            <label className="text-xs font-medium text-slate-500">Name</label>
+            <input
+              type="text"
+              name="name"
+              defaultValue={user.name}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-slate-500">Phone</label>
+            <SmartInput kind="mobile"
+              name="phone"
+              defaultValue={user.phone ?? undefined}
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="text-xs font-medium text-slate-500">Email</label>
+            <input
+              type="email"
+              name="email"
+              defaultValue={user.email ?? undefined}
+              suppressHydrationWarning
+              className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <button
+              type="submit"
+              className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              Save profile
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   );

@@ -126,6 +126,7 @@ export async function registerAgent(
       shopName: String(formData.get("shopName") ?? ""),
       shopAddress: String(formData.get("shopAddress") ?? ""),
       city: String(formData.get("city") ?? ""),
+      placePoint: formData.get("placePoint"),
       yearsExperience: formData.get("yearsExperience")
         ? Number(formData.get("yearsExperience"))
         : null,

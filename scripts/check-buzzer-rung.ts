@@ -18,6 +18,7 @@ const rang = new Date(0);
 assert.equal(buzzerState(false, false, rang, 100, 99), "RINGING");
 assert.equal(buzzerState(false, false, rang, 100, 100), "MISSED");
 assert.equal(buzzerState(false, false, null, 100, 0), "MISSED");
+assert.equal(buzzerState(false, false, new Date(500), 100, 0), "HELD");
 assert.equal(buzzerState(false, true, rang, 100, 0), "CLOSED");
 assert.equal(buzzerState(true, true, rang, 100, 0), "PICKED");
 console.log("ok");

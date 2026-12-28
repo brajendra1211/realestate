@@ -17,6 +17,7 @@ export async function POST(request: Request) {
       shopName: String(body.shopName ?? ""),
       shopAddress: String(body.shopAddress ?? ""),
       city: String(body.city ?? ""),
+      placePoint: body.placePoint,
       yearsExperience: body.yearsExperience != null ? Number(body.yearsExperience) : null,
       staffCount: body.staffCount != null ? Number(body.staffCount) : null,
       reraNumber: body.reraNumber ? String(body.reraNumber) : null,

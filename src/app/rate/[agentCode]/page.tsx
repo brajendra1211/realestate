@@ -31,7 +31,7 @@ export default async function RateAgentPage({
       <h1 className="text-2xl font-bold text-slate-900">Rate {agent.user.name}</h1>
       <p className="mt-1 text-sm text-slate-500">
         Agent Code <span className="font-mono">{agentCode}</span> — your feedback after a
-        visit/deal helps other customers and affects this agent&apos;s search ranking (§3.9).
+        visit/deal helps other customers and affects this agent&apos;s search ranking.
       </p>
 
       {saved === "1" ? (

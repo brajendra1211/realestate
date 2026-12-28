@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByUserId, getAgentCommissionSummary } from "@/lib/agent";
 import { getPayoutsForAgent } from "@/lib/payout";
+import { payoutReason } from "@/lib/statusReason";
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
@@ -54,6 +55,7 @@ export async function GET() {
       tdsAmount: p.tdsAmount,
       netAmount: p.netAmount,
       status: p.status,
+      statusReason: payoutReason(p),
       paymentMode: p.paymentMode,
       requestedAt: p.requestedAt.toISOString(),
       processedAt: p.processedAt ? p.processedAt.toISOString() : null,

@@ -11,6 +11,13 @@ class PublicListingsService {
 
   final Dio _dio;
 
+  static final Map<String, List<PublicListingSummary>> _seen = {};
+  static String _key(String? city, String? listingType, [bool hot = false]) => '${hot ? 'hot' : 'all'}|${city ?? ''}|${listingType ?? ''}';
+
+  /// The last answer to the same question, so a screen that is opened again shows its homes at once
+  /// while the fresh ones load.
+  static List<PublicListingSummary>? lastSeen({String? city, String? listingType, bool hot = false}) => _seen[_key(city, listingType, hot)];
+
   // `verifiedOnly`/`sinceDays` are NOT backend query params — the real
   // GET /api/listings only accepts city/listingType. "Verified agents" and
   // "New this week" filtering happens client-side instead (see
@@ -29,7 +36,7 @@ class PublicListingsService {
         },
       );
       final data = res.data as List<dynamic>;
-      return data
+      return _seen[_key(city, listingType)] = data
           .map((e) => PublicListingSummary.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
@@ -56,7 +63,7 @@ class PublicListingsService {
         },
       );
       final data = res.data as List<dynamic>;
-      return data
+      return _seen[_key(city, listingType, true)] = data
           .map((e) => PublicListingSummary.fromJson(e as Map<String, dynamic>))
           .toList();
     } on DioException catch (e) {
@@ -125,7 +132,7 @@ class PublicListingsService {
     }
   }
 
-  /// Simulated ₹100 unlock (no payment gateway wired in on the backend yet —
+  /// Simulated unlock (no payment gateway wired in on the backend yet —
   /// matches what the website itself does today). Idempotent: unlocking an
   /// already-unlocked listing just returns the existing unlock.
   Future<void> unlockListing(String slug) async {

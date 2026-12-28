@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/investor_document.dart';
 import '../../../services/investor_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class InvestorDocumentsScreen extends StatefulWidget {
   const InvestorDocumentsScreen({super.key});
@@ -38,7 +40,7 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -64,59 +66,26 @@ class _InvestorDocumentsScreenState extends State<InvestorDocumentsScreen> {
               if (data.documents.isNotEmpty) ...[
                 Text('Documents', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
-                ...data.documents.map((doc) => Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Card(
-                        child: ListTile(
-                          leading: Container(
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: AppColors.error.withValues(alpha: 0.10),
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: const Icon(Icons.picture_as_pdf_outlined,
-                                color: AppColors.error, size: 20),
-                          ),
-                          title: Text(doc.title,
-                              style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(doc.type),
-                        ),
-                      ),
-                    )),
+                ...data.documents.map((doc) => InfoCard(
+                        icon: Icons.picture_as_pdf_outlined,
+                        color: AppColors.errorDark,
+                        title: doc.title,
+                        facts: [(null, doc.type.replaceAll('_', ' '))],
+                      )),
               ],
               if (data.agreements.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Text('Agreements', style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
-                ...data.agreements.map((a) => Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Card(
-                        child: ListTile(
-                          leading: Container(
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryLight,
-                              borderRadius: BorderRadius.circular(AppRadius.sm),
-                            ),
-                            child: const Icon(Icons.description_outlined,
-                                color: AppColors.primary, size: 20),
-                          ),
-                          title: Text(a.customerName,
-                              style: const TextStyle(fontWeight: FontWeight.w600)),
-                          subtitle: Text(
-                            [
-                              '${a.agreementDate.toLocal()}'.split(' ').first,
-                              if (a.flatUnitNumber != null) a.flatUnitNumber!,
-                              if (a.paymentAmount != null) Formatters.price(a.paymentAmount!),
-                            ].join(' · '),
-                          ),
-                        ),
-                      ),
-                    )),
+                ...data.agreements.map((a) => InfoCard(
+                        icon: Icons.description_outlined,
+                        title: a.customerName,
+                        facts: [
+                          (Icons.event_outlined, Formatters.date(a.agreementDate)),
+                          (Icons.home_outlined, a.flatUnitNumber),
+                          if (a.paymentAmount != null) (Icons.payments_outlined, Formatters.price(a.paymentAmount!)),
+                        ],
+                      )),
               ],
             ],
           );

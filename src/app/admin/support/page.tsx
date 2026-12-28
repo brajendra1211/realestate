@@ -48,7 +48,7 @@ export default async function AdminSupportPage({ searchParams }: { searchParams:
   return (
     <AdminPage title="Support & disputes" description="Commission conflicts and complaints. Each one must be audited and resolved within 2 hours.">
       <AutoRefresh seconds={30} />
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard label="Pending" value={pending} icon={LifeBuoy} tone="amber" />
         <StatCard label="Past 2-hour SLA" value={overdue} hint={overdue ? "Resolve now" : "On time"} icon={AlarmClock} tone="rose" />
         <StatCard label="Resolved" value={resolved} icon={CheckCircle2} tone="green" />

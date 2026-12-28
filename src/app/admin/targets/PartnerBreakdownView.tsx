@@ -307,15 +307,6 @@ export function PartnerBreakdownView({
                             <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-black uppercase text-slate-700">
                               {item.listingType} • {item.propertyType}
                             </span>
-                            <span
-                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
-                                item.plan === "GOLD"
-                                  ? "bg-amber-100 text-amber-900 border border-amber-200"
-                                  : "bg-blue-50 text-blue-700"
-                              }`}
-                            >
-                              {item.plan} Plan
-                            </span>
                             {item.inCycle && (
                               <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
                                 ✓ In Cycle
@@ -407,15 +398,6 @@ export function PartnerBreakdownView({
                                 {subAgent.agentCode}
                               </span>
                             )}
-                            <span
-                              className={`rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
-                                subAgent.planTier === "PRIME"
-                                  ? "bg-purple-100 text-purple-900"
-                                  : "bg-slate-100 text-slate-700"
-                              }`}
-                            >
-                              {subAgent.planTier}
-                            </span>
                             {subAgent.inCycle && (
                               <span className="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
                                 ✓ In Cycle
@@ -661,10 +643,6 @@ export function PartnerBreakdownView({
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Current Wallet Balance:</span>
                     <span className="font-black text-emerald-700">{formatInr(partner.walletBalance)}</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Plan Tier:</span>
-                    <span className="font-black text-blue-700">{partner.planTier}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-slate-500">Deals Closed (In Cycle):</span>

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
@@ -171,7 +172,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
         children: [
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                ? const BrandLoader()
                 : ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.all(AppSpacing.screenH),

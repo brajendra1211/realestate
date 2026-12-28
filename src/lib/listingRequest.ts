@@ -4,25 +4,29 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { absoluteUrl } from "@/lib/seo";
 import { notifyUser } from "@/lib/notify";
-import { sendPushToUser } from "@/lib/push";
+import { sendPushToUser, stopBuzzer } from "@/lib/push";
+import { filterAgentIdsByAlert } from "@/lib/agentAlerts";
+import { isQuietHours, QUIET_HELD_TEXT } from "@/lib/quietHours";
 import { emitToAgent } from "@/lib/socket";
 import { findNearbyAgentsAround } from "@/lib/agentGeo";
 import { geocodeLocation } from "@/lib/geocode";
+import { chosenPoint } from "@/lib/places";
 import { getSiteSettings } from "@/lib/site-settings";
+import { listingPlanDays, splitListingFee } from "@/lib/commission";
 import { createAgentListing, type CreateAgentListingInput } from "@/lib/listing";
 import { PROPERTY_STATUS_OPTIONS, usesPropertyStatus } from "@/lib/propertyTypeSpec";
 import { requestOtp, verifyOtp, normalizeIdentifier, otpWaitMessage } from "@/lib/otp";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
-import type { ListingPlanTier, ListingRequest, ListingRequestStatus } from "@/generated/prisma";
+import type { ListingRequest, ListingRequestStatus } from "@/generated/prisma";
 
 /**
  * Assisted owner listing:
  *   RENT: owner registers (WhatsApp OTP) and pays for a plan -> owner fills the property
  *   details with location ON -> partners within 5 km get a buzzer (then 10, then 15 km) ->
  *   the first to accept visits the property and verifies it with the owner's OTP -> only then
- *   the listing goes live under that partner's ID and the 50% plan-fee share reaches their
+ *   the listing goes live under that partner's ID and their share of the plan fee reaches their
  *   wallet. Nobody verified within 48 hours -> the request is released to other partners.
- *   SELL: same plans and prices, but the request goes ONLY to the admin team (status
+ *   SELL: same plan and price, but the request goes ONLY to the admin team (status
  *   ADMIN_DESK). No partner is ever alerted, can see it or accept it.
  */
 export class ListingRequestError extends Error {}
@@ -51,6 +55,9 @@ const LADDER_WINDOW_MS = 30 * 60 * 1000;
 // A partner must verify on site within this long, otherwise the request is re-opened to other partners.
 export const VERIFY_WITHIN_MS = 48 * 60 * 60 * 1000;
 
+/** A search asked for at night has no start time yet: advanceListingRequests() starts it in the morning. */
+export const isHeldForMorning = (r: Pick<ListingRequest, "status" | "searchStartedAt">) => r.status === "SEARCHING" && r.searchStartedAt == null;
+
 /** Prisma filter: SEARCHING requests this partner may see and accept right now (only partners inside the current radius were alerted). */
 export function visibleToAgentWhere(agentProfileId: string) {
   return {
@@ -71,14 +78,10 @@ function alertedIds(r: Pick<ListingRequest, "alertedAgentIds">) {
 /** The same identifier format is used to send and to check an owner's OTP. */
 export const otpIdentifierFor = (phone: string) => normalizeIdentifier(phone.replace(/[^\d]/g, "").slice(-10));
 
-export async function getPlanFees() {
+/** The one listing plan's fee and who gets what of it. */
+export async function getListingFee() {
   const s = await getSiteSettings();
-  const split = s.listingSplitPercent ?? 50;
-  const calc = (fee: number) => {
-    const agent = Math.round(fee * (split / 100));
-    return { fee, agent, company: fee - agent };
-  };
-  return { BASIC: calc(s.basicListingFee), GOLD: calc(s.goldListingFee), splitPercent: split };
+  return splitListingFee(s.basicListingFee, s);
 }
 
 export type CreateRequestInput = {
@@ -88,8 +91,8 @@ export type CreateRequestInput = {
   ownerEmail?: string | null;
   city: string;
   locality?: string | null;
+  placePoint?: unknown;
   propertyType?: string | null;
-  plan: ListingPlanTier;
   purpose?: "RENT" | "SELL";
   referredByAgentCode?: string | null;
 };
@@ -102,12 +105,10 @@ export async function createListingRequest(input: CreateRequestInput) {
     throw new ListingRequestError("Please enter your name, a valid phone number and your city.");
   }
 
-  const fees = await getPlanFees();
-  const plan = input.plan === "GOLD" ? "GOLD" : "BASIC";
-  const f = fees[plan];
+  const f = await getListingFee();
 
   const where = [input.locality?.trim(), city].filter(Boolean).join(", ");
-  const coords = (await geocodeLocation(where).catch(() => null)) ?? (await geocodeLocation(city).catch(() => null));
+  const coords = chosenPoint(input.placePoint) ?? (await geocodeLocation(where).catch(() => null)) ?? (await geocodeLocation(city).catch(() => null));
 
   const created = await prisma.listingRequest.create({
     data: {
@@ -120,7 +121,6 @@ export async function createListingRequest(input: CreateRequestInput) {
       propertyType: input.propertyType?.trim() || null,
       latitude: coords?.latitude ?? null,
       longitude: coords?.longitude ?? null,
-      plan,
       purpose: input.purpose === "SELL" ? "SELL" : "RENT",
       amount: f.fee,
       agentSplit: f.agent,
@@ -135,18 +135,16 @@ export async function createListingRequest(input: CreateRequestInput) {
 }
 
 /** Creates the Razorpay order for this request. Payment is always online: there is no skip/test path. */
-export async function createRequestPaymentOrder(requestId: string, plan?: ListingPlanTier) {
+export async function createRequestPaymentOrder(requestId: string) {
   let request = await prisma.listingRequest.findUnique({ where: { id: requestId } });
   if (!request || (request.status !== "PENDING_PAYMENT" && request.status !== "AWAITING_PAYMENT")) throw new ListingRequestError("This request can't be paid.");
   if (!isRazorpayConfigured()) throw new ListingRequestError("Online payment is not set up yet. Please try again later.");
-  if (plan && plan !== request.plan) {
-    // The owner picks the plan when paying (after the partner has verified the property).
-    const f = (await getPlanFees())[plan === "GOLD" ? "GOLD" : "BASIC"];
-    request = await prisma.listingRequest.update({
-      where: { id: request.id },
-      data: { plan: plan === "GOLD" ? "GOLD" : "BASIC", amount: f.fee, agentSplit: f.agent, companySplit: f.company },
-    });
-  }
+  // The fee is the one of the day the owner pays, not of the day they asked.
+  const f = await getListingFee();
+  request = await prisma.listingRequest.update({
+    where: { id: request.id },
+    data: { plan: "BASIC", amount: f.fee, agentSplit: f.agent, companySplit: f.company },
+  });
   const order = await createRazorpayOrder(request.amount, `lreq_${request.id}`);
   if (!order) throw new ListingRequestError("Payment isn't available right now. Please try again shortly.");
   await prisma.listingRequest.update({ where: { id: request.id }, data: { razorpayOrderId: order.id } });
@@ -257,6 +255,12 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   if (request.status !== "SEARCHING") return 0;
 
+  // At night no ring starts; one already widening finishes its few minutes.
+  if ((opts.radiusKm == null || opts.radiusKm === BUZZ_STAGES_KM[0]) && isQuietHours()) {
+    await prisma.listingRequest.update({ where: { id: request.id }, data: { searchStartedAt: null } });
+    return 0;
+  }
+
   const radiusKm = opts.radiusKm ?? (request.buzzRadiusKm || BUZZ_STAGES_KM[0]);
   const skipped = idList(request.skippedAgentIds);
   let ids: string[] = [];
@@ -271,7 +275,7 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
     // Around the property AND around the owner's phone, so a partner right next to either one is never missed.
     const places = [request, { latitude: request.ownerLatitude, longitude: request.ownerLongitude }];
     const near = await findNearbyAgentsAround(places, radiusKm, 50, skipped);
-    ids = near.map((n) => n.agentProfileId);
+    ids = await filterAgentIdsByAlert(near.map((n) => n.agentProfileId), "buzzerAlerts");
   }
   const before = alertedIds(request);
   const fresh = ids.filter((id) => !before.includes(id));
@@ -348,6 +352,15 @@ export async function advanceListingRequests() {
       }
       continue;
     }
+    if (isHeldForMorning(r)) {
+      if (isQuietHours()) continue;
+      // Claim it first: several screens poll at once and partners must not be buzzed twice.
+      const claim = await prisma.listingRequest.updateMany({ where: { id: r.id, status: "SEARCHING", searchStartedAt: null }, data: { searchStartedAt: new Date() } });
+      if (claim.count === 0) continue;
+      await restartSearch(r.id);
+      changed++;
+      continue;
+    }
     if (r.searchStartedAt && now - r.searchStartedAt.getTime() >= VERIFY_WITHIN_MS) {
       await restartSearch(r.id);
       changed++;
@@ -401,11 +414,16 @@ export async function rebuzzRequest(requestId: string) {
   if (request.status === "PENDING_PAYMENT") {
     await prisma.listingRequest.update({ where: { id: requestId }, data: { status: "SEARCHING", searchStartedAt: new Date() } });
     const reached = await alertAgents(requestId, { radiusKm: BUZZ_STAGES_KM[0] });
+    if (isQuietHours()) throw new ListingRequestError(QUIET_HELD_TEXT);
     scheduleStages();
     return reached;
   }
   if (request.acceptedByAgentId) throw new ListingRequestError("A partner has already accepted. Please call your partner.");
   if (request.status !== "SEARCHING") throw new ListingRequestError("This request can't be rung now.");
+  if (isQuietHours()) {
+    await alertAgents(requestId); // only marks it for the morning
+    throw new ListingRequestError(QUIET_HELD_TEXT);
+  }
   const wait = request.lastBuzzAt ? request.lastBuzzAt.getTime() + REBUZZ_COOLDOWN_MS - Date.now() : 0;
   if (wait > 0) throw new ListingRequestError(`Please wait ${Math.ceil(wait / 1000)} seconds before buzzing again.`);
   // Ringing an old request again starts the ladder afresh, so it can widen to everyone once more.
@@ -435,6 +453,7 @@ export async function acceptListingRequest(requestId: string, agentProfileId: st
   for (const other of alertedIds(request).filter((id) => id !== agentProfileId)) {
     emitToAgent(other, "listing-request:taken", { id: requestId });
   }
+  void stopBuzzer(alertedIds(request), requestId).catch(() => {});
   return prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
 }
 
@@ -632,7 +651,7 @@ export async function startOwnerRequest(input: {
     return { ...open, existing: true };
   }
 
-  const f = (await getPlanFees()).BASIC;
+  const f = await getListingFee();
   const request = await prisma.listingRequest.create({
     data: {
       userId: input.userId,
@@ -655,7 +674,6 @@ export async function startOwnerRequest(input: {
       longitude: input.longitude,
       ownerLatitude: Number.isFinite(input.ownerLatitude) ? input.ownerLatitude : null,
       ownerLongitude: Number.isFinite(input.ownerLongitude) ? input.ownerLongitude : null,
-      plan: "BASIC",
       purpose: input.purpose,
       amount: f.fee,
       agentSplit: f.agent,
@@ -692,7 +710,7 @@ export async function adminAssignRequest(requestId: string, agentProfileId: stri
     if (agent) {
       const text = `Admin assigned you an owner listing request: ${request.ownerName} (${request.ownerPhone}) in ${request.city}. Visit the property, check the details and photos, and verify with the owner's OTP.`;
       emitToAgent(agentProfileId, "listing-request:new", { id: request.id, city: request.city });
-      await sendPushToUser(agent.user.id, { title: "Owner request assigned", body: text }, { type: "listing-request", requestId }).catch(() => {});
+      await sendPushToUser(agent.user.id, { title: "Owner request assigned", body: text }, { type: "owner-assigned", requestId }).catch(() => {});
       await notifyUser(agent.user, text, "Owner request assigned").catch(() => {});
     }
   } else {
@@ -735,7 +753,7 @@ export async function onOwnerListingApproved(agentListingId: string) {
   const request = await prisma.listingRequest.findFirst({ where: { agentListingId, purpose: "SELL" } });
   if (!request) return;
   const now = new Date();
-  const days = request.plan === "GOLD" ? 90 : 30;
+  const days = listingPlanDays(request.plan);
   const listing = await prisma.agentListing.update({
     where: { id: agentListingId },
     data: { listingExpiresAt: new Date(now.getTime() + days * 86_400_000), isDelisted: false, delistedAt: null },

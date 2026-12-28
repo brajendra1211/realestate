@@ -190,7 +190,6 @@ export function DirectRenewalsTracker({ agents, listings, siteName }: DirectRene
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-400 uppercase tracking-wider text-[10px]">
                     <th className="py-2.5 px-3">Property Title & Code</th>
-                    <th className="py-2.5 px-3">Plan</th>
                     <th className="py-2.5 px-3">Listing Expiry Date</th>
                     <th className="py-2.5 px-3">Status</th>
                     <th className="py-2.5 px-3 text-right">Action</th>
@@ -204,11 +203,6 @@ export function DirectRenewalsTracker({ agents, listings, siteName }: DirectRene
                         <p className="font-mono text-[11px] text-slate-500">
                           {item.masterId} · {formatINR(item.price)}
                         </p>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-slate-700">
-                          {item.listingPlan}
-                        </span>
                       </td>
                       <td className="py-3 px-3">
                         <p className="font-semibold text-slate-900">

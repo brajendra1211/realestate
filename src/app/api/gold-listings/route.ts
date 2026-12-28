@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { geocodeLocation } from "@/lib/geocode";
+import { chosenPoint } from "@/lib/places";
 import {
   createGoldListingOrder,
   GoldListingServiceError,
@@ -19,7 +20,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const coords = await geocodeLocation(`${body.address ?? ""}, ${body.city ?? ""}`);
+  const coords = chosenPoint(body.placePoint) ?? (await geocodeLocation(`${body.address ?? ""}, ${body.city ?? ""}`));
   if (!coords) return NextResponse.json({ error: "noLocation" }, { status: 400 });
 
   const input: CreateGoldListingInput = {

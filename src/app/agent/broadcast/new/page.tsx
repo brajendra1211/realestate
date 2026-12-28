@@ -29,7 +29,7 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
       <h1 className="text-2xl font-bold text-slate-900">Post a requirement</h1>
       <p className="mt-1 text-sm text-slate-500">
         Need a flat from another agent&apos;s inventory? Broadcast it to every Prime agent in
-        radius — no typing, pure dropdowns (§3.6).
+        radius — no typing, pure dropdowns.
       </p>
 
       {error && (

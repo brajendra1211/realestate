@@ -8,6 +8,7 @@ import { AgentListingImagesField } from "@/components/agent/AgentListingImagesFi
 import { submitOwnerListingAction } from "./actions";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
@@ -121,13 +122,13 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold text-slate-700">
           Locality in {city}
-          <input name="locality" className={input} />
+          <PlaceInput name="locality" near={city} className={input} />
         </label>
       </div>
 
       <label className="block text-sm font-semibold text-slate-700">
         Full address (kept private until a buyer unlocks it)
-        <textarea name="exactAddress" required rows={2} className={input} />
+        <PlaceInput name="exactAddress" whole near={city} required rows={2} className={input} />
       </label>
 
       <label className="block text-sm font-semibold text-slate-700">

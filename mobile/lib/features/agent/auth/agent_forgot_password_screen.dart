@@ -116,7 +116,7 @@ class _AgentForgotPasswordScreenState extends State<AgentForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final via = _channel == 'EMAIL' ? 'email' : 'WhatsApp';
     return Scaffold(
-      appBar: BackAppBar(),
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -130,7 +130,7 @@ class _AgentForgotPasswordScreenState extends State<AgentForgotPasswordScreen> {
                       ? 'We sent a 6-digit code via $via to $_identifier. Enter it with your new password.'
                       : "Enter your channel partner phone or email and we'll send you a code.",
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 if (_errorMessage != null) ...[
                   FormErrorBanner(message: _errorMessage!),
                   const SizedBox(height: AppSpacing.md),

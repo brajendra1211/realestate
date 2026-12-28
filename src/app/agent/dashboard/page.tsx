@@ -17,9 +17,8 @@ import { DispatchNotifications } from "@/components/agent/DispatchNotifications"
 import { requestPayoutAction, setAutoPayMandateAction } from "./actions";
 import { getAgentPlans } from "@/lib/agentPlans";
 import { AgentPlanCheckout } from "@/components/agent/AgentPlanCheckout";
-import { PlanConvertCard } from "@/components/agent/PlanConvertCard";
-import { previewPlanConversion } from "@/lib/planConversion";
 import { Tabs } from "@/components/ui/Tabs";
+import { payoutReason } from "@/lib/statusReason";
 import {
   AlertTriangle, ArrowRight, Bell, Building2, CalendarCheck, Crown, FileText, PlusCircle, Phone, Radio,
   Receipt, Star, Ticket, UserPlus, UserRound, Wallet,
@@ -37,8 +36,8 @@ const STATUS_COPY: Record<string, { title: string; body: string; tone: string }>
     tone: "bg-red-50 text-red-700",
   },
   APPROVED: {
-    title: "Verified — awaiting Prime activation",
-    body: "Your profile is verified. Admin will activate your Prime plan next to issue your Channel Partner Code.",
+    title: "Verified — pay for your plan to start",
+    body: "Your profile is verified. Pay for your plan to get your Channel Partner Code.",
     tone: "bg-blue-50 text-blue-700",
   },
 };
@@ -51,7 +50,7 @@ const COMMISSION_LABELS: Record<string, string> = {
   DEAL_PROFIT_SHARE: "Referral partner deal profit income",
   REFERRAL_CUSTOMER_RENEWAL: "Customer renewal income",
   BROKERAGE: "Property sale & buying brokerage",
-  GOLD_SPLIT: "Direct customer Gold listing income",
+  GOLD_SPLIT: "Listing fee share",
   BOOKING_SPLIT: "Property booking token share",
   COMPANY_FIVE_STAR_REWARD: "5-star performance reward",
 };
@@ -64,7 +63,7 @@ const PAYOUT_ERROR_MESSAGES: Record<string, string> = {
 };
 
 const DISPATCH_ERROR_MESSAGES: Record<string, string> = {
-  notPrime: "Your Prime plan isn't active — reactivate it to accept new leads.",
+  notPrime: "Your plan isn't active — renew it to accept new leads.",
 };
 
 type SearchParams = Promise<{ saved?: string; error?: string; dispatchError?: string; mandateError?: string }>;
@@ -113,11 +112,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
 
   const { siteName } = siteSettings;
   const payPlans = await getAgentPlans();
-  // Basic -> Prime without paying again: the unused days convert into (fewer) Prime days.
-  const primeMonthly = payPlans.find((pl) => pl.tier === "PRIME" && pl.months === 1);
-  const conversion =
-    subStatus?.planTier === "BASIC" && primeMonthly ? await previewPlanConversion(agent.id, primeMonthly.id) : null;
-  const pickerPlans = payPlans.map(({ id, name, tier, price, durationDays, months, listingLimit }) => ({ id, name, tier, price, durationDays, months, listingLimit }));
+  const pickerPlans = payPlans.map(({ id, name, price, durationDays }) => ({ id, name, price, durationDays }));
   const originUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const { getAgentShopUrl } = await import("@/lib/qr");
   const shopUrl = agent.agentCode ? getAgentShopUrl(agent.agentCode, originUrl) : `${originUrl}/listings`;
@@ -202,7 +197,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
                   <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-700 ring-1 ring-inset ring-violet-200">Custom target</span>
                 )}
               </div>
-              <p className="mt-1 text-sm text-slate-500">{cycleProgress.daysRemaining} days left in this cycle</p>
+              <p className="mt-1 text-sm text-slate-500">{cycleProgress.daysRemaining} days left in this cycle. {cycleProgress.statusReason}</p>
             </div>
             <div className="rounded-2xl bg-brand-50 px-4 py-2 text-right">
               <p className="text-[10px] font-bold uppercase tracking-wider text-brand-700/70">Overall</p>
@@ -254,34 +249,19 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Your plan</p>
             <p className="font-display mt-1 text-2xl font-semibold text-ink">
-              {subStatus?.planTier === "BASIC"
-                ? `Basic · ₹${siteSettings.agentBasicPlanPrice.toLocaleString("en-IN")}/mo`
-                : `Prime · ₹${siteSettings.agentPrimePlanPrice.toLocaleString("en-IN")}/mo`}
+              Channel Partner · ₹{siteSettings.agentPrimePlanPrice.toLocaleString("en-IN")}/month
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              {subStatus?.planTier === "BASIC"
-                ? "10 listings limit · standard ranking"
-                : "Unlimited listings · priority feed ranking"}
+              Unlimited listings · buyer leads and buzzer
             </p>
           </div>
-          {subStatus?.planTier === "BASIC" || (agent.agentCode && !agent.primeStatus) ? (
+          {agent.agentCode && (!agent.primeStatus || (subStatus?.currentSubscription?.endDate && subStatus.daysRemaining <= 5)) ? (
             <div className="mt-5 space-y-4">
-              {conversion && (
-                <PlanConvertCard
-                  toPlanId={conversion.toPlanId}
-                  fromPlanName={conversion.fromPlanName}
-                  toPlanName={conversion.toPlanName}
-                  remainingDays={conversion.remainingDays}
-                  remainingValue={conversion.remainingValue}
-                  newDays={conversion.newDays}
-                  newEndDate={conversion.newEndDate.toISOString()}
-                />
-              )}
               <AgentPlanCheckout plans={pickerPlans} mode="upgrade" />
             </div>
           ) : (
             <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-violet-700">
-              <Crown className="h-4 w-4" /> Top-priority Prime is active
+              <Crown className="h-4 w-4" /> Your membership is active
             </span>
           )}
         </section>
@@ -375,6 +355,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
                     <b className="text-ink">{formatINR(payout.netAmount)}</b>
                   </p>
                   <p className="text-xs text-slate-400">{payout.requestedAt.toLocaleDateString("en-IN")}</p>
+                  <p className="mt-0.5 text-xs text-slate-600">{payoutReason(payout)}</p>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${
@@ -484,7 +465,6 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
         phone={agent.user.phone || ""}
         alternatePhone={agent.alternatePhone}
         whatsapp={agent.user.identity?.whatsappNumber}
-        planTier={subStatus?.planTier || "BASIC"}
         primeStatus={agent.primeStatus}
         qrDataUrl={qrDataUrl}
         originUrl={originUrl}
@@ -527,7 +507,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
 
       {/* Alerts */}
       {saved === "mandate" && <p className={noticeCls("green")}>Auto-pay UPI mandate saved.</p>}
-      {saved === "plan" && <p className={noticeCls("green")}>Plan updated — you now have unlimited listings and top-priority placement.</p>}
+      {saved === "plan" && <p className={noticeCls("green")}>Your plan is active.</p>}
       {mandateError && <p className={noticeCls("red")}>{mandateError === "invalid" ? "Please enter a valid UPI ID (e.g. name@upi)." : "Could not update auto-pay."}</p>}
       {dispatchError && <p className={noticeCls("red")}>{DISPATCH_ERROR_MESSAGES[dispatchError] ?? "Something went wrong. Try again."}</p>}
 
@@ -545,7 +525,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
           <Bell className="mt-0.5 h-5 w-5 shrink-0" />
           <div>
             <p className="font-bold">Renewal due in {subStatus.daysRemaining} days</p>
-            <p className="mt-0.5">Your {subStatus.planTier} plan is due soon and your wallet is short. Top up, or set up auto-pay in the Earnings tab.</p>
+            <p className="mt-0.5">Your plan is due soon and your wallet is short. Top up, or set up auto-pay in the Earnings tab.</p>
           </div>
         </div>
       )}
@@ -570,7 +550,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-4">
         <div>
           <p className="font-bold text-ink">Self Property Sell &amp; Rent Out</p>
-          <p className="text-sm text-slate-600">List any property yourself. Pay the plan and it is live at once, no owner or OTP needed.</p>
+          <p className="text-sm text-slate-600">List any property yourself. Pay the listing fee and it is live at once, no owner or OTP needed.</p>
         </div>
         <Link href="/agent/self-listing" className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">
           Open
@@ -593,11 +573,11 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="relative overflow-hidden rounded-3xl bg-brand-950 p-6 text-white shadow-lift lg:col-span-2">
           <div className="absolute -right-12 -top-12 h-52 w-52 rounded-full bg-brand-500/40 blur-3xl" />
-          <div className="absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-gold-400/20 blur-3xl" />
+          <div className="absolute -bottom-16 left-10 h-40 w-40 rounded-full bg-neon-400/20 blur-3xl" />
           <div className="relative flex flex-wrap items-end justify-between gap-5">
             <div>
               <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                <Wallet className="h-4 w-4 text-gold-300" /> Wallet balance
+                <Wallet className="h-4 w-4 text-neon-300" /> Wallet balance
               </p>
               <p className="font-display mt-2 text-5xl font-semibold">{formatINR(agent.walletBalance)}</p>
               <p className="mt-2 text-sm text-slate-300">
@@ -605,7 +585,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <a href="#tab-earnings" className="shine inline-flex items-center gap-2 rounded-xl bg-gold-400 px-5 py-3 text-sm font-bold text-ink transition hover:bg-gold-300">
+              <a href="#tab-earnings" className="shine inline-flex items-center gap-2 rounded-xl bg-neon-400 px-5 py-3 text-sm font-bold text-ink transition hover:bg-neon-300">
                 Withdraw <ArrowRight className="h-4 w-4" />
               </a>
               <Link href="/agent/payments" className="inline-flex items-center rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10">
@@ -622,7 +602,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
           </div>
           <div className={card}>
             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Plan</p>
-            <p className="font-display mt-1 text-3xl font-semibold text-ink">{subStatus?.planTier === "BASIC" ? "Basic" : "Prime"}</p>
+            <p className="font-display mt-1 text-3xl font-semibold text-ink">₹{siteSettings.agentPrimePlanPrice.toLocaleString("en-IN")}/month</p>
             {subStatus?.daysRemaining != null && <p className="text-xs text-slate-500">{subStatus.daysRemaining} days to renewal</p>}
           </div>
         </div>

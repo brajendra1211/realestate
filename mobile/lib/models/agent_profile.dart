@@ -16,6 +16,7 @@ class AgentProfile {
     this.gstNumber,
     required this.status,
     this.rejectionReason,
+    this.statusReason,
     required this.primeStatus,
     required this.walletBalance,
     required this.ratingAvg,
@@ -35,6 +36,9 @@ class AgentProfile {
   final String? gstNumber;
   final String status; // PENDING | APPROVED | REJECTED
   final String? rejectionReason;
+
+  /// Why the partner is not active yet and what to do; null once everything is done.
+  final String? statusReason;
   final bool primeStatus;
   final int walletBalance;
   final double ratingAvg;
@@ -57,6 +61,7 @@ class AgentProfile {
       gstNumber: json['gstNumber'] as String?,
       status: json['status'] as String? ?? 'PENDING',
       rejectionReason: json['rejectionReason'] as String?,
+      statusReason: json['statusReason'] as String?,
       primeStatus: json['primeStatus'] as bool? ?? false,
       walletBalance: (json['walletBalance'] as num?)?.toInt() ?? 0,
       ratingAvg: (json['ratingAvg'] as num?)?.toDouble() ?? 0,

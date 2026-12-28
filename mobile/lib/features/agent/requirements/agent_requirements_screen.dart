@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 
 /// Open customer requirements ("I have a property") and carts customers sent to this agent.
 class AgentRequirementsScreen extends StatefulWidget {
@@ -72,7 +75,7 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
           bottom: const TabBar(tabs: [Tab(text: 'Open requirements'), Tab(text: 'Carts received')]),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+            ? const BrandLoader()
             : TabBarView(children: [_reqTab(), _cartTab()]),
       ),
     );
@@ -84,26 +87,19 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
     }
     return RefreshIndicator(
       onRefresh: _load,
-      child: ListView.separated(
+      child: ListView.builder(
         padding: const EdgeInsets.all(AppSpacing.screenH),
         itemCount: _reqs.length,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
         itemBuilder: (_, i) {
           final r = _reqs[i];
-          return Card(
-            child: ListTile(
-              title: Text(
-                '${r['purpose']} · ${r['bhk'] != null ? '${r['bhk']} BHK' : 'Any size'}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-              subtitle: Text(
-                '${r['societyName'] ?? 'Any society'} · within ${r['radiusKm']} km${r['budgetMax'] != null ? ' · up to ₹${r['budgetMax']}' : ''}',
-              ),
-              trailing: FilledButton(
-                onPressed: () => _have(r['id'] as String),
-                child: const Text('I have a property'),
-              ),
-            ),
+          return InfoCard(
+            icon: Icons.home_work_outlined,
+            title: '${r['purpose']} · ${r['bhk'] != null ? '${r['bhk']} BHK' : 'Any size'}',
+            facts: [
+              (Icons.location_on_outlined, '${r['societyName'] ?? 'Any society'} · within ${r['radiusKm']} km'),
+              if (r['budgetMax'] != null) (Icons.payments_outlined, 'Up to ₹${r['budgetMax']}'),
+            ],
+            actions: [AppButton(label: 'I have a property', onPressed: () => _have(r['id'] as String))],
           );
         },
       ),
@@ -114,20 +110,24 @@ class _AgentRequirementsScreenState extends State<AgentRequirementsScreen> {
     if (_carts.isEmpty) {
       return const EmptyState(message: 'No customer has sent you a cart yet.', icon: Icons.shopping_cart_outlined);
     }
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       itemCount: _carts.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (_, i) {
         final c = _carts[i];
         final items = (c['items'] as List).cast<Map<String, dynamic>>();
-        return Card(
-          child: ExpansionTile(
-            title: Text('${items.length} properties'),
-            subtitle: Text('${c['createdAt']}'.split('T').first),
-            children: [
-              for (final it in items) ListTile(title: Text('${it['title']}'), subtitle: Text('${it['city'] ?? ''} · ₹${it['price']}')),
-            ],
+        return Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+          child: AppCard(
+            padding: EdgeInsets.zero,
+            child: ExpansionTile(
+              title: Text('${items.length} properties'),
+              subtitle: Text('${c['createdAt']}'.split('T').first),
+              shape: const Border(),
+              children: [
+                for (final it in items) ListTile(title: Text('${it['title']}'), subtitle: Text('${it['city'] ?? ''} · ₹${it['price']}')),
+              ],
+            ),
           ),
         );
       },

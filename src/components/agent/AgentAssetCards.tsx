@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type AgentAssetProps = {
   agentCode: string;
@@ -11,7 +12,6 @@ type AgentAssetProps = {
   phone: string;
   alternatePhone?: string | null;
   whatsapp?: string | null;
-  planTier: string;
   primeStatus: boolean;
   qrDataUrl: string;
   originUrl: string;
@@ -27,7 +27,6 @@ export function AgentAssetCards({
   phone,
   alternatePhone,
   whatsapp,
-  planTier,
   primeStatus,
   qrDataUrl,
   originUrl,
@@ -280,12 +279,11 @@ export function AgentAssetCards({
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Digital Visiting Card</h3>
 
             {/* Visiting Card Container */}
-            <div className="mt-4 rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-blue-950 p-6 text-white shadow-xl border border-slate-800">
+            <div className="mt-4 rounded-2xl bg-brand-950 bg-grid p-6 text-white shadow-xl">
               <div className="flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-bold tracking-widest uppercase text-amber-400">
-                    {siteName} Certified Partner
-                  </span>
+                  <BrandLogo alt={siteName} className="h-7" />
+                  <p className="mt-2 text-[11px] font-semibold text-neon-300">Certified Partner</p>
                   <h4 className="mt-1 text-xl font-black text-white">{name}</h4>
                   <p className="text-xs text-blue-200 font-medium">{shopName || "Real Estate Consultant"}</p>
                 </div>
@@ -295,12 +293,12 @@ export function AgentAssetCards({
                 </div>
               </div>
 
-              <div className="mt-4 border-t border-slate-800 pt-3 text-xs space-y-1.5">
+              <div className="mt-4 border-t border-white/10 pt-3 text-xs space-y-1.5">
                 <div className="flex items-center gap-2">
-                  <span className="text-amber-400 font-bold">Code:</span>
+                  <span className="text-neon-400 font-bold">Code:</span>
                   <span className="font-mono font-bold tracking-wide">{agentCode}</span>
                   {primeStatus && (
-                    <span className="ml-auto rounded-full bg-amber-400/20 px-2 py-0.5 text-[10px] font-bold text-amber-300 border border-amber-400/40">
+                    <span className="ml-auto rounded-full bg-neon-400/15 px-2 py-0.5 text-[10px] font-bold text-neon-300 border border-neon-400/40">
                       ★ Prime Tier
                     </span>
                   )}
@@ -361,30 +359,25 @@ export function AgentAssetCards({
             <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Official Identity Card</h3>
 
             {/* ID Card Badge */}
-            <div className="mt-4 mx-auto w-full rounded-2xl border-2 border-indigo-200 bg-gradient-to-b from-indigo-900 via-indigo-950 to-slate-950 p-5 text-white shadow-xl">
-              <div className="border-b border-indigo-800 pb-3">
-                <span className="text-[11px] font-black tracking-widest uppercase text-amber-300">
-                  PRONESTO REAL ESTATE
-                </span>
-                <p className="text-[10px] text-indigo-200">Authorized Channel Partner Badge</p>
+            <div className="mt-4 mx-auto w-full rounded-2xl bg-brand-950 bg-grid p-5 text-white shadow-xl">
+              <div className="border-b border-white/10 pb-3">
+                <BrandLogo className="mx-auto h-8" />
+                <p className="mt-1.5 text-[11px] text-white/70">Authorized Channel Partner Badge</p>
               </div>
 
               {/* Avatar placeholder with Initials */}
-              <div className="mt-4 mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-400 to-indigo-400 p-1 shadow-md">
-                <div className="flex h-full w-full items-center justify-center rounded-xl bg-slate-900 text-2xl font-black text-amber-300">
+              <div className="mt-4 mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-tr from-neon-400 to-brand-600 p-1 shadow-md">
+                <div className="flex h-full w-full items-center justify-center rounded-xl bg-slate-900 text-2xl font-black text-neon-300">
                   {name.charAt(0).toUpperCase()}
                 </div>
               </div>
 
               <h4 className="mt-3 text-lg font-bold text-white">{name}</h4>
-              <p className="font-mono text-xs font-bold text-amber-300">{agentCode}</p>
+              <p className="font-mono text-xs font-bold text-neon-300">{agentCode}</p>
 
               <div className="mt-3 flex justify-center gap-2">
                 <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300 border border-emerald-500/30">
                   ✓ Verified ID
-                </span>
-                <span className="rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-[10px] font-bold text-indigo-200 border border-indigo-500/30">
-                  {planTier} Plan
                 </span>
               </div>
 

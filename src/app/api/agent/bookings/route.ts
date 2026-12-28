@@ -3,6 +3,7 @@ import { requireAgentApi, fail } from "@/lib/agentApi";
 import { prisma } from "@/lib/prisma";
 import { BookingError, bookingOrigin, createBooking, mapsLink } from "@/lib/booking";
 import { generateQrDataUrl } from "@/lib/qr";
+import { bookingReason } from "@/lib/statusReason";
 
 // The partner's booking history (all token-money bookings made through them) and "book this property for a buyer".
 export async function GET() {
@@ -27,6 +28,7 @@ export async function GET() {
       amount: b.amount,
       percent: b.percent,
       status: b.status,
+      statusReason: bookingReason(b),
       selfBooked: b.selfBooked,
       agentShare: b.agentShare,
       companyShare: b.companyShare,

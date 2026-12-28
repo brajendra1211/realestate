@@ -51,3 +51,12 @@ export function computeSplit(amount: number, agentSplitPercent: number) {
   const agentSplit = Math.round(amount * (agentSplitPercent / 100));
   return { agentSplit, companySplit: amount - agentSplit };
 }
+
+/** How a listing fee is divided: a fixed share to the partner, the rest to the company. */
+export function splitListingFee(fee: number, settings: { listingAgentShare: number }) {
+  const agent = Math.min(settings.listingAgentShare, fee);
+  return { fee, agent, company: fee - agent };
+}
+
+/** The one listing plan runs 30 days. GOLD is the 90-day plan sold before, for people who already paid for it. */
+export const listingPlanDays = (plan: string) => (plan === "GOLD" ? 90 : 30);

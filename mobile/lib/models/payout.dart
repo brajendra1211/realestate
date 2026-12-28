@@ -1,4 +1,4 @@
-/// Matches a `PayoutRequest` as returned by `GET /api/agent/payouts`.
+/// Matches a `PayoutRequest` as returned by `GET /api/agent/payments`.
 class Payout {
   const Payout({
     required this.id,
@@ -6,6 +6,7 @@ class Payout {
     required this.tdsAmount,
     required this.netAmount,
     required this.status,
+    this.statusReason,
     required this.requestedAt,
   });
 
@@ -14,6 +15,9 @@ class Payout {
   final int tdsAmount;
   final int netAmount;
   final String status; // PENDING | PAID | REJECTED
+
+  /// Why it is in this state and what happens next, written by the server.
+  final String? statusReason;
   final DateTime requestedAt;
 
   factory Payout.fromJson(Map<String, dynamic> json) {
@@ -23,6 +27,7 @@ class Payout {
       tdsAmount: (json['tdsAmount'] as num).toInt(),
       netAmount: (json['netAmount'] as num).toInt(),
       status: json['status'] as String? ?? 'PENDING',
+      statusReason: json['statusReason'] as String?,
       requestedAt: DateTime.parse(json['requestedAt'] as String),
     );
   }

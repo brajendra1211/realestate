@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -11,6 +12,8 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/commission_entry.dart';
 import '../../../services/agent_commissions_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/info_card.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class AgentCommissionsScreen extends StatefulWidget {
@@ -44,7 +47,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -60,25 +63,18 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  gradient: AppColors.gradientPrimary,
-                  boxShadow: AppColors.neonGlow,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
+              NightPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Total earned',
-                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
                     ),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
                       Formatters.price(data.grandTotal),
-                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
+                      style: AppTextStyles.display.copyWith(fontWeight: FontWeight.w700, color: AppColors.onNight),
                     ),
                   ],
                 ),
@@ -95,7 +91,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                           decoration: BoxDecoration(
                             color: AppColors.surface,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
-                            border: Border.all(color: AppColors.border),
+                            boxShadow: AppColors.cardShadow,
                           ),
                           child: Text(
                             '${_typeLabel(e.key)}: ${Formatters.price(e.value)}',
@@ -113,17 +109,12 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                 )
               else
-                ...data.entries.map((entry) => Card(
-                      child: ListTile(
-                        title: Text(_typeLabel(entry.type)),
-                        subtitle: entry.note != null ? Text(entry.note!) : null,
-                        trailing: Text(
-                          Formatters.price(entry.amount),
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                color: AppColors.success,
-                              ),
-                        ),
-                      ),
+                ...data.entries.map((entry) => InfoCard(
+                      icon: Icons.payments_outlined,
+                      color: AppColors.successDark,
+                      title: _typeLabel(entry.type),
+                      trailing: Text(Formatters.price(entry.amount), style: AppTextStyles.h3.copyWith(color: AppColors.successDark)),
+                      facts: [(null, entry.note)],
                     )),
             ],
           );

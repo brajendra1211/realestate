@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { SingleImageField } from "@/components/SingleImageField";
 import { updateAgentProfileAction } from "./actions";
 import { SmartInput } from "@/components/forms/FormKit";
+import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
 
 type SearchParams = Promise<{ saved?: string; error?: string }>;
 
@@ -91,7 +92,7 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
                   isPrime ? "bg-amber-400 text-slate-950" : "bg-slate-700 text-slate-200"
                 }`}
               >
-                {isPrime ? "★ Prime Member" : "Basic Member"}
+                {isPrime ? "★ Active member" : "Plan not active"}
               </span>
             </div>
             <p className="text-xs text-slate-300">
@@ -268,13 +269,15 @@ export default async function AgentProfilePage({ searchParams }: { searchParams:
 
             <div className="sm:col-span-2">
               <label className="text-xs font-bold text-slate-700">Current Office / Shop Address</label>
-              <textarea
+              <PlaceInput
                 name="shopAddress"
+                whole
                 rows={2}
                 placeholder="Complete street address, landmark, area and pincode"
                 defaultValue={agent.shopAddress ?? user.identity?.address ?? ""}
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
               />
+              <PlacePoint />
             </div>
           </div>
         </div>

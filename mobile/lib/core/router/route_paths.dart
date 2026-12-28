@@ -12,6 +12,7 @@ class RoutePaths {
   static const agentShop = '/shop/:agentCode';
 
   static const account = '/account';
+  static const activity = '/activity';
 
   static const buyerLogin = '/buyer/login';
   static const buyerVerify = '/buyer/verify';
@@ -39,7 +40,6 @@ class RoutePaths {
   static const agentDashboard = '/agent/dashboard';
   static const agentProfile = '/agent/profile';
   static const agentListings = '/agent/listings';
-  static const agentListingNew = '/agent/listings/new';
   static const agentCommissions = '/agent/commissions';
   static const agentInvestors = '/agent/investors';
   static const agentDocuments = '/agent/documents';

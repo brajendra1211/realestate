@@ -327,7 +327,7 @@ export default async function AdminPaymentsPage({
             { key: "payouts", label: `Agent Payouts (${payouts.length})` },
             { key: "property_unlocks", label: `Property Unlocks (${propertyUnlocks.length})` },
             { key: "shop_unlocks", label: `QR Shop Unlocks (${shopUnlocks.length})` },
-            { key: "gold", label: `Gold Listings (${goldPurchases.length})` },
+            { key: "gold", label: `Customer Listings (${goldPurchases.length})` },
             { key: "commissions", label: `Commissions (${commissionEntries.length})` },
           ].map((t) => {
             const active = tab === t.key;

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { advanceListingRequests, getPlanFees, REQUEST_STATUS_LABEL } from "@/lib/listingRequest";
+import { advanceListingRequests, getListingFee, isHeldForMorning, REQUEST_STATUS_LABEL } from "@/lib/listingRequest";
+import { QUIET_HELD_TEXT } from "@/lib/quietHours";
 import { ownerPayment } from "@/lib/planSummary";
 
 // The signed-in owner's listing requests, for the app's "My property" screen.
@@ -14,19 +15,21 @@ export async function GET() {
   const rows = await prisma.listingRequest.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
-    include: { agentListing: { select: { slug: true, title: true, viewCount: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
+    include: { agentListing: { select: { slug: true, title: true, viewCount: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true, statusNote: true } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
   });
-  const fees = await getPlanFees();
+  const { fee } = await getListingFee();
   return NextResponse.json({
     requests: rows.map((r) => ({
-      payment: ownerPayment(r, fees),
+      payment: ownerPayment(r, fee),
       id: r.id,
       status: r.status,
       statusLabel:
         r.agentListing?.approvalStatus === "PENDING"
           ? "Paid. Our team is checking it and will list it"
           : r.agentListing?.approvalStatus === "REJECTED"
-            ? "Not listed. Our team will contact you"
+            ? r.agentListing.statusNote
+              ? `Not listed. Reason: ${r.agentListing.statusNote}`
+              : "Not listed. Our team will contact you"
             : REQUEST_STATUS_LABEL[r.status],
       purpose: r.purpose,
       plan: r.plan,
@@ -36,6 +39,7 @@ export async function GET() {
       formToken: r.formToken,
       statusToken: r.statusToken,
       buzzRadiusKm: r.buzzRadiusKm,
+      note: isHeldForMorning(r) ? QUIET_HELD_TEXT : null,
       buzzCount: r.buzzCount,
       lastBuzzAt: r.lastBuzzAt?.toISOString() ?? null,
       detailsAt: r.detailsAt?.toISOString() ?? null,

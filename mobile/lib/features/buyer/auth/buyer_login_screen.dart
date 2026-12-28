@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -110,6 +111,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -121,7 +123,6 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: IntrinsicHeight(
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const AuthHeader(
@@ -129,7 +130,7 @@ class _BuyerLoginScreenState extends State<BuyerLoginScreen> {
                           subtitle:
                               'Buyer sign-in. Enter your phone or email and we will send a one-time code.',
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        const SizedBox(height: AppSpacing.lg),
                         LoginMethodToggle(
                           usePassword: _usePassword,
                           onChanged: (v) => setState(() {

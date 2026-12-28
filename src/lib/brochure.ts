@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { NOT_UNPAID } from "@/lib/listing";
 import {
   createRazorpayOrder,
   getRazorpayKeyId,
@@ -63,6 +64,7 @@ export async function resolvePropertyForBrochure(input: string): Promise<Omit<Br
   // 1. Channel-partner marketplace listing: by slug or by the property's master code.
   const listing = await prisma.agentListing.findFirst({
     where: {
+      ...NOT_UNPAID,
       isDelisted: false,
       OR: [{ slug: ref }, { masterProperty: { masterId: { equals: ref } } }],
     },

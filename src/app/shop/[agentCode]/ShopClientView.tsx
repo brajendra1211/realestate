@@ -177,6 +177,10 @@ export function ShopClientView({
         body: JSON.stringify({}),
       });
 
+      if (res.status === 401) {
+        window.location.href = `/buyer/login?next=${encodeURIComponent(`/shop/${agentCode}`)}`;
+        return;
+      }
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Failed to initiate payment");
@@ -280,13 +284,13 @@ export function ShopClientView({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-extrabold text-amber-900">
-                <span>🔒</span> ₹{unlockFee} One-Time Access Fee
+                <span>🔒</span> ₹{unlockFee} One-Time Fee
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                Scan QR → Pay ₹{unlockFee} to Unlock {name}&apos;s Verified Portfolio
+                Pay ₹{unlockFee} once to unlock {name}&apos;s properties
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Scan this agent&apos;s QR code with your mobile app and complete a ₹{unlockFee} Razorpay payment to view direct phone numbers, WhatsApp contact, and unlock all available properties.
+                One ₹{unlockFee} payment opens the phone number, WhatsApp and exact address here, and in every other partner shop and property on {siteName}.
               </p>
             </div>
 
@@ -350,7 +354,7 @@ export function ShopClientView({
                 </span>
                 {isUnlocked && (
                   <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">
-                    ✓ Access Unlocked (₹{unlockFee} Paid)
+                    ✓ Access Unlocked
                   </span>
                 )}
               </div>

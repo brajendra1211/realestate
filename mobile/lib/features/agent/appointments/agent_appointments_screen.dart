@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -12,6 +12,9 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/appointment.dart';
 import '../../../services/agent_appointments_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/utils/formatters.dart';
 
 class AgentAppointmentsScreen extends StatefulWidget {
   const AgentAppointmentsScreen({super.key});
@@ -59,7 +62,7 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -77,48 +80,43 @@ class _AgentAppointmentsScreenState extends State<AgentAppointmentsScreen> {
                 icon: Icons.event_available_outlined,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: appointments.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final appt = appointments[index];
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: const Icon(Icons.event_outlined,
-                          color: AppColors.primary, size: 20),
-                    ),
-                    title: Text(appt.buyerName ?? appt.bookingCode),
-                    subtitle: Text([
-                      '${appt.scheduledAt.toLocal()}'.substring(0, 16),
-                      if ((appt.buyerPhone ?? '').isNotEmpty) appt.buyerPhone!,
-                      if ((appt.area ?? '').isNotEmpty) appt.area!,
-                      if (appt.masterId != null) appt.masterId!,
-                    ].join('\n')),
-                    onTap: (appt.buyerPhone ?? '').isEmpty ? null : () => launchUrl(Uri.parse('tel:${appt.buyerPhone}')),
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        StatusBadge(label: appt.status, kind: _statusKind(appt.status)),
-                        if (appt.status == 'SCHEDULED')
-                          PopupMenuButton<String>(
-                            onSelected: (action) => _act(appt.id, action),
-                            itemBuilder: (context) => const [
-                              PopupMenuItem(value: 'complete', child: Text('Mark complete')),
-                              PopupMenuItem(value: 'cancel', child: Text('Cancel')),
-                            ],
-                          ),
-                      ],
-                    ),
+                return InfoCard(
+                  icon: Icons.event_outlined,
+                  title: appt.buyerName ?? appt.bookingCode,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      StatusBadge(label: appt.status, kind: _statusKind(appt.status)),
+                      if (appt.status == 'SCHEDULED')
+                        PopupMenuButton<String>(
+                          onSelected: (action) => _act(appt.id, action),
+                          itemBuilder: (context) => const [
+                            PopupMenuItem(value: 'complete', child: Text('Mark complete')),
+                            PopupMenuItem(value: 'cancel', child: Text('Cancel')),
+                          ],
+                        ),
+                    ],
                   ),
+                  facts: [
+                    (Icons.event_available_outlined, Formatters.dateTime(appt.scheduledAt)),
+                    (Icons.location_on_outlined, appt.area),
+                    (Icons.badge_outlined, appt.masterId),
+                    (Icons.info_outline, appt.statusReason),
+                  ],
+                  actions: [
+                    if ((appt.buyerPhone ?? '').isNotEmpty)
+                      AppButton(
+                        label: 'Call ${appt.buyerPhone}',
+                        icon: Icons.call,
+                        variant: AppButtonVariant.secondary,
+                        onPressed: () => launchUrl(Uri.parse('tel:${appt.buyerPhone}')),
+                      ),
+                  ],
                 );
               },
             );

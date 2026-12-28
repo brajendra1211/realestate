@@ -43,7 +43,7 @@ export function PageBanner({
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           {eyebrow && (
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-gold-300 ring-1 ring-white/15 backdrop-blur">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-neon-300 ring-1 ring-white/15 backdrop-blur">
               {eyebrow}
             </span>
           )}

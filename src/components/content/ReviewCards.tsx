@@ -7,7 +7,7 @@ export function ReviewCards({ reviews }: { reviews: Review[] }) {
     <div className="grid gap-5 md:grid-cols-2">
       {reviews.map((r) => (
         <figure key={r.title + r.author} className="flex h-full flex-col rounded-3xl border border-slate-200/80 bg-white p-6 shadow-soft">
-          <div className="flex gap-0.5 text-gold-400" aria-label="5 out of 5 stars">
+          <div className="flex gap-0.5 text-amber-400" aria-label="5 out of 5 stars">
             {Array.from({ length: 5 }).map((_, i) => (
               <Star key={i} className="h-4 w-4 fill-current" />
             ))}

@@ -20,17 +20,20 @@ class ListingPartner {
 
 /// Where this person's own buzzer stands (buyer after unlocking, or the owner of the listing).
 class BuzzState {
-  const BuzzState({required this.ringing, required this.stage, required this.rebuzzInSeconds, required this.acceptedBy});
+  const BuzzState({required this.ringing, required this.stage, required this.rebuzzInSeconds, required this.acceptedBy, this.note});
   final bool ringing;
   final String stage;
   final int rebuzzInSeconds;
   final List<String> acceptedBy;
+  /// Shown instead of the usual line (the buzzer waits for the morning).
+  final String? note;
 
   factory BuzzState.fromJson(Map<String, dynamic> j) => BuzzState(
         ringing: j['ringing'] as bool? ?? false,
         stage: j['stage'] as String? ?? '',
         rebuzzInSeconds: (j['rebuzzInSeconds'] as num?)?.toInt() ?? 0,
         acceptedBy: (j['acceptedBy'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+        note: j['note'] as String?,
       );
 }
 

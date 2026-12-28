@@ -87,7 +87,7 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
           <div className="flex flex-wrap items-center gap-1.5">
             <span
               className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white shadow-sm ${
-                isRent ? "bg-brand-600" : "bg-gradient-to-r from-gold-500 to-gold-400 text-ink"
+                isRent ? "bg-brand-600" : "bg-gradient-to-r from-neon-500 to-neon-400 text-ink"
               }`}
             >
               {isRent ? "For Rent" : "For Sale"}

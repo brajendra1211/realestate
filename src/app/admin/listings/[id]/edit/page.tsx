@@ -119,6 +119,7 @@ export default async function AdminEditAgentListingPage({ params, searchParams }
             propertyType: l.propertyType,
             approvalStatus: l.approvalStatus,
             isDelisted: l.isDelisted,
+            statusNote: l.statusNote,
             amenities: l.amenities,
             videoUrl: l.videoUrl,
             saved: JSON.parse(JSON.stringify(l)) as Record<string, unknown>,

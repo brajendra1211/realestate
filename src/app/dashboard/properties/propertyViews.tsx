@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PropertyForm } from "@/components/PropertyForm";
 import { OwnerPlanSelection } from "@/components/OwnerPlanSelection";
+import { OWNER_PLAN_ID } from "@/lib/ownerPlans";
 import { getListingUsage, getActiveSubscription } from "@/lib/listing-quota";
 import { getSiteSettings } from "@/lib/site-settings";
 import { createProperty, updateProperty, deleteProperty } from "../actions";
@@ -182,11 +183,7 @@ export async function NewPropertyView({
           </span>
         </div>
 
-        <OwnerPlanSelection
-          basicFee={settings.basicListingFee}
-          goldFee={settings.goldListingFee}
-          userRole={session.user.role}
-        />
+        <OwnerPlanSelection planId={OWNER_PLAN_ID} fee={settings.basicListingFee} />
       </div>
     );
   }
@@ -244,7 +241,7 @@ export async function NewPropertyView({
 
       {error === "limit" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          You&apos;ve reached your listing limit. Please choose a plan above to add more properties.
+          You&apos;ve reached your listing limit. Please pay for another property first.
         </p>
       )}
       {error === "location" && (

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -15,6 +16,7 @@ import '../../../services/agent_broadcast_service.dart';
 import 'broadcast_create_screen.dart';
 import 'broadcast_detail_chat_screen.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentBroadcastListScreen extends StatefulWidget {
   const AgentBroadcastListScreen({super.key});
@@ -97,7 +99,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
       future: _ownFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          return const BrandLoader();
         }
         if (snapshot.hasError) {
           final message = snapshot.error is ApiException
@@ -112,34 +114,33 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
             icon: Icons.campaign_outlined,
           );
         }
-        return ListView.separated(
+        return ListView.builder(
           padding: const EdgeInsets.all(AppSpacing.screenH),
           itemCount: broadcasts.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final b = broadcasts[index];
-            return Card(
-              child: ListTile(
-                title: Text('${b.flatSize} · ${b.txnType}'),
-                subtitle: Text(
-                  '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)} · '
-                  '${b.responses.length} responses',
-                ),
-                trailing: b.status == 'OPEN'
-                    ? IconButton(
-                        icon: const Icon(Icons.close),
-                        tooltip: 'Close',
-                        onPressed: () async {
-                          await _service.close(b.id);
-                          if (!mounted) return;
-                          setState(() { _ownFuture = _service.getOwn(); });
-                        },
-                      )
-                    : const StatusBadge(label: 'Closed', kind: BadgeKind.neutral),
-                onTap: b.responses.isEmpty
-                    ? null
-                    : () => _pickResponderAndChat(b),
-              ),
+            return InfoCard(
+              icon: Icons.campaign_outlined,
+              title: '${b.flatSize} · ${b.txnType}',
+              trailing: b.status == 'OPEN'
+                  ? IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Close',
+                      onPressed: () async {
+                        await _service.close(b.id);
+                        if (!mounted) return;
+                        setState(() { _ownFuture = _service.getOwn(); });
+                      },
+                    )
+                  : const StatusBadge(label: 'Closed', kind: BadgeKind.neutral),
+              facts: [
+                (Icons.payments_outlined, '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)}'),
+                (Icons.forum_outlined, '${b.responses.length} responses'),
+                (Icons.info_outline, b.status == 'OPEN' ? 'Partners near this area can see it and reply.' : 'You closed it, so other partners no longer see it.'),
+              ],
+              onTap: b.responses.isEmpty
+                  ? null
+                  : () => _pickResponderAndChat(b),
             );
           },
         );
@@ -177,7 +178,7 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
       future: _nearbyFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+          return const BrandLoader();
         }
         if (snapshot.hasError) {
           // The backend returns a generic "Unauthorized" here for a
@@ -200,21 +201,20 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
             icon: Icons.campaign_outlined,
           );
         }
-        return ListView.separated(
+        return ListView.builder(
           padding: const EdgeInsets.all(AppSpacing.screenH),
           itemCount: broadcasts.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final b = broadcasts[index];
-            return Card(
-              child: ListTile(
-                title: Text('${b.flatSize} · ${b.txnType} · ${b.agentCode ?? ""}'),
-                subtitle: Text(
-                  '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)} · '
-                  '${b.distanceKm?.toStringAsFixed(1) ?? "?"} km away',
-                ),
-                trailing: AppButton(label: 'Respond', onPressed: () => _respond(b)),
-              ),
+            return InfoCard(
+              icon: Icons.campaign_outlined,
+              title: '${b.flatSize} · ${b.txnType}',
+              facts: [
+                (Icons.badge_outlined, b.agentCode),
+                (Icons.payments_outlined, '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)}'),
+                (Icons.location_on_outlined, '${b.distanceKm?.toStringAsFixed(1) ?? "?"} km away'),
+              ],
+              actions: [AppButton(label: 'Respond', onPressed: () => _respond(b))],
             );
           },
         );

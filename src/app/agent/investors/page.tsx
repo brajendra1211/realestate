@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { getInvestorsForAgent } from "@/lib/investor";
 import { InvestorFeePayButton } from "@/components/InvestorFeePayButton";
+import { investorReason } from "@/lib/statusReason";
 
 export default async function AgentInvestorsPage() {
   const session = await auth();
@@ -15,7 +16,7 @@ export default async function AgentInvestorsPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-slate-900">Referral Partners</h1>
         <a
           href="/agent/investors/new"
@@ -44,6 +45,7 @@ export default async function AgentInvestorsPage() {
                   {investor.expiresAt &&
                     ` · expires ${investor.expiresAt.toLocaleDateString("en-IN")}`}
                 </p>
+                <p className="mt-0.5 text-xs text-slate-700">{investorReason(investor)}</p>
               </div>
               <div className="text-right">
                 <span

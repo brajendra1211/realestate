@@ -8,6 +8,7 @@ import {
   confirmRegistrationPaymentAction,
   type RegisterAgentState,
 } from "./actions";
+import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
 import { DocumentUploadField } from "@/components/DocumentUploadField";
 import { PlanPicker, type PickerPlan } from "@/components/agent/PlanPicker";
 import {
@@ -128,10 +129,7 @@ export function RegisterAgentForm({
 }) {
   const [state, formAction, pending] = useActionState(registerAgent, initialState);
   const hasRef = Boolean(referredByCode);
-  // Default to Prime on the longest (best value) period.
-  const [planId, setPlanId] = useState(
-    [...plans].filter((p) => p.tier === "PRIME").sort((a, b) => b.months - a.months)[0]?.id ?? plans[0]?.id ?? ""
-  );
+  const [planId, setPlanId] = useState(plans[0]?.id ?? "");
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
 
@@ -229,11 +227,12 @@ export function RegisterAgentForm({
           <Field label="Office / shop name" required>
             <input type="text" name="shopName" required className={inputCls} />
           </Field>
+          <Field label="Office address" required wide>
+            <PlaceInput name="shopAddress" whole required rows={2} className={inputCls} placeholder="Start typing the building, area or landmark" />
+          </Field>
+          <PlacePoint />
           <Field label="City" required>
             <input type="text" name="city" required className={inputCls} />
-          </Field>
-          <Field label="Office address" required wide>
-            <textarea name="shopAddress" required rows={2} className={inputCls} />
           </Field>
           <Field label="Years of experience">
             <input type="number" name="yearsExperience" min={0} className={inputCls} />
@@ -319,7 +318,7 @@ export function RegisterAgentForm({
 
       <FormSection
         step={5}
-        title="Choose your plan"
+        title="Membership plan"
         subtitle="Pay now and you are approved instantly, or skip and pay later from your dashboard."
       >
         <input type="hidden" name="planId" value={planId} />

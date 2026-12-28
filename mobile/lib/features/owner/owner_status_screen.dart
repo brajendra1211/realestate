@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,13 +12,15 @@ import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/brand_page.dart';
+import '../../core/widgets/error_view.dart';
 import '../../core/widgets/change_partner_dialog.dart';
 import '../../core/widgets/share_link_sheet.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/my_plan_cards.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/owner_service.dart';
-import '../../core/widgets/back_app_bar.dart';
 import '../../core/theme/app_text_styles.dart';
 import 'owner_profile_card.dart';
 
@@ -38,8 +41,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
   Timer? _poller;
   String? _buzzing;
   String? _paying;
-  String _payPlan = 'BASIC';
-  List<OwnerPlan> _plans = const [OwnerPlan(id: 'BASIC', name: 'Basic', price: 299, months: 1), OwnerPlan(id: 'GOLD', name: 'Pro', price: 499, months: 3)];
+  OwnerPlan _plan = const OwnerPlan(id: 'BASIC', price: 249);
 
   @override
   void initState() {
@@ -55,7 +57,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
       if (mounted && _paying == null) _load();
     });
     _service.plans().then((p) {
-      if (mounted && p.isNotEmpty) setState(() { _plans = p; });
+      if (mounted && p.isNotEmpty) setState(() { _plan = p.first; });
     }).catchError((_) {});
   }
 
@@ -117,7 +119,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     try {
       await _service.changePartner(r.id, reason);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Done. We are ringing other partners for you now.')));
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Done. We are finding another partner for you.')));
       await _load();
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ownerErrorMessage(e))));
@@ -148,12 +150,12 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     final auth = context.read<CustomerAuthProvider>();
     setState(() { _paying = r.id; });
     try {
-      final order = await _service.startPayment(r.id, r.statusToken, _payPlan);
+      final order = await _service.startPayment(r.id, r.statusToken, _plan.id);
       final paid = await openRazorpayCheckout(
         keyId: order.keyId,
         orderId: order.orderId,
         amountPaise: order.orderAmount,
-        description: '${_plans.firstWhere((p) => p.id == _payPlan, orElse: () => _plans.first).name} listing plan',
+        description: 'Property listing fee',
         name: auth.name ?? '',
         phone: auth.phone ?? '',
         email: auth.email ?? '',
@@ -177,55 +179,39 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: BackAppBar(
-        title: const Text('My property'),
-        actions: [
-          IconButton(
-            tooltip: 'Log out',
-            icon: const Icon(Icons.logout),
-            onPressed: () async {
-              await context.read<CustomerAuthProvider>().logout();
-              if (context.mounted) context.go(RoutePaths.home);
-            },
-          ),
+    final list = _list;
+    return BrandPage(
+      onRefresh: _refresh,
+      actions: [
+        IconButton(
+          tooltip: 'Log out',
+          icon: const Icon(Icons.logout),
+          onPressed: () async {
+            await context.read<CustomerAuthProvider>().logout();
+            if (context.mounted) context.go(RoutePaths.home);
+          },
+        ),
+      ],
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('My property', style: AppTextStyles.h1.copyWith(color: AppColors.onNight)),
+          const SizedBox(height: AppSpacing.xs),
+          Text('Every request, and where it stands.', style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted)),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(label: 'List another', icon: Icons.add, onPressed: () => context.push(RoutePaths.ownerStart)),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push(RoutePaths.ownerStart),
-        icon: const Icon(Icons.add),
-        label: const Text('List another'),
-      ),
-      body: RefreshIndicator(
-        onRefresh: _refresh,
-        child: _body(),
-      ),
-    );
-  }
-
-  Widget _body() {
-    final list = _list;
-    if (list == null && _error == null) return const Center(child: CircularProgressIndicator());
-    if (list == null) {
-      return ListView(children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.screenH),
-          child: Text(ownerErrorMessage(_error!), textAlign: TextAlign.center),
-        ),
-      ]);
-    }
-    if (list.isEmpty) {
-      return ListView(padding: const EdgeInsets.all(AppSpacing.md), children: const [
-        OwnerProfileCard(),
-        SizedBox(height: AppSpacing.xl),
-        EmptyState(icon: Icons.home_work_outlined, message: "No property yet. List your property to get started."),
-      ]);
-    }
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 96),
-      itemCount: list.length + 1,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-      itemBuilder: (_, i) => i == 0 ? const OwnerProfileCard() : _card(list[i - 1]),
+      children: [
+        if (list != null) ...[
+          for (final r in list) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.s12), child: _card(r)),
+          if (list.isEmpty) const EmptyState(icon: Icons.home_work_outlined, message: 'No property yet. List your property to get started.'),
+          const OwnerProfileCard(),
+        ] else if (_error != null)
+          ErrorView(message: ownerErrorMessage(_error!), onRetry: _load)
+        else
+          const BrandLoader(),
+      ],
     );
   }
 
@@ -233,13 +219,8 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
     final t = Theme.of(context).textTheme;
     final idx = _stepIndex(r);
     final sell = r.purpose == 'SELL';
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
-      ),
+    return AppCard(
+      key: ValueKey(r.id),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -280,7 +261,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           ] else if (r.status == 'ADMIN_DESK') ...[
             const Text('Our team will call you and take your property details and documents.'),
           ] else if (r.status == 'SEARCHING') ...[
-            _notice(Icons.notifications_active, 'Ringing ${r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
+            _notice(Icons.notifications_active, r.note ?? 'Ringing ${r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
           ] else if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT') ...[
             _notice(
               Icons.verified,
@@ -289,27 +270,16 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
                   : 'A partner accepted and will visit you soon. They add all the details and ask you for an OTP.',
             ),
           ] else if (r.status == 'AWAITING_PAYMENT') ...[
-            _notice(Icons.verified, r.purpose == 'SELL' ? 'Your property is verified. Pick a plan and pay; our team then lists it.' : 'Your property is verified. Pick a plan and pay to take it live.'),
+            _notice(Icons.verified, r.purpose == 'SELL' ? 'Your property is verified. Pay the listing fee; our team then lists it.' : 'Your property is verified. Pay the listing fee to take it live for 30 days.'),
             const SizedBox(height: AppSpacing.md),
-            for (final p in _plans)
-              RadioListTile<String>(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                value: p.id,
-                groupValue: _payPlan,
-                onChanged: _paying != null ? null : (v) => setState(() { _payPlan = v ?? 'BASIC'; }),
-                title: Text('${p.name} · ₹${p.price}', style: t.titleSmall),
-                subtitle: Text('Listed for ${p.months == 1 ? '30 days' : '${p.months} months'}', style: t.bodySmall),
-              ),
-            const SizedBox(height: AppSpacing.sm),
             AppButton(
-              label: 'Pay ₹${_plans.firstWhere((p) => p.id == _payPlan, orElse: () => _plans.first).price} ${r.purpose == 'SELL' ? '' : ' and go live'}',
+              label: 'Pay ₹${_plan.price}${r.purpose == 'SELL' ? '' : ' and go live'}',
               icon: Icons.lock_outline,
               expand: true,
               loading: _paying == r.id,
               onPressed: _paying != null ? null : () => _pay(r),
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             AppButton(
               label: 'Share payment link',
               icon: Icons.send_outlined,

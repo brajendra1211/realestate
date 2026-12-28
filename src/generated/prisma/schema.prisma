@@ -553,16 +553,17 @@ model SiteSettings {
   investorRegistrationFee    Int @default(20000) // §3.11 — new investor registrations only
   investorReferralPercent    Int @default(10) // % of registrationFee credited to referring agent
   agentReferralPercent       Int @default(10) // §3.20 — % of a referred agent's first Prime payment
-  unlockPassAmount           Int @default(9) // §3.3 — also reused by dispatch (§3.5/§6 item 2)
+  unlockPassAmount           Int @default(9) // The one buyer plan: paid once, opens every property and partner shop. Also the fee of one buzzer search or requirement.
   unlockAgentSplitPercent    Int @default(50)
-  goldListingAmount          Int @default(500) // §3.4
-  goldAgentSplitPercent      Int @default(50)
-  agentBasicPlanPrice        Int @default(999) // Basic Agent Plan ₹999/month
-  agentPrimePlanPrice        Int @default(1999) // Prime Agent Plan ₹1,999/month
+  goldListingAmount          Int @default(500) // Not used since there is one plan of each kind. Kept: dropping a column stops the deploy.
+  goldAgentSplitPercent      Int @default(50) // Not used (same reason)
+  agentBasicPlanPrice        Int @default(999) // Not used (same reason)
+  agentPrimePlanPrice        Int @default(9) // The one Channel Partner plan, per month
   agentPlanSplitPercent      Int @default(50) // PDF 1 P.1 — 50% referral split to agent wallet
-  basicListingFee            Int @default(299) // PDF 1 P.1 — Basic Property Listing ₹300 (1 Month)
-  goldListingFee             Int @default(499) // PDF 1 P.1 — Gold Property Listing ₹500 (3 Months)
-  listingSplitPercent        Int @default(50) // PDF 1 P.1 — 50% split to agent wallet
+  basicListingFee            Int @default(249) // The one listing plan, 30 days
+  listingAgentShare          Int @default(240) // Rupees of that fee for the partner; the rest is the company's
+  goldListingFee             Int @default(499) // Not used (same reason)
+  listingSplitPercent        Int @default(50) // Not used (same reason)
 
   // Global Channel Partner Targets (Admin Default: 30 days, 20 properties, 10 sub-partners, 3 investors)
   // Comma-separated CommissionType values the admin credits BY HAND (never auto-credited).
@@ -817,6 +818,8 @@ model AgentListing {
   // CUSTOMER_GOLD listings default PENDING and need admin moderation
   // ("anti-fake-listing check") before they're public or auto-injected.
   approvalStatus        ApprovalStatus  @default(APPROVED)
+  // Why the admin rejected or hid it. The partner and the owner see it; it means nothing while the listing is live.
+  statusNote            String?         @db.Text
   slug                  String          @unique
   title                 String
   description           String          @db.Text
@@ -1095,6 +1098,8 @@ model PayoutRequest {
   netAmount   Int
   status      PayoutStatus @default(PENDING)
   paymentMode PaymentMode?
+  // Why the admin rejected it; the partner sees it.
+  note        String?      @db.Text
   requestedAt DateTime     @default(now())
   processedAt DateTime?
 
@@ -1900,7 +1905,10 @@ model PartnerProspect {
   status       String            @default("ACTIVE")
   joinedAt     DateTime?
   stoppedAt    DateTime?
-  stopReason   String? // AUTO_MATCH (payment / owner request matched the number) | MANUAL (partner pressed the button)
+  stopReason   String? // AUTO_MATCH (payment / owner request matched the number) | MANUAL (the partner or the team marked it)
+  // Set by the team in the admin panel. The partner sees both.
+  contactedAt  DateTime?
+  adminNote    String?           @db.Text
   joinedUserId String?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
@@ -1911,6 +1919,8 @@ model PartnerProspect {
   @@index([agentId, kind, createdAt])
 }
 
+// NOT USED: automatic messages to prospects were switched off (the team contacts them by hand). This table and
+// ProspectScheduleStep stay only so that no old data is lost. A future WhatsApp sender must not send old PENDING rows.
 // One scheduled message to a prospect. The text is copied from the admin's schedule when the prospect is added,
 // so later schedule edits only affect new prospects.
 //   status: PENDING | SENT | FAILED | AUTO_STOPPED (the person joined) | STOPPED (partner stopped it)

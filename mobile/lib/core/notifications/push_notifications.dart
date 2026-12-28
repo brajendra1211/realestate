@@ -56,6 +56,7 @@ String incomingRingLocation(Map<String, String> data) {
     'propertyPrice': data['propertyPrice'] ?? '',
     'propertyKind': data['propertyKind'] ?? '',
     'listedBy': data['listedBy'] ?? '',
+    'silent': data['silent'] ?? '',
   };
   final query = params.entries
       .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
@@ -87,15 +88,25 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
   // of Android auto-displaying a "notification"-shaped message itself and
   // bypassing the fullScreenIntent/category/payload set up below.
   final data = message.data;
+  if (data['type'] == 'buzzer-stop') {
+    await PushNotifications.stopRinging('${data['id']}');
+    return;
+  }
   final title = data['title'];
   final body = data['body'];
   if (title == null || body == null) return;
 
-  final isRing = data['type'] == 'property-ring';
+  // Buzzer alerts are off, or it is night: the notification is shown without any sound.
+  final silent = data['silent'] == '1';
+  final isRing = data['type'] == 'property-ring' && !silent;
 
   // Buzzer-type alerts are real-time only: one that arrives late (phone was off / offline) is dropped,
   // and a shown one clears itself after a minute.
-  final realtime = isRing || data['type'] == 'listing-request' || data['type'] == 'buyer-interest' || data['type'] == 'dispatch';
+  final realtime = isRing || (!silent && const ['listing-request', 'buyer-interest', 'dispatch'].contains(data['type']));
+  // Only the buzzer (and a buyer at a shop nearby) uses the buzzer tone; everything else sounds like any notification.
+  final buzzer = realtime || (!silent && data.containsKey('scannedAgentCode'));
+  // The tag lets [PushNotifications.stopRinging] find this ring again, also from another isolate.
+  final tag = realtime ? data['interestId'] ?? data['requestId'] ?? data['dispatchRequestId'] ?? data['propertyId'] : null;
   final sent = message.sentTime;
   if (realtime && sent != null && DateTime.now().difference(sent) > const Duration(minutes: 10)) return;
 
@@ -109,19 +120,22 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
   if (ringPayload != null && isRing) ringTapped.add(ringPayload);
 
   await _localNotifications.show(
-    message.hashCode,
+    tag == null ? message.hashCode : 0,
     title,
     body,
     NotificationDetails(
-      iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true, presentBadge: false),
+      iOS: DarwinNotificationDetails(presentAlert: true, presentSound: !silent, presentBadge: false),
+      // Android fixes a channel's sound when it is created, so each kind of sound has its own channel.
       android: AndroidNotificationDetails(
-        _channelId,
-        'Nearby buyer alerts',
-        channelDescription: 'Rings when a buyer scans a QR code near you.',
-        importance: Importance.max,
-        priority: Priority.high,
-        sound: const RawResourceAndroidNotificationSound('ring_alert'),
-        enableVibration: true,
+        buzzer ? _channelId : silent ? 'silent_updates' : 'updates',
+        buzzer ? 'Nearby buyer alerts' : silent ? 'Silent updates' : 'Updates',
+        channelDescription: buzzer ? 'Rings when a buyer scans a QR code near you.' : null,
+        importance: buzzer ? Importance.max : silent ? Importance.low : Importance.high,
+        priority: silent ? Priority.low : Priority.high,
+        playSound: !silent,
+        sound: buzzer ? const RawResourceAndroidNotificationSound('ring_alert') : null,
+        enableVibration: !silent,
+        tag: tag,
         timeoutAfter: realtime ? 60000 : null,
         // FLAG_INSISTENT: a buzzer keeps ringing until the partner answers it (or the minute is up).
         additionalFlags: realtime ? Int32List.fromList(<int>[4]) : null,
@@ -174,6 +188,25 @@ class PushNotifications {
     final details = await _localNotifications.getNotificationAppLaunchDetails();
     if (details?.didNotificationLaunchApp != true) return null;
     return _parseRingPayload(details!.notificationResponse?.payload);
+  }
+
+  /// Silences the notification still ringing for this request (a lead, owner request, customer or property id).
+  static Future<void> stopRinging(String id) async {
+    try {
+      await _localNotifications.cancel(0, tag: id);
+    } catch (_) {
+      // Nothing to stop.
+    }
+  }
+
+  /// Call on logout: this phone stops getting the partner's alerts. The server drops the dead token on its next send.
+  static Future<void> unregister() async {
+    try {
+      await _tokenRefresh?.cancel();
+      await FirebaseMessaging.instance.deleteToken().timeout(const Duration(seconds: 5));
+    } catch (_) {
+      // Best-effort only: logging out never waits for this.
+    }
   }
 
   /// Call once after a channel partner logs in — requests the notification

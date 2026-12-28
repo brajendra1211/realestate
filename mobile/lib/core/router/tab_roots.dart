@@ -4,16 +4,19 @@ import 'route_paths.dart';
 
 /// One bottom-bar tab: where it goes and how it looks (outlined icon when idle, filled when selected).
 class TabSpec {
-  const TabSpec(this.icon, this.activeIcon, this.label, this.path);
+  const TabSpec(this.icon, this.activeIcon, this.label, this.path, {this.raised = false});
 
   final IconData icon;
   final IconData activeIcon;
   final String label;
   final String path;
+
+  /// The round button in the middle of the bar.
+  final bool raised;
 }
 
-/// The bottom tabs of every panel. Every signed-in role works from the bottom bar; there are no
-/// menu or profile buttons at the top of the screen.
+/// The bottom bar. There is one bar with five places, on every screen, for everybody: Home is always the first tab
+/// and Profile always the last. Only the three in between differ for a signed-in channel partner.
 ///
 /// Only icons that exist in the installed Android release's icon font may be used here and anywhere
 /// else (see test/icons_test.dart): an icon added after a release shows up as a wrong glyph until the
@@ -21,55 +24,58 @@ class TabSpec {
 class PanelTabs {
   PanelTabs._();
 
-  static const consumer = [
+  static const customer = [
     TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.home),
     TabSpec(Icons.search, Icons.search_rounded, 'Explore', RoutePaths.search),
-    TabSpec(Icons.leaderboard_outlined, Icons.bar_chart_rounded, 'Ranking', RoutePaths.leaderboard),
-    TabSpec(Icons.person_outline, Icons.person, 'Account', RoutePaths.account),
+    TabSpec(Icons.add, Icons.add, 'List', RoutePaths.ownerStart, raised: true),
+    TabSpec(Icons.receipt_long_outlined, Icons.receipt_long_outlined, 'Activity', RoutePaths.activity),
+    TabSpec(Icons.person_outline, Icons.person, 'Profile', RoutePaths.account),
   ];
 
   static const agent = [
     TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.agentDashboard),
     TabSpec(Icons.apartment_outlined, Icons.apartment_rounded, 'Listings', RoutePaths.agentListings),
-    TabSpec(Icons.notifications_active_outlined, Icons.notifications_active_rounded, 'Requests', RoutePaths.agentOwnerRequests),
+    TabSpec(Icons.notifications_active_outlined, Icons.notifications_active_rounded, 'Requests', RoutePaths.agentOwnerRequests, raised: true),
     TabSpec(Icons.person_search_outlined, Icons.person_search_rounded, 'Leads', RoutePaths.agentBuyerLeads),
-    TabSpec(Icons.dashboard_outlined, Icons.dashboard_outlined, 'More', RoutePaths.agentMore),
+    TabSpec(Icons.person_outline, Icons.person, 'Profile', RoutePaths.account),
   ];
 
-  static const buyer = [
-    TabSpec(Icons.dashboard_outlined, Icons.dashboard_outlined, 'Dashboard', RoutePaths.buyerDashboard),
-    TabSpec(Icons.shopping_cart_outlined, Icons.shopping_cart_outlined, 'Cart', RoutePaths.buyerCart),
-    TabSpec(Icons.payments_outlined, Icons.payment_rounded, 'Payments', RoutePaths.buyerPayments),
-    TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.home),
-  ];
-
-  static const investor = [
-    TabSpec(Icons.dashboard_outlined, Icons.dashboard_outlined, 'Dashboard', RoutePaths.investorDashboard),
-    TabSpec(Icons.folder_outlined, Icons.folder_open_outlined, 'Documents', RoutePaths.investorDocuments),
-    TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.home),
-  ];
-
-  static const owner = [
-    TabSpec(Icons.receipt_long_outlined, Icons.receipt_long_outlined, 'My status', RoutePaths.ownerStatus),
-    TabSpec(Icons.add_home_work_outlined, Icons.add_home_work_rounded, 'List property', RoutePaths.ownerStart),
-    TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.home),
-  ];
-
-  static const List<List<TabSpec>> groups = [consumer, agent, buyer, investor, owner];
+  /// "Activity" opens the page of whoever is signed in (see the /activity redirect in the router).
+  static const activityPages = [RoutePaths.buyerDashboard, RoutePaths.ownerStatus, RoutePaths.investorDashboard, RoutePaths.activity];
 
   /// Screens that ARE a bottom tab: they show no back arrow in their app bar.
   static final Set<String> rootPaths = {
-    for (final tabs in groups)
-      for (final t in tabs) t.path,
+    for (final t in [...customer, ...agent]) t.path,
+    ...activityPages,
   };
 
-  /// The tab bar a path belongs to as one of its tabs (null for any other screen). The public home is a tab of
-  /// several bars; it counts as the public one.
-  static List<TabSpec>? groupOf(String path) {
-    if (path == RoutePaths.home) return consumer;
-    for (final tabs in groups) {
+  static List<TabSpec> barFor({required bool partner}) => partner ? agent : customer;
+
+  /// The tab bar a path belongs to as one of its tabs (null for any other screen).
+  static List<TabSpec>? groupOf(String path, {bool partner = false}) {
+    if (path == RoutePaths.account) return barFor(partner: partner);
+    if (activityPages.contains(path)) return customer;
+    for (final tabs in [customer, agent]) {
       if (tabs.any((t) => t.path == path)) return tabs;
     }
     return null;
+  }
+
+  /// Which tab is lit on a screen. Every screen belongs to one, so the bar never looks lost.
+  static int indexFor(String path, {required bool partner}) {
+    bool under(String p) => path == p || path.startsWith('$p/');
+    if (partner) {
+      if (path == RoutePaths.home || under(RoutePaths.agentDashboard) || under(RoutePaths.agentTasks)) return 0;
+      if (under(RoutePaths.agentListings) || under(RoutePaths.agentSelfListings) || path.startsWith('/listing/')) return 1;
+      if (under(RoutePaths.agentOwnerRequests)) return 2;
+      if (under(RoutePaths.agentBuyerLeads) || under(RoutePaths.agentDispatch)) return 3;
+      return 4;
+    }
+    if (path == RoutePaths.home || under(RoutePaths.leaderboard)) return 0;
+    if (under(RoutePaths.search) || path.startsWith('/listing/') || path.startsWith('/shop/') || path.startsWith('/rate/')) return 1;
+    if (under(RoutePaths.ownerStart)) return 2;
+    if (path.endsWith('/login') || path.endsWith('/verify')) return 4;
+    if (path.startsWith('/buyer/') || path.startsWith('/owner/') || path.startsWith('/investor/') || path == RoutePaths.activity) return 3;
+    return 4;
   }
 }

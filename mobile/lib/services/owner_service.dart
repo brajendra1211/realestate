@@ -132,6 +132,7 @@ class OwnerService {
     String? landSize,
     int? expectedPrice,
     String? propertyStatus,
+    String? referredByAgentCode,
   }) async {
     try {
       final res = await _dio.post('/api/owner/request', data: {
@@ -151,6 +152,7 @@ class OwnerService {
         if (landSize != null && landSize.isNotEmpty) 'landSize': landSize,
         if (expectedPrice != null) 'expectedPrice': expectedPrice,
         if (propertyStatus != null) 'propertyStatus': propertyStatus,
+        'referredByAgentCode': ?referredByAgentCode,
       });
       return (res.data as Map)['existing'] == true;
     } on DioException catch (e) {

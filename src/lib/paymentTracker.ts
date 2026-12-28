@@ -26,6 +26,7 @@ export const STREAMS = [
   { key: "requests", label: "Owner requests", hint: "Plans bought on the list-property page" },
   { key: "partnerListing", label: "Partner listings", hint: "Plans partners pay to list or renew a property (latest payment of each)" },
   { key: "unlock", label: "Buyer unlocks", hint: "Pay to reveal a listing's contact" },
+  { key: "partnerUnlock", label: "Partner unlocks", hint: "Partners pay to open another partner's property for their buyer" },
   { key: "dispatch", label: "Buzzer / dispatch", hint: "Pay to alert nearby partners" },
   { key: "gold", label: "Customer self-listings", hint: "Listing fee paid on the self-upload page" },
   { key: "shop", label: "Shop access", hint: "Pay to open a partner's shop" },
@@ -58,6 +59,7 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
     shops,
     brochures,
     partnerListings,
+    partnerUnlocks,
   ] = await Promise.all([
     prisma.subscription.findMany({
       where: { amount: { gt: 0 }, status: { not: "PENDING" }, ...byUser },
@@ -120,6 +122,12 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
       orderBy: { createdAt: "desc" },
       take: LIMIT,
     }),
+    prisma.partnerListingUnlock.findMany({
+      where: uid ? { agent: { userId: uid } } : {},
+      include: { agent: { select: { user: userSel } }, agentListing: { select: { title: true, agent: { select: { agentCode: true } } } } },
+      orderBy: { createdAt: "desc" },
+      take: LIMIT,
+    }),
   ]);
 
   const partnerPlanPrice = (await getSiteSettings()).agentPrimePlanPrice;
@@ -132,6 +140,7 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
     requests: [],
     partnerListing: [],
     unlock: [],
+    partnerUnlock: [],
     dispatch: [],
     gold: [],
     shop: [],
@@ -262,6 +271,22 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
       method: "Online",
       ref: null,
       detail: u.agentListing?.title ?? null,
+    });
+  }
+
+  // --- partners opening another partner's property ---
+  for (const u of partnerUnlocks) {
+    out.partnerUnlock.push({
+      id: u.id,
+      at: u.createdAt,
+      userId: u.agent.user.id,
+      who: who(u.agent.user),
+      contact: contact(u.agent.user),
+      amount: u.amount,
+      status: "PAID",
+      method: "Razorpay",
+      ref: u.razorpayPaymentId,
+      detail: [u.agentListing.title, u.agentListing.agent?.agentCode].filter(Boolean).join(" · "),
     });
   }
 

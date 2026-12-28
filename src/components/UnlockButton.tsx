@@ -46,7 +46,7 @@ export function UnlockButton({
         return;
       }
       if (!result.order || !result.keyId) {
-        throw new Error("Payment isn't available right now. Please try again shortly.");
+        throw new Error(("error" in result && result.error) || "Payment isn't available right now. Please try again shortly.");
       }
 
       await loadCheckoutScript();

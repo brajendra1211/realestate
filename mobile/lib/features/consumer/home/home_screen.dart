@@ -369,7 +369,7 @@ class _HomeScreenState extends State<HomeScreen> {
           top: 0,
           left: 0,
           right: 0,
-          height: 190 * textScale,
+          height: 220 * textScale,
           child: const ClipRRect(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
             child: BlueprintBackground(flat: true, child: SizedBox.expand()),
@@ -384,9 +384,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text.rich(
                   const TextSpan(children: [
                     TextSpan(text: 'Find your '),
-                    TextSpan(text: 'nest', style: TextStyle(color: AppColors.primaryNeon)),
+                    TextSpan(text: 'Property', style: TextStyle(color: AppColors.primaryNeon)),
                   ]),
                   style: AppTextStyles.display.copyWith(color: AppColors.onNight),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Entrance(
+                child: Text(
+                  'Your Dream? Already Listed.',
+                  style: AppTextStyles.h3.copyWith(color: AppColors.primaryNeon),
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),

@@ -160,7 +160,7 @@ export function PartnerPicker({
           Assign directly
         </button>
         <span className="text-xs text-slate-500">
-          {takenIds.length === 0 ? "Buzz: they get an alert and the first to accept gets the buyer. " : "A partner has accepted. "}Assign: the buyer goes to them at once ({slotsLeft} place{slotsLeft === 1 ? "" : "s"} left).
+          {takenIds.length === 0 ? "Buzz: they get an alert and the first to accept gets the buyer. " : "A partner has accepted. "}Assign: the buyer goes to them at once ({slotsLeft} place{slotsLeft === 1 ? "" : "s"} left). To change a buyer&apos;s partner, assign the new one: the last one assigned helps them with every other property.
         </span>
         {result && <p className={`w-full text-sm font-semibold ${result.ok ? "text-emerald-700" : "text-rose-600"}`}>{result.message}</p>}
       </div>

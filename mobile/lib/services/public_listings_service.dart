@@ -132,9 +132,8 @@ class PublicListingsService {
     }
   }
 
-  /// Simulated unlock (no payment gateway wired in on the backend yet —
-  /// matches what the website itself does today). Idempotent: unlocking an
-  /// already-unlocked listing just returns the existing unlock.
+  /// A buyer pays once and every listing opens; a partner pays for this one property of another partner. The server
+  /// decides which from who is signed in. Already open: nothing is charged.
   Future<void> unlockListing(String slug) async {
     try {
       final res = await _dio.post(
@@ -167,20 +166,6 @@ class PublicListingsService {
       throw ApiException.fromDioError(e);
     } on String catch (message) {
       throw ApiException(message, null);
-    }
-  }
-
-  /// Rings this listing's channel partner (push + WhatsApp to them).
-  /// Requires the listing to already be unlocked — unlockListing() above
-  /// also records the save ringAgentListing() needs server-side, so by the
-  /// time this is callable from the UI that precondition is already met.
-  /// Capped at 50 per listing per rolling 24h; returns how many are left.
-  Future<int> ringListing(String slug) async {
-    try {
-      final res = await _dio.post(Endpoints.listingRing(slug));
-      return (res.data as Map)['ringsRemaining'] as int;
-    } on DioException catch (e) {
-      throw ApiException.fromDioError(e);
     }
   }
 

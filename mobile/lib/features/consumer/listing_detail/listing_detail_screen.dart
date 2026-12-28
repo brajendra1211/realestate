@@ -21,6 +21,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/listing_detail.dart';
+import '../../../providers/agent_auth_provider.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../search/widgets/listing_card.dart';
 import 'booking_sheet.dart';
@@ -129,8 +130,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   }
 
   Future<void> _handleUnlock() async {
-    final customerAuth = context.read<CustomerAuthProvider>();
-    if (!customerAuth.isBuyer) {
+    if (!context.read<CustomerAuthProvider>().isBuyer && !context.read<AgentAuthProvider>().isLoggedIn) {
       context.push(
         '${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug))}',
       );
@@ -210,6 +210,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
 
   @override
   Widget build(BuildContext context) {
+    // Another partner looking for their buyer: no booking, meeting or rating, but the listing partner's number to call.
+    final partner = context.select<AgentAuthProvider, bool>((a) => a.isLoggedIn);
     return Scaffold(
       appBar: BackAppBar(title: const Text('Listing details'), actions: [
         IconButton(
@@ -452,7 +454,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
-                                    'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
+                                    partner
+                                        ? 'Does your buyer like this property? Open it for ₹${listing.unlockFee} to see the full address, and the name and number of the partner who has it.'
+                                        : 'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: AppColors.textSecondary,
                                         ),
@@ -488,7 +492,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               label: 'Address',
                               value: listing.exactAddress ?? '—',
                             ),
-                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                            if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
                                 child: AppButton(
@@ -513,7 +517,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                   label: const Text('Get directions'),
                                 ),
                               ),
-                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                            if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                                 child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
@@ -529,6 +533,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                   _ContactRow(icon: Icons.storefront_outlined, label: 'Shop', value: p.shopName!),
                                 if (p.phone != null)
                                   _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: p.phone!),
+                                if (partner && p.phone != null) _PartnerButtons(phone: p.phone!, title: listing.title),
                               ]
                             else ...[
                               if (listing.agentName != null)
@@ -559,7 +564,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                           ],
                         ),
                       ),
-                    if (listing.agentCode != null) ...[
+                    if (listing.yourPartner != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _YourPartnerCard(listing.yourPartner!),
+                    ],
+                    if (!partner && listing.agentCode != null) ...[
                       const SizedBox(height: AppSpacing.lg),
                       AppButton(
                         label: 'Rate this channel partner',
@@ -748,6 +757,73 @@ class _BuzzStatus extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Call or message the partner who has the property (shown to another partner who opened it for a buyer).
+class _PartnerButtons extends StatelessWidget {
+  const _PartnerButtons({required this.phone, required this.title});
+  final String phone;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    final text = 'Hello, I am also a channel partner. I have a buyer for your property "$title".';
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(child: AppButton(label: 'Call', icon: Icons.call, expand: true, onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)))),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: AppButton(
+              label: 'WhatsApp',
+              icon: Icons.chat,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => launchUrl(
+                Uri.parse('https://wa.me/${digits.length == 10 ? '91$digits' : digits}?text=${Uri.encodeComponent(text)}'),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Stands where the Buzzer would be: a buyer has one partner, who also helps with every other property.
+class _YourPartnerCard extends StatelessWidget {
+  const _YourPartnerCard(this.p);
+  final YourPartner p;
+
+  @override
+  Widget build(BuildContext context) => _DetailCard(
+        child: p.name == null
+            ? Text(
+                'Your buzzer for "${p.waitingFor}" is still open. The partner who accepts it will help you with every property. '
+                'If nobody accepts within 24 hours, you can ring on another property.',
+                style: AppTextStyles.body,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ContactRow(icon: Icons.verified_user_outlined, label: 'Your partner', value: p.code == null ? p.name! : '${p.name} (${p.code})'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Tell them which property you like. They will arrange the visit for every property.', style: AppTextStyles.caption),
+                  if (p.phone != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: 'Call ${p.phone}',
+                      icon: Icons.call,
+                      expand: true,
+                      onPressed: () => launchUrl(Uri(scheme: 'tel', path: p.phone)),
+                    ),
+                  ],
+                ],
+              ),
+      );
 }
 
 class _DetailCard extends StatelessWidget {

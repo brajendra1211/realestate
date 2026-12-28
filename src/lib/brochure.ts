@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NOT_UNPAID } from "@/lib/listing";
+import { buildSpecRows, PG_GENDER } from "@/lib/propertyTypeSpec";
 import {
   createRazorpayOrder,
   getRazorpayKeyId,
@@ -30,6 +31,11 @@ export type BrochureData = {
   nearby: string[];
   images: string[];
   propertyCode: string | null;
+  // Not in brochures made before the poster design.
+  deposit?: number | null;
+  suitsFor?: string | null; // "Family", "Girls only"
+  specs?: { label: string; value: string }[]; // what the poster does not already print big
+  exterior?: string | null; // photo of the building, for the top of the poster
   agent: { name: string; code: string | null; phone: string | null; shop: string | null };
 };
 
@@ -39,6 +45,51 @@ function splitList(s?: string | null): string[] {
     .map((x) => x.trim())
     .filter(Boolean)
     .slice(0, 12);
+}
+
+type ListingRow = Parameters<typeof buildSpecRows>[1] & {
+  title: string;
+  slug: string;
+  listingType: string;
+  propertyType: string;
+  price: number;
+  superAreaSqft: number | null;
+  amenities: string | null;
+  nearbyAmenities: string | null;
+  images: { url: string; category: string }[];
+};
+
+const ROOMS = ["LIVING_ROOM", "BEDROOM", "KITCHEN", "BATHROOM", "DINING", "BALCONY", "OTHER", "EXTERIOR", "FLOOR_PLAN"];
+
+function brochureOf(row: ListingRow, place: { city: string; locality: string | null }, propertyCode: string | null) {
+  const type = String(row.propertyType);
+  const photos = [...row.images].sort((a, b) => ROOMS.indexOf(a.category) - ROOMS.indexOf(b.category));
+  const exterior = photos.length > 1 ? photos.find((p) => p.category === "EXTERIOR") : undefined;
+  return {
+    sourceRef: row.slug,
+    title: row.title,
+    listingType: String(row.listingType),
+    propertyType: type,
+    bedrooms: row.bedrooms ?? null,
+    bathrooms: row.bathrooms ?? null,
+    areaSqft: row.superAreaSqft ?? row.areaSqft ?? null,
+    price: row.price,
+    locality: place.locality,
+    city: place.city,
+    society: row.societyName ?? null,
+    furnishing: row.furnishing ?? null,
+    floor: row.floorNumber != null ? `${row.floorNumber}${row.totalFloors ? ` of ${row.totalFloors}` : ""}` : null,
+    amenities: splitList(row.amenities),
+    nearby: (row.nearbyAmenities ?? "").split("|").map((x) => x.trim()).filter(Boolean),
+    images: photos.filter((p) => p !== exterior).slice(0, 3).map((p) => p.url),
+    exterior: exterior?.url ?? null,
+    propertyCode,
+    deposit: row.listingType === "RENT" ? (row.securityDeposit ?? null) : null,
+    suitsFor: PG_GENDER.find((g) => g.value === row.pgGender)?.label ?? (row.listingType === "RENT" && row.bachelorFriendly === false ? "Family" : null),
+    specs: buildSpecRows(type, {
+      ...row, bedrooms: null, bathrooms: null, areaSqft: null, floorNumber: null, totalFloors: null, securityDeposit: null, furnishing: null, societyName: null, pgGender: null, bachelorFriendly: undefined,
+    }),
+  };
 }
 
 // Agent may type a property code (e.g. the master id), a listing slug, or paste
@@ -68,63 +119,20 @@ export async function resolvePropertyForBrochure(input: string): Promise<Omit<Br
       isDelisted: false,
       OR: [{ slug: ref }, { masterProperty: { masterId: { equals: ref } } }],
     },
-    include: { masterProperty: true, images: { orderBy: { order: "asc" }, take: 3 } },
+    include: { masterProperty: true, images: { orderBy: { order: "asc" } } },
     orderBy: { createdAt: "desc" },
   });
   if (listing) {
-    return {
-      sourceType: "AGENT_LISTING",
-      sourceRef: listing.slug,
-      title: listing.title,
-      listingType: String(listing.listingType),
-      propertyType: String(listing.propertyType),
-      bedrooms: listing.bedrooms,
-      bathrooms: listing.bathrooms,
-      areaSqft: listing.superAreaSqft ?? listing.areaSqft,
-      price: listing.price,
-      locality: listing.masterProperty.locality,
-      city: listing.masterProperty.city,
-      society: listing.societyName,
-      furnishing: listing.furnishing,
-      floor:
-        listing.floorNumber != null
-          ? `${listing.floorNumber}${listing.totalFloors ? ` of ${listing.totalFloors}` : ""}`
-          : null,
-      amenities: splitList(listing.amenities),
-      nearby: splitList(listing.nearbyAmenities),
-      images: listing.images.map((i) => i.url),
-      propertyCode: listing.masterProperty.masterId,
-    };
+    if (listing.isBooked) throw new BrochureError("Ye property book ho chuki hai, iska brochure nahi ban sakta.");
+    return { sourceType: "AGENT_LISTING", ...brochureOf(listing, listing.masterProperty, listing.masterProperty.masterId) };
   }
 
   // 2. Website property by slug.
   const prop = await prisma.property.findFirst({
     where: { slug: ref },
-    include: { images: { take: 3 } },
+    include: { images: { orderBy: { order: "asc" } } },
   });
-  if (prop) {
-    return {
-      sourceType: "PROPERTY",
-      sourceRef: prop.slug,
-      title: prop.title,
-      listingType: String(prop.listingType),
-      propertyType: String(prop.propertyType),
-      bedrooms: prop.bedrooms,
-      bathrooms: prop.bathrooms,
-      areaSqft: prop.superAreaSqft ?? prop.areaSqft,
-      price: prop.price,
-      locality: prop.locality,
-      city: prop.city,
-      society: prop.societyName,
-      furnishing: prop.furnishing,
-      floor:
-        prop.floorNumber != null ? `${prop.floorNumber}${prop.totalFloors ? ` of ${prop.totalFloors}` : ""}` : null,
-      amenities: splitList(prop.amenities),
-      nearby: splitList(prop.nearbyAmenities),
-      images: prop.images.map((i) => i.url),
-      propertyCode: null,
-    };
-  }
+  if (prop) return { sourceType: "PROPERTY", ...brochureOf(prop, prop, null) };
 
   throw new BrochureError("Ye property nahi mili. Sahi property code ya listing link daaliye.");
 }

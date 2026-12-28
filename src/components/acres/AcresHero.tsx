@@ -137,8 +137,15 @@ export function AcresHero({
           </h1>
 
           <p
+            style={{ animationDuration: "0.7s", animationDelay: "0.2s" }}
+            className="hero-in font-display mt-5 text-xl font-semibold text-neon-300 sm:text-2xl"
+          >
+            Your Dream? Already Listed.
+          </p>
+
+          <p
             style={{ animationDuration: "0.7s", animationDelay: "0.25s" }}
-            className="hero-in mx-auto mt-5 max-w-xl text-base text-slate-300 sm:text-lg"
+            className="hero-in mx-auto mt-3 max-w-xl text-base text-slate-300 sm:text-lg"
           >
             Rent directly from owners with no broker fees, or buy from a curated catalogue where every
             property is legally verified by our team.

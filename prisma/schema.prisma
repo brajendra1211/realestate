@@ -688,6 +688,7 @@ model AgentProfile {
   acceptedBuyerInterests   BuyerInterest[]             @relation("BuyerInterestAccepted")
   buyerInterestAcceptances BuyerInterestAcceptance[]
   attachedListings         AgentListingAttachedAgent[]
+  listingUnlocks           PartnerListingUnlock[]
   dealsAsBuyerAgent        Deal[]                      @relation("DealBuyerAgent")
   dealsAsSellerAgent       Deal[]                      @relation("DealSellerAgent")
   profitDistributions      ProfitDistribution[]
@@ -897,6 +898,7 @@ model AgentListing {
   savedBy              SavedAgentListing[]
   ringLogs             AgentListingRingLog[]
   attachedAgents       AgentListingAttachedAgent[]
+  partnerUnlocks       PartnerListingUnlock[]
 
   @@index([masterPropertyId])
   @@index([agentId])
@@ -1672,6 +1674,23 @@ model BuyerInterest {
   @@index([buyerId])
   @@index([agentListingId])
   @@index([acceptedByAgentId])
+}
+
+// A partner paid to open another partner's property for their own buyer: the full address and that partner's number.
+// Paid once per property, open for good. The whole amount is the company's.
+model PartnerListingUnlock {
+  id                String       @id @default(cuid())
+  agentId           String
+  agent             AgentProfile @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  agentListingId    String
+  agentListing      AgentListing @relation(fields: [agentListingId], references: [id], onDelete: Cascade)
+  amount            Int
+  razorpayOrderId   String
+  razorpayPaymentId String
+  createdAt         DateTime     @default(now())
+
+  @@unique([agentId, agentListingId])
+  @@index([agentListingId])
 }
 
 // A partner who accepted a buzz on somebody else's listing is attached to that property (they can show it and the buyer

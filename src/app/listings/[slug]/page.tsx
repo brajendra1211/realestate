@@ -25,7 +25,10 @@ import { isBookedAwayFrom } from "@/lib/booking";
 import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
-import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
+import { buzzerFor, partnersOfListing } from "@/lib/buyerInterest";
+import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
+import { PartnerContacts } from "@/components/PartnerContacts";
+import { YourPartnerCard } from "@/components/YourPartnerCard";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
@@ -57,16 +60,15 @@ export default async function ListingDetailPage({
   const session = await auth();
   if (!(await canViewListing(session?.user, listing))) notFound();
   const isBuyer = session?.user.role === "BUYER";
-  const [unlock, savedEntry, ringsRemainingToday] = await Promise.all([
+  const isPartner = session?.user.role === "AGENT";
+  const [unlock, savedEntry, buzzer] = await Promise.all([
     isBuyer ? getUnlockForBuyer(session!.user.id, listing.id) : null,
     isBuyer
       ? prisma.savedAgentListing.findUnique({
           where: { userId_agentListingId: { userId: session!.user.id, agentListingId: listing.id } },
         })
       : null,
-    isBuyer && listing.agentId
-      ? getAgentListingRingsRemainingToday(session!.user.id, listing.id)
-      : 0,
+    buzzerFor(session?.user, listing),
   ]);
   // A buyer waiting on a partner makes this page auto-refresh, so only count first-time looks (no unlock yet).
   if (!unlock) await recordListingView(listing.id, session?.user?.id);
@@ -80,6 +82,8 @@ export default async function ListingDetailPage({
         include: { acceptances: { include: { agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } }, orderBy: { acceptedAt: "asc" } } },
       })
     : null;
+  // For another partner: who to call about this property.
+  const contacts = isPartner && isUnlocked ? (await partnersOfListing(listing.id)).filter((p) => p.userId !== session!.user.id) : [];
   const isSaved = Boolean(savedEntry);
   const inCart = isBuyer
     ? Boolean(await prisma.cartItem.findFirst({ where: { userId: session!.user.id, agentListingId: listing.id } }))
@@ -238,7 +242,7 @@ export default async function ListingDetailPage({
                               <li key={a.id}>
                                 <b>{a.agent.user.name}</b> ({a.agent.agentCode})
                                 {a.agent.user.phone ? ` · ${a.agent.user.phone}` : ""} ·{" "}
-                                <Link href={`/shop/${a.agent.agentCode}`} className="font-bold underline">
+                                <Link href={`/shop/${a.agent.agentCode}?for=all`} className="font-bold underline">
                                   see all their listings
                                 </Link>
                               </li>
@@ -256,7 +260,9 @@ export default async function ListingDetailPage({
                   <p className="mt-2 text-sm text-slate-700">
                     <span className="font-medium">Exact address:</span> {listing.exactAddress}
                   </p>
-                  {agent ? (
+                  {contacts.length > 0 ? (
+                    <PartnerContacts partners={contacts} title={listing.title} />
+                  ) : agent ? (
                     <>
                       <p className="mt-1 text-sm text-slate-700">
                         <span className="font-medium">Channel Partner:</span> {agent.user.name} (
@@ -301,7 +307,7 @@ export default async function ListingDetailPage({
                     </>
                   )}
 
-                  {agent && unlock && (
+                  {agent && unlock && !buzzer.buzz && !buzzer.elsewhere && (
                     <SwitchAgentButton
                       listingId={listing.id}
                       switchedAlready={Boolean(unlock.switchedAgent)}
@@ -310,7 +316,7 @@ export default async function ListingDetailPage({
                   )}
 
                 </>
-              ) : hideBooked ? (
+              ) : hideBooked || (isPartner && listing.isBooked) ? (
                 <p className="text-sm font-semibold text-slate-600">This property has been booked.</p>
               ) : (
                 <>
@@ -318,8 +324,9 @@ export default async function ListingDetailPage({
                     <Lock className="h-5 w-5 text-brand-600" /> Contact is locked
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                    Exact address, agent name, phone, and shop location are hidden. Unlock this listing for
-                    ₹{siteSettings.unlockPassAmount} to reveal them instantly.
+                    {isPartner
+                      ? `Does your buyer like this property? Open it for ₹${PARTNER_UNLOCK_FEE} to see the full address, and the name and number of the partner who has it.`
+                      : `Exact address, agent name, phone, and shop location are hidden. Unlock this listing for ₹${siteSettings.unlockPassAmount} to reveal them instantly.`}
                   </p>
                   {interest && interest.status !== "CLOSED" && (
                     <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
@@ -331,7 +338,7 @@ export default async function ListingDetailPage({
                       <UnlockButton
                         agentListingId={listing.id}
                         slug={listing.slug}
-                        amount={siteSettings.unlockPassAmount}
+                        amount={isPartner ? PARTNER_UNLOCK_FEE : siteSettings.unlockPassAmount}
                       />
                     ) : (
                       <Link
@@ -346,23 +353,16 @@ export default async function ListingDetailPage({
               )}
             </div>
 
-            {isBuyer && isSaved && listing.agentId && !hideBooked && (
+            {isBuyer && buzzer.elsewhere && !hideBooked && <YourPartnerCard buzz={buzzer.elsewhere} />}
+            {isBuyer && buzzer.canBuzz && (isSaved || isUnlocked) && (
               <form action={ringAgentListingAction}>
                 <input type="hidden" name="agentListingId" value={listing.id} />
                 <button
                   type="submit"
-                  disabled={ringsRemainingToday <= 0}
                   className="flex h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-ink px-5 py-3.5 text-sm font-bold text-neon-300 shadow-lift transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <BellRing className="h-5 w-5" />
-                  {ringsRemainingToday > 0 ? (
-                    <span>
-                      Ring this channel partner{" "}
-                      <span className="font-medium text-white/70">({ringsRemainingToday} left today)</span>
-                    </span>
-                  ) : (
-                    <span>Ring used for today</span>
-                  )}
+                  {buzzer.buzz ? "Buzz again" : "Buzzer: ring partners"}
                 </button>
               </form>
             )}

@@ -29,7 +29,7 @@ export function BuyerLoginForm({
     <form action={formAction} className="mt-5 space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
 
-      {next?.startsWith("/listings/") && (
+      {(next?.startsWith("/listings/") || next?.startsWith("/shop/")) && (
         <div>
           <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">Your name</label>
           <input

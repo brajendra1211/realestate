@@ -224,10 +224,10 @@ async function getPropertyDetailsForChatbot(slug: string): Promise<string> {
     return [
       `${listing.title} — ${listing.bedrooms ?? "?"}BHK, ${listing.bathrooms ?? "?"} bath, ${listing.areaSqft ?? "?"} sqft.`,
       `${formatPrice(listing.price, listing.listingType)}.`,
-      `Address: ${listing.exactAddress}.`,
+      `Location: ${[listing.masterProperty.locality, listing.masterProperty.city].filter(Boolean).join(", ")}. The exact address and the partner's phone number open on the property page after the one-time payment; you do not have them.`,
       listing.amenities ? `Amenities: ${listing.amenities}.` : "",
       listing.agent
-        ? `Channel partner: ${listing.agent.user.name}${listing.agent.shopName ? ` (${listing.agent.shopName})` : ""}, phone ${listing.agent.user.phone ?? "not available"}.`
+        ? `Channel partner: ${listing.agent.user.name}${listing.agent.shopName ? ` (${listing.agent.shopName})` : ""}.`
         : "No channel partner assigned yet.",
       listing.description,
     ]

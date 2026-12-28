@@ -200,11 +200,30 @@ class BuyerLead {
       ];
 }
 
+/// Another partner's property this partner paid to open for a buyer.
+class OpenedProperty {
+  OpenedProperty(Map<String, dynamic> j)
+      : slug = j['slug'] as String,
+        title = j['title'] as String? ?? '',
+        where = j['where'] as String? ?? '',
+        price = (j['price'] as num).toInt(),
+        rent = j['rent'] == true;
+  final String slug;
+  final String title;
+  final String where;
+  final int price;
+  final bool rent;
+}
+
 class BuyerLeadsData {
-  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted});
+  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted, this.opened = const [], this.openFee = 1});
   final String? shopLink;
   final List<BuyerBuzz> waiting;
   final List<BuyerLead> accepted;
+  final List<OpenedProperty> opened;
+
+  /// What opening one property of another partner costs, in rupees.
+  final int openFee;
 }
 
 class Brochure {
@@ -292,6 +311,8 @@ class AgentWorkService {
           shopLink: d['shopLink'] as String?,
           waiting: ((d['waiting'] as List?) ?? []).map((e) => BuyerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           accepted: ((d['accepted'] as List?) ?? []).map((e) => BuyerLead(Map<String, dynamic>.from(e as Map))).toList(),
+          opened: ((d['opened'] as List?) ?? []).map((e) => OpenedProperty(Map<String, dynamic>.from(e as Map))).toList(),
+          openFee: (d['openFee'] as num?)?.toInt() ?? 1,
         );
       });
 

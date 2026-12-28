@@ -192,6 +192,11 @@ export async function switchUnlockedListingAgent(input: {
     },
   });
   if (!unlock) throw new AgentSwitchServiceError("notFound");
+  // One buyer, one partner: a switch would hand the buyer's number to a second one ("" = look at every property).
+  const { buzzElsewhere } = await import("@/lib/buyerInterest");
+  if (await buzzElsewhere(input.buyerId, "")) {
+    throw new AgentSwitchServiceError("One partner helps you with every property. To change them, please contact us.");
+  }
 
   // Check 1: Must be within 24 hours exclusivity window
   const now = new Date();

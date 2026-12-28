@@ -47,7 +47,7 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
   const index = new Map(labels.map((l, i) => [l, i]));
   const zeros = () => labels.map(() => 0);
 
-  const [unlocks, dispatches, listingReqs, subs, golds, investors, deals, enquiries, partners, dealGroups, ledger, shopUnlocks, partnerListings] = await Promise.all([
+  const [unlocks, dispatches, listingReqs, subs, golds, investors, deals, enquiries, partners, dealGroups, ledger, shopUnlocks, partnerListings, partnerUnlocks] = await Promise.all([
     prisma.propertyUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
     prisma.dispatchRequest.findMany({ where: { createdAt: { gte: prevStart }, amount: { gt: 0 } }, select: { createdAt: true, amount: true } }),
     prisma.listingRequest.findMany({ where: { paidAt: { gte: prevStart } }, select: { paidAt: true, amount: true } }),
@@ -74,6 +74,7 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
     }),
     prisma.agentShopUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
     prisma.agentListing.findMany({ where: { paidAt: { gte: prevStart } }, select: { paidAt: true, listingFee: true } }),
+    prisma.partnerListingUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
   ]);
 
   const revenue: Record<StreamKey, number[]> = {
@@ -97,6 +98,7 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
   unlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   dispatches.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   shopUnlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
+  partnerUnlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   listingReqs.forEach((r) => addMoney("owner", r.paidAt, r.amount));
   partnerListings.forEach((r) => addMoney("owner", r.paidAt, r.listingFee));
   // Channel-partner memberships vs owner/dealer plans go to their own streams.

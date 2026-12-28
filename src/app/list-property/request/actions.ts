@@ -107,6 +107,8 @@ export type StartOwnerInput = {
   landSize?: string;
   expectedPrice?: number;
   propertyStatus?: string;
+  /** The partner whose QR the owner scanned. */
+  referredByAgentCode?: string;
 };
 
 /**
@@ -185,6 +187,7 @@ export async function startOwnerRequestAction(form: StartOwnerInput) {
       landSize: form.landSize,
       expectedPrice: form.expectedPrice,
       propertyStatus: form.propertyStatus,
+      referredByAgentCode: form.referredByAgentCode,
     });
     return { ok: true as const, requestId: request.id, statusToken: request.statusToken, existing: request.existing };
   } catch (error) {

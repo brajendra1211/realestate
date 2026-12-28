@@ -55,6 +55,12 @@ class AppColors {
     end: Alignment.bottomRight,
   );
 
+  /// The four clay cards after a QR scan: the plain face (dark text on it) and the darker side of the slab.
+  static const List<Color> clayBlue = [Color(0xFF56B2FF), Color(0xFF1563D6)];
+  static const List<Color> clayGreen = [Color(0xFF9BE23C), Color(0xFF4A9A14)];
+  static const List<Color> clayRed = [Color(0xFFFF8A74), Color(0xFFD8341C)];
+  static const List<Color> clayPurple = [Color(0xFFB99CFF), Color(0xFF6A3FDD)];
+
   /// Glow under the main button and the raised tab; use sparingly.
   static const List<BoxShadow> neonGlow = [
     BoxShadow(color: Color(0x401480D8), blurRadius: 18, offset: Offset(0, 8)),

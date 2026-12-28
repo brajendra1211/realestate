@@ -31,7 +31,6 @@ type ShopClientViewProps = {
   shopAddress: string | null;
   city: string | null;
   phone: string;
-  alternatePhone: string | null;
   whatsappNumber: string | null;
   avatar: string | null;
   primeStatus: boolean;
@@ -43,7 +42,10 @@ type ShopClientViewProps = {
   qrDataUrl: string;
   shopUrl: string;
   listings: ListingItem[];
-  initialUnlocked?: boolean;
+  isUnlocked: boolean;
+  /** Set for another partner: they open one property at a time for this amount instead of paying for the shop. */
+  partnerFee: number | null;
+  initialFilter: "ALL" | "RENT" | "SALE";
   siteName: string;
   unlockFee: number;
 };
@@ -75,7 +77,6 @@ export function ShopClientView({
   shopAddress,
   city,
   phone,
-  alternatePhone,
   whatsappNumber,
   avatar,
   primeStatus,
@@ -87,13 +88,14 @@ export function ShopClientView({
   qrDataUrl,
   shopUrl,
   listings,
-  initialUnlocked = false,
+  isUnlocked,
+  partnerFee,
+  initialFilter,
   siteName,
   unlockFee,
 }: ShopClientViewProps) {
-  const [isUnlocked, setIsUnlocked] = useState(initialUnlocked);
   const [isPaying, setIsPaying] = useState(false);
-  const [filterType, setFilterType] = useState<"ALL" | "RENT" | "SALE">("ALL");
+  const [filterType, setFilterType] = useState(initialFilter);
   const [searchQuery, setSearchQuery] = useState("");
   const [showQrModal, setShowQrModal] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -126,8 +128,6 @@ export function ShopClientView({
   const whatsappLink = `https://wa.me/91${effectiveWhatsapp.slice(-10)}?text=${encodeURIComponent(
     `Hello ${name}, I scanned your QR code on ${siteName} and paid ₹${unlockFee} to unlock your properties.`
   )}`;
-
-  const maskedPhone = phone ? `${phone.slice(0, 3)}****${phone.slice(-3)}` : "Contact Channel Partner";
 
   const filteredListings = listings.filter((item) => {
     if (filterType !== "ALL" && item.listingType !== filterType) {
@@ -178,7 +178,7 @@ export function ShopClientView({
       });
 
       if (res.status === 401) {
-        window.location.href = `/buyer/login?next=${encodeURIComponent(`/shop/${agentCode}`)}`;
+        window.location.href = `/buyer/login?next=${encodeURIComponent(`/shop/${agentCode}${window.location.search}`)}`;
         return;
       }
       if (!res.ok) {
@@ -189,9 +189,7 @@ export function ShopClientView({
       const orderData = await res.json();
 
       if (orderData.alreadyUnlocked) {
-        setIsUnlocked(true);
-        setPaymentMessage("Access already unlocked!");
-        setIsPaying(false);
+        window.location.reload();
         return;
       }
 
@@ -234,11 +232,10 @@ export function ShopClientView({
 
             if (!verifyRes.ok) throw new Error("Payment signature verification failed");
 
-            setIsUnlocked(true);
-            setPaymentMessage(`✅ Payment of ₹${unlockFee} successful! Properties and channel partner contact unlocked.`);
+            // The number and addresses are not in this page yet: they come with the reload.
+            window.location.reload();
           } catch (err: unknown) {
             setPaymentMessage(err instanceof Error ? err.message : "Payment verification failed");
-          } finally {
             setIsPaying(false);
           }
         },
@@ -279,7 +276,12 @@ export function ShopClientView({
       )}
 
       {/* --- LOCKED STATE PAYWALL HERO BANNER (WHEN NOT UNLOCKED) --- */}
-      {!isUnlocked && (
+      {!isUnlocked && partnerFee !== null && (
+        <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          Does your buyer like one of these properties? Open its details and pay ₹{partnerFee} to see the full address and {name}&apos;s number.
+        </p>
+      )}
+      {!isUnlocked && partnerFee === null && (
         <section className="relative overflow-hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-500/10 via-amber-100/30 to-amber-50 p-6 sm:p-8 shadow-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
@@ -450,14 +452,14 @@ export function ShopClientView({
                 WhatsApp Direct
               </a>
             </>
-          ) : (
+          ) : partnerFee === null && (
             <button
               type="button"
               onClick={handlePayUnlock}
               disabled={isPaying}
               className="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-600 px-5 py-3 text-sm font-extrabold text-slate-900 shadow-sm transition active:scale-[0.98]"
             >
-              <span>🔒</span> Pay ₹{unlockFee} to Call or WhatsApp Agent ({maskedPhone})
+              <span>🔒</span> Pay ₹{unlockFee} to Call or WhatsApp Agent ({phone || "Contact Channel Partner"})
             </button>
           )}
 
@@ -484,7 +486,9 @@ export function ShopClientView({
             <p className="text-xs text-slate-500 mt-0.5">
               {isUnlocked
                 ? "All properties are fully unlocked with exact addresses and direct contact options."
-                : `Browse available inventory. Complete ₹${unlockFee} payment to unlock exact location and direct deal.`}
+                : partnerFee !== null
+                  ? "Open the property your buyer likes."
+                  : `Browse available inventory. Complete ₹${unlockFee} payment to unlock exact location and direct deal.`}
             </p>
           </div>
 
@@ -663,7 +667,7 @@ export function ShopClientView({
                           </svg>
                           WhatsApp
                         </a>
-                      ) : (
+                      ) : partnerFee === null && (
                         <button
                           type="button"
                           onClick={handlePayUnlock}

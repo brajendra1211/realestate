@@ -626,6 +626,7 @@ export async function startOwnerRequest(input: {
   landSize?: string | null;
   expectedPrice?: number | null;
   propertyStatus?: string | null;
+  referredByAgentCode?: string | null;
 }) {
   if (!Number.isFinite(input.latitude) || !Number.isFinite(input.longitude)) {
     throw new ListingRequestError("Please turn on your location. We use it to find partners near your property.");
@@ -678,6 +679,7 @@ export async function startOwnerRequest(input: {
       amount: f.fee,
       agentSplit: f.agent,
       companySplit: f.company,
+      referredByAgentCode: input.referredByAgentCode?.trim().toUpperCase() || null,
       status: "SEARCHING",
       searchStartedAt: new Date(),
       statusToken: token(),

@@ -1,15 +1,19 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Home, IndianRupee, MapPin, Phone, Store, UserRound, UserSearch } from "lucide-react";
+import { Home, IndianRupee, LockOpen, MapPin, Phone, Search, Store, UserRound, UserSearch } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { visibleInterestsForAgent, shopLink } from "@/lib/buyerInterest";
 import { acceptedBuyersFor, type AcceptedBuyer } from "@/lib/buyerLeads";
+import { openedProperties, PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 import { meetingTime } from "@/lib/appointment";
 import { formatINR } from "@/lib/format";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { DetailRows } from "@/components/DetailRows";
 import { ShareShopButtons } from "./ShareShopButtons";
+
+/** Every partner's properties; the one the buyer likes is opened from its page. */
+const FIND = "/properties";
 
 export default async function BuyerLeadsPage() {
   const session = await auth();
@@ -20,7 +24,7 @@ export default async function BuyerLeadsPage() {
   });
   if (!agent) redirect("/login");
 
-  const [waiting, mine] = await Promise.all([visibleInterestsForAgent(agent.id), acceptedBuyersFor(agent.id)]);
+  const [waiting, mine, opened] = await Promise.all([visibleInterestsForAgent(agent.id), acceptedBuyersFor(agent.id), openedProperties(agent.id)]);
   const myShop = agent.agentCode ? shopLink(agent.agentCode) : null;
 
   return (
@@ -48,6 +52,36 @@ export default async function BuyerLeadsPage() {
           </div>
         </section>
       )}
+
+      <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-soft">
+        <h2 className="flex items-center gap-2 font-bold text-ink">
+          <LockOpen className="h-5 w-5 text-brand-600" /> Your buyer likes another partner&apos;s property?
+        </h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Find that property and open it for ₹{PARTNER_UNLOCK_FEE}. You get its full address, and the name and number of the partner who has it. Pay once per property.
+        </p>
+        <Link href={FIND} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700">
+          <Search className="h-4 w-4" /> Find the property
+        </Link>
+        {opened.length > 0 && (
+          <>
+            <h3 className="mt-5 text-sm font-bold text-ink">Properties you opened ({opened.length})</h3>
+            <ul className="mt-2 divide-y divide-slate-100">
+              {opened.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/listings/${p.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brand-700">
+                    <span className="min-w-0">
+                      <span className="block font-bold text-ink">{p.title}</span>
+                      <span className="block text-slate-500">{p.where}</span>
+                    </span>
+                    <span className="shrink-0 font-bold text-brand-700">{formatINR(p.price)}{p.rent && "/month"}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400">
@@ -115,6 +149,11 @@ export default async function BuyerLeadsPage() {
                 </div>
               )}
 
+              {!b.fromOwner && (
+                <Link href={FIND} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold text-ink hover:border-brand-600">
+                  <Search className="h-4 w-4" /> Buyer liked another property
+                </Link>
+              )}
               {myShop && <ShareShopButtons link={myShop} buyerName={b.buyerName} buyerPhone={b.buyerWhatsapp} agentName={agent.user.name} />}
             </article>
           ))

@@ -170,7 +170,7 @@ export function PartnerBreakdownView({
             <>
               <span>•</span>
               <Link
-                href={`/shop/${partner.agentCode}`}
+                href={`/shop/${partner.agentCode}?for=all`}
                 target="_blank"
                 className="text-blue-600 hover:underline font-extrabold"
               >
@@ -444,7 +444,7 @@ export function PartnerBreakdownView({
                         <span>Joined: {formatDate(subAgent.createdAt)}</span>
                         {subAgent.agentCode && (
                           <Link
-                            href={`/shop/${subAgent.agentCode}`}
+                            href={`/shop/${subAgent.agentCode}?for=all`}
                             target="_blank"
                             className="font-bold text-indigo-600 hover:text-indigo-800 hover:underline"
                           >
@@ -711,7 +711,7 @@ export function PartnerBreakdownView({
                     )}
                     {partner.agentCode && (
                       <Link
-                        href={`/shop/${partner.agentCode}`}
+                        href={`/shop/${partner.agentCode}?for=all`}
                         target="_blank"
                         className="w-full rounded-xl border border-slate-300 hover:border-slate-400 bg-white text-slate-700 font-bold py-2 text-center text-xs hover:bg-slate-50"
                       >

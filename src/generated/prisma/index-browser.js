@@ -1052,6 +1052,16 @@ exports.Prisma.BuyerInterestScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.PartnerListingUnlockScalarFieldEnum = {
+  id: 'id',
+  agentId: 'agentId',
+  agentListingId: 'agentListingId',
+  amount: 'amount',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.AgentListingAttachedAgentScalarFieldEnum = {
   id: 'id',
   agentListingId: 'agentListingId',
@@ -1855,6 +1865,14 @@ exports.Prisma.BuyerInterestOrderByRelevanceFieldEnum = {
   adminNote: 'adminNote'
 };
 
+exports.Prisma.PartnerListingUnlockOrderByRelevanceFieldEnum = {
+  id: 'id',
+  agentId: 'agentId',
+  agentListingId: 'agentListingId',
+  razorpayOrderId: 'razorpayOrderId',
+  razorpayPaymentId: 'razorpayPaymentId'
+};
+
 exports.Prisma.AgentListingAttachedAgentOrderByRelevanceFieldEnum = {
   id: 'id',
   agentListingId: 'agentListingId',
@@ -2295,6 +2313,7 @@ exports.Prisma.ModelName = {
   PushToken: 'PushToken',
   ListingRequest: 'ListingRequest',
   BuyerInterest: 'BuyerInterest',
+  PartnerListingUnlock: 'PartnerListingUnlock',
   AgentListingAttachedAgent: 'AgentListingAttachedAgent',
   BuyerInterestAcceptance: 'BuyerInterestAcceptance',
   SupportTicket: 'SupportTicket',

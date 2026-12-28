@@ -38,13 +38,18 @@ export function RequestForm({
   price,
   defaults,
   loggedIn,
+  initialPurpose,
+  partnerCode,
 }: {
   price: number;
   defaults: { name?: string; phone?: string; email?: string };
   loggedIn: boolean;
+  initialPurpose: "RENT" | "SELL";
+  /** Filled in when the owner came from a partner's QR. */
+  partnerCode?: string;
 }) {
   const router = useRouter();
-  const [purpose, setPurpose] = useState<"RENT" | "SELL">("RENT");
+  const [purpose, setPurpose] = useState(initialPurpose);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [account, setAccount] = useState(loggedIn); // true once the owner is signed in (no OTP/password needed)
@@ -230,7 +235,7 @@ export function RequestForm({
           </label>
           <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
             Partner code (optional)
-            <input name="referredByAgentCode" className={input} placeholder="If a partner told you about us" />
+            <input name="referredByAgentCode" defaultValue={partnerCode} className={input} placeholder="If a partner told you about us" />
           </label>
         </div>
       </div>

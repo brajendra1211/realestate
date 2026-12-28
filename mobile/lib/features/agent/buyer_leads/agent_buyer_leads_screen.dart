@@ -93,6 +93,30 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                       ],
                     ),
                   ),
+                const SizedBox(height: AppSpacing.md),
+                InfoCard(
+                  icon: Icons.search,
+                  title: 'Your buyer likes another partner\'s property?',
+                  body: Text(
+                    'Find that property and open it for ₹${d.openFee}. You get its full address, and the name and number of the partner who has it. Pay once per property.',
+                    style: t.bodySmall,
+                  ),
+                  actions: [AppButton(label: 'Find the property', icon: Icons.search, onPressed: () => context.push(RoutePaths.search))],
+                ),
+                if (d.opened.isNotEmpty) ...[
+                  Text('Properties you opened (${d.opened.length})', style: t.titleMedium),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final p in d.opened)
+                    InfoCard(
+                      icon: Icons.home_outlined,
+                      title: p.title,
+                      facts: [
+                        (Icons.location_on_outlined, p.where),
+                        (Icons.payments_outlined, Formatters.price(p.price, perMonth: p.rent)),
+                      ],
+                      onTap: () => context.push(RoutePaths.listingDetailPath(p.slug)),
+                    ),
+                ],
                 const SizedBox(height: AppSpacing.lg),
                 Text('Waiting for a partner (${d.waiting.length})', style: t.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
@@ -199,6 +223,13 @@ class _BuyerCard extends StatelessWidget {
           AppButton(label: 'Call', icon: Icons.call, onPressed: () => launchUrl(Uri.parse('tel:${b.buyerPhone}'))),
         if (b.buyerWhatsapp != null)
           AppButton(label: 'WhatsApp', icon: Icons.chat, variant: AppButtonVariant.secondary, onPressed: _whatsApp),
+        if (!b.fromOwner)
+          AppButton(
+            label: 'Liked another property',
+            icon: Icons.search,
+            variant: AppButtonVariant.secondary,
+            onPressed: () => context.push(RoutePaths.search),
+          ),
       ],
     );
   }

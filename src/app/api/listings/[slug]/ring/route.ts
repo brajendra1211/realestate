@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
-import { ringAgentListing, AgentListingRingError } from "@/lib/agentListingRing";
+import { BuyerInterestError, ringListingBuzzer } from "@/lib/buyerInterest";
 
-// Mobile/app counterpart to the buyer dashboard's web-only "Ring" action
-// (src/app/buyer/actions.ts) — ringAgentListing() itself was already fully
-// built, it just had no route reachable from the Flutter app. Slug-based to
-// match this listing's other app-facing routes (GET/unlock), resolving the
-// id server-side instead of exposing it to the client separately.
+// Older app versions still call this for their "Ring channel partner" button. It is the same buzzer as /buzz now.
 export async function POST(_request: Request, context: { params: Promise<{ slug: string }> }) {
   const session = await auth();
   if (!session || session.user.role !== "BUYER") {
@@ -21,13 +17,10 @@ export async function POST(_request: Request, context: { params: Promise<{ slug:
   }
 
   try {
-    const result = await ringAgentListing(session.user.id, listing.id);
-    return NextResponse.json({ ok: true, ...result });
+    await ringListingBuzzer({ id: session.user.id, role: session.user.role }, listing.id);
+    return NextResponse.json({ ok: true, ringsRemaining: 0 });
   } catch (e) {
-    if (e instanceof AgentListingRingError) {
-      const status = e.message === "dailyLimitReached" ? 429 : 400;
-      return NextResponse.json({ error: e.message }, { status });
-    }
+    if (e instanceof BuyerInterestError) return NextResponse.json({ error: e.message }, { status: 400 });
     throw e;
   }
 }

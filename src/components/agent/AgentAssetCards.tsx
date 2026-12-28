@@ -229,7 +229,7 @@ export function AgentAssetCards({
 
             <div className="mt-4 flex flex-col gap-2">
               <a
-                href={`${originUrl}/shop/${encodeURIComponent(agentCode)}`}
+                href={`${originUrl}/shop/${encodeURIComponent(agentCode)}?for=all`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full rounded-xl bg-blue-600 py-2.5 text-xs font-bold text-white hover:bg-blue-700 transition flex items-center justify-center gap-1.5"

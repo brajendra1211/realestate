@@ -480,7 +480,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
   /* ------------------------------- TAB: NETWORK ------------------------------- */
   const network = (
     <>
-      <AgentCodeLookup siteName={siteName} />
+      <AgentCodeLookup />
       <DirectRenewalsTracker agents={networkData.agents} listings={networkData.listings} siteName={siteName} />
     </>
   );

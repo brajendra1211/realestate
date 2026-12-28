@@ -91,7 +91,7 @@ export function AgentQrHeroCard({
           {/* Action Buttons */}
           <div className="mt-5 flex flex-wrap items-center gap-2.5 justify-center md:justify-start">
             <Link
-              href={`/shop/${encodeURIComponent(agentCode)}`}
+              href={`/shop/${encodeURIComponent(agentCode)}?for=all`}
               target="_blank"
               className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 shadow-md transition hover:bg-amber-400 hover:scale-[1.02]"
             >

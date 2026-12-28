@@ -33,7 +33,7 @@ import '../../services/owner_service.dart';
 /// then the buzzer rings the partners near the property (5 km, 10, 15, then everyone). No plan and no payment
 /// here: the partner who accepts visits and fills in everything, and the owner pays only after verification.
 class OwnerStartScreen extends StatefulWidget {
-  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.placePoint, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus, this.business});
+  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.placePoint, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus, this.business, this.partnerCode});
 
   final String? city;
   final String? locality;
@@ -47,6 +47,9 @@ class OwnerStartScreen extends StatefulWidget {
   final int? price;
   final String? business; // Business Setups: Hotel, Hospital, School ...
   final String? propertyStatus; // Sell only: READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH
+
+  /// The partner whose QR the owner scanned.
+  final String? partnerCode;
 
   /// 'RENT' (Rent Out) or 'SELL', preset from the home screen tabs.
   final String? initialPurpose;
@@ -195,6 +198,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         landSize: _type == 'LAND' && (_bigha.isNotEmpty || _acre.isNotEmpty) ? '$_bigha Bigha = $_acre Acre' : null,
         expectedPrice: int.tryParse(_price.text),
         propertyStatus: _sell && propertyTypeHasStatus(_type) ? _status : null,
+        referredByAgentCode: widget.partnerCode,
       );
       if (!mounted) return;
       await context.read<CustomerAuthProvider>().restoreSession();

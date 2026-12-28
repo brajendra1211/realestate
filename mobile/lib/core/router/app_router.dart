@@ -47,6 +47,7 @@ import '../../features/consumer/home/home_screen.dart';
 import '../../features/consumer/leaderboard/leaderboard_screen.dart';
 import '../../features/consumer/listing_detail/listing_detail_screen.dart';
 import '../../features/consumer/qr_scanner/agent_qr_scanner_screen.dart';
+import '../../features/consumer/qr_scanner/scan_choice_screen.dart';
 import '../../features/consumer/agent_shop/agent_shop_screen.dart';
 import '../../features/consumer/rating/rate_agent_screen.dart';
 import '../../features/consumer/search/search_screen.dart';
@@ -183,7 +184,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
       ),
       GoRoute(
         path: RoutePaths.qrScanner,
-        builder: (context, state) => AgentQrScannerScreen(code: state.uri.queryParameters['code']),
+        builder: (context, state) => AgentQrScannerScreen(code: state.uri.queryParameters['code'], choice: state.uri.queryParameters['for']),
       ),
       ShellRoute(
         builder: (context, state, child) => AppShell(child: child),
@@ -247,7 +248,11 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           ),
           GoRoute(
             path: RoutePaths.agentShop,
-            builder: (context, state) => AgentShopScreen(agentCode: state.pathParameters['agentCode']!),
+            builder: (context, state) => AgentShopScreen(agentCode: state.pathParameters['agentCode']!, choice: state.uri.queryParameters['for']),
+          ),
+          GoRoute(
+            path: RoutePaths.scanChoice,
+            builder: (context, state) => ScanChoiceScreen(agentCode: state.pathParameters['agentCode']!, shop: state.uri.queryParameters['shop'] ?? ''),
           ),
           _tab(RoutePaths.home, const HomeScreen()),
           _tab(RoutePaths.search, const SearchScreen()),
@@ -287,6 +292,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
               landSize: state.uri.queryParameters['land'],
               price: int.tryParse(state.uri.queryParameters['price'] ?? ''),
               propertyStatus: state.uri.queryParameters['propertyStatus'],
+              partnerCode: state.uri.queryParameters['partner'],
             ),
           ),
           _tab(RoutePaths.ownerStatus, const OwnerStatusScreen()),

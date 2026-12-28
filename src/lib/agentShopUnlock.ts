@@ -3,6 +3,8 @@ import { canAutoCredit } from "@/lib/commissionMode";
 import { computeSplit } from "@/lib/commission";
 import { notifyUser } from "@/lib/notify";
 import { buyerHasPaidAccess } from "@/lib/access";
+import type { getAgentByCode } from "@/lib/agent";
+import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 import { getSiteSettings } from "@/lib/site-settings";
 import {
   createRazorpayOrder,
@@ -20,14 +22,43 @@ export async function getAgentShopUnlockFee() {
 
 export class AgentShopUnlockError extends Error {}
 
+export type ShopViewer = { id: string; role: string } | null | undefined;
+
+/** A shop's listing for its visitors: the exact address only once the shop is open to them. */
+export function shopListing(l: NonNullable<Awaited<ReturnType<typeof getAgentByCode>>>["listings"][number], isUnlocked: boolean) {
+  return {
+    id: l.id,
+    slug: l.slug,
+    title: l.title,
+    description: l.description,
+    listingType: l.listingType,
+    propertyType: l.propertyType,
+    price: l.price,
+    bedrooms: l.bedrooms,
+    bathrooms: l.bathrooms,
+    areaSqft: l.areaSqft,
+    exactAddress: isUnlocked ? l.exactAddress : `${l.masterProperty.locality || "Verified Location"}, ${l.masterProperty.city}`,
+    amenities: l.amenities,
+    images: l.images.map((img) => ({ id: img.id, url: img.url, order: img.order })),
+    masterProperty: { city: l.masterProperty.city, locality: l.masterProperty.locality },
+  };
+}
+
+export const maskPhone = (phone: string | null) => (phone ? `${phone.slice(0, 3)}****${phone.slice(-3)}` : "");
+
 /**
- * Checks if a buyer or customer phone has unlocked this agent's shop and properties.
+ * Checks if a buyer or customer phone has unlocked this agent's shop and properties. Another partner never has: they open
+ * one property at a time (partnerUnlock.ts).
  */
 export async function isAgentShopUnlocked(
   agentProfileId: string,
-  buyerId?: string | null,
+  viewer?: ShopViewer,
   customerPhone?: string | null
 ): Promise<boolean> {
+  if (viewer?.role === "AGENT") {
+    return Boolean(await prisma.agentProfile.findFirst({ where: { id: agentProfileId, userId: viewer.id }, select: { id: true } }));
+  }
+  const buyerId = viewer?.id;
   const conditions: { buyerId?: string; customerPhone?: string }[] = [];
 
   if (buyerId) {
@@ -74,7 +105,7 @@ export async function isAgentShopUnlocked(
  */
 export async function createAgentShopUnlockOrder(
   agentCode: string,
-  buyerId?: string | null,
+  viewer?: ShopViewer,
   customerPhone?: string | null
 ): Promise<{
   alreadyUnlocked: boolean;
@@ -94,7 +125,10 @@ export async function createAgentShopUnlockOrder(
   }
 
   const fee = await getAgentShopUnlockFee();
-  const alreadyUnlocked = await isAgentShopUnlocked(agent.id, buyerId, customerPhone);
+  const alreadyUnlocked = await isAgentShopUnlocked(agent.id, viewer, customerPhone);
+  if (!alreadyUnlocked && viewer?.role === "AGENT") {
+    throw new AgentShopUnlockError(`Partners do not pay for a whole shop. Open the property your buyer likes for ₹${PARTNER_UNLOCK_FEE}.`);
+  }
   if (alreadyUnlocked) {
     return {
       alreadyUnlocked: true,

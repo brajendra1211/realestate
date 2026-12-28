@@ -23,6 +23,10 @@ final _fake = <String, Object>{
     'waiting': [
       {'id': 'w1', 'title': '3 BHK with park view', 'summary': 's', 'where': 'Sector 150, Noida', 'price': 9800000, 'kind': '3 BHK apartment for sale', 'listedByLabel': 'Your own listing', 'distanceKm': 4.2, 'primary': true, 'requesterRole': 'OWNER', 'createdAt': _now.toIso8601String()},
     ],
+    'openFee': 1,
+    'opened': [
+      {'slug': 'o1', 'title': '4 BHK independent house with a long title that wraps to a second line', 'where': 'Sector 27, Sonipat', 'price': 21000000, 'rent': false},
+    ],
     'accepted': [
       {
         'id': 'a1', 'buyerName': 'Priya Verma with a much longer full name', 'buyerPhone': '9000000004', 'buyerWhatsapp': '9000000099', 'fromOwner': false,
@@ -110,10 +114,10 @@ void main() {
           } else if (s.key == 'buyer_leads') {
             // The list builds as it scrolls: walk down it so every card is laid out and overflow-checked.
             Future<void> see(String text) => tester.scrollUntilVisible(find.text(text), 200, scrollable: find.byType(Scrollable).first);
-            await see('The owner is ringing: 3 BHK with park view');
-            for (final text in ['9000000004', 'WhatsApp 9000000099', '₹28,000/mo', 'Rang the buzzer', 'What this buyer needs', '₹80 Lac to ₹1 Cr', 'Amit Gupta', 'Shop on main road']) {
+            for (final text in ['Properties you opened (1)', 'The owner is ringing: 3 BHK with park view', '9000000004', 'WhatsApp 9000000099', '₹28,000/mo', 'Rang the buzzer', 'What this buyer needs', '₹80 Lac to ₹1 Cr', 'Amit Gupta', 'Shop on main road']) {
               await see(text);
             }
+            expect(find.text('Liked another property'), findsWidgets);
             await tester.pump(const Duration(seconds: 1)); // the last cards finish lifting into place
             expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           } else {

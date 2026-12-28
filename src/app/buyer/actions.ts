@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { switchAgent, AgentSwitchServiceError } from "@/lib/agentSwitch";
 import { markNoShow, AppointmentServiceError } from "@/lib/appointment";
 import { ringProperty, PropertyRingError } from "@/lib/propertyRing";
-import { ringAgentListing, AgentListingRingError } from "@/lib/agentListingRing";
+import { ringListingBuzzer, BuyerInterestError } from "@/lib/buyerInterest";
 
 async function requireBuyer() {
   const session = await auth();
@@ -117,17 +117,17 @@ export async function toggleSavedAgentListing(formData: FormData) {
   revalidatePath(redirectTo.split("?")[0]);
 }
 
-// Channel-partner marketplace equivalent of ringPropertyAction.
+// The buzzer of a channel-partner listing, from its page or from the saved list.
 export async function ringAgentListingAction(formData: FormData) {
   const session = await requireBuyer();
   const agentListingId = String(formData.get("agentListingId") ?? "");
 
   try {
-    await ringAgentListing(session.user.id, agentListingId);
+    await ringListingBuzzer({ id: session.user.id, role: session.user.role }, agentListingId);
     redirect(`/buyer/dashboard?rang=1#saved`);
   } catch (error) {
-    if (error instanceof AgentListingRingError) {
-      redirect(`/buyer/dashboard?ringError=${error.message}#saved`);
+    if (error instanceof BuyerInterestError) {
+      redirect(`/buyer/dashboard?ringError=${encodeURIComponent(error.message)}#saved`);
     }
     throw error;
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
@@ -9,6 +10,7 @@ import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../models/agent_shop.dart';
+import '../../../providers/agent_auth_provider.dart';
 import '../../../services/agent_shop_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -22,9 +24,12 @@ import '../../../core/widgets/app_avatar.dart';
 import '../../../core/widgets/status_badge.dart';
 
 class AgentShopScreen extends StatefulWidget {
-  const AgentShopScreen({super.key, required this.agentCode});
+  const AgentShopScreen({super.key, required this.agentCode, this.choice});
 
   final String agentCode;
+
+  /// 'buy' or 'rent' picked after the scan: opens on those properties.
+  final String? choice;
 
   @override
   State<AgentShopScreen> createState() => _AgentShopScreenState();
@@ -33,7 +38,7 @@ class AgentShopScreen extends StatefulWidget {
 class _AgentShopScreenState extends State<AgentShopScreen> {
   late final AgentShopService _service;
   late Future<AgentShopResponse> _future;
-  String _filterType = 'ALL'; // 'ALL', 'RENT', 'SALE'
+  late String _filterType = switch (widget.choice) { 'buy' => 'SALE', 'rent' => 'RENT', _ => 'ALL' };
 
   @override
   void initState() {
@@ -50,6 +55,8 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Another partner does not pay for a shop, only for the property their buyer likes.
+    final partner = context.select<AgentAuthProvider, bool>((a) => a.isLoggedIn);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: BackAppBar(
@@ -97,7 +104,14 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
               ),
 
               // --- SECTION 2 (MIDDLE): UNLOCKED STATUS / PAYWALL BANNER ---
-              if (!data.isUnlocked)
+              if (!data.isUnlocked && partner)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
+                    child: Text('Does your buyer like one of these properties? Open it to get its full address and this partner\'s number.', style: AppTextStyles.body),
+                  ),
+                )
+              else if (!data.isUnlocked)
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -130,7 +144,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                           const SizedBox(width: AppSpacing.sm),
                           AppButton(
                             label: 'Pay ₹${data.unlockAmount}',
-                            onPressed: () => context.push('${RoutePaths.qrScanner}?code=${Uri.encodeComponent(widget.agentCode)}'),
+                            onPressed: () => context.push(RoutePaths.shopPayPath(widget.agentCode, widget.choice)),
                           ),
                         ],
                       ),

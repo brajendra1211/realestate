@@ -64,6 +64,23 @@ export type CreateAgentListingInput = {
   listingPlan?: "BASIC" | "GOLD";
 };
 
+/**
+ * A listing for the public property lists: no exact address, map point, payment ids or partner record. Those open on the
+ * property's own page, after paying.
+ */
+export function publicListing<
+  T extends { exactAddress: unknown; masterPropertyId: unknown; razorpayOrderId: unknown; razorpayPaymentId: unknown; paymentStatus: unknown; statusNote: unknown;
+    masterProperty: { city: string; locality: string | null }; agent: { agentCode: string | null; primeStatus: boolean; verifiedAt?: Date | null } | null },
+>(l: T) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { exactAddress, masterPropertyId, razorpayOrderId, razorpayPaymentId, paymentStatus, statusNote, masterProperty, agent, ...rest } = l;
+  return {
+    ...rest,
+    masterProperty: { city: masterProperty.city, locality: masterProperty.locality },
+    agent: agent && { agentCode: agent.agentCode, primeStatus: agent.primeStatus, verifiedAt: agent.verifiedAt ?? null },
+  };
+}
+
 /** Prisma filter: leaves out a partner's own listings whose plan is not paid yet. They are hidden and count for nothing. */
 export const NOT_UNPAID = { NOT: { selfListed: true, approvalStatus: "PENDING" as const } };
 
@@ -267,7 +284,7 @@ export async function getPublicListings(filters?: PublicListingFilters) {
     where: {
       approvalStatus: "APPROVED",
       isDelisted: false,
-      ...(filters?.city ? { masterProperty: { city: filters.city } } : {}),
+      ...(filters?.city ? { masterProperty: { OR: [{ city: { contains: filters.city } }, { locality: { contains: filters.city } }] } } : {}),
       ...(filters?.listingType ? { listingType: filters.listingType } : {}),
     },
     include: { images: true, masterProperty: true, agent: true },

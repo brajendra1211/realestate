@@ -18,8 +18,8 @@ const STEPS = [
   { icon: PhoneCall, title: "On-site verification", text: "The partner visits within 48 hours and verifies with your OTP. Then you are live." },
 ];
 
-export default async function ListPropertyRequestPage() {
-  const [session, { fee }] = await Promise.all([auth(), getListingFee()]);
+export default async function ListPropertyRequestPage({ searchParams }: { searchParams: Promise<{ purpose?: string; partner?: string }> }) {
+  const [session, { fee }, { purpose, partner }] = await Promise.all([auth(), getListingFee(), searchParams]);
   const user = session ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, phone: true, email: true, role: true } }) : null;
   const prefill = user && user.role === "OWNER" ? user : null;
 
@@ -49,6 +49,8 @@ export default async function ListPropertyRequestPage() {
         <RequestForm
           price={fee}
           loggedIn={Boolean(prefill)}
+          initialPurpose={purpose === "SELL" ? "SELL" : "RENT"}
+          partnerCode={partner}
           defaults={{ name: prefill?.name, phone: prefill?.phone ?? undefined, email: prefill?.email ?? undefined }}
         />
       </div>

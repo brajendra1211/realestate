@@ -6,7 +6,8 @@ import { PropertyCard } from "@/components/PropertyCard";
 import { canSwitchAgent } from "@/lib/agentSwitch";
 import { getAppointmentsForBuyer } from "@/lib/appointment";
 import { getRingsRemainingToday } from "@/lib/propertyRing";
-import { getAgentListingRingsRemainingToday } from "@/lib/agentListingRing";
+import { buzzElsewhere, buzzerFor } from "@/lib/buyerInterest";
+import { YourPartnerCard } from "@/components/YourPartnerCard";
 import {
   updateBuyerProfile,
   toggleSavedProperty,
@@ -41,6 +42,7 @@ const RING_ERROR_MESSAGES: Record<string, string> = {
   noChannelPartner: "No channel partner is attached to this property yet.",
   quietHours: "Partners are not rung between 11 pm and 7 am. Please ring again in the morning.",
   dailyLimitReached: "You've used both rings for this property today. Try again tomorrow.",
+  hasPartner: "You already have a partner. Please ask them about this property too.",
 };
 
 const APPOINTMENT_ERROR_MESSAGES: Record<string, string> = {
@@ -134,6 +136,9 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
     }),
   ]);
 
+  // The buyer's one partner (or the buzz still looking for one), whichever property it came from.
+  const myBuzz = await buzzElsewhere(session.user.id, "");
+
   // Property (website self-listing) saves and AgentListing (channel-partner
   // marketplace) saves live in two separate tables (see /properties's merge
   // comment) — flattened into one shape here so the "Saved properties"
@@ -150,14 +155,11 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
         card: { ...property, detailHref: `/properties/${property.slug}` },
         kind: "property" as const,
         id: property.id,
-        canRing: agentId !== null,
+        canRing: agentId !== null && !myBuzz,
         ringsRemainingToday,
       };
     }),
     ...savedAgentListings.map(async ({ agentListing }) => {
-      const ringsRemainingToday = agentListing.agentId
-        ? await getAgentListingRingsRemainingToday(session.user.id, agentListing.id)
-        : 0;
       return {
         card: {
           slug: agentListing.slug,
@@ -176,8 +178,8 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
         },
         kind: "agentListing" as const,
         id: agentListing.id,
-        canRing: agentListing.agentId !== null,
-        ringsRemainingToday,
+        canRing: (await buzzerFor(session.user, agentListing)).canBuzz,
+        ringsRemainingToday: null,
       };
     }),
   ]);
@@ -432,9 +434,10 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
         )}
         {ringError && (
           <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {RING_ERROR_MESSAGES[ringError] ?? "Something went wrong. Try again."}
+            {RING_ERROR_MESSAGES[ringError] ?? (ringError.includes(" ") ? ringError : "Something went wrong. Try again.")}
           </p>
         )}
+        {myBuzz && <YourPartnerCard buzz={myBuzz} className="mt-3 max-w-md" />}
         {savedCards.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
             Nothing saved yet —{" "}
@@ -468,12 +471,14 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                       <input type="hidden" name={idFieldName} value={id} />
                       <button
                         type="submit"
-                        disabled={ringsRemainingToday <= 0}
+                        disabled={ringsRemainingToday === 0}
                         className="w-full cursor-pointer rounded-xl bg-blue-600 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {ringsRemainingToday > 0
-                          ? `Ring partner (${ringsRemainingToday} left today)`
-                          : "Ring used for today"}
+                        {ringsRemainingToday === null
+                          ? "Buzzer: ring partners"
+                          : ringsRemainingToday > 0
+                            ? `Ring partner (${ringsRemainingToday} left today)`
+                            : "Ring used for today"}
                       </button>
                     </form>
                   )}

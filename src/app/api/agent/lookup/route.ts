@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
+// Who a partner code belongs to (to check a referral code). No phone, WhatsApp or email: those are opened by paying.
 export async function GET(request: NextRequest) {
   const session = await auth();
   if (!session) {
@@ -22,24 +23,12 @@ export async function GET(request: NextRequest) {
         { agentCode: { contains: code } },
       ],
     },
-    include: {
-      user: {
-        select: {
-          name: true,
-          phone: true,
-          email: true,
-          identity: { select: { whatsappNumber: true } },
-        },
-      },
-    },
+    include: { user: { select: { name: true } } },
   });
 
   if (!agent) {
     return NextResponse.json({ error: "Channel Partner not found with this code" }, { status: 404 });
   }
-
-  const phone = agent.user.phone ?? agent.alternatePhone ?? "";
-  const whatsapp = agent.user.identity?.whatsappNumber ?? phone;
 
   return NextResponse.json({
     id: agent.id,
@@ -47,9 +36,6 @@ export async function GET(request: NextRequest) {
     name: agent.user.name,
     shopName: agent.shopName,
     city: agent.city,
-    phone,
-    whatsapp,
-    email: agent.user.email,
     verified: agent.status === "APPROVED",
     primeStatus: agent.primeStatus,
     ratingAvg: agent.ratingAvg ?? 0,

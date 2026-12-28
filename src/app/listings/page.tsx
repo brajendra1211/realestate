@@ -6,6 +6,8 @@ import { getAgreementUrgency } from "@/lib/listingDelist";
 import { formatINR } from "@/lib/format";
 import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
+import { auth } from "@/auth";
+import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 
 type SearchParams = Promise<{ city?: string; listingType?: string; agentCode?: string }>;
 
@@ -14,7 +16,8 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
   if (agentCode) {
     redirect(`/shop/${encodeURIComponent(agentCode.trim())}`);
   }
-  const { unlockPassAmount } = await getSiteSettings();
+  const [{ unlockPassAmount }, session] = await Promise.all([getSiteSettings(), auth()]);
+  const isPartner = session?.user.role === "AGENT";
   const listings = await getPublicListings({
     city: city || undefined,
     listingType: listingType === "RENT" ? "RENT" : listingType === "SALE" ? "SALE" : undefined,
@@ -26,7 +29,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
         art="rent"
         eyebrow="Channel partners"
         title="Channel Partner Listings"
-        subtitle={`Free to browse. Pay ₹${unlockPassAmount} once to open the exact address and agent contact of every listing.`}
+        subtitle={
+          isPartner
+            ? `Pick the property your buyer likes. ₹${PARTNER_UNLOCK_FEE} opens its full address and the number of the partner who has it.`
+            : `Free to browse. Pay ₹${unlockPassAmount} once to open the exact address and agent contact of every listing.`
+        }
       >
           <Link
             href="/dispatch/new"
@@ -75,7 +82,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   <div className="flex h-full items-center justify-center text-sm text-slate-400">No photo</div>
                 )}
                 <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
-                  🔒 Unlock for ₹{unlockPassAmount}
+                  🔒 Unlock for ₹{isPartner ? PARTNER_UNLOCK_FEE : unlockPassAmount}
                 </span>
                 {(() => {
                   const urgency = getAgreementUrgency(listing.agreementExpiryDate, listing.agreementStartDate);

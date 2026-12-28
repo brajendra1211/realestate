@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
 import { getWebsiteListingDetail } from "@/lib/websiteListings";
-import { canSeeFullListing, canViewListing, ownerOwnsListing } from "@/lib/access";
+import { canSeeFullListing, canViewListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
-import { buzzStatusFor, partnersOfListing } from "@/lib/buyerInterest";
+import { buzzerFor, partnersOfListing } from "@/lib/buyerInterest";
+import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 import { isBookedAwayFrom } from "@/lib/booking";
 
 export async function GET(_request: Request, context: { params: Promise<{ slug: string }> }) {
@@ -54,7 +55,10 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   };
 
   const settingsNow = await getSiteSettings();
-  const unlockFee = settingsNow.unlockPassAmount;
+  const unlockFee = session?.user?.role === "AGENT" ? PARTNER_UNLOCK_FEE : settingsNow.unlockPassAmount;
+  const { buzz, canBuzz, elsewhere } = await buzzerFor(session?.user, listing);
+  // A buyer has one partner: on every other property the app shows that partner instead of the Buzzer button.
+  const yourPartner = elsewhere && !listing.isBooked ? { ...elsewhere.partner, waitingFor: elsewhere.waitingFor } : null;
 
   if (!isUnlocked) {
     // Not signed in: only the top card (photos, price, place, basics). Everything else shows after the visitor
@@ -71,22 +75,13 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
         unlockFee,
       });
     }
-    return NextResponse.json({ ...teaser, detailsLocked: false, unlockFee });
+    return NextResponse.json({ ...teaser, detailsLocked: false, unlockFee, yourPartner });
   }
 
   // Under the property: the partner who listed it plus partners attached to it (they accepted a buzzer), and the state
   // of this person's own buzzer (buyers and owners can ring from here).
-  const [partners, buzz] = await Promise.all([
-    partnersOfListing(listing.id),
-    session?.user ? buzzStatusFor(session.user.id, listing.id) : Promise.resolve(null),
-  ]);
-  // The button goes away once a partner has accepted, and for an owner whose property already has a partner.
-  const mayRing =
-    !listing.isBooked &&
-    (session?.user?.role === "BUYER" || session?.user?.role === "OWNER") &&
-    !buzz?.acceptedBy.length &&
-    !(listing.agent && (await ownerOwnsListing(session.user.id, listing.id)));
-  const unlockedExtras = { partners, buzz, canBuzz: mayRing, latitude: listing.masterProperty.latitude, longitude: listing.masterProperty.longitude };
+  const partners = await partnersOfListing(listing.id);
+  const unlockedExtras = { partners, buzz, canBuzz, yourPartner, latitude: listing.masterProperty.latitude, longitude: listing.masterProperty.longitude };
 
   // §3.4: a Gold self-listing with no referring agent shows the company's
   // contact and the society's location instead of any specific agent's.

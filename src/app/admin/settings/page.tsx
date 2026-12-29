@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { SingleImageField } from "@/components/SingleImageField";
-import { updateSiteSettings } from "../actions";
+import Link from "next/link";
+import { updateSiteSettings, updateChatbotSettings } from "../actions";
 
-type SearchParams = Promise<{ saved?: string }>;
+type SearchParams = Promise<{ saved?: string; tab?: string }>;
 
 const inputClass =
   "mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
@@ -91,7 +92,8 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   const session = await auth();
   if (!session || session.user.role !== "ADMIN") redirect("/login");
 
-  const { saved } = await searchParams;
+  const { saved, tab: rawTab } = await searchParams;
+  const tab = rawTab === "chatbot" ? "chatbot" : "general";
   const settings = await prisma.siteSettings.findUnique({ where: { id: "singleton" } });
 
   return (
@@ -103,13 +105,59 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         </p>
       </div>
 
+      <div className="mt-6 flex max-w-3xl gap-1 rounded-xl border border-slate-200 bg-white p-1">
+        <Link
+          href="/admin/settings?tab=general"
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            tab === "general" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          General
+        </Link>
+        <Link
+          href="/admin/settings?tab=chatbot"
+          className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+            tab === "chatbot" ? "bg-blue-600 text-white" : "text-slate-600 hover:bg-slate-50"
+          }`}
+        >
+          Guddy AI Chatbot
+        </Link>
+      </div>
+
       {saved === "1" && (
         <div className="mt-4 max-w-3xl rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 shadow-xs flex items-center gap-2">
           <span className="text-base">✓</span>
-          <span>Settings &amp; pricing updated successfully! All platform fees, partner splits, plan rates, and target defaults are now active.</span>
+          <span>
+            {tab === "chatbot"
+              ? "Guddy AI quick-start chips updated successfully!"
+              : "Settings & pricing updated successfully! All platform fees, partner splits, plan rates, and target defaults are now active."}
+          </span>
         </div>
       )}
 
+      {tab === "chatbot" ? (
+        <form action={updateChatbotSettings} className="mt-6 max-w-3xl space-y-6">
+          <Section
+            title="Guddy AI Chatbot"
+            description="Tappable quick-start chips shown as soon as the chat opens, before the visitor types anything — e.g. Sale, Purchase, Rent Out, I want a 3BHK property. One per line, in the order they should appear."
+          >
+            <TextAreaField
+              label="Quick-start chips"
+              name="chatbotQuickReplies"
+              defaultValue={settings?.chatbotQuickReplies}
+              placeholder={"Sale\nPurchase\nRent Out\nI want a 3BHK property"}
+              rows={5}
+            />
+          </Section>
+
+          <button
+            type="submit"
+            className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
+          >
+            Save chatbot settings
+          </button>
+        </form>
+      ) : (
       <form action={updateSiteSettings} className="mt-6 max-w-3xl space-y-6">
         <Section title="Branding" description="Your site name and logo, shown across the whole site.">
           <Field label="Site name" name="siteName" defaultValue={settings?.siteName ?? "Pronesto"} />
@@ -338,19 +386,6 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
           />
         </Section>
 
-        <Section
-          title="Guddy AI Chatbot"
-          description="Tappable quick-start chips shown as soon as the chat opens, before the visitor types anything — e.g. Sale, Purchase, Rent Out, I want a 3BHK property. One per line, in the order they should appear."
-        >
-          <TextAreaField
-            label="Quick-start chips"
-            name="chatbotQuickReplies"
-            defaultValue={settings?.chatbotQuickReplies}
-            placeholder={"Sale\nPurchase\nRent Out\nI want a 3BHK property"}
-            rows={5}
-          />
-        </Section>
-
         <Section title="Footer">
           <TextAreaField label="Footer text" name="footerText" defaultValue={settings?.footerText} />
         </Section>
@@ -362,6 +397,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
           Save settings
         </button>
       </form>
+      )}
     </div>
   );
 }

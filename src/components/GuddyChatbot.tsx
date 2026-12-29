@@ -86,6 +86,18 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const [voiceSupported, setVoiceSupported] = useState(false);
 
+  // Phone-OTP identity for THIS chat only — never a real site login. See
+  // src/lib/chatIdentity.ts. chatToken is resent with every /api/chatbot
+  // call so get_my_account can be scoped to a real, OTP-proven account.
+  const [chatToken, setChatToken] = useState<string | null>(null);
+  const [verifiedName, setVerifiedName] = useState<string | null>(null);
+  const [showVerify, setShowVerify] = useState(false);
+  const [verifyStage, setVerifyStage] = useState<"phone" | "code">("phone");
+  const [verifyPhone, setVerifyPhone] = useState("");
+  const [verifyCode, setVerifyCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
+
   // Feature detection only — must run post-mount (not during the lazy
   // useState initializer) since SSR has no `window` and hydration requires
   // the first client render to match the server's output exactly.
@@ -117,6 +129,7 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
         // said — excluding it keeps the message list a true back-and-forth.
         body: JSON.stringify({
           messages: next.filter((m) => m !== GREETING).map((m) => ({ role: m.role, content: m.content })),
+          chatToken,
         }),
       });
       const data = await res.json();
@@ -132,6 +145,7 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
         ...prev,
         { role: "assistant", content: data.reply, properties: data.properties, whatsappLink: data.whatsappLink },
       ]);
+      setShowVerify(Boolean(data.needsVerification) && !chatToken);
     } catch {
       setError("Couldn't reach Guddy AI. Check your connection and try again.");
     } finally {
@@ -164,6 +178,66 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
     recognition.start();
   }
 
+  async function submitVerifyPhone(e: React.FormEvent) {
+    e.preventDefault();
+    if (verifying) return;
+    setVerifying(true);
+    setVerifyError(null);
+    try {
+      const res = await fetch("/api/chatbot/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step: "request", phone: verifyPhone }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVerifyError(data.error ?? "Couldn't send the code. Please try again.");
+        return;
+      }
+      setVerifyStage("code");
+    } catch {
+      setVerifyError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
+  async function submitVerifyCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (verifying) return;
+    setVerifying(true);
+    setVerifyError(null);
+    try {
+      const res = await fetch("/api/chatbot/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step: "confirm", phone: verifyPhone, code: verifyCode }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setVerifyError(data.error ?? "Incorrect or expired code.");
+        return;
+      }
+      setChatToken(data.token);
+      setVerifiedName(data.name ?? null);
+      setShowVerify(false);
+      setVerifyStage("phone");
+      setVerifyPhone("");
+      setVerifyCode("");
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: `✓ Verified${data.name ? ` as ${data.name}` : ""}! Ab aap apna account, listing, wallet, ya KYC ke baare me pooch sakte hain.`,
+        },
+      ]);
+    } catch {
+      setVerifyError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   return (
     <>
       {open && (
@@ -171,7 +245,9 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
           <div className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white">
             <div>
               <p className="font-display text-sm font-semibold">Guddy AI</p>
-              <p className="text-xs text-white/80">Ask about {siteName}</p>
+              <p className="text-xs text-white/80">
+                {verifiedName ? `✓ Verified as ${verifiedName}` : `Ask about ${siteName}`}
+              </p>
             </div>
             <button
               type="button"
@@ -232,6 +308,60 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
                     {label}
                   </button>
                 ))}
+              </div>
+            )}
+            {showVerify && !chatToken && (
+              <div className="w-fit max-w-[90%] space-y-2 rounded-2xl border border-brand-200 bg-white p-3 shadow-sm">
+                <p className="text-xs font-semibold text-slate-700">Apna registered number verify karein</p>
+                {verifyStage === "phone" ? (
+                  <form onSubmit={submitVerifyPhone} className="flex items-center gap-1.5">
+                    <input
+                      type="tel"
+                      value={verifyPhone}
+                      onChange={(e) => setVerifyPhone(e.target.value)}
+                      placeholder="10-digit mobile number"
+                      disabled={verifying}
+                      className="w-40 rounded-full border border-slate-200 px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none disabled:opacity-60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={verifying || !verifyPhone.trim()}
+                      className="rounded-full bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50"
+                    >
+                      Send OTP
+                    </button>
+                  </form>
+                ) : (
+                  <form onSubmit={submitVerifyCode} className="flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={verifyCode}
+                      onChange={(e) => setVerifyCode(e.target.value)}
+                      placeholder="Enter OTP"
+                      disabled={verifying}
+                      className="w-32 rounded-full border border-slate-200 px-3 py-1.5 text-xs focus:border-brand-500 focus:outline-none disabled:opacity-60"
+                    />
+                    <button
+                      type="submit"
+                      disabled={verifying || !verifyCode.trim()}
+                      className="rounded-full bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-800 disabled:opacity-50"
+                    >
+                      Verify
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVerifyStage("phone");
+                        setVerifyError(null);
+                      }}
+                      className="text-xs font-medium text-slate-400 hover:text-slate-600"
+                    >
+                      Change
+                    </button>
+                  </form>
+                )}
+                {verifyError && <p className="text-xs text-red-600">{verifyError}</p>}
               </div>
             )}
             {sending && (

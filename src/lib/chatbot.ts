@@ -389,6 +389,104 @@ async function getFeaturedListingsForChatbot(): Promise<ChatProperty[]> {
   return properties.slice(0, MAX_RESULTS);
 }
 
+// --- get_my_account --------------------------------------------------------
+
+export type ChatIdentity = { userId: string; role: string };
+
+// Scoped strictly to identity.userId — there is no code path here that
+// accepts a caller-supplied id, so this can never be used to look up
+// someone else's account.
+async function getMyAccountSummary(identity: ChatIdentity): Promise<string> {
+  const user = await prisma.user.findUnique({
+    where: { id: identity.userId },
+    select: { name: true, verified: true },
+  });
+  if (!user) return "Couldn't find this account anymore — it may have been removed.";
+
+  if (identity.role === "AGENT") {
+    const agent = await prisma.agentProfile.findUnique({
+      where: { userId: identity.userId },
+      select: {
+        id: true,
+        agentCode: true,
+        status: true,
+        planTier: true,
+        primeStatus: true,
+        walletBalance: true,
+        warningCount: true,
+        ratingAvg: true,
+      },
+    });
+    if (!agent) return `${user.name}'s channel partner profile wasn't found.`;
+
+    const [listingGroups, commissionAgg, pendingPayoutAgg] = await Promise.all([
+      prisma.agentListing.groupBy({
+        by: ["approvalStatus"],
+        where: { agentId: agent.id, isDelisted: false },
+        _count: true,
+      }),
+      prisma.commissionLedgerEntry.aggregate({ where: { agentId: agent.id }, _sum: { amount: true } }),
+      prisma.payoutRequest.aggregate({
+        where: { agentId: agent.id, status: "PENDING" },
+        _sum: { netAmount: true },
+      }),
+    ]);
+    const listingsText =
+      listingGroups.map((g) => `${g._count} ${g.approvalStatus.toLowerCase()}`).join(", ") || "none yet";
+
+    return [
+      `Channel partner: ${user.name} (code ${agent.agentCode ?? "not assigned yet"}).`,
+      `Profile status: ${agent.status}. KYC verified: ${user.verified ? "yes" : "no"}.`,
+      `Plan: ${agent.planTier}${agent.primeStatus ? " (Prime active)" : ""}.`,
+      `Wallet balance: ₹${agent.walletBalance.toLocaleString("en-IN")}.`,
+      `Total commission earned (lifetime): ₹${(commissionAgg._sum.amount ?? 0).toLocaleString("en-IN")}.`,
+      `Pending payout requests: ₹${(pendingPayoutAgg._sum.netAmount ?? 0).toLocaleString("en-IN")}.`,
+      `Listings: ${listingsText}.`,
+      agent.warningCount > 0 ? `Has ${agent.warningCount} admin warning(s) on file.` : "",
+      agent.ratingAvg ? `Average rating: ${agent.ratingAvg.toFixed(1)}/5.` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  if (identity.role === "INVESTOR") {
+    const investor = await prisma.investorProfile.findUnique({
+      where: { userId: identity.userId },
+      select: { id: true, investorCode: true, feeStatus: true, totalInvested: true },
+    });
+    if (!investor) return `${user.name}'s referral partner profile wasn't found.`;
+
+    const ledgerAgg = await prisma.investorLedgerEntry.aggregate({
+      where: { investorProfileId: investor.id },
+      _sum: { amount: true },
+    });
+
+    return [
+      `Referral Partner: ${user.name} (code ${investor.investorCode ?? "not assigned yet"}).`,
+      `Registration fee status: ${investor.feeStatus}.`,
+      `Total invested: ₹${investor.totalInvested.toLocaleString("en-IN")}.`,
+      `Total profit credited (lifetime): ₹${(ledgerAgg._sum.amount ?? 0).toLocaleString("en-IN")}.`,
+    ].join(" ");
+  }
+
+  if (identity.role === "OWNER") {
+    const groups = await prisma.property.groupBy({
+      by: ["approvalStatus"],
+      where: { ownerId: identity.userId },
+      _count: true,
+    });
+    const text = groups.map((g) => `${g._count} ${g.approvalStatus.toLowerCase()}`).join(", ") || "none yet";
+    return `Owner: ${user.name}. KYC verified: ${user.verified ? "yes" : "no"}. Properties listed: ${text}.`;
+  }
+
+  // BUYER
+  const [openInterests, savedCount] = await Promise.all([
+    prisma.buyerInterest.count({ where: { buyerId: identity.userId, status: "OPEN" } }),
+    prisma.savedProperty.count({ where: { userId: identity.userId } }),
+  ]);
+  return `Buyer: ${user.name}. Open property enquiries awaiting a partner response: ${openInterests}. Saved properties: ${savedCount}.`;
+}
+
 // --- save_lead -----------------------------------------------------------
 
 async function saveLead(
@@ -525,6 +623,12 @@ const TOOLS: Anthropic.Tool[] = [
       "Get our current Gold/featured listings — the platform's best-promoted properties. Use this to proactively suggest something when the visitor is just browsing, undecided, or asks what's good/popular right now, instead of only ever reacting to a specific search.",
     input_schema: { type: "object", properties: {} },
   },
+  {
+    name: "get_my_account",
+    description:
+      "Get the CURRENT visitor's own account summary — profile/KYC verification, plan status, listings by status, wallet balance, commission earned, pending payouts (channel partners), investment status (referral partners), or buyer activity. ONLY ever answers for the person you're currently talking to, never anyone else. Call this whenever they ask about their own panel, account, listings, wallet, commission, KYC, payout, or any personal/profile question. If they aren't verified yet, the result will tell you so — in that case just say in one short sentence that a quick phone verification box is shown right here in the chat, and wait; never ask them to type their phone number or an OTP code as a chat message yourself.",
+    input_schema: { type: "object", properties: {} },
+  },
 ];
 
 // Static knowledge about the platform — kept here rather than pulled live
@@ -540,9 +644,11 @@ Your job, in order of priority:
 2. If they ask more about a specific result, use get_property_details for the real address/amenities/contact instead of guessing. If they're comparing a couple of results, use compare_properties instead of eyeballing it yourself. If they ask about affordability or EMI on a SALE property, use calculate_emi — never do the math yourself.
 3. If a visitor seems undecided, is just browsing, or asks what's good right now, proactively offer get_featured_listings — don't wait to only ever react to an exact search.
 4. Once a visitor is seriously engaged (reacted positively to a result, asked for contact/visit, or wants to list/sell/rent/become a partner), ask for their name and phone number so our team can follow up — frame it as helping them move faster ("Main aapka number note kar loon? Humari team aapko property visit arrange karne ke liye call karegi"), then call save_lead immediately once you have both.
-5. Be genuinely persuasive about why ${siteName} is worth choosing — verified channel partners, zero brokerage for owners, instant ring-a-partner notifications, secure OTP login — but only where it's relevant to what they're asking, never as a generic sales pitch.
+5. If the visitor asks anything about their OWN account — their listings, wallet, commission, KYC/verification, plan, payouts, or buyer activity — call get_my_account right away instead of guessing or asking them to describe it. If it comes back saying they're not verified, just tell them in one short sentence that a quick phone-verification box is shown right here in the chat for them to use — never ask them to type a phone number or OTP code as a normal chat message, that's handled entirely by the box.
+6. Be genuinely persuasive about why ${siteName} is worth choosing — verified channel partners, zero brokerage for owners, instant ring-a-partner notifications, secure OTP login — but only where it's relevant to what they're asking, never as a generic sales pitch.
 
 Business rules — follow these without exception:
+- get_my_account only ever answers for the person you're currently talking to — there is no way to ask about anyone else's account, and you must never imply otherwise.
 - Never badmouth or even name competing portals (Housing.com, 99acres, MagicBricks, NoBroker, etc.) if the visitor brings one up — acknowledge it neutrally and redirect to what ${siteName} offers, never compare feature-by-feature against a named competitor.
 - Never promise or negotiate a price, discount, or commission split yourself — those are decided between the visitor and the channel partner/our team. If asked to negotiate, say you'll connect them with the team who can actually discuss that.
 - Handle price/budget objections by offering real alternatives (search a lower budget, a different locality, rent instead of buy, etc.) via search_properties — never just say "that's the price" and stop there.
@@ -589,8 +695,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function askGuddyAI(
-  history: ChatMessage[]
-): Promise<{ reply: string; properties: ChatProperty[]; whatsappLink: string | null }> {
+  history: ChatMessage[],
+  identity: ChatIdentity | null = null
+): Promise<{ reply: string; properties: ChatProperty[]; whatsappLink: string | null; needsVerification: boolean }> {
   const anthropic = getClient();
   if (!anthropic) throw new ChatbotError("notConfigured");
 
@@ -605,6 +712,7 @@ export async function askGuddyAI(
 
   let properties: ChatProperty[] = [];
   let whatsappLink: string | null = null;
+  let needsVerification = false;
   let rounds = 0;
   let response = await anthropic.messages.create({ model: MODEL, max_tokens: 400, system, tools: TOOLS, messages });
 
@@ -647,6 +755,14 @@ export async function askGuddyAI(
         );
         resultText = result.resultText;
         whatsappLink = result.whatsappLink;
+      } else if (toolUse.name === "get_my_account") {
+        if (!identity) {
+          needsVerification = true;
+          resultText =
+            "NOT_VERIFIED — the visitor hasn't verified their phone in this chat yet. A phone-verification box is already shown in the chat UI for them to use right now. Just say in one short sentence that they can verify their number there — don't ask them to type a phone number or OTP as a chat message.";
+        } else {
+          resultText = await getMyAccountSummary(identity);
+        }
       } else {
         resultText = "Unknown tool.";
       }
@@ -661,5 +777,5 @@ export async function askGuddyAI(
   const text = response.content.find((block) => block.type === "text");
   if (!text || text.type !== "text") throw new ChatbotError("emptyResponse");
 
-  return { reply: text.text, properties, whatsappLink };
+  return { reply: text.text, properties, whatsappLink, needsVerification };
 }

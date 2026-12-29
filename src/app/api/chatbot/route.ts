@@ -1,5 +1,20 @@
 import { NextResponse } from "next/server";
-import { askGuddyAI, ChatbotError, isChatbotConfigured, type ChatMessage } from "@/lib/chatbot";
+import { auth } from "@/auth";
+import { askGuddyAI, ChatbotError, isChatbotConfigured, type ChatMessage, type ChatIdentity } from "@/lib/chatbot";
+import { verifyChatIdentity } from "@/lib/chatIdentity";
+
+const ACCOUNT_ROLES = new Set(["AGENT", "OWNER", "BUYER", "INVESTOR"]);
+
+async function resolveIdentity(chatToken: unknown): Promise<ChatIdentity | null> {
+  // A real site session (already logged in) always wins over a chat-only
+  // OTP token — no reason to ask someone who's already signed in to verify
+  // again just for the chat.
+  const session = await auth().catch(() => null);
+  if (session?.user && ACCOUNT_ROLES.has(session.user.role)) {
+    return { userId: session.user.id, role: session.user.role };
+  }
+  return verifyChatIdentity(chatToken);
+}
 
 // Simple in-memory per-IP limiter — this is a public, unauthenticated route
 // (any site visitor, logged in or not) backed by a paid LLM call, so it
@@ -51,8 +66,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { reply, properties, whatsappLink } = await askGuddyAI(messages);
-    return NextResponse.json({ reply, properties, whatsappLink });
+    const identity = await resolveIdentity(body?.chatToken);
+    const { reply, properties, whatsappLink, needsVerification } = await askGuddyAI(messages, identity);
+    return NextResponse.json({ reply, properties, whatsappLink, needsVerification });
   } catch (error) {
     if (error instanceof ChatbotError) {
       return NextResponse.json({ error: error.message }, { status: 400 });

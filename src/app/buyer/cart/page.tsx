@@ -71,10 +71,10 @@ export default async function BuyerCartPage({ searchParams }: { searchParams: Se
               </button>
             </form>
             <form action={sendCartToAgentAction} className="flex flex-wrap gap-2">
-              <input name="agentCode" required placeholder="Agent code" className={input} />
+              <input name="agentCode" required placeholder="Channel Partner code" className={input} />
               <input name="note" placeholder="Note (optional)" className={input} />
               <button type="submit" className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white">
-                Send to Agent
+                Send to Channel Partner
               </button>
             </form>
           </div>

@@ -347,6 +347,7 @@ export function ListingTypeFields({
           min={e.kind === "number" ? 0 : undefined}
           placeholder={e.placeholder}
           className={inputClass}
+          data-field={key}
           value={values[key] ?? ""}
           onChange={(ev) => set(key, ev.target.value)}
         />

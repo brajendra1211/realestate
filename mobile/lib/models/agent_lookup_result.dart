@@ -9,9 +9,6 @@ class AgentLookupResult {
     required this.name,
     this.shopName,
     this.city,
-    required this.phone,
-    required this.whatsapp,
-    this.email,
     required this.verified,
     required this.primeStatus,
     required this.ratingAvg,
@@ -22,9 +19,6 @@ class AgentLookupResult {
   final String name;
   final String? shopName;
   final String? city;
-  final String phone;
-  final String whatsapp;
-  final String? email;
   final bool verified;
   final bool primeStatus;
   final double ratingAvg;
@@ -35,9 +29,6 @@ class AgentLookupResult {
         name: json['name'] as String? ?? '',
         shopName: json['shopName'] as String?,
         city: json['city'] as String?,
-        phone: json['phone'] as String? ?? '',
-        whatsapp: json['whatsapp'] as String? ?? '',
-        email: json['email'] as String?,
         verified: json['verified'] as bool? ?? false,
         primeStatus: json['primeStatus'] as bool? ?? false,
         ratingAvg: (json['ratingAvg'] as num?)?.toDouble() ?? 0,

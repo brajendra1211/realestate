@@ -8,7 +8,9 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_chip.dart';
 import '../../../core/widgets/skeleton.dart';
@@ -46,13 +48,6 @@ class _SearchScreenState extends State<SearchScreen> {
   int? _maxPrice;
   String? _propertyStatus;
 
-  bool get _hasExtraFilters =>
-      _propertyType != null ||
-      _propertyStatus != null ||
-      _minBedrooms != null ||
-      _minPrice != null ||
-      _maxPrice != null;
-
   @override
   void initState() {
     super.initState();
@@ -84,11 +79,11 @@ class _SearchScreenState extends State<SearchScreen> {
     }
     final initialMinPrice = params['minPrice'];
     if (initialMinPrice != null) {
-      _minPrice = int.tryParse(initialMinPrice);
+      _minPrice = num.tryParse(initialMinPrice)?.round();
     }
     final initialMaxPrice = params['maxPrice'];
     if (initialMaxPrice != null) {
-      _maxPrice = int.tryParse(initialMaxPrice);
+      _maxPrice = num.tryParse(initialMaxPrice)?.round();
     }
     final initialStatus = params['propertyStatus'];
     if (kPropertyStatusOptions.any((o) => o.$2 == initialStatus)) {
@@ -99,13 +94,20 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _search() {
     setState(() {
-      _future = _service
-          .getListings(
-            city: _cityController.text.trim(),
-            listingType: _listingType,
-          )
-          .then((listings) => listings.where(_matchesExtraFilters).toList());
+      _future = _service.getListings(city: _cityController.text.trim(), listingType: _listingType);
     });
+  }
+
+  int get _filterCount => [_propertyType, _minBedrooms, _propertyStatus, _minPrice ?? _maxPrice].nonNulls.length;
+
+  void _clearFilters() {
+    setState(() {
+      _propertyType = _propertyStatus = null;
+      _minBedrooms = _minPrice = _maxPrice = null;
+      _cityController.clear();
+      _listingType = null;
+    });
+    _search();
   }
 
   bool _matchesExtraFilters(PublicListingSummary listing) {
@@ -124,10 +126,9 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Future<void> _openFilterSheet() async {
-    final result = await showModalBottomSheet<_ExtraFilters>(
+    final result = await showAppBottomSheet<_ExtraFilters>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      title: 'Filters',
       builder: (context) => _FilterSheet(
         initial: _ExtraFilters(
           propertyType: _propertyType,
@@ -160,114 +161,122 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       appBar: BackAppBar(
         title: const Text('Explore'),
-        actions: [
-          IconButton(
-            icon: Icon(_hasExtraFilters ? Icons.tune : Icons.tune_outlined),
-            color: _hasExtraFilters ? AppColors.primary : null,
-            tooltip: 'Filters',
-            onPressed: _openFilterSheet,
-          ),
-        ],
-      ),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenH,
-          AppSpacing.sm,
-          AppSpacing.screenH,
-          AppSpacing.md,
-        ),
-        child: Column(
-          children: [
-            SearchPillField(
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(72),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, 0, AppSpacing.screenH, AppSpacing.md),
+            child: SearchPillField(
               controller: _cityController,
-              hintText: 'City (e.g. Mumbai)',
+              hintText: 'City or locality',
               onSubmitted: (_) => _search(),
               onFilterTap: _openFilterSheet,
+              filterCount: _filterCount,
             ),
-            const SizedBox(height: AppSpacing.md),
-            Row(
-              children: [
-                _FilterChip(
-                  label: 'Any',
-                  selected: _listingType == null,
-                  onTap: () => setState(() {
-                    _listingType = null;
-                    _search();
+          ),
+        ),
+      ),
+      body: RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () async {
+          _search();
+          try {
+            await _future;
+          } catch (_) {} // shown by the list itself
+        },
+        child: FutureBuilder<List<PublicListingSummary>>(
+          future: _future,
+          builder: (context, snapshot) {
+            final done = snapshot.connectionState == ConnectionState.done;
+            // The same search as last time is on screen at once, the fresh answer replaces it.
+            final seen = PublicListingsService.lastSeen(city: _cityController.text.trim(), listingType: _listingType);
+            final all = done ? snapshot.data ?? seen : seen;
+            final homes = all?.where(_matchesExtraFilters).toList();
+            return CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(child: _typeChips(homes?.length)),
+                if (homes == null)
+                  done
+                      ? SliverFillRemaining(
+                          hasScrollBody: false,
+                          child: ErrorView(
+                            message: snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.',
+                            onRetry: _search,
+                          ),
+                        )
+                      : _cards(2, (_, _) => const ListingCardSkeleton())
+                else if (homes.isEmpty)
+                  SliverFillRemaining(hasScrollBody: false, child: _nothing())
+                else
+                  _cards(homes.length, (context, i) {
+                    final l = homes[i];
+                    final tag = 'explore-${l.id}';
+                    return ListingCard(
+                      listing: l,
+                      photoTag: tag,
+                      onTap: () => context.push(RoutePaths.listingDetailPath(l.slug), extra: (tag: tag, url: l.coverImageUrl)),
+                    );
                   }),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _FilterChip(
-                  label: 'For Sale',
-                  selected: _listingType == 'SALE',
-                  onTap: () => setState(() {
-                    _listingType = 'SALE';
-                    _search();
-                  }),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _FilterChip(
-                  label: 'For Rent',
-                  selected: _listingType == 'RENT',
-                  onTap: () => setState(() {
-                    _listingType = 'RENT';
-                    _search();
-                  }),
-                ),
               ],
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            Expanded(
-              child: FutureBuilder<List<PublicListingSummary>>(
-                future: _future,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return ListView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: const [
-                        ListingCardSkeleton(),
-                        SizedBox(height: AppSpacing.md),
-                        ListingCardSkeleton(),
-                      ],
-                    );
-                  }
-                  if (snapshot.hasError) {
-                    final message = snapshot.error is ApiException
-                        ? errorMessageFor(snapshot.error as ApiException)
-                        : 'Something went wrong.';
-                    return ErrorView(message: message, onRetry: _search);
-                  }
-                  final listings = snapshot.data ?? [];
-                  if (listings.isEmpty) {
-                    return const EmptyState(
-                      message: 'No listings match your search.',
-                    );
-                  }
-                  return GridView.builder(
-                    itemCount: listings.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: AppSpacing.sm,
-                      crossAxisSpacing: AppSpacing.sm,
-                      mainAxisExtent: listingGridExtent(context),
-                    ),
-                    itemBuilder: (context, index) {
-                      final listing = listings[index];
-                      return ListingCard(
-                        listing: listing,
-                        onTap: () => context.push(
-                          RoutePaths.listingDetailPath(listing.slug),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );
   }
+
+  Widget _typeChips(int? count) => Padding(
+        padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, AppSpacing.md, AppSpacing.screenH, AppSpacing.s12),
+        child: Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final (label, type) in const [('Any', null), ('For Sale', 'SALE'), ('For Rent', 'RENT')])
+              AppChip(
+                label: label,
+                selected: _listingType == type,
+                onTap: () {
+                  _listingType = type;
+                  _search();
+                },
+              ),
+            if (count != null && count > 0) Text(count == 1 ? '1 home' : '$count homes', style: AppTextStyles.caption),
+          ],
+        ),
+      );
+
+  /// One card per row on a phone, more side by side on a wide screen.
+  Widget _cards(int count, Widget Function(BuildContext, int) item) {
+    final room = MediaQuery.sizeOf(context).width - 2 * AppSpacing.screenH;
+    final columns = (room / 460).ceil();
+    final width = (room - (columns - 1) * AppSpacing.md) / columns;
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, 0, AppSpacing.screenH, AppSpacing.lg),
+      sliver: SliverGrid.builder(
+        itemCount: count,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: columns,
+          mainAxisSpacing: AppSpacing.md,
+          crossAxisSpacing: AppSpacing.md,
+          mainAxisExtent: listingCardExtent(context, width),
+        ),
+        itemBuilder: item,
+      ),
+    );
+  }
+
+  Widget _nothing() => Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const EmptyState(message: 'No homes match this search yet. Tell partners what you need and they will look for you.'),
+          AppButton(
+            label: 'Post my requirement',
+            onPressed: () => context.push('${RoutePaths.buyerDispatch}?purpose=${_listingType == 'SALE' ? 'BUY' : 'RENT'}'),
+          ),
+          TextButton(onPressed: _clearFilters, child: const Text('Clear the search')),
+        ],
+      );
 }
 
 class _ExtraFilters {
@@ -315,26 +324,13 @@ class _FilterSheetState extends State<_FilterSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AppRadius.xl),
-          ),
-        ),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Filters', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<String?>(
               initialValue: _propertyType,
               decoration: const InputDecoration(labelText: 'Property type'),
@@ -428,20 +424,4 @@ class _FilterSheetState extends State<_FilterSheet> {
       ),
     );
   }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) =>
-      AppChip(label: label, selected: selected, onTap: onTap);
 }

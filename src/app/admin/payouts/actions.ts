@@ -25,6 +25,6 @@ export async function processPayoutAction(formData: FormData) {
 export async function rejectPayoutAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  await rejectAgentPayout(id);
+  await rejectAgentPayout(id, String(formData.get("reason") ?? ""));
   revalidatePath("/admin/partners");
 }

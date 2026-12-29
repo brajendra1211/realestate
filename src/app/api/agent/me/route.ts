@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
+import { agentReason } from "@/lib/statusReason";
 
 export async function GET() {
   const session = await auth();
@@ -13,5 +14,5 @@ export async function GET() {
     return NextResponse.json({ error: "Channel Partner profile not found" }, { status: 404 });
   }
 
-  return NextResponse.json(agent);
+  return NextResponse.json({ ...agent, statusReason: agentReason(agent) });
 }

@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #0a1230;
+  --background: #f5f8fc;
+  --foreground: #0b1f33;
   /* This app is light-theme only. Without this, any section that doesn't
      set its own background falls back to `body`'s var(--background), which
      otherwise flips near-black under OS/browser dark mode — showing up as
@@ -17,34 +17,59 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 
-  /* Brand — deep royal blue */
-  --color-brand-50: #eef4ff;
-  --color-brand-100: #dbe7ff;
-  --color-brand-200: #bdd2ff;
-  --color-brand-300: #8fb2ff;
-  --color-brand-400: #5a8aff;
-  --color-brand-500: #2f66f5;
-  --color-brand-600: #1a4ad8;
-  --color-brand-700: #1639ad;
-  --color-brand-800: #17338a;
-  --color-brand-900: #0d1f55;
-  --color-brand-950: #08122f;
+  /* Brand: the logo's deep blue and night navy (same values as the app's AppColors) */
+  --color-brand-50: #ebf6fe;
+  --color-brand-100: #d6edfc;
+  --color-brand-200: #acdaf9;
+  --color-brand-300: #73c0f3;
+  --color-brand-400: #3aa1ea;
+  --color-brand-500: #1480d8;
+  --color-brand-600: #0f6cc9;
+  --color-brand-700: #0b56be;
+  --color-brand-800: #0d468f;
+  --color-brand-900: #0e3560;
+  --color-brand-950: #0b2135;
 
-  /* Accent — warm champagne gold */
-  --color-gold-50: #fff9ea;
-  --color-gold-100: #fdefc3;
-  --color-gold-300: #f6d27a;
-  --color-gold-400: #efbd48;
-  --color-gold-500: #e0a521;
-  --color-gold-600: #bf8212;
+  /* Older pages say blue-* and indigo-*: they get the brand too, so every page has one blue. */
+  --color-blue-50: var(--color-brand-50);
+  --color-blue-100: var(--color-brand-100);
+  --color-blue-200: var(--color-brand-200);
+  --color-blue-300: var(--color-brand-300);
+  --color-blue-400: var(--color-brand-400);
+  --color-blue-500: var(--color-brand-500);
+  --color-blue-600: var(--color-brand-600);
+  --color-blue-700: var(--color-brand-700);
+  --color-blue-800: var(--color-brand-800);
+  --color-blue-900: var(--color-brand-900);
+  --color-blue-950: var(--color-brand-950);
+  --color-indigo-50: var(--color-brand-50);
+  --color-indigo-100: var(--color-brand-100);
+  --color-indigo-200: var(--color-brand-200);
+  --color-indigo-300: var(--color-brand-300);
+  --color-indigo-400: var(--color-brand-400);
+  --color-indigo-500: var(--color-brand-500);
+  --color-indigo-600: var(--color-brand-600);
+  --color-indigo-700: var(--color-brand-700);
+  --color-indigo-800: var(--color-brand-800);
+  --color-indigo-900: var(--color-brand-900);
+  --color-indigo-950: var(--color-brand-950);
 
-  --color-ink: #0a1230;
-  --shadow-soft: 0 1px 2px rgba(10, 18, 48, 0.04), 0 8px 24px -8px rgba(10, 18, 48, 0.10);
-  --shadow-lift: 0 2px 4px rgba(10, 18, 48, 0.04), 0 24px 48px -16px rgba(26, 74, 216, 0.28);
-  --shadow-glow: 0 0 0 1px rgba(26, 74, 216, 0.10), 0 20px 60px -20px rgba(26, 74, 216, 0.45);
+  /* Accent: the logo's neon roof line. 300 and 400 are for dark surfaces, 500 and 600 for light ones. */
+  --color-neon-50: #ebfbfd;
+  --color-neon-100: #cff5fa;
+  --color-neon-300: #8bebf7;
+  --color-neon-400: #43d9ec;
+  --color-neon-500: #12a5c6;
+  --color-neon-600: #0b7c9c;
+
+  --color-ink: #0b1f33;
+  --color-canvas: #f5f8fc;
+  --shadow-soft: 0 1px 2px rgba(11, 42, 69, 0.04), 0 8px 24px -8px rgba(11, 42, 69, 0.12);
+  --shadow-lift: 0 2px 4px rgba(11, 42, 69, 0.04), 0 24px 48px -16px rgba(15, 108, 201, 0.3);
+  --shadow-glow: 0 0 0 1px rgba(15, 108, 201, 0.1), 0 20px 60px -20px rgba(15, 108, 201, 0.45);
 }
 
 html {
@@ -60,8 +85,8 @@ body {
 }
 
 ::selection {
-  background: #bdd2ff;
-  color: #0d1f55;
+  background: #acdaf9;
+  color: #0b2135;
 }
 
 ::-webkit-scrollbar {
@@ -147,7 +172,7 @@ body {
 }
 
 .text-gradient-brand {
-  background: linear-gradient(90deg, #2563eb, #4f46e5);
+  background: linear-gradient(90deg, #0b56be, #12a5c6);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -155,9 +180,61 @@ body {
 
 /* ---------- Premium UI utilities ---------- */
 .font-display {
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+}
+
+/* Page titles of the signed-in portals: one size and weight on every page. */
+.portal h1 {
+  font-size: 1.625rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.022em;
+}
+@media (min-width: 768px) {
+  .portal h1 { font-size: 2rem; }
+}
+
+/* Older icons name no stroke colour, which left them invisible. */
+@layer base {
+  svg[fill="none"]:not([stroke]) {
+    stroke: currentColor;
+  }
+}
+
+/* Form fields are white boxes on every surface, and every dropdown has the same arrow. */
+@layer base {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"]),
+  select,
+  textarea {
+    background-color: #fff;
+  }
+  select:not(.appearance-none, [multiple]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+    background-repeat: no-repeat;
+    background-size: 1rem;
+  }
+}
+select:not(.appearance-none, [multiple]) {
+  padding-right: 1.9rem;
+}
+
+input[type="file"] {
+  max-width: 100%;
+  color: #64748b;
+}
+input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  cursor: pointer;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--color-brand-50);
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--color-brand-700);
 }
 
 .glass {
@@ -166,13 +243,14 @@ body {
   backdrop-filter: saturate(180%) blur(18px);
 }
 .glass-dark {
-  background: rgba(8, 18, 47, 0.55);
+  background: rgba(8, 28, 46, 0.6);
   -webkit-backdrop-filter: saturate(160%) blur(16px);
   backdrop-filter: saturate(160%) blur(16px);
 }
 
-.text-gradient-gold {
-  background: linear-gradient(95deg, #f6d27a, #e0a521 55%, #f6d27a);
+.text-gradient-neon {
+  font-style: normal;
+  background: linear-gradient(95deg, #8bebf7, #3aa1ea 60%, #43d9ec);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -180,8 +258,8 @@ body {
 
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(111, 195, 222, 0.1) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(111, 195, 222, 0.1) 1px, transparent 1px);
   background-size: 44px 44px;
 }
 
@@ -211,6 +289,14 @@ body {
   transform: translateX(120%);
 }
 
+/* A page fades in when you open it. Opacity only: a transform here would trap fixed bars inside the page. */
+.page-in {
+  animation: page-in 0.28s ease-out backwards;
+}
+@keyframes page-in {
+  from { opacity: 0; }
+}
+
 @keyframes float-y {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -223,7 +309,7 @@ body {
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #eef2f8 25%, #f8fafd 37%, #eef2f8 63%);
+  background: linear-gradient(90deg, #e6eef6 25%, #f8fafd 37%, #e6eef6 63%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { computeSplit } from "@/lib/commission";
 import { notifyUser } from "@/lib/notify";
+import { buyerHasPaidAccess } from "@/lib/access";
+import type { getAgentByCode } from "@/lib/agent";
+import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 import { getSiteSettings } from "@/lib/site-settings";
 import {
   createRazorpayOrder,
@@ -11,23 +14,51 @@ import {
   type RazorpayOrder,
 } from "@/lib/razorpay";
 
-// The QR "shop unlock" costs the same as the unlock pass (admin setting, default ₹100) and is
-// split with the channel partner the same way (default 50/50): half to the partner's wallet,
-// half stays with the company.
+// The QR "shop unlock" is the same one buyer plan as the listing unlock: paid once, on either, it opens every shop
+// and every listing. The partner whose QR was used gets the same share (admin setting).
 export async function getAgentShopUnlockFee() {
   return (await getSiteSettings()).unlockPassAmount;
 }
 
 export class AgentShopUnlockError extends Error {}
 
+export type ShopViewer = { id: string; role: string } | null | undefined;
+
+/** A shop's listing for its visitors: the exact address only once the shop is open to them. */
+export function shopListing(l: NonNullable<Awaited<ReturnType<typeof getAgentByCode>>>["listings"][number], isUnlocked: boolean) {
+  return {
+    id: l.id,
+    slug: l.slug,
+    title: l.title,
+    description: l.description,
+    listingType: l.listingType,
+    propertyType: l.propertyType,
+    price: l.price,
+    bedrooms: l.bedrooms,
+    bathrooms: l.bathrooms,
+    areaSqft: l.areaSqft,
+    exactAddress: isUnlocked ? l.exactAddress : `${l.masterProperty.locality || "Verified Location"}, ${l.masterProperty.city}`,
+    amenities: l.amenities,
+    images: l.images.map((img) => ({ id: img.id, url: img.url, order: img.order })),
+    masterProperty: { city: l.masterProperty.city, locality: l.masterProperty.locality },
+  };
+}
+
+export const maskPhone = (phone: string | null) => (phone ? `${phone.slice(0, 3)}****${phone.slice(-3)}` : "");
+
 /**
- * Checks if a buyer or customer phone has unlocked this agent's shop and properties.
+ * Checks if a buyer or customer phone has unlocked this agent's shop and properties. Another partner never has: they open
+ * one property at a time (partnerUnlock.ts).
  */
 export async function isAgentShopUnlocked(
   agentProfileId: string,
-  buyerId?: string | null,
+  viewer?: ShopViewer,
   customerPhone?: string | null
 ): Promise<boolean> {
+  if (viewer?.role === "AGENT") {
+    return Boolean(await prisma.agentProfile.findFirst({ where: { id: agentProfileId, userId: viewer.id }, select: { id: true } }));
+  }
+  const buyerId = viewer?.id;
   const conditions: { buyerId?: string; customerPhone?: string }[] = [];
 
   if (buyerId) {
@@ -53,15 +84,11 @@ export async function isAgentShopUnlocked(
   });
   if (existing) return true;
 
-  // A buyer who already paid the unlock fee for one of this partner's listings, or whose
-  // buyer request this partner accepted, can see ALL of the partner's listings — that is
-  // what the partner's shop link is for.
+  // A buyer who paid once anywhere opens every shop; so does one whose buyer request this
+  // partner accepted — that is what the partner's shop link is for.
   if (buyerId) {
     const [paid, accepted] = await Promise.all([
-      prisma.propertyUnlock.findFirst({
-        where: { buyerId, OR: [{ assignedAgentId: agentProfileId }, { agentListing: { agentId: agentProfileId } }] },
-        select: { id: true },
-      }),
+      buyerHasPaidAccess(buyerId),
       prisma.buyerInterestAcceptance.findFirst({
         where: { agentId: agentProfileId, interest: { buyerId } },
         select: { id: true },
@@ -78,7 +105,7 @@ export async function isAgentShopUnlocked(
  */
 export async function createAgentShopUnlockOrder(
   agentCode: string,
-  buyerId?: string | null,
+  viewer?: ShopViewer,
   customerPhone?: string | null
 ): Promise<{
   alreadyUnlocked: boolean;
@@ -98,7 +125,10 @@ export async function createAgentShopUnlockOrder(
   }
 
   const fee = await getAgentShopUnlockFee();
-  const alreadyUnlocked = await isAgentShopUnlocked(agent.id, buyerId, customerPhone);
+  const alreadyUnlocked = await isAgentShopUnlocked(agent.id, viewer, customerPhone);
+  if (!alreadyUnlocked && viewer?.role === "AGENT") {
+    throw new AgentShopUnlockError(`Partners do not pay for a whole shop. Open the property your buyer likes for ₹${PARTNER_UNLOCK_FEE}.`);
+  }
   if (alreadyUnlocked) {
     return {
       alreadyUnlocked: true,

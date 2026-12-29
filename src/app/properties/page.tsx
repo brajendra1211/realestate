@@ -296,7 +296,7 @@ export default async function PropertiesPage({
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-400">
             <Link href="/" className="transition hover:text-white">Home</Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-gold-300">
+            <span className="text-neon-300">
               {isBuyMode ? "Buy" : isRentMode ? "Rent" : isCommercialMode ? "Commercial" : isPgMode ? "PG / Co-living" : "All properties"}
             </span>
           </div>
@@ -305,15 +305,15 @@ export default async function PropertiesPage({
             <div className="max-w-2xl">
               <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">
                 {isBuyMode ? (
-                  <>Curated homes <span className="text-gradient-gold italic">for sale</span></>
+                  <>Curated homes <span className="text-gradient-neon italic">for sale</span></>
                 ) : isCommercialMode ? (
-                  <>Commercial <span className="text-gradient-gold italic">spaces</span></>
+                  <>Commercial <span className="text-gradient-neon italic">spaces</span></>
                 ) : isPgMode ? (
-                  <>PG &amp; <span className="text-gradient-gold italic">co-living</span></>
+                  <>PG &amp; <span className="text-gradient-neon italic">co-living</span></>
                 ) : isRentMode ? (
-                  <>Verified <span className="text-gradient-gold italic">rentals</span></>
+                  <>Verified <span className="text-gradient-neon italic">rentals</span></>
                 ) : (
-                  <>Explore every <span className="text-gradient-gold italic">verified</span> property</>
+                  <>Explore every <span className="text-gradient-neon italic">verified</span> property</>
                 )}
               </h1>
               <p className="mt-3 text-sm text-slate-300 sm:text-base">

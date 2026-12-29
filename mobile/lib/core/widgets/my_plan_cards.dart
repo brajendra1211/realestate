@@ -18,11 +18,11 @@ class PayStateTag extends StatelessWidget {
   final String state;
 
   static (String, Color) of(String state) => switch (state) {
-        'PAY' => ('PAYMENT DUE', AppColors.error),
-        'ACTIVE' => ('PLAN ACTIVE', AppColors.success),
-        'FREE' => ('NOTHING TO PAY', AppColors.primary),
-        'WAIT' => ('PAID', AppColors.warning),
-        _ => ('ENDED', AppColors.textMuted),
+        'PAY' => ('Payment due', AppColors.error),
+        'ACTIVE' => ('Plan active', AppColors.success),
+        'FREE' => ('Nothing to pay', AppColors.primary),
+        'WAIT' => ('Paid', AppColors.warning),
+        _ => ('Ended', AppColors.textMuted),
       };
 
   @override
@@ -105,8 +105,9 @@ class _MyPlanCardsState extends State<MyPlanCards> {
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: state == 'PAY' ? color : AppColors.border, width: state == 'PAY' ? 1.5 : 1),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: state == 'PAY' ? Border.all(color: color, width: 1.5) : null,
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,7 +128,7 @@ class _MyPlanCardsState extends State<MyPlanCards> {
           ],
           // A payment anybody can make from a link: the owner or buyer can send it to someone else to pay.
           if (c['share'] != null) ...[
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
             AppButton(
               label: 'Share payment link',
               icon: Icons.send_outlined,

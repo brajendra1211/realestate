@@ -4,18 +4,15 @@ import { useState } from "react";
 import { PlanPicker, type PickerPlan } from "@/components/agent/PlanPicker";
 import { AgentPlanPayButton } from "@/components/agent/AgentPlanPayButton";
 
-/** Plan picker + pay button for the agent dashboard (first payment, upgrade or renewal). */
+/** Plan picker + pay button for the agent dashboard (first payment or renewal). */
 export function AgentPlanCheckout({
   plans,
   mode,
-  defaultPlanId,
 }: {
   plans: PickerPlan[];
   mode: "register" | "upgrade";
-  defaultPlanId?: string;
 }) {
-  const best = plans.filter((p) => p.tier === "PRIME").sort((a, b) => b.months - a.months)[0] ?? plans[0];
-  const [planId, setPlanId] = useState(defaultPlanId ?? best?.id ?? "");
+  const [planId, setPlanId] = useState(plans[0]?.id ?? "");
   const selected = plans.find((p) => p.id === planId);
   if (!plans.length) return null;
 

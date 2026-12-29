@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getAgentsOfTheWeek, getTodaysDealTicker, getAreaDominance } from "@/lib/gamification";
 
 const BADGE_LABELS: Record<string, string> = {
@@ -42,7 +43,7 @@ export default async function LeaderboardPage() {
         </span>
         <h1 className="mt-3 text-2xl font-bold text-slate-900">Channel Partner Leaderboard</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Trust and momentum, computed live from real activity (§3.18) — not editorial picks.
+          Trust and momentum, computed live from real activity — not editorial picks.
         </p>
       </div>
 
@@ -94,24 +95,12 @@ export default async function LeaderboardPage() {
                 <p className="mt-3 font-semibold text-slate-900">{card.agentName}</p>
                 <p className="font-mono text-sm text-slate-500">{card.agentCode}</p>
                 {card.city && <p className="mt-1 text-xs text-slate-400">{card.city}</p>}
-                {card.phone && (
-                  <div className="mt-3 flex items-center justify-center gap-2">
-                    <a
-                      href={`tel:${card.phone}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
-                    >
-                      Call
-                    </a>
-                    <a
-                      href={`https://wa.me/${card.phone.replace(/[^\d]/g, "")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-green-700"
-                    >
-                      WhatsApp
-                    </a>
-                  </div>
-                )}
+                <Link
+                  href={`/shop/${card.agentCode}?for=all`}
+                  className="mt-3 inline-flex items-center rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-blue-700"
+                >
+                  See their properties
+                </Link>
               </div>
             );
           })}

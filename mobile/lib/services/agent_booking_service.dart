@@ -9,6 +9,7 @@ class AgentBooking {
         buyerPhone = j['buyerPhone'] as String? ?? '',
         amount = (j['amount'] as num?)?.toInt() ?? 0,
         status = j['status'] as String? ?? 'PENDING',
+        statusReason = j['statusReason'] as String?,
         selfBooked = j['selfBooked'] as bool? ?? false,
         agentShare = (j['agentShare'] as num?)?.toInt() ?? 0,
         propertyAddress = j['propertyAddress'] as String? ?? '',
@@ -26,6 +27,7 @@ class AgentBooking {
   final String buyerPhone;
   final int amount;
   final String status; // PENDING | PAID | CANCELLED | REFUNDED
+  final String? statusReason;
   final DateTime? when;
   final bool selfBooked;
   final int agentShare;

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAgentApi } from "@/lib/agentApi";
 import { getSelfListingPlans, listSelfListings } from "@/lib/selfListing";
 
-/** The partner's own Sell / Rent Out listings and the plans they can pay for. Created via POST /api/agent/listings {self: true}. */
+/** The partner's own Sell / Rent Out listings and the plans they can pay for. Created via POST /api/agent/listings. */
 export async function GET() {
   const r = await requireAgentApi();
   if ("error" in r) return r.error;
@@ -20,6 +20,9 @@ export async function GET() {
       listingFee: l.listingFee,
       paid: l.paymentStatus === "PAID",
       expired: l.expired,
+      renewable: l.due === "RENEWAL",
+      due: l.due,
+      statusInfo: l.statusInfo,
       liveUntil: l.listingExpiresAt,
       city: l.masterProperty.city,
       locality: l.masterProperty.locality,

@@ -74,7 +74,7 @@ class AgentShopResponse {
   factory AgentShopResponse.fromJson(Map<String, dynamic> json) {
     return AgentShopResponse(
       isUnlocked: json['isUnlocked'] as bool? ?? false,
-      unlockAmount: json['unlockAmount'] as int? ?? 50,
+      unlockAmount: json['unlockAmount'] as int? ?? 9,
       razorpayKeyId: json['razorpayKeyId'] as String?,
       agent: AgentShopDetail.fromJson(json['agent'] as Map<String, dynamic>? ?? {}),
       listings: (json['listings'] as List<dynamic>? ?? [])

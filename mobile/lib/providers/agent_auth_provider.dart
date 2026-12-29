@@ -69,6 +69,7 @@ class AgentAuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await PushNotifications.unregister();
     try {
       await _authService.logout();
     } catch (_) {

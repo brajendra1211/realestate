@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { DashboardSidebar, DASHBOARD_NAV_ITEMS } from "@/components/DashboardSidebar";
+import { PortalSidebar } from "@/components/PortalSidebar";
 import { LogoutButton } from "@/components/LogoutButton";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -8,9 +8,6 @@ const ROLE_LABELS: Record<string, string> = {
   ADMIN: "Admin",
   SUBADMIN: "Sub-admin",
 };
-
-const LISTER_ONLY_HREFS = new Set(["/dashboard/properties/new", "/dashboard/enquiries"]);
-const BILLING_ONLY_HREFS = new Set(["/dashboard/billing"]);
 
 const ALLOWED_ROLES = new Set(["OWNER", "SUBADMIN", "ADMIN"]);
 
@@ -24,29 +21,17 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // instead of cleanly redirecting.
   if (!ALLOWED_ROLES.has(session.user.role)) redirect("/");
 
-  const isLister =
-    session.user.role === "OWNER" || session.user.role === "SUBADMIN";
-  const isPlanHolder = session.user.role === "OWNER";
-  const navItems = DASHBOARD_NAV_ITEMS.filter((item) => {
-    if (LISTER_ONLY_HREFS.has(item.href)) return isLister;
-    if (BILLING_ONLY_HREFS.has(item.href)) return isPlanHolder;
-    return true;
-  }).map((item) =>
-    // Owners and dealers cannot add listings themselves — they request a channel partner.
-    isPlanHolder && item.href === "/dashboard/properties/new"
-      ? { ...item, href: "/list-property/request", label: "List a Property" }
-      : item,
-  );
-
   return (
-    <div className="flex flex-col bg-slate-50 md:min-h-screen md:flex-row">
-      <DashboardSidebar
-        userName={session.user.name ?? "Account"}
-        roleLabel={ROLE_LABELS[session.user.role] ?? session.user.role}
-        logoutButton={<LogoutButton key="dashboard-logout" className="text-xs font-medium text-slate-500 hover:text-slate-800" />}
-        navItems={navItems}
+    <div className="flex min-h-[calc(100vh-68px)] bg-canvas">
+      <PortalSidebar
+        role={session.user.role}
+        name={session.user.name ?? "Account"}
+        note={ROLE_LABELS[session.user.role] ?? session.user.role}
+        logoutButton={
+          <LogoutButton className="w-full cursor-pointer rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold text-rose-600 transition hover:bg-rose-50" />
+        }
       />
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="portal min-w-0 flex-1">{children}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -34,29 +35,36 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
       textTheme: text,
       dividerColor: AppColors.border,
-      splashFactory: NoSplash.splashFactory,
+      splashFactory: InkSparkle.splashFactory,
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.surface,
-        foregroundColor: AppColors.textPrimary,
+        backgroundColor: AppColors.night,
+        foregroundColor: AppColors.onNight,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        // Dark status-bar icons on the light app background (the splash switches to light).
-        systemOverlayStyle: SystemUiOverlayStyle.dark.copyWith(statusBarColor: Colors.transparent),
-        titleTextStyle: text.titleLarge,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary, size: 24),
+        // Every header is night navy, so the status-bar icons are always light.
+        systemOverlayStyle: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: AppColors.surface,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        titleTextStyle: text.titleLarge?.copyWith(color: AppColors.onNight),
+        iconTheme: const IconThemeData(color: AppColors.onNight, size: 24),
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
-        shadowColor: Colors.transparent,
+        elevation: 4,
+        shadowColor: const Color(0x330B2A45),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          side: const BorderSide(color: AppColors.border),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
       iconTheme: const IconThemeData(color: AppColors.textSecondary, size: 24),
       switchTheme: SwitchThemeData(
@@ -77,7 +85,9 @@ class AppTheme {
         titleTextStyle: text.titleSmall,
         subtitleTextStyle: text.bodySmall,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
+        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        minVerticalPadding: 8,
+        minTileHeight: 52,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
@@ -138,14 +148,20 @@ class AppTheme {
         prefixIconColor: AppColors.textMuted,
         suffixIconColor: AppColors.textMuted,
       ),
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: AppColors.surface,
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: AppColors.textMuted,
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-        selectedLabelStyle: text.labelMedium?.copyWith(fontWeight: FontWeight.w600),
-        unselectedLabelStyle: text.labelMedium,
+      tabBarTheme: TabBarThemeData(
+        labelColor: AppColors.onNight,
+        unselectedLabelColor: AppColors.onNightMuted,
+        indicatorColor: AppColors.primaryNeon,
+        dividerColor: Colors.transparent,
+        labelStyle: AppTextStyles.bodyBold,
+        unselectedLabelStyle: AppTextStyles.bodyBold,
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: AppColors.primaryDark,
+        foregroundColor: AppColors.textOnPrimary,
+        elevation: 4,
+        extendedTextStyle: AppTextStyles.button,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       ),
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surface,
@@ -200,7 +216,7 @@ class AppTheme {
         activeTrackColor: AppColors.primary,
         inactiveTrackColor: AppColors.border,
         thumbColor: AppColors.primary,
-        overlayColor: Color(0x1F1E88FF),
+        overlayColor: Color(0x1F1480D8),
       ),
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
     );

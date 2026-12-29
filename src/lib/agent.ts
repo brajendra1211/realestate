@@ -11,6 +11,7 @@ import { ageFromDob, upper, validateKycFields, isValidMobile, isPhoneInUse, norm
 import { requestOtp, normalizeIdentifier, otpWaitMessage } from "@/lib/otp";
 import { phoneIsProven } from "@/lib/phoneProof";
 import type { AgentDocumentType, AgentProfile, Prisma } from "@/generated/prisma";
+import { chosenPoint } from "@/lib/places";
 
 export class AgentServiceError extends Error {}
 
@@ -56,6 +57,8 @@ export type AgentApplicationInput = {
   shopName: string;
   shopAddress: string;
   city: string;
+  /** Sent when the address was chosen from the suggestions (see src/lib/places.ts). */
+  placePoint?: unknown;
   yearsExperience?: number | null;
   staffCount?: number | null;
   reraNumber?: string | null;
@@ -109,7 +112,7 @@ export async function submitAgentApplication(input: AgentApplicationInput) {
     throw new AgentServiceError("otpInvalid");
   }
 
-  const shopCoords = await geocodeWithFallback([input.shopAddress, input.city]);
+  const shopCoords = chosenPoint(input.placePoint) ?? (await geocodeWithFallback([input.shopAddress, input.city]));
 
   let referringAgentId: string | null = null;
   const referredByAgentCode = input.referredByAgentCode?.trim();
@@ -186,7 +189,7 @@ export async function approveAgent(agentProfileId: string) {
   ]);
   await notifyUser(
     agent.user,
-    `Your ${siteName} channel partner profile is verified. Admin will activate your Prime plan next to issue your Channel Partner Code.`,
+    `Your ${siteName} channel partner profile is verified. Pay for your plan to get your Channel Partner Code.`,
     "Channel Partner profile verified"
   );
   return agent;
@@ -231,9 +234,13 @@ export async function activateAgentPrime(
   // Renewals (agent.agentCode already set) never re-trigger it.
   const isFirstActivation = !agent.agentCode;
   const agentCode = agent.agentCode ?? (await generateAgentCode(agent.city));
-  // Tier comes from the plan itself (10-listing plans are Basic), not its price,
-  // because the 3-month Basic plan costs more than the 1-month Prime threshold.
-  const planTier = plan.listingLimit < 100 || /basic/i.test(plan.name) ? "BASIC" : "PRIME";
+  const planTier = "PRIME" as const;
+  // Paying early keeps the days that are left.
+  const running = await prisma.subscription.findFirst({
+    where: { userId: agent.userId, status: "ACTIVE", endDate: { gt: new Date() } },
+    orderBy: { endDate: "desc" },
+  });
+  const from = running?.endDate ?? new Date();
   const splitPercent = settings.agentPlanSplitPercent ?? 50;
   const referralAmount =
     isFirstActivation && agent.referringAgent
@@ -263,7 +270,7 @@ export async function activateAgentPrime(
         amount: plan.price,
         razorpayPaymentId,
         endDate: plan.durationDays
-          ? new Date(Date.now() + plan.durationDays * 24 * 60 * 60 * 1000)
+          ? new Date(from.getTime() + plan.durationDays * 24 * 60 * 60 * 1000)
           : null,
       },
     }),
@@ -278,7 +285,7 @@ export async function activateAgentPrime(
           type: "AGENT_REFERRAL",
           amount: referralAmount,
           refId: agentProfileId,
-          note: `${splitPercent}% referral for channel partner ${agentCode}'s first ${planTier} registration payment`,
+          note: `${splitPercent}% referral for channel partner ${agentCode}'s first membership payment`,
         },
       }),
       prisma.agentProfile.update({
@@ -298,14 +305,14 @@ export async function activateAgentPrime(
 
   await notifyUser(
     agent.user,
-    `Your Prime plan is active. Your Channel Partner Code is ${agentCode}.`,
-    "Prime activated — Channel Partner Code assigned"
+    `Your Channel Partner plan is active. Your Channel Partner Code is ${agentCode}.`,
+    "Plan active: your Channel Partner Code"
   );
 
   if (referralAmount > 0 && agent.referringAgent && referralAuto) {
     await notifyUser(
       agent.referringAgent.user,
-      `You earned ₹${referralAmount} for referring channel partner ${agentCode}, who just activated Prime. It's now in your wallet.`,
+      `You earned ₹${referralAmount} for referring channel partner ${agentCode}, who just joined. It's now in your wallet.`,
       "Channel Partner referral commission credited"
     );
   }

@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { NOT_UNPAID } from "@/lib/listing";
 import { notifyUser } from "@/lib/notify";
 
 export class TargetCycleError extends Error {}
@@ -7,6 +8,7 @@ const CYCLE_DURATION_DAYS = 60;
 const CYCLE_MS = CYCLE_DURATION_DAYS * 24 * 60 * 60 * 1000;
 
 import { getSiteSettings } from "@/lib/site-settings";
+import { targetReason } from "@/lib/statusReason";
 
 export async function getAgentCycleProgress(agentProfileId: string) {
   const [agent, settings] = await Promise.all([
@@ -43,6 +45,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
   ] = await Promise.all([
     prisma.agentListing.count({
       where: {
+        ...NOT_UNPAID,
         agentId: agent.id,
         createdAt: { gte: startDate },
       },
@@ -73,7 +76,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
       },
     }),
     prisma.agentListing.findMany({
-      where: { agentId: agent.id },
+      where: { ...NOT_UNPAID, agentId: agent.id },
       select: {
         id: true,
         title: true,
@@ -222,6 +225,7 @@ export async function getAgentCycleProgress(agentProfileId: string) {
     daysRemaining,
     planTier: agent.planTier,
     trafficLight,
+    statusReason: targetReason({ properties: remainingProperties, directAgents: remainingDirectAgents, investors: remainingInvestors }, daysRemaining),
     targets: {
       properties: targetProperties,
       customerProperties: targetProperties,
@@ -424,7 +428,7 @@ export async function getDirectNetworkAndRenewals(agentProfileId: string) {
 
   // 2. Direct customer property listings
   const directListings = await prisma.agentListing.findMany({
-    where: { agentId: agentProfileId },
+    where: { ...NOT_UNPAID, agentId: agentProfileId },
     include: { masterProperty: { select: { masterId: true, city: true, locality: true } } },
     orderBy: { listingExpiresAt: "asc" },
   });
@@ -454,8 +458,6 @@ export async function getDirectNetworkAndRenewals(agentProfileId: string) {
 
 /**
  * Evaluates all agents whose 60-day cycle has elapsed.
- * Promotes high-performing Basic agents to Prime,
- * Demotes inactive Prime agents to Basic,
  * Awards carry-forward incentive points, and resets rolling 60-day window.
  */
 export async function evaluateAndRolloverCycles() {
@@ -477,7 +479,7 @@ export async function evaluateAndRolloverCycles() {
     const startDate = agent.cycleStartDate ?? agent.createdAt;
     const [listingsCount, dealsCount, visitsCount] = await Promise.all([
       prisma.agentListing.count({
-        where: { agentId: agent.id, createdAt: { gte: startDate } },
+        where: { ...NOT_UNPAID, agentId: agent.id, createdAt: { gte: startDate } },
       }),
       prisma.deal.count({
         where: {
@@ -495,33 +497,13 @@ export async function evaluateAndRolloverCycles() {
       listingsCount >= agent.cycleListingsTarget &&
       (dealsCount >= agent.cycleDealsTarget || visitsCount >= agent.cycleVisitsTarget);
 
-    let newPlanTier = agent.planTier;
-    let newPrimeStatus = agent.primeStatus;
-    let carryForwardIncrement = 0;
-
+    // There is one membership plan, so a missed target never takes away a membership the partner has paid for.
     if (isTargetMet) {
-      // Met targets: Promote or Maintain Prime + Bonus score
-      carryForwardIncrement = 100;
-      if (agent.planTier === "BASIC") {
-        newPlanTier = "PRIME";
-        newPrimeStatus = true;
-      }
       await notifyUser(
         agent.user,
         `Congratulations! You completed your 60-day target cycle (${listingsCount} listings, ${dealsCount} deals). You earned +100 carry-forward score points!`,
         "60-Day Target Cycle Achieved"
       );
-    } else {
-      // Failed targets: Demote Prime to Basic
-      if (agent.planTier === "PRIME") {
-        newPlanTier = "BASIC";
-        newPrimeStatus = false;
-        await notifyUser(
-          agent.user,
-          `Your 60-day target cycle expired without meeting the minimum activity threshold. Your membership tier has been changed to Basic. Complete upcoming targets to regain Prime!`,
-          "60-Day Target Cycle Demotion"
-        );
-      }
     }
 
     const nextEndDate = new Date(now.getTime() + CYCLE_MS);
@@ -529,9 +511,7 @@ export async function evaluateAndRolloverCycles() {
     await prisma.agentProfile.update({
       where: { id: agent.id },
       data: {
-        planTier: newPlanTier,
-        primeStatus: newPrimeStatus,
-        carryForwardScore: { increment: carryForwardIncrement },
+        carryForwardScore: { increment: isTargetMet ? 100 : 0 },
         cycleCompletedCount: isTargetMet ? { increment: 1 } : undefined,
         cycleStartDate: now,
         cycleEndDate: nextEndDate,
@@ -542,7 +522,6 @@ export async function evaluateAndRolloverCycles() {
       agentId: agent.id,
       agentCode: agent.agentCode,
       isTargetMet,
-      planTier: newPlanTier,
     });
   }
 

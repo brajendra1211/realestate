@@ -14,7 +14,7 @@ export default async function NewSelfListingPage() {
     <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900">Self Property: Sell or Rent Out</h1>
       <p className="mt-1 text-sm text-slate-500">Step 1 of 3: where is the property?</p>
-      <NewListingSearchForm self />
+      <NewListingSearchForm />
     </div>
   );
 }

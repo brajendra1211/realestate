@@ -15,4 +15,10 @@ class Formatters {
     final formatted = _inr.format(amount);
     return perMonth ? '$formatted/mo' : formatted;
   }
+
+  /// "28 Dec 2026"
+  static String date(DateTime d) => DateFormat('d MMM yyyy').format(d.toLocal());
+
+  /// "28 Dec 2026, 10:03 PM"
+  static String dateTime(DateTime d) => DateFormat('d MMM yyyy, h:mm a').format(d.toLocal());
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,7 +11,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
-import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/status_badge.dart';
 
 /// Owners this partner accepted. The partner visits the property, fills in ALL the details and photos,
 /// asks the owner for the WhatsApp OTP and verifies. The owner then pays and the listing goes live under
@@ -40,7 +41,7 @@ class _AgentOwnerRequestsScreenState extends State<AgentOwnerRequestsScreen> {
         child: FutureBuilder<List<AcceptedOwnerRequest>>(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+            if (snap.connectionState != ConnectionState.done) return const BrandLoader();
             if (snap.hasError) {
               return ListView(children: [Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(workError(snap.error!), textAlign: TextAlign.center))]);
             }
@@ -130,48 +131,47 @@ class _RequestCardState extends State<_RequestCard> {
     final area = [r.locality, r.city].where((e) => e != null && e.isNotEmpty).join(', ');
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.lg), boxShadow: AppColors.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(child: Text(r.ownerName, style: t.titleMedium)),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-                decoration: BoxDecoration(
-                  color: (r.verified ? AppColors.success : AppColors.warning).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-                child: Text(
-                  r.live ? 'Live' : r.verified ? 'Waiting for payment' : d == null ? 'Add details' : 'To verify',
-                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: r.verified ? AppColors.success : AppColors.warning),
-                ),
+              StatusBadge(
+                label: r.live ? r.listingStatus?.label ?? 'Live' : r.verified ? 'Waiting for payment' : d == null ? 'Add details' : 'To verify',
+                kind: r.live && r.listingStatus != null ? BadgeKind.ofTone(r.listingStatus!.tone) : r.verified ? BadgeKind.success : BadgeKind.warning,
               ),
             ],
           ),
+          Text(r.ownerPhone, style: t.bodyMedium?.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
           Text('$area · ${r.sell ? 'Sell' : 'Rent out'} · you earn ₹${r.agentSplit} when the owner pays', style: t.bodySmall),
           if (r.ask.isNotEmpty) Text(r.ask, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+          Row(
             children: [
-              AppButton(
-                label: 'Call ${r.ownerPhone}',
-                icon: Icons.call,
-                onPressed: () => launchUrl(Uri.parse('tel:${r.ownerPhone}')),
-              ),
-              if (r.latitude != null && r.longitude != null)
-                AppButton(
-                  label: 'Open map',
-                  icon: Icons.map_outlined,
+              Expanded(
+                child: AppButton(
+                  label: 'Call owner',
+                  icon: Icons.call,
                   variant: AppButtonVariant.secondary,
-                  onPressed: () => launchUrl(
-                    Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${r.latitude},${r.longitude}'),
-                    mode: LaunchMode.externalApplication,
+                  onPressed: () => launchUrl(Uri.parse('tel:${r.ownerPhone}')),
+                ),
+              ),
+              if (r.latitude != null && r.longitude != null) ...[
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: AppButton(
+                    label: 'Open map',
+                    icon: Icons.map_outlined,
+                    variant: AppButtonVariant.secondary,
+                    onPressed: () => launchUrl(
+                      Uri.parse('https://www.google.com/maps/dir/?api=1&destination=${r.latitude},${r.longitude}'),
+                      mode: LaunchMode.externalApplication,
+                    ),
                   ),
                 ),
+              ],
             ],
           ),
           if (d == null) ...[
@@ -235,12 +235,17 @@ class _RequestCardState extends State<_RequestCard> {
             ),
             if (r.live) ...[
               const SizedBox(height: AppSpacing.md),
-              Text(r.sell ? 'The owner paid. The admin team checks it and lists it under your partner ID.' : 'The owner paid. The listing is live under your partner ID.', style: t.bodySmall?.copyWith(color: AppColors.success, fontWeight: FontWeight.w700)),
+              Text(
+                r.listingStatus != null
+                    ? 'The owner paid. ${r.listingStatus!.reason}'
+                    : r.sell ? 'The owner paid. The admin team checks it and lists it under your partner ID.' : 'The owner paid. The listing is live under your partner ID.',
+                style: t.bodySmall?.copyWith(color: r.listingStatus?.tone == 'bad' ? AppColors.errorDark : AppColors.successDark, fontWeight: FontWeight.w700),
+              ),
               if (r.listingSlug != null)
                 TextButton(onPressed: () => context.push(RoutePaths.listingDetailPath(r.listingSlug!)), child: const Text('View listing')),
             ] else if (r.verified) ...[
               const SizedBox(height: AppSpacing.md),
-              Text('Verified with the owner OTP. ${r.sell ? 'After the owner pays, the admin team lists it' : 'The listing goes live as soon as the owner pays'}; your ₹${r.agentSplit} share is credited when the owner pays.', style: t.bodySmall?.copyWith(color: AppColors.warning, fontWeight: FontWeight.w700)),
+              Text('Verified with the owner OTP. ${r.sell ? 'After the owner pays, the admin team lists it' : 'The listing goes live as soon as the owner pays'}; your ₹${r.agentSplit} share is credited when the owner pays.', style: t.bodySmall?.copyWith(color: AppColors.warningDark, fontWeight: FontWeight.w700)),
             ] else ...[
               const SizedBox(height: AppSpacing.sm),
               AppButton(

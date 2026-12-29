@@ -5,8 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/notifications/push_notifications.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../buzzer/buzz_request_sheet.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -27,7 +29,13 @@ class IncomingRingScreen extends StatefulWidget {
     this.propertyPrice = '',
     this.propertyKind = '',
     this.listedBy = '',
+    this.propertyId = '',
+    this.silent = false,
   });
+
+  final String propertyId;
+  /// Opened from a soundless notification (buzzer alerts are off).
+  final bool silent;
 
   final String propertyTitle;
   final String buyerName;
@@ -53,7 +61,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
   @override
   void initState() {
     super.initState();
-    _startRinging();
+    if (!widget.silent) _startRinging();
     _autoDismissTimer = Timer(const Duration(seconds: kBuzzSeconds), _decline);
     _tick = Timer.periodic(const Duration(milliseconds: 500), (_) {
       if (mounted) setState(() {});
@@ -72,6 +80,7 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
   }
 
   Future<void> _stopRinging() async {
+    PushNotifications.stopRinging(widget.propertyId);
     try {
       await _player.stop();
     } catch (_) {
@@ -130,8 +139,8 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
         if (!didPop) _decline();
       },
       child: Scaffold(
-        backgroundColor: AppColors.primaryDark,
-        body: Column(
+        backgroundColor: AppColors.night,
+        body: BlueprintBackground(child: Column(
           children: [
             Expanded(
               child: SafeArea(
@@ -140,15 +149,13 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.success.withValues(alpha: 0.18)),
-                        child: const Icon(Icons.notifications_active_rounded, color: AppColors.success, size: 44),
-                      ),
+                      const BrandLogo(height: 44, glow: true),
+                      const SizedBox(height: AppSpacing.xl),
+                      const _RingingBell(),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'NEW BUYER REQUEST',
-                        style: AppTextStyles.caption.copyWith(color: AppColors.primaryLight, fontWeight: FontWeight.w700, letterSpacing: 3),
+                        'New buyer request',
+                        style: AppTextStyles.h1.copyWith(color: AppColors.onNight),
                       ),
                     ],
                   ),
@@ -174,8 +181,55 @@ class _IncomingRingScreenState extends State<IncomingRingScreen> {
               onSkip: _decline,
             ),
           ],
-        ),
+        )),
       ),
     );
   }
+}
+
+/// The bell with waves running out of it, for as long as the phone rings.
+class _RingingBell extends StatefulWidget {
+  const _RingingBell();
+
+  @override
+  State<_RingingBell> createState() => _RingingBellState();
+}
+
+class _RingingBellState extends State<_RingingBell> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+        dimension: 150,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (context, child) => Stack(
+            alignment: Alignment.center,
+            children: [
+              for (final t in [_c.value, (_c.value + 0.5) % 1])
+                Container(
+                  width: 84 + 66 * t,
+                  height: 84 + 66 * t,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.primaryNeon.withValues(alpha: 0.7 * (1 - t)), width: 2),
+                  ),
+                ),
+              child!,
+            ],
+          ),
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.gradientPrimary),
+            child: const Icon(Icons.notifications_active_rounded, color: AppColors.onNight, size: 42),
+          ),
+        ),
+      );
 }

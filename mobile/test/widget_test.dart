@@ -15,7 +15,7 @@ import 'package:bayaestate_app/providers/customer_auth_provider.dart';
 import 'package:bayaestate_app/services/auth_service.dart';
 
 void main() {
-  testWidgets('Splash screen shows the app name then routes home',
+  testWidgets('Splash screen shows the logo then routes home',
       (WidgetTester tester) async {
     // The splash asks the notifications plugin whether a ring notification launched the app;
     // there is no real platform in a widget test, so answer "no" from a fake channel.
@@ -56,7 +56,7 @@ void main() {
       ),
     );
 
-    expect(find.text(AppBrand.name), findsOneWidget);
+    expect(find.bySemanticsLabel(AppBrand.name), findsOneWidget);
 
     // Flush the splash screen's bootstrap timer (session check + minimum
     // splash delay) and let it navigate to home.

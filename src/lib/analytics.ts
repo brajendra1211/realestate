@@ -9,12 +9,13 @@ import { prisma } from "@/lib/prisma";
 // payouts are reported separately as a cash-out metric, not subtracted from
 // net profit.
 export async function getFinancialAnalytics() {
-  const [profitAgg, unlockAgg, paidInvestors, registrationReferralAgg, investorReturnsAgg, paidPayoutsAgg] =
+  const [profitAgg, unlockAgg, partnerUnlockAgg, paidInvestors, registrationReferralAgg, investorReturnsAgg, paidPayoutsAgg] =
     await Promise.all([
       prisma.profitDistribution.aggregate({
         _sum: { companyShare: true, expenseShare: true, totalProfit: true },
       }),
       prisma.propertyUnlock.aggregate({ _sum: { companySplit: true } }),
+      prisma.partnerListingUnlock.aggregate({ _sum: { amount: true } }),
       prisma.investorProfile.aggregate({
         where: { feeStatus: "PAID" },
         _sum: { registrationFee: true },
@@ -35,7 +36,7 @@ export async function getFinancialAnalytics() {
     ]);
 
   const profitDistributionCompanyRevenue = profitAgg._sum.companyShare ?? 0;
-  const unlockCompanyRevenue = unlockAgg._sum.companySplit ?? 0;
+  const unlockCompanyRevenue = (unlockAgg._sum.companySplit ?? 0) + (partnerUnlockAgg._sum.amount ?? 0);
   const investorRegistrationCompanyRevenue =
     (paidInvestors._sum.registrationFee ?? 0) - (registrationReferralAgg._sum.amount ?? 0);
 

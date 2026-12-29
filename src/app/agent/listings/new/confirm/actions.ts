@@ -5,7 +5,6 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import {
-  createAgentListing as createAgentListingService,
   ListingServiceError,
   type CreateAgentListingInput,
 } from "@/lib/listing";
@@ -69,33 +68,7 @@ function listingInputFromForm(formData: FormData, listingType: "SALE" | "RENT"):
 
 export type SubmitAgentListingState = { error?: string; redirectTo?: string };
 
-export async function submitAgentListing(
-  _prevState: SubmitAgentListingState,
-  formData: FormData
-): Promise<SubmitAgentListingState> {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") redirect("/login");
-
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) redirect("/register/agent");
-  if (agent.status !== "APPROVED") {
-    return { error: "notPrime" };
-  }
-
-  try {
-    await createAgentListingService(agent.id, listingInputFromForm(formData, "RENT"));
-  } catch (error) {
-    if (error instanceof ListingServiceError) {
-      return { error: error.message };
-    }
-    throw error;
-  }
-
-  revalidatePath("/agent/listings");
-  return { redirectTo: "/agent/listings?saved=1" };
-}
-
-/** "Self Property Sell & Rent Out": the partner's own listing, any type, Sell or Rent; saved hidden, then paid. */
+/** The partner's own listing, any type, Sell or Rent; saved hidden, then paid. */
 export async function submitSelfListing(
   _prevState: SubmitAgentListingState,
   formData: FormData
@@ -109,9 +82,7 @@ export async function submitSelfListing(
   const listingType = formData.get("listingType") === "SALE" ? "SALE" : "RENT";
   let id: string;
   try {
-    const input = listingInputFromForm(formData, listingType);
-    input.listingPlan = formData.get("listingPlan") === "GOLD" ? "GOLD" : "BASIC";
-    id = (await createSelfListing(agent.id, input)).id;
+    id = (await createSelfListing(agent.id, listingInputFromForm(formData, listingType))).id;
   } catch (error) {
     if (error instanceof ListingServiceError || error instanceof SelfListingError) return { error: error.message };
     throw error;

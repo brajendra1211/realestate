@@ -4,6 +4,13 @@ export class OfficeVisitError extends Error {}
 
 export const VISITOR_RELATIONS = ["CLIENT", "INVESTOR", "FRIEND", "RELATIVE"] as const;
 export const VISITOR_INTERESTS = ["BUY", "INVESTMENT", "GENERAL"] as const;
+export const VISIT_PURPOSES: Record<string, string> = {
+  BUY: "Property Buy",
+  RENT: "Rent / Lease",
+  ONBOARDING: "Onboarding",
+  DOCUMENT: "Document / Agreement",
+  SITE_VISIT: "Site Visit Sync",
+};
 
 export type VisitorInput = { name: string; mobile: string; relation?: string; interest?: string };
 
@@ -12,16 +19,23 @@ export function cleanMobile(raw: string) {
   return digits.length > 10 ? digits.slice(-10) : digits;
 }
 
+// 191 is the length of these columns.
+const short = (v?: string) => v?.trim().slice(0, 191) || null;
+
 export async function logOfficeVisit(input: {
   agentCode: string;
   visited: boolean;
   visitedAt?: Date | null;
+  purpose?: string;
+  propertyRef?: string;
+  metWith?: string;
+  employeeCode?: string;
   notes?: string | null;
   visitors?: VisitorInput[];
   staff: { id: string; name: string };
 }) {
   const code = input.agentCode.trim().toUpperCase();
-  if (!code) throw new OfficeVisitError("Enter the agent code.");
+  if (!code) throw new OfficeVisitError("Enter the Channel Partner code.");
   const agent = await prisma.agentProfile.findFirst({
     where: { agentCode: code },
     select: { id: true, agentCode: true, user: { select: { name: true } } },
@@ -47,6 +61,10 @@ export async function logOfficeVisit(input: {
       agentId: agent.id,
       visited: input.visited,
       visitedAt: when,
+      purpose: input.purpose && Object.hasOwn(VISIT_PURPOSES, input.purpose) ? input.purpose : null,
+      propertyRef: short(input.propertyRef),
+      metWith: short(input.metWith),
+      employeeCode: short(input.employeeCode?.toUpperCase()),
       notes: input.notes?.trim() || null,
       markedById: input.staff.id,
       markedByName: input.staff.name,

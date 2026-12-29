@@ -45,7 +45,7 @@ export default async function AdminTrustPage() {
     <div className="px-4 py-8 sm:px-8 lg:px-10">
       <h1 className="text-2xl font-bold text-slate-900">Trust & Retention</h1>
       <p className="mt-1 max-w-2xl text-sm text-slate-500">
-        Anti-poaching conflicts, formal complaints, 3-strike warnings, and agent ratings (§3.8/§3.9).
+        Anti-poaching conflicts, formal complaints, 3-strike warnings, and agent ratings.
       </p>
 
       <h2 className="mt-8 text-lg font-semibold text-slate-900">Duplicate-visit conflicts</h2>

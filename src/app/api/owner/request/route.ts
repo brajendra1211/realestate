@@ -21,6 +21,7 @@ export async function POST(request: Request) {
       longitude: Number(body.longitude),
       city: body.city ? String(body.city) : undefined,
       locality: body.locality ? String(body.locality) : undefined,
+      placePoint: body.placePoint,
       propertyType: body.propertyType ? String(body.propertyType).slice(0, 30) : undefined,
       societyName: body.societyName ? String(body.societyName).slice(0, 120) : undefined,
       bhk: wholeNumber(body.bhk, 10),
@@ -28,6 +29,7 @@ export async function POST(request: Request) {
       landSize: body.landSize ? String(body.landSize).slice(0, 40) : undefined,
       expectedPrice: wholeNumber(body.expectedPrice, 2_000_000_000),
       propertyStatus: typeof body.propertyStatus === "string" ? body.propertyStatus : undefined,
+      referredByAgentCode: body.referredByAgentCode ? String(body.referredByAgentCode).slice(0, 40) : undefined,
     });
     return NextResponse.json(result, { status: result.ok ? 200 : 400 });
   } catch (error) {

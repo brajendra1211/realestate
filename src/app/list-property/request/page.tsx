@@ -2,24 +2,24 @@ import type { Metadata } from "next";
 import { Headphones, Link2, PhoneCall, Wallet } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { getPlanFees } from "@/lib/listingRequest";
+import { getListingFee } from "@/lib/listingRequest";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { RequestForm } from "./RequestForm";
 
 export const metadata: Metadata = {
   title: "List your rental property",
-  description: "Pay for a plan, a verified channel partner calls you and lists your rental property for you.",
+  description: "Pay the listing fee, a verified channel partner calls you and lists your rental property for you.",
 };
 
 const STEPS = [
-  { icon: Wallet, title: "Register and pay", text: "Pick Basic or Pro, verify your WhatsApp number and pay online." },
+  { icon: Wallet, title: "Register and pay", text: "Verify your WhatsApp number and pay online." },
   { icon: Link2, title: "Add property details", text: "Fill in the details and photos with your location ON." },
   { icon: Headphones, title: "A partner is alerted", text: "Verified partners within 5 km get a buzzer; the first to accept takes it." },
   { icon: PhoneCall, title: "On-site verification", text: "The partner visits within 48 hours and verifies with your OTP. Then you are live." },
 ];
 
-export default async function ListPropertyRequestPage() {
-  const [session, fees] = await Promise.all([auth(), getPlanFees()]);
+export default async function ListPropertyRequestPage({ searchParams }: { searchParams: Promise<{ purpose?: string; partner?: string }> }) {
+  const [session, { fee }, { purpose, partner }] = await Promise.all([auth(), getListingFee(), searchParams]);
   const user = session ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, phone: true, email: true, role: true } }) : null;
   const prefill = user && user.role === "OWNER" ? user : null;
 
@@ -28,7 +28,7 @@ export default async function ListPropertyRequestPage() {
       <PageBanner
         art="rent"
         eyebrow="For property owners"
-        title={<>List your property <span className="text-gradient-gold italic">through a partner</span></>}
+        title={<>List your property <span className="text-gradient-neon italic">through a partner</span></>}
         subtitle="A verified channel partner near you visits your property, verifies it and makes your listing live."
       />
 
@@ -47,8 +47,10 @@ export default async function ListPropertyRequestPage() {
 
       <div className="mt-8 rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-soft sm:p-8">
         <RequestForm
-          fees={{ BASIC: fees.BASIC, GOLD: fees.GOLD }}
+          price={fee}
           loggedIn={Boolean(prefill)}
+          initialPurpose={purpose === "SELL" ? "SELL" : "RENT"}
+          partnerCode={partner}
           defaults={{ name: prefill?.name, phone: prefill?.phone ?? undefined, email: prefill?.email ?? undefined }}
         />
       </div>

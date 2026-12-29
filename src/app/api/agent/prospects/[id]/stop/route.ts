@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAgentApi, fail } from "@/lib/agentApi";
 import { markProspectJoined, ProspectError } from "@/lib/prospects";
 
-/** "Mark Joined / Stop Shoot". */
+/** "Mark joined" (installed apps call this address, so it keeps its old name). */
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const r = await requireAgentApi();
   if ("error" in r) return r.error;

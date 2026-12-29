@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -13,6 +14,7 @@ import '../../../models/deal.dart';
 import '../../../services/agent_deals_service.dart';
 import 'agent_deal_detail_screen.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentDealsListScreen extends StatefulWidget {
   const AgentDealsListScreen({super.key});
@@ -51,7 +53,7 @@ class _AgentDealsListScreenState extends State<AgentDealsListScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -66,35 +68,28 @@ class _AgentDealsListScreenState extends State<AgentDealsListScreen> {
                 icon: Icons.handshake_outlined,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: deals.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final deal = deals[index];
-                return Card(
-                  child: ListTile(
-                    title: Text(
-                      deal.propertyTitle ?? Formatters.price(deal.dealValue),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      '${Formatters.price(deal.dealValue)} · '
-                      '${[deal.buyerAgent?.agentCode, deal.sellerAgent?.agentCode].where((s) => s != null).join(' ↔ ')}',
-                    ),
-                    trailing: StatusBadge(
-                      label: deal.status,
-                      kind: _statusKind(deal.status),
-                    ),
-                    onTap: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => AgentDealDetailScreen(dealId: deal.id, initial: deal),
-                        ),
-                      );
-                      _reload();
-                    },
-                  ),
+                return InfoCard(
+                  icon: Icons.handshake_outlined,
+                  title: deal.propertyTitle ?? Formatters.price(deal.dealValue),
+                  trailing: StatusBadge(label: deal.status, kind: _statusKind(deal.status)),
+                  facts: [
+                    (Icons.payments_outlined, Formatters.price(deal.dealValue)),
+                    (Icons.groups_outlined, [deal.buyerAgent?.agentCode, deal.sellerAgent?.agentCode].where((s) => s != null).join(' ↔ ')),
+                    (Icons.info_outline, deal.statusReason),
+                  ],
+                  onTap: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => AgentDealDetailScreen(dealId: deal.id, initial: deal),
+                      ),
+                    );
+                    _reload();
+                  },
                 );
               },
             );

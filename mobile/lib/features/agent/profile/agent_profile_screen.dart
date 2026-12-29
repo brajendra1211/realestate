@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_profile.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/brand_page.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class AgentProfileScreen extends StatefulWidget {
@@ -38,7 +40,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             final message = snapshot.error is ApiException
@@ -54,14 +56,7 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
           return ListView(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                decoration: BoxDecoration(
-                  gradient: AppColors.gradientPrimary,
-                  boxShadow: AppColors.neonGlow,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                ),
+              NightPanel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -71,11 +66,12 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                           child: Text(
                             profile.agentCode ?? 'Pending Channel Partner Code',
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                                  color: AppColors.surface,
+                                  color: AppColors.onNight,
                                 ),
                           ),
                         ),
                         StatusBadge(
+                          solid: true,
                           label: profile.status,
                           kind: profile.status == 'APPROVED'
                               ? BadgeKind.success
@@ -85,18 +81,17 @@ class _AgentProfileScreenState extends State<AgentProfileScreen> {
                         ),
                       ],
                     ),
-                    if (profile.status == 'REJECTED' &&
-                        (profile.rejectionReason ?? '').isNotEmpty) ...[
+                    if (profile.statusReason != null || (profile.status == 'REJECTED' && (profile.rejectionReason ?? '').isNotEmpty)) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Text(
-                        'Reason: ${profile.rejectionReason}',
-                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                        profile.statusReason ?? 'Reason: ${profile.rejectionReason}',
+                        style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
                       ),
                     ],
                     const SizedBox(height: 2),
                     Text(
                       profile.primeStatus ? 'Prime member' : 'Standard member',
-                      style: AppTextStyles.caption.copyWith(color: AppColors.border),
+                      style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
                     ),
                   ],
                 ),
@@ -150,7 +145,7 @@ class _ProfileCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

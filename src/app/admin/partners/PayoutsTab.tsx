@@ -4,6 +4,7 @@ import { getPendingPayouts } from "@/lib/payout";
 import { getSiteSettings } from "@/lib/site-settings";
 import { formatINR, PAYMENT_MODES, PAYMENT_MODE_LABELS } from "@/lib/format";
 import { processPayoutAction, rejectPayoutAction } from "../payouts/actions";
+import { ReasonForm } from "../properties/ConfirmForm";
 import { StatCard, EmptyState, Notice, btnSuccess, btnDanger, inputCls } from "@/components/admin/ui";
 
 type SearchParams = Promise<Record<string, string | undefined>>;
@@ -89,12 +90,12 @@ export async function PayoutsTab({ searchParams }: { searchParams: SearchParams 
                     <CheckCircle2 className="h-4 w-4" /> Mark paid
                   </button>
                 </form>
-                <form action={rejectPayoutAction}>
+                <ReasonForm action={rejectPayoutAction} message="Why are you rejecting this withdrawal? The partner will see this.">
                   <input type="hidden" name="id" value={payout.id} />
                   <button type="submit" className={btnDanger}>
                     <XCircle className="h-4 w-4" /> Reject
                   </button>
-                </form>
+                </ReasonForm>
               </div>
             </div>
           ))}

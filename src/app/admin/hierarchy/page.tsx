@@ -38,8 +38,8 @@ export default async function AdminHierarchyPage() {
     <div className="px-4 py-8 sm:px-8 lg:px-10">
       <h1 className="text-2xl font-bold text-slate-900">Master Hierarchy Map</h1>
       <p className="mt-1 max-w-2xl text-sm text-slate-500">
-        Agent Code → Referral Partner Code → deal cycle, in one tree (§3.14). Only Prime agents
-        (with an issued Agent Code) are shown.
+        Channel Partner Code → Referral Partner Code → deal cycle, in one tree. Only Prime agents
+        (with an issued Channel Partner Code) are shown.
       </p>
 
       <div className="mt-6 space-y-4">

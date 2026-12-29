@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -13,6 +14,7 @@ import '../../../models/investor_profile.dart';
 import '../../../services/agent_investors_service.dart';
 import 'agent_investor_form_screen.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentInvestorsScreen extends StatefulWidget {
   const AgentInvestorsScreen({super.key});
@@ -55,7 +57,7 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -73,37 +75,23 @@ class _AgentInvestorsScreenState extends State<AgentInvestorsScreen> {
                 icon: Icons.groups_outlined,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: investors.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final investor = investors[index];
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryLight,
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: const Icon(Icons.groups_outlined, color: AppColors.primary, size: 20),
-                    ),
-                    title: Text(
-                      investor.investorCode ?? 'Pending referral partner code',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      'Invested: ${Formatters.price(investor.totalInvested)} · '
-                      '${investor.profitDistributionCount} distributions',
-                    ),
-                    trailing: StatusBadge(
-                      label: investor.feeStatus,
-                      kind: investor.feeStatus == 'PAID' ? BadgeKind.success : BadgeKind.warning,
-                    ),
+                return InfoCard(
+                  icon: Icons.groups_outlined,
+                  title: investor.investorCode ?? 'Pending referral partner code',
+                  trailing: StatusBadge(
+                    label: investor.feeStatus,
+                    kind: investor.feeStatus == 'PAID' ? BadgeKind.success : BadgeKind.warning,
                   ),
+                  facts: [
+                    (Icons.payments_outlined, 'Invested: ${Formatters.price(investor.totalInvested)}'),
+                    (Icons.trending_up, '${investor.profitDistributionCount} distributions'),
+                    (Icons.info_outline, investor.statusReason),
+                  ],
                 );
               },
             );

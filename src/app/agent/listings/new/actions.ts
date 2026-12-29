@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { geocodeWithFallback } from "@/lib/geocode";
+import { chosenPoint } from "@/lib/places";
 
 export type SearchMasterPropertyState = { error?: string; redirectTo?: string };
 
@@ -32,7 +33,7 @@ export async function searchMasterProperty(
   // try — geocodeWithFallback progressively drops down to locality/city
   // instead of failing outright, same fix already applied to agent shop
   // registration and the listing dedup-search (src/lib/geocode.ts).
-  const coords = await geocodeWithFallback([address, locality, city]);
+  const coords = chosenPoint(formData.get("placePoint")) ?? (await geocodeWithFallback([address, locality, city]));
   if (!coords) {
     return { error: "geocode" };
   }
@@ -44,6 +45,5 @@ export async function searchMasterProperty(
     lat: String(coords.latitude),
     lng: String(coords.longitude),
   });
-  const next = formData.get("mode") === "self" ? "/agent/self-listing/new/details" : "/agent/listings/new/confirm";
-  return { redirectTo: `${next}?${params.toString()}` };
+  return { redirectTo: `/agent/self-listing/new/details?${params.toString()}` };
 }

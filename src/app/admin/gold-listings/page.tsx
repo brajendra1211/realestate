@@ -15,10 +15,10 @@ export default async function AdminGoldListingsPage({ searchParams }: { searchPa
 
   return (
     <div className="px-4 py-8 sm:px-8 lg:px-10">
-      <h1 className="text-2xl font-bold text-slate-900">Gold Listing Moderation</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Customer listing moderation</h1>
       <p className="mt-1 max-w-2xl text-sm text-slate-500">
         Anti-fake-listing check before a customer&apos;s self-listing goes live and gets
-        auto-injected into nearby Prime agents&apos; CRM (§3.4). The ₹500 referral commission
+        auto-injected into nearby Prime agents&apos; CRM. The partner&apos;s share of the listing fee
         (if any) was already credited on payment — approval only gates visibility.
       </p>
 
@@ -73,6 +73,7 @@ export default async function AdminGoldListingsPage({ searchParams }: { searchPa
                     <input
                       type="text"
                       name="reason"
+                      required
                       placeholder="Reason for rejection"
                       className="w-36 rounded-lg border border-slate-300 px-2 py-1 text-xs"
                     />

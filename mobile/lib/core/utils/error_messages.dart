@@ -50,6 +50,8 @@ String errorMessageFor(ApiException e) {
       return 'Payment verification failed. Please try again.';
     case 'dailyLimitReached':
       return "You've reached today's ring limit for this property. Try again tomorrow.";
+    case 'quietHours':
+      return 'Partners are not rung between 11 pm and 7 am. Please ring again in the morning.';
     case 'noChannelPartner':
       return 'No channel partner is attached to this property yet.';
     case 'notSaved':

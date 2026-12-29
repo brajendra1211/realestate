@@ -15,94 +15,21 @@ export interface AgentPlanDefinition {
   listingLimit: number;
 }
 
-// Multi-month variants, billed up front at a discount (admin can edit the price
-// in /admin/plans — it is only seeded here, never overwritten).
-export const AGENT_QUARTER_PLANS = [
-  { id: "plan-agent-basic-3m", name: "Channel Partner Basic Plan (3 months)", price: 2499, durationDays: 90, listingLimit: 10 },
-  { id: "plan-agent-prime-3m", name: "Channel Partner Prime Plan (3 months)", price: 4999, durationDays: 90, listingLimit: 999999 },
-];
+/** The one Channel Partner plan. Its price is the admin setting agentPrimePlanPrice. */
+const AGENT_PLAN_ID = "plan-agent-prime";
+// Sold before there was one plan. The rows stay for old subscriptions but can no longer be bought.
+const OLD_AGENT_PLAN_IDS = ["plan-agent-basic", "plan-agent-basic-3m", "plan-agent-prime-3m"];
 
-export const DEFAULT_AGENT_PLANS = [
-  {
-    name: "Channel Partner Basic Plan",
-    tier: "BASIC" as AgentPlanTier,
-    price: 999,
-    durationDays: 30,
-    listingLimit: 10,
-    description: "Basic monthly channel partner code membership with standard listing limits",
-  },
-  {
-    name: "Channel Partner Prime Plan",
-    tier: "PRIME" as AgentPlanTier,
-    price: 1999,
-    durationDays: 30,
-    listingLimit: 999999, // Unlimited listings
-    description: "Prime monthly channel partner membership with Unlimited property listings and high priority",
-  },
-];
-
-/**
- * Ensures standard Basic and Prime agent plans exist in the DB.
- */
-export async function ensureDefaultAgentPlans() {
-  const settings = await getSiteSettings();
-  const basicPrice = settings.agentBasicPlanPrice ?? 999;
-  const primePrice = settings.agentPrimePlanPrice ?? 1999;
-
-  const plans = await Promise.all(
-    DEFAULT_AGENT_PLANS.map(async (def) => {
-      const price = def.tier === "BASIC" ? basicPrice : primePrice;
-      const targetId = def.tier === "BASIC" ? "plan-agent-basic" : "plan-agent-prime";
-      const existing = await prisma.plan.findFirst({
-        where: { OR: [{ id: targetId }, { name: def.name, role: "AGENT" }] },
-      });
-      if (existing) {
-        return prisma.plan.update({
-          where: { id: existing.id },
-          data: {
-            id: targetId,
-            name: def.name,
-            price,
-            durationDays: def.durationDays,
-            listingLimit: def.listingLimit,
-            active: true,
-          },
-        });
-      }
-      return prisma.plan.create({
-        data: {
-          id: targetId,
-          name: def.name,
-          role: "AGENT",
-          price,
-          durationDays: def.durationDays,
-          listingLimit: def.listingLimit,
-          active: true,
-        },
-      });
-    })
-  );
-
-  for (const q of AGENT_QUARTER_PLANS) {
-    const exists = await prisma.plan.findUnique({ where: { id: q.id } });
-    if (!exists) {
-      await prisma.plan.create({
-        data: { ...q, role: "AGENT", active: true },
-      });
-    }
-  }
-  return plans;
+export async function ensureAgentPlan() {
+  const { agentPrimePlanPrice } = await getSiteSettings();
+  const data = { name: "Channel Partner Plan", role: "AGENT" as const, price: agentPrimePlanPrice, durationDays: 30, listingLimit: 999999, active: true };
+  await prisma.plan.updateMany({ where: { id: { in: OLD_AGENT_PLAN_IDS }, active: true }, data: { active: false } });
+  return prisma.plan.upsert({ where: { id: AGENT_PLAN_ID }, create: { id: AGENT_PLAN_ID, ...data }, update: data });
 }
 
-/**
- * Get available agent plans with split breakdowns:
- * Uses dynamic prices and split % from admin settings.
- */
+/** The plans a partner can buy, with the share of the partner who referred them. */
 export async function getAgentPlans(): Promise<AgentPlanDefinition[]> {
-  const [settings] = await Promise.all([
-    getSiteSettings(),
-    ensureDefaultAgentPlans(),
-  ]);
+  const [settings] = await Promise.all([getSiteSettings(), ensureAgentPlan()]);
 
   const dbPlans = await prisma.plan.findMany({
     where: { role: { in: ["AGENT", "BOTH"] }, active: true },
@@ -112,21 +39,17 @@ export async function getAgentPlans(): Promise<AgentPlanDefinition[]> {
   const splitPercent = settings.agentPlanSplitPercent ?? 50;
 
   return dbPlans.map((p) => {
-    const isBasic = p.name.toLowerCase().includes("basic") || p.listingLimit < 100;
-    const tier: AgentPlanTier = isBasic ? "BASIC" : "PRIME";
     const referralAmount = Math.round(p.price * (splitPercent / 100));
-    const companyAmount = p.price - referralAmount;
-
     return {
       id: p.id,
       name: p.name,
-      tier,
+      tier: "PRIME",
       price: p.price,
       durationDays: p.durationDays ?? 30,
       months: Math.max(1, Math.round((p.durationDays ?? 30) / 30)),
       splitPercent,
       referralAmount,
-      companyAmount,
+      companyAmount: p.price - referralAmount,
       listingLimit: p.listingLimit,
     };
   });
@@ -153,28 +76,30 @@ export async function setAgentAutoPayMandate(agentProfileId: string, mandateVpa:
 
 /**
  * Retrieve comprehensive agent subscription status including:
- * - Plan tier (Basic / Prime)
  * - Days remaining to renewal
  * - 5-day renewal warning alert status
  * - Auto-Pay mandate details
  * - Visibility pushback status (unrenewed penalty)
  */
 export async function getAgentSubscriptionStatus(agentProfileId: string) {
-  const agent = await prisma.agentProfile.findUnique({
-    where: { id: agentProfileId },
-    include: {
-      user: {
-        include: {
-          subscriptions: {
-            where: { status: "ACTIVE" },
-            include: { plan: true },
-            orderBy: { createdAt: "desc" },
-            take: 1,
+  const [agent, { agentPrimePlanPrice }] = await Promise.all([
+    prisma.agentProfile.findUnique({
+      where: { id: agentProfileId },
+      include: {
+        user: {
+          include: {
+            subscriptions: {
+              where: { status: "ACTIVE" },
+              include: { plan: true },
+              orderBy: { createdAt: "desc" },
+              take: 1,
+            },
           },
         },
       },
-    },
-  });
+    }),
+    getSiteSettings(),
+  ]);
   if (!agent) return null;
 
   const currentSub = agent.user.subscriptions[0] ?? null;
@@ -186,7 +111,7 @@ export async function getAgentSubscriptionStatus(agentProfileId: string) {
     const diffMs = currentSub.endDate.getTime() - now.getTime();
     daysRemaining = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
     // PDF 2 Page 1: 5 days pehle hi renewal alert show aa jayega
-    if (daysRemaining <= 5 && agent.walletBalance < (currentSub.plan.price ?? 1999)) {
+    if (daysRemaining <= 5 && agent.walletBalance < agentPrimePlanPrice) {
       renewalAlertActive = true;
     }
   }
@@ -244,6 +169,7 @@ export async function getAllAgentsPrimeExpiryStatus(options?: {
   search?: string;
   sortBy?: "expiring_first" | "latest_first" | "wallet_asc";
 }): Promise<AgentPrimeExpiryItem[]> {
+  const { agentPrimePlanPrice } = await getSiteSettings();
   const agents = await prisma.agentProfile.findMany({
     where: { status: "APPROVED" },
     include: {
@@ -309,8 +235,8 @@ export async function getAllAgentsPrimeExpiryStatus(options?: {
       status,
       daysRemaining,
       expiryDate,
-      planName: currentSub?.plan.name ?? (agent.planTier === "PRIME" ? "Channel Partner Prime Plan" : "Basic Plan"),
-      planPrice: currentSub?.plan.price ?? (agent.planTier === "PRIME" ? 1999 : 999),
+      planName: currentSub?.plan.name ?? "Channel Partner Plan",
+      planPrice: agentPrimePlanPrice,
     };
   });
 

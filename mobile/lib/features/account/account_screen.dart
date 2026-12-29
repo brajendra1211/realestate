@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
-import '../../core/widgets/my_plan_cards.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_brand.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/router/route_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../providers/agent_auth_provider.dart';
-import '../../core/network/api_client.dart';
-import '../../core/network/api_exception.dart';
+import '../../core/theme/app_text_styles.dart';
 import '../../core/utils/error_messages.dart';
+import '../../core/widgets/app_avatar.dart';
+import '../../core/widgets/app_button.dart';
+import '../../core/widgets/app_card.dart';
+import '../../core/widgets/brand_page.dart';
+import '../../core/widgets/menu_section.dart';
+import '../../core/widgets/my_plan_cards.dart';
+import '../../providers/agent_auth_provider.dart';
 import '../../providers/customer_auth_provider.dart';
 import '../../services/auth_service.dart';
-import '../../core/widgets/back_app_bar.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -83,248 +87,224 @@ class AccountScreen extends StatelessWidget {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
 
-    return Scaffold(
-      appBar: BackAppBar(title: const Text('Account')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpacing.screenH),
-          children: [
-            Text(
-              signedIn ? 'Your ${AppBrand.name} account' : 'Welcome to ${AppBrand.name}',
-              style: Theme.of(context).textTheme.headlineMedium,
+    final (role, icon) = agentAuth.isLoggedIn
+        ? ('Channel Partner', Icons.badge_outlined)
+        : customerAuth.isOwner
+            ? ('Property Owner', Icons.home_work_outlined)
+            : customerAuth.isInvestor
+                ? ('Referral Partner', Icons.trending_up)
+                : ('Buyer', Icons.person_outline);
+    final name = agentAuth.isLoggedIn ? agentAuth.name : customerAuth.name;
+    final contact = agentAuth.isLoggedIn ? agentAuth.email : customerAuth.phone ?? customerAuth.email;
+
+    return BrandPage(
+      actions: [
+        if (signedIn) IconButton(icon: const Icon(Icons.logout), tooltip: 'Log out', onPressed: logout),
+      ],
+      header: signedIn
+          ? _ProfileHeader(name: name ?? role, contact: contact, role: role, icon: icon)
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Welcome', style: AppTextStyles.display.copyWith(color: AppColors.onNight)),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  'Log in to unlock homes, list a property or run your partner shop.',
+                  style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              signedIn ? 'Everything for your account is here.' : 'Choose how you want to continue.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.lg),
-            if (agentAuth.isLoggedIn) ...[
-              _AccountOption(
-                icon: Icons.badge_outlined,
-                title: 'Channel Partner',
-                subtitle: 'Signed in as ${agentAuth.name ?? 'partner'}',
-                signedIn: true,
-                onTap: () => context.push(RoutePaths.agentDashboard),
-              ),
-            ] else if (customerAuth.isOwner) ...[
-              _AccountOption(
-                icon: Icons.home_work_outlined,
-                title: 'Property Owner',
-                subtitle: 'Signed in as ${customerAuth.name ?? customerAuth.email ?? 'owner'}',
-                signedIn: true,
-                onTap: () => context.push(RoutePaths.ownerStatus),
-              ),
-            ] else if (customerAuth.isInvestor) ...[
-              _AccountOption(
-                icon: Icons.trending_up,
-                title: 'Referral Partner',
-                subtitle: 'Signed in as ${customerAuth.name ?? customerAuth.email ?? customerAuth.phone ?? 'referral partner'}',
-                signedIn: true,
-                onTap: () => context.push(RoutePaths.investorDashboard),
-              ),
-            ] else if (customerAuth.isBuyer) ...[
-              _AccountOption(
-                icon: Icons.person_outline,
-                title: 'Buyer',
-                subtitle: 'Signed in as ${customerAuth.name ?? customerAuth.email ?? customerAuth.phone ?? 'buyer'}',
-                signedIn: true,
-                onTap: () => context.push(RoutePaths.buyerDashboard),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _AccountOption(
-                icon: Icons.home_work_outlined,
-                title: 'My property',
-                subtitle: 'Sell or rent out, and follow your request.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.ownerStatus),
-              ),
-            ] else ...[
-              _section(context, 'Log in as'),
-              _AccountOption(
-                icon: Icons.person_outline,
-                title: 'Buyer',
-                subtitle: 'Find and unlock properties. Login with an OTP.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.buyerLogin),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _AccountOption(
-                icon: Icons.home_work_outlined,
-                title: 'Property Owner',
-                subtitle: 'Track your listed property. Login with email and password.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.ownerLogin),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _AccountOption(
-                icon: Icons.badge_outlined,
-                title: 'Channel Partner',
-                subtitle: 'Buzzer, listings, commissions and your wallet.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.agentLogin),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _AccountOption(
-                icon: Icons.trending_up,
-                title: 'Referral Partner',
-                subtitle: 'Track your referrals and earnings.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.investorLogin),
-              ),
-              const SizedBox(height: AppSpacing.lg),
-              _section(context, 'New here?'),
-              _AccountOption(
-                icon: Icons.add_home_work_outlined,
-                title: 'List your property',
-                subtitle: 'Owners: plans from ₹299, verified on site by a partner.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.ownerStart),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              _AccountOption(
-                icon: Icons.handshake_outlined,
-                title: 'Become a Channel Partner',
-                subtitle: 'Register your shop and start getting buzzers.',
-                signedIn: false,
-                onTap: () => context.push(RoutePaths.agentRegister),
-              ),
-            ],
-            if (signedIn && !customerAuth.isInvestor) ...[
-              const SizedBox(height: AppSpacing.lg),
-              MyPlanCards(key: ValueKey(agentAuth.userId ?? customerAuth.userId)),
-            ],
-            const SizedBox(height: AppSpacing.lg),
-            _section(context, 'Help'),
-            _AccountOption(
-              icon: Icons.support_agent_outlined,
-              title: 'Help & support',
-              subtitle: 'Raise a ticket. We reply within 2 hours.',
-              signedIn: false,
-              onTap: () => context.push(RoutePaths.support),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _AccountOption(
-              icon: Icons.verified_user_outlined,
-              title: 'Privacy policy',
-              subtitle: 'How we use your information.',
-              signedIn: false,
-              onTap: () => openLink('/privacy-policy'),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            _AccountOption(
-              icon: Icons.description_outlined,
-              title: 'Terms & conditions',
-              subtitle: 'The rules for using Pronesto.',
-              signedIn: false,
-              onTap: () => openLink('/terms'),
-            ),
-            if (signedIn) ...[
-              const SizedBox(height: AppSpacing.lg),
-              OutlinedButton.icon(
-                onPressed: logout,
-                icon: const Icon(Icons.logout),
-                label: const Text('Log out'),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              TextButton.icon(
-                onPressed: deleteAccount,
-                style: TextButton.styleFrom(foregroundColor: AppColors.error),
-                icon: const Icon(Icons.delete_outline),
-                label: const Text('Delete my account'),
-              ),
-            ],
-          ],
-        ),
-      ),
+      children: [
+        if (agentAuth.isLoggedIn)
+          for (final (title, items) in _partnerMenu) MenuSection(title: title, items: items)
+        else if (customerAuth.isOwner)
+          const MenuSection(title: 'My property', items: _ownerMenu)
+        else if (customerAuth.isInvestor)
+          const MenuSection(title: 'My referrals', items: _investorMenu)
+        else if (customerAuth.isBuyer) ...[
+          const MenuSection(title: 'My home search', items: _buyerMenu),
+          const MenuSection(title: 'Sell or rent out', items: _ownerMenu),
+        ] else ...[
+          _Rows(title: 'Log in as', rows: [
+            _Row(Icons.person_outline, 'Buyer', 'Find and unlock homes with an OTP', () => context.push(RoutePaths.buyerLogin)),
+            _Row(Icons.home_work_outlined, 'Property Owner', 'Follow the property you listed', () => context.push(RoutePaths.ownerLogin)),
+            _Row(Icons.badge_outlined, 'Channel Partner', 'Buzzer, listings and your wallet', () => context.push(RoutePaths.agentLogin)),
+            _Row(Icons.trending_up, 'Referral Partner', 'Your referrals and earnings', () => context.push(RoutePaths.investorLogin)),
+          ]),
+          _Rows(title: 'New here?', rows: [
+            _Row(Icons.add_home_work_outlined, 'List your property', '₹249 for 30 days, checked on site by a partner', () => context.go(RoutePaths.ownerStart)),
+            _Row(Icons.handshake_outlined, 'Become a Channel Partner', 'Register your shop and start getting buzzers', () => context.push(RoutePaths.agentRegister)),
+          ]),
+        ],
+        if (signedIn && !customerAuth.isInvestor) ...[
+          MyPlanCards(key: ValueKey(agentAuth.userId ?? customerAuth.userId)),
+          const SizedBox(height: AppSpacing.xs),
+        ],
+        _Rows(title: 'Help', rows: [
+          _Row(Icons.support_agent_outlined, 'Help & support', 'Raise a ticket. We reply within 2 hours.', () => context.push(RoutePaths.support)),
+          _Row(Icons.verified_user_outlined, 'Privacy policy', 'How we use your information', () => openLink('/privacy-policy')),
+          _Row(Icons.description_outlined, 'Terms & conditions', 'The rules for using ${AppBrand.name}', () => openLink('/terms')),
+        ]),
+        if (signedIn) ...[
+          AppButton(label: 'Log out', icon: Icons.logout, variant: AppButtonVariant.secondary, expand: true, onPressed: logout),
+          const SizedBox(height: AppSpacing.xs),
+          TextButton(
+            onPressed: deleteAccount,
+            style: TextButton.styleFrom(foregroundColor: AppColors.errorDark),
+            child: const Text('Delete my account'),
+          ),
+        ],
+      ],
     );
   }
+}
 
-  Widget _section(BuildContext context, String title) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-        child: Text(
-          title.toUpperCase(),
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 1.2, color: AppColors.textMuted),
-        ),
+const _buyerMenu = <MenuItem>[
+  (Icons.dashboard_outlined, 'My activity', RoutePaths.buyerDashboard),
+  (Icons.shopping_cart_outlined, 'My cart', RoutePaths.buyerCart),
+  (Icons.payments_outlined, 'Payments', RoutePaths.buyerPayments),
+  (Icons.travel_explore_outlined, 'My requirements', RoutePaths.buyerMyRequirements),
+  (Icons.notifications_active_outlined, 'Post a need', RoutePaths.buyerDispatch),
+  (Icons.qr_code_scanner_rounded, 'Scan partner QR', RoutePaths.qrScanner),
+  (Icons.emoji_events_outlined, 'Partner ranking', RoutePaths.leaderboard),
+];
+
+const _ownerMenu = <MenuItem>[
+  (Icons.home_work_outlined, 'My request', RoutePaths.ownerStatus),
+  (Icons.add_home_work_outlined, 'List a property', RoutePaths.ownerStart),
+];
+
+const _investorMenu = <MenuItem>[
+  (Icons.trending_up, 'My earnings', RoutePaths.investorDashboard),
+  (Icons.folder_outlined, 'Documents', RoutePaths.investorDocuments),
+];
+
+/// Everything a channel partner has, by what it is for.
+const _partnerMenu = <(String, List<MenuItem>)>[
+  ('Leads and visits', [
+    (Icons.notifications_active_outlined, 'Owner requests', RoutePaths.agentOwnerRequests),
+    (Icons.person_search_outlined, 'Buyer leads', RoutePaths.agentBuyerLeads),
+    (Icons.event_available_outlined, 'Appointments', RoutePaths.agentAppointments),
+    (Icons.qr_code_scanner_outlined, 'Visits', RoutePaths.agentVisits),
+    (Icons.receipt_long_outlined, 'Requirement board', RoutePaths.agentRequirementBoard),
+    (Icons.person_add_outlined, 'Leads & invites', RoutePaths.agentProspects),
+    (Icons.star_border, 'Gold feed', RoutePaths.agentGoldListings),
+    (Icons.flag_outlined, 'Daily task', RoutePaths.agentTasks),
+  ]),
+  ('Money', [
+    (Icons.payments_outlined, 'Earnings & payments', RoutePaths.agentPayouts),
+    (Icons.account_balance_wallet_outlined, 'Commissions', RoutePaths.agentCommissions),
+    (Icons.event_outlined, 'Bookings', RoutePaths.agentBookings),
+    (Icons.workspace_premium_outlined, 'Subscription', RoutePaths.agentSubscription),
+  ]),
+  ('Partners', [
+    (Icons.handshake_outlined, 'B2B deals', RoutePaths.agentDeals),
+    (Icons.campaign_outlined, 'B2B broadcast', RoutePaths.agentBroadcast),
+    (Icons.groups_outlined, 'Referral partners', RoutePaths.agentInvestors),
+    (Icons.emoji_events_outlined, 'Ranking', RoutePaths.leaderboard),
+  ]),
+  ('My shop', [
+    (Icons.storefront_outlined, 'My profile', RoutePaths.agentProfile),
+    (Icons.qr_code_2_rounded, 'Shop QR code', RoutePaths.agentShopQr),
+    (Icons.apartment_outlined, 'My listings', RoutePaths.agentListings),
+    (Icons.add_home_work_outlined, 'List a property', RoutePaths.agentSelfListings),
+    (Icons.description_outlined, 'Brochures', RoutePaths.agentBrochures),
+    (Icons.folder_outlined, 'Documents', RoutePaths.agentDocuments),
+    (Icons.reviews_outlined, 'Ratings', RoutePaths.agentRatings),
+    (Icons.hourglass_top, '60-day cycle', RoutePaths.agentCycle),
+    (Icons.summarize_outlined, 'Digest', RoutePaths.agentDigest),
+    (Icons.settings_outlined, 'Settings', RoutePaths.agentSettings),
+    (Icons.travel_explore_outlined, 'Public home', RoutePaths.home),
+  ]),
+];
+
+/// Who is signed in: picture, name, how to reach them and as what.
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.name, required this.contact, required this.role, required this.icon});
+
+  final String name;
+  final String? contact;
+  final String role;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.primaryNeon, width: 2)),
+            child: AppAvatar(name: name, size: 68),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.h1.copyWith(color: AppColors.onNight)),
+                if (contact != null) Text(contact!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted)),
+                const SizedBox(height: AppSpacing.sm),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(color: AppColors.nightRaised, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 15, color: AppColors.primaryNeon),
+                      const SizedBox(width: 6),
+                      Text(role, style: AppTextStyles.small.copyWith(color: AppColors.onNight, fontWeight: FontWeight.w700)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
 }
 
-class _AccountOption extends StatelessWidget {
-  const _AccountOption({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.signedIn,
-    required this.onTap,
-  });
+class _Row {
+  const _Row(this.icon, this.title, this.note, this.onTap);
 
   final IconData icon;
   final String title;
-  final String subtitle;
-  final bool signedIn;
+  final String note;
   final VoidCallback onTap;
+}
+
+/// A titled card of rows with a line between them.
+class _Rows extends StatelessWidget {
+  const _Rows({required this.title, required this.rows});
+
+  final String title;
+  final List<_Row> rows;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.border),
-            boxShadow: AppColors.cardShadow,
-          ),
-          child: Row(
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+        child: AppCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, color: AppColors.primary, size: 24),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xs),
+                child: Text(title, style: AppTextStyles.h3),
               ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          title,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        if (signedIn) ...[
-                          const SizedBox(width: AppSpacing.sm),
-                          Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppColors.success,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-                  ],
+              for (final r in rows)
+                ListTile(
+                  onTap: r.onTap,
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
+                    child: Icon(r.icon, color: AppColors.primaryDark, size: 22),
+                  ),
+                  title: Text(r.title),
+                  subtitle: Text(r.note),
+                  trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ),
-              ),
-              const Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
         ),
-      ),
-    );
-  }
+      );
 }

@@ -4,8 +4,8 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Single Dio instance shared by every service, with a persistent cookie
-/// jar so the NextAuth session cookie survives app restarts. Created once
-/// in `main()` before `runApp`.
+/// jar so the NextAuth session cookie survives app restarts. No request may
+/// go out before [init] is done (see `appStartup`).
 class ApiClient {
   ApiClient._();
 
@@ -19,7 +19,15 @@ class ApiClient {
     defaultValue: 'https://pronesto.in',
   );
 
-  late final Dio dio;
+  // Not final: the tests put a fake server here.
+  Dio dio = Dio(
+    BaseOptions(
+      baseUrl: baseUrl,
+      headers: const {'Accept': 'application/json'},
+      connectTimeout: const Duration(seconds: 15),
+      receiveTimeout: const Duration(seconds: 15),
+    ),
+  );
   late final PersistCookieJar cookieJar;
   bool _initialized = false;
 
@@ -31,14 +39,6 @@ class ApiClient {
       storage: FileStorage('${dir.path}/.cookies/'),
     );
 
-    dio = Dio(
-      BaseOptions(
-        baseUrl: baseUrl,
-        headers: const {'Accept': 'application/json'},
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 15),
-      ),
-    );
     dio.interceptors.add(CookieManager(cookieJar));
 
     _initialized = true;

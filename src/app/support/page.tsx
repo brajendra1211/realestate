@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PageBanner } from "@/components/ui/PageBanner";
 import { createTicketAction } from "./actions";
+import { ticketReason } from "@/lib/statusReason";
 
 export const metadata = { title: "Support & disputes" };
 
@@ -30,7 +31,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="bg-slate-50">
-      <PageBanner
+      <PageBanner className="rounded-t-none"
         art="home"
         eyebrow="Help desk"
         title="Support & disputes"
@@ -82,7 +83,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
                 <p className="mt-1 text-xs text-slate-400">
                   {CATEGORY_LABEL[t.category]} · {t.createdAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
                 </p>
-                {t.resolution && <p className="mt-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-900">{t.resolution}</p>}
+                <p className={`mt-2 rounded-lg p-3 text-sm ${t.status === "RESOLVED" ? "bg-emerald-50 text-emerald-900" : "bg-slate-50 text-slate-700"}`}>{ticketReason(t)}</p>
               </div>
             ))}
           </section>

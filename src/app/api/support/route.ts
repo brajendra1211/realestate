@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { ticketReason } from "@/lib/statusReason";
 
 const SLA_MS = 2 * 60 * 60 * 1000; // resolve within 2 hours
 const CATEGORIES = ["COMMISSION_CONFLICT", "CUSTOMER_COMPLAINT", "WEBSITE_FEEDBACK"] as const;
@@ -21,6 +22,7 @@ export async function GET() {
       subject: t.subject,
       message: t.message,
       status: t.status,
+      statusReason: ticketReason(t),
       resolution: t.resolution,
       createdAt: t.createdAt.toISOString(),
     })),

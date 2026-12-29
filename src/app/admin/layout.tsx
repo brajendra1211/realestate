@@ -23,12 +23,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="glass sticky top-0 z-30 flex h-16 items-center justify-between border-b border-sky-400/25 px-4 sm:px-8">
+        <header className="glass sticky top-0 z-30 hidden h-16 items-center justify-between border-b border-sky-400/25 px-6 md:flex lg:px-8">
           <div className="flex items-center gap-3">
             <span className="text-xs font-semibold text-slate-400">Admin</span>
             <span className="text-sky-400/60">/</span>
             <span className="text-sm font-bold text-ink">Control center</span>
-            <span className="neon-chip is-green ml-2 hidden sm:inline-flex">
+            <span className="neon-chip is-green ml-2 max-lg:hidden!">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
               Live system
             </span>
@@ -38,7 +38,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link
               href="/"
               target="_blank"
-              className="hidden items-center gap-1.5 rounded-full border border-sky-400/40 bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:border-sky-500 hover:text-sky-700 sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-full border border-sky-400/40 bg-white px-4 py-2 text-xs font-semibold text-ink transition hover:border-sky-500 hover:text-sky-700 lg:inline-flex"
             >
               Public site <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
             </Link>

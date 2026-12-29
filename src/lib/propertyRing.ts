@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { emitToAgent } from "@/lib/socket";
 import { sendPushToUser } from "@/lib/push";
+import { isQuietHours } from "@/lib/quietHours";
 import { sendWhatsAppText } from "@/lib/whatsapp";
+import { buzzElsewhere } from "@/lib/buyerInterest";
 
 export class PropertyRingError extends Error {}
 
@@ -11,7 +13,7 @@ export class PropertyRingError extends Error {}
 const MAX_RINGS_PER_DAY = 50;
 const RING_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-const AGENT_SELECT = { id: true, userId: true, agentCode: true, shopName: true, user: { select: { phone: true } } };
+const AGENT_SELECT = { id: true, userId: true, buzzerAlerts: true, agentCode: true, shopName: true, user: { select: { phone: true } } };
 
 // Admin-assigned agent (Property.assignedAgentId) takes precedence — this is
 // how a company-held property, whose `owner` is the admin account itself
@@ -61,6 +63,8 @@ export async function ringProperty(buyerId: string, propertyId: string) {
 
   const agent = await getListingAgent(propertyId);
   if (!agent) throw new PropertyRingError("noChannelPartner");
+  if (isQuietHours()) throw new PropertyRingError("quietHours");
+  if (await buzzElsewhere(buyerId, "")) throw new PropertyRingError("hasPartner");
 
   const usedToday = await getRingsUsedToday(buyerId, propertyId);
   if (usedToday >= MAX_RINGS_PER_DAY) throw new PropertyRingError("dailyLimitReached");
@@ -73,7 +77,7 @@ export async function ringProperty(buyerId: string, propertyId: string) {
   await prisma.propertyRingLog.create({ data: { buyerId, propertyId } });
 
   const payload = { propertyId, propertyTitle: property.title, buyerName: buyer.name };
-  emitToAgent(agent.id, "property-ring", payload);
+  if (agent.buzzerAlerts) emitToAgent(agent.id, "property-ring", payload);
   await notifyPropertyAgent(
     agent,
     { title: "Buyer is ringing you", body: `${buyer.name} wants to talk about "${property.title}".` },

@@ -15,12 +15,15 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/enum_labels.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
-import '../../../core/utils/media.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/listing_detail.dart';
+import '../../../providers/agent_auth_provider.dart';
 import '../../../providers/customer_auth_provider.dart';
+import '../search/widgets/listing_card.dart';
 import 'booking_sheet.dart';
 import 'listing_verify_card.dart';
 import '../../../services/cart_watch_service.dart';
@@ -29,9 +32,12 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/photo_tag_tile.dart';
 
 class ListingDetailScreen extends StatefulWidget {
-  const ListingDetailScreen({super.key, required this.slug});
+  const ListingDetailScreen({super.key, required this.slug, this.photo});
 
   final String slug;
+
+  /// The card's photo it was opened from; it is on screen (and flies in) before the listing has loaded.
+  final ListingPhoto? photo;
 
   @override
   State<ListingDetailScreen> createState() => _ListingDetailScreenState();
@@ -124,8 +130,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   }
 
   Future<void> _handleUnlock() async {
-    final customerAuth = context.read<CustomerAuthProvider>();
-    if (!customerAuth.isBuyer) {
+    if (!context.read<CustomerAuthProvider>().isBuyer && !context.read<AgentAuthProvider>().isLoggedIn) {
       context.push(
         '${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug))}',
       );
@@ -154,10 +159,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   Future<void> _afterVerified() async {
     setState(() { _future = _service.getListingDetail(widget.slug); });
     try {
-      await _service.buzz(widget.slug);
+      final buzz = await _service.buzz(widget.slug);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Verified. The listing partner is being buzzed now and will call you about the visit and details.')),
+        SnackBar(content: Text('Verified. ${buzz.note ?? 'The listing partner is being buzzed now and will call you about the visit and details.'}')),
       );
       setState(() { _future = _service.getListingDetail(widget.slug); });
     } catch (_) {
@@ -168,11 +173,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   Future<void> _handleBuzz() async {
     setState(() { _buzzing = true; });
     try {
-      await _service.buzz(widget.slug);
+      final buzz = await _service.buzz(widget.slug);
       if (!mounted) return;
       setState(() { _future = _service.getListingDetail(widget.slug); });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Buzzer sent. The listing partner is ringing now; nearby partners follow every minute.')),
+        SnackBar(content: Text(buzz.note ?? 'Buzzer sent. The listing partner is ringing now; nearby partners follow every minute.')),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -205,6 +210,8 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
 
   @override
   Widget build(BuildContext context) {
+    // Another partner looking for their buyer: no booking, meeting or rating, but the listing partner's number to call.
+    final partner = context.select<AgentAuthProvider, bool>((a) => a.isLoggedIn);
     return Scaffold(
       appBar: BackAppBar(title: const Text('Listing details'), actions: [
         IconButton(
@@ -222,7 +229,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
         future: _future,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done && _detail == null) {
-            return const Center(child: CircularProgressIndicator());
+            return _loading();
           }
           if (snapshot.hasError && _detail == null) {
             final message = snapshot.error is ApiException
@@ -242,69 +249,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
           final isRent = listing.listingType == 'RENT';
 
           return ListView(
+            padding: EdgeInsets.zero,
             children: [
-              Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  SizedBox(
-                    height: 260,
-                    child: listing.images.isNotEmpty
-                        ? PageView(
-                            controller: _pageController,
-                            onPageChanged: (i) => setState(() { _imageIndex = i; }),
-                            children: listing.images
-                                .map((img) => CachedNetworkImage(
-                                      imageUrl: resolveMediaUrl(img.url),
-                                      fit: BoxFit.cover,
-                                      errorWidget: (context, url, error) => Container(
-                                        color: AppColors.primaryLight,
-                                      ),
-                                    ))
-                                .toList(),
-                          )
-                        : Container(
-                            color: AppColors.primaryLight,
-                            child: const Center(
-                              child: Icon(Icons.home_outlined,
-                                  size: 48, color: AppColors.textSecondary),
-                            ),
-                          ),
-                  ),
-                  // Which room the photo on screen shows.
-                  if (_imageIndex < listing.images.length && listing.images[_imageIndex].category != 'OTHER' && kPhotoTags[listing.images[_imageIndex].category] != null)
-                    Positioned(
-                      left: AppSpacing.sm,
-                      bottom: AppSpacing.lg,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                        child: Text(kPhotoTags[listing.images[_imageIndex].category]!, style: AppTextStyles.caption.copyWith(color: Colors.white)),
-                      ),
-                    ),
-                  if (listing.images.length > 1)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(listing.images.length, (i) {
-                          final active = i == _imageIndex;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            width: active ? 18 : 6,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? AppColors.primaryNeon
-                                  : AppColors.surface.withValues(alpha: 0.7),
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                ],
-              ),
+              _photos(listing),
               Padding(
                 padding: const EdgeInsets.all(AppSpacing.screenH),
                 child: Column(
@@ -326,7 +273,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                 label: EnumLabels.propertyType(listing.propertyType),
                                 kind: BadgeKind.neutral,
                               ),
-                              if (listing.isBooked) const StatusBadge(label: 'Booked', kind: BadgeKind.danger),
+                              if (listing.isBooked) const StatusBadge(label: 'Booked', kind: BadgeKind.danger, solid: true),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.md),
@@ -335,11 +282,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             alignment: Alignment.centerLeft,
                             child: Text(
                               Formatters.price(listing.price, perMonth: isRent),
-                              style: AppTextStyles.h1.copyWith(color: AppColors.primaryDark),
+                              style: AppTextStyles.display,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(listing.title, style: Theme.of(context).textTheme.headlineMedium),
+                          Text(listing.title, style: AppTextStyles.h2),
                           const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: [
@@ -363,7 +310,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               if (listing.bedrooms != null)
                                 _Meta(
                                     icon: Icons.bed_outlined,
-                                    label: '${listing.bedrooms} Beds'),
+                                    label: '${listing.bedrooms} BHK'),
                               if (listing.bathrooms != null)
                                 _Meta(
                                     icon: Icons.bathtub_outlined,
@@ -497,7 +444,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                         decoration: BoxDecoration(
                           color: AppColors.primaryLight,
                           borderRadius: BorderRadius.circular(AppRadius.lg),
-                          border: Border.all(color: AppColors.border),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,7 +454,9 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                 const SizedBox(width: AppSpacing.sm),
                                 Expanded(
                                   child: Text(
-                                    'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
+                                    partner
+                                        ? 'Does your buyer like this property? Open it for ₹${listing.unlockFee} to see the full address, and the name and number of the partner who has it.'
+                                        : 'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: AppColors.textSecondary,
                                         ),
@@ -544,7 +492,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               label: 'Address',
                               value: listing.exactAddress ?? '—',
                             ),
-                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                            if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
                                 child: AppButton(
@@ -569,7 +517,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                   label: const Text('Get directions'),
                                 ),
                               ),
-                            if (!listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
+                            if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
                                 padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                                 child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
@@ -585,6 +533,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                   _ContactRow(icon: Icons.storefront_outlined, label: 'Shop', value: p.shopName!),
                                 if (p.phone != null)
                                   _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: p.phone!),
+                                if (partner && p.phone != null) _PartnerButtons(phone: p.phone!, title: listing.title),
                               ]
                             else ...[
                               if (listing.agentName != null)
@@ -615,7 +564,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                           ],
                         ),
                       ),
-                    if (listing.agentCode != null) ...[
+                    if (listing.yourPartner != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      _YourPartnerCard(listing.yourPartner!),
+                    ],
+                    if (!partner && listing.agentCode != null) ...[
                       const SizedBox(height: AppSpacing.lg),
                       AppButton(
                         label: 'Rate this channel partner',
@@ -632,6 +585,77 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
             ],
           );
         },
+      ),
+    );
+  }
+
+  static const _photoPadding = EdgeInsets.fromLTRB(AppSpacing.screenH, AppSpacing.s12, AppSpacing.screenH, 0);
+  static const _photoRatio = 4 / 3;
+
+  Widget _hero(Widget child) => widget.photo == null ? child : Hero(tag: widget.photo!.tag, child: child);
+
+  Widget _loading() => ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [
+          Padding(
+            padding: _photoPadding,
+            child: AspectRatio(
+              aspectRatio: _photoRatio,
+              child: widget.photo == null
+                  ? const Skeleton(height: double.infinity, radius: AppRadius.xl)
+                  : _hero(ListingPhotoBox(url: widget.photo!.url, radius: AppRadius.xl)),
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.all(AppSpacing.screenH),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Skeleton(width: 150, height: 28),
+                SizedBox(height: AppSpacing.s12),
+                Skeleton(height: 20),
+                SizedBox(height: AppSpacing.s12),
+                Skeleton(width: 200),
+                SizedBox(height: AppSpacing.lg),
+                Skeleton(height: 120, radius: AppRadius.lg),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _photos(ListingDetail listing) {
+    final images = listing.images;
+    final tag = _imageIndex < images.length && images[_imageIndex].category != 'OTHER' ? kPhotoTags[images[_imageIndex].category] : null;
+    Widget pill(String text) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(color: AppColors.night.withValues(alpha: 0.82), borderRadius: BorderRadius.circular(AppRadius.pill)),
+          child: Text(text, style: AppTextStyles.small.copyWith(color: AppColors.onNight, fontWeight: FontWeight.w700)),
+        );
+    return Padding(
+      padding: _photoPadding,
+      child: AspectRatio(
+        aspectRatio: _photoRatio,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            _hero(
+              ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                child: images.isEmpty
+                    ? const ListingPhotoBox(url: '', radius: 0)
+                    : PageView(
+                        controller: _pageController,
+                        onPageChanged: (i) => setState(() { _imageIndex = i; }),
+                        children: [for (final img in images) ListingPhotoBox(url: img.url, radius: 0)],
+                      ),
+              ),
+            ),
+            // Which room the photo on screen shows.
+            if (tag != null) Positioned(left: AppSpacing.s12, bottom: AppSpacing.s12, child: pill(tag)),
+            if (images.length > 1) Positioned(right: AppSpacing.s12, bottom: AppSpacing.s12, child: pill('${_imageIndex + 1} / ${images.length}')),
+          ],
+        ),
       ),
     );
   }
@@ -722,7 +746,7 @@ class _BuzzStatus extends StatelessWidget {
       icon = Icons.notifications_active_outlined;
       color = AppColors.primaryDark;
     } else {
-      text = 'Nobody has accepted yet. You can buzz again.';
+      text = b.note ?? 'Nobody has accepted yet. You can buzz again.';
     }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -735,25 +759,80 @@ class _BuzzStatus extends StatelessWidget {
   }
 }
 
+/// Call or message the partner who has the property (shown to another partner who opened it for a buyer).
+class _PartnerButtons extends StatelessWidget {
+  const _PartnerButtons({required this.phone, required this.title});
+  final String phone;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final digits = phone.replaceAll(RegExp(r'\D'), '');
+    final text = 'Hello, I am also a channel partner. I have a buyer for your property "$title".';
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(child: AppButton(label: 'Call', icon: Icons.call, expand: true, onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)))),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: AppButton(
+              label: 'WhatsApp',
+              icon: Icons.chat,
+              expand: true,
+              variant: AppButtonVariant.secondary,
+              onPressed: () => launchUrl(
+                Uri.parse('https://wa.me/${digits.length == 10 ? '91$digits' : digits}?text=${Uri.encodeComponent(text)}'),
+                mode: LaunchMode.externalApplication,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Stands where the Buzzer would be: a buyer has one partner, who also helps with every other property.
+class _YourPartnerCard extends StatelessWidget {
+  const _YourPartnerCard(this.p);
+  final YourPartner p;
+
+  @override
+  Widget build(BuildContext context) => _DetailCard(
+        child: p.name == null
+            ? Text(
+                'Your buzzer for "${p.waitingFor}" is still open. The partner who accepts it will help you with every property. '
+                'If nobody accepts within 24 hours, you can ring on another property.',
+                style: AppTextStyles.body,
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ContactRow(icon: Icons.verified_user_outlined, label: 'Your partner', value: p.code == null ? p.name! : '${p.name} (${p.code})'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text('Tell them which property you like. They will arrange the visit for every property.', style: AppTextStyles.caption),
+                  if (p.phone != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    AppButton(
+                      label: 'Call ${p.phone}',
+                      icon: Icons.call,
+                      expand: true,
+                      onPressed: () => launchUrl(Uri(scheme: 'tel', path: p.phone)),
+                    ),
+                  ],
+                ],
+              ),
+      );
+}
+
 class _DetailCard extends StatelessWidget {
   const _DetailCard({required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(width: double.infinity, child: AppCard(child: child));
 }
 
 class _ContactRow extends StatelessWidget {

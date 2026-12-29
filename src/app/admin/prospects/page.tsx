@@ -1,168 +1,181 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Ban, CheckCircle2, Clock, Megaphone, Send } from "lucide-react";
+import { CheckCircle2, CircleSlash, MessageCircle, PhoneCall, PhoneOutgoing, UserPlus } from "lucide-react";
 import { auth } from "@/auth";
+import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
-import { AdminPage, EmptyState, Pill, StatCard } from "@/components/admin/ui";
-import { getProspectSchedule, PROSPECT_KINDS, PROSPECT_KIND_LABEL, type ProspectKind } from "@/lib/prospects";
-import { isWhatsAppConfigured } from "@/lib/whatsapp";
-import { deleteScheduleStepAction, saveScheduleStepAction } from "./actions";
+import { AutoRefresh } from "@/components/AutoRefresh";
+import { AdminPage, EmptyState, Pill, StatCard, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
+import {
+  inviteText,
+  isProspectKind,
+  isProspectState,
+  prospectState,
+  PROSPECT_KINDS,
+  PROSPECT_KIND_LABEL,
+  PROSPECT_STATE_LABEL,
+  PROSPECT_STATE_WHERE,
+  type ProspectState,
+} from "@/lib/prospects";
+import { getSiteSettings } from "@/lib/site-settings";
+import { updateProspectAction } from "./actions";
+
+const SHOWN = 200;
+const STATES = Object.keys(PROSPECT_STATE_LABEL) as ProspectState[];
+const CARD = {
+  NEW: { icon: UserPlus, tone: "amber", hint: "Contact these first" },
+  CONTACTED: { icon: PhoneOutgoing, tone: "brand", hint: "Waiting for them to join" },
+  JOINED: { icon: CheckCircle2, tone: "green", hint: "Joined or posted a property" },
+  CLOSED: { icon: CircleSlash, tone: "rose", hint: "Not interested or wrong number" },
+} as const;
+const PILL = { NEW: "amber", CONTACTED: "blue", JOINED: "green", CLOSED: "slate" } as const;
 
 const dt = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
-const input = "rounded-lg border border-slate-200 px-2 py-1.5 text-sm focus:border-brand-600 focus:outline-none";
 
-export default async function AdminProspectsPage({ searchParams }: { searchParams: Promise<{ kind?: string }> }) {
+type SearchParams = Promise<{ kind?: string; s?: string; q?: string }>;
+
+export default async function AdminProspectsPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth();
   if (!session || (session.user.role !== "ADMIN" && session.user.role !== "SUBADMIN")) redirect("/login");
-  const { kind: k } = await searchParams;
-  const kind: ProspectKind = (PROSPECT_KINDS as readonly string[]).includes(k ?? "") ? (k as ProspectKind) : "CP_JOINING";
+  const params = await searchParams;
+  const kind = isProspectKind(params.kind) ? params.kind : null;
+  const state = isProspectState(params.s) ? params.s : null;
+  const q = (params.q ?? "").trim().slice(0, 80);
+  const digits = q.replace(/\D/g, "");
 
-  const [steps, prospects, counts, msgCounts] = await Promise.all([
-    getProspectSchedule(),
+  const inKind: Prisma.PartnerProspectWhereInput = kind ? { kind } : {};
+  const where: Prisma.PartnerProspectWhereInput = {
+    ...inKind,
+    ...(state ? PROSPECT_STATE_WHERE[state] : {}),
+    ...(q
+      ? { OR: [{ name: { contains: q } }, ...(digits.length >= 4 ? [{ phone: { contains: digits.slice(-10) } }] : []), { agent: { OR: [{ agentCode: { contains: q } }, { user: { name: { contains: q } } }] } }] }
+      : {}),
+  };
+  const [rows, found, stateCounts, kindCounts, settings] = await Promise.all([
     prisma.partnerProspect.findMany({
-      where: { kind },
+      where,
       orderBy: { createdAt: "desc" },
-      take: 200,
-      include: {
-        agent: { select: { agentCode: true, user: { select: { name: true } } } },
-        messages: { select: { status: true } },
-      },
+      take: SHOWN,
+      include: { agent: { select: { userId: true, agentCode: true, user: { select: { name: true, phone: true } } } } },
     }),
-    prisma.partnerProspect.groupBy({ by: ["kind", "status"], _count: true }),
-    prisma.prospectMessage.groupBy({ by: ["status"], _count: true }),
+    prisma.partnerProspect.count({ where }),
+    Promise.all(STATES.map((s) => prisma.partnerProspect.count({ where: { ...inKind, ...PROSPECT_STATE_WHERE[s] } }))),
+    prisma.partnerProspect.groupBy({ by: ["kind"], _count: true }),
+    getSiteSettings(),
   ]);
-  const count = (kd: string, st?: string) => counts.filter((c) => c.kind === kd && (!st || c.status === st)).reduce((n, c) => n + c._count, 0);
-  const msg = (st: string) => msgCounts.find((m) => m.status === st)?._count ?? 0;
-  const mySteps = steps.filter((s) => s.kind === kind);
+
+  const link = (next: { kind?: string | null; s?: string | null }) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries({ kind, s: state, q, ...next })) if (v) p.set(k, v);
+    return `/admin/prospects${p.size ? `?${p}` : ""}`;
+  };
+  const kindCount = (k: string | null) => kindCounts.filter((c) => !k || c.kind === k).reduce((n, c) => n + c._count, 0);
 
   return (
     <AdminPage
-      title="Leads & invites automation"
-      description="Partners add a name + mobile under Channel Partner Joining, Property Rent Out or Property Sale. The company then sends WhatsApp messages on the calendar below, until the person joins (matched by mobile number) or the partner presses Mark Joined / Stop Shoot."
+      title="Partner leads & invites"
+      description="Every name and number a partner adds under Leads & invites comes here. Nothing is sent to them automatically: call or message them yourself, then save the status."
     >
-      {!isWhatsAppConfigured() && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">WhatsApp is not configured on this server, so scheduled messages are marked Failed instead of sent.</p>
-      )}
-      <div className="grid gap-4 sm:grid-cols-4">
-        <StatCard label="Messages sent" value={msg("SENT")} icon={Send} />
-        <StatCard label="Waiting to send" value={msg("PENDING")} icon={Clock} tone="amber" />
-        <StatCard label="Auto-stopped (joined)" value={msg("AUTO_STOPPED")} icon={CheckCircle2} tone="green" />
-        <StatCard label="Failed" value={msg("FAILED")} icon={Ban} tone="rose" />
-      </div>
+      <AutoRefresh seconds={20} />
 
-      <div className="flex flex-wrap gap-2">
-        {PROSPECT_KINDS.map((kd) => (
-          <a
-            key={kd}
-            href={`/admin/prospects?kind=${kd}`}
-            className={`rounded-xl px-4 py-2 text-sm font-bold ${kd === kind ? "bg-brand-600 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200"}`}
-          >
-            {PROSPECT_KIND_LABEL[kd]} · {count(kd, "ACTIVE")} active / {count(kd, "JOINED")} joined
-          </a>
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {STATES.map((s, i) => (
+          <Link key={s} href={link({ s: state === s ? null : s })} className={`rounded-2xl transition ${state === s ? "ring-2 ring-brand-600" : "hover:-translate-y-0.5"}`}>
+            <StatCard label={PROSPECT_STATE_LABEL[s]} value={stateCounts[i]} hint={CARD[s].hint} icon={CARD[s].icon} tone={CARD[s].tone} />
+          </Link>
         ))}
       </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-        <h2 className="text-lg font-bold text-ink">Message calendar: {PROSPECT_KIND_LABEL[kind]}</h2>
-        <p className="mt-1 text-xs text-slate-500">
-          Day 0 = the day the partner adds the number (if the time has passed, it goes at once). Times are India time. In the text you can use {"{name}"},{" "}
-          {"{partner}"}, {"{partnerPhone}"}, {"{code}"}, {"{site}"} and {"{link}"}. WhatsApp only delivers free text to people who messaged you in the last
-          24 hours, so for real campaigns fill in an approved template name: its {"{{1}}"} gets the person&apos;s name and {"{{2}}"} the partner&apos;s name. Changes apply to numbers added from now on.
-        </p>
-        <div className="mt-4 space-y-3">
-          {mySteps.map((s) => (
-            <div key={s.id} className="rounded-xl border border-slate-200 p-3">
-              <form action={saveScheduleStepAction} className="flex flex-wrap items-start gap-2">
-                <input type="hidden" name="id" value={s.id} />
-                <label className="text-xs font-semibold text-slate-500">
-                  Day
-                  <input name="dayOffset" type="number" min={0} max={365} defaultValue={s.dayOffset} className={`${input} ml-1 w-16`} />
-                </label>
-                <label className="text-xs font-semibold text-slate-500">
-                  Time
-                  <input name="sendTime" type="time" defaultValue={s.sendTime} className={`${input} ml-1`} />
-                </label>
-                <label className="text-xs font-semibold text-slate-500">
-                  Template
-                  <input name="templateName" defaultValue={s.templateName ?? ""} placeholder="optional" className={`${input} ml-1 w-40`} />
-                </label>
-                <label className="flex items-center gap-1 text-xs font-semibold text-slate-500">
-                  <input name="active" type="checkbox" defaultChecked={s.active} /> On
-                </label>
-                <textarea name="message" defaultValue={s.message} rows={2} className={`${input} w-full`} />
-                <button className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-bold text-white">Save</button>
-              </form>
-              <form action={deleteScheduleStepAction} className="mt-1">
-                <input type="hidden" name="id" value={s.id} />
-                <button className="text-xs font-semibold text-rose-600 hover:underline">Delete</button>
-              </form>
-            </div>
-          ))}
-          <form action={saveScheduleStepAction} className="flex flex-wrap items-start gap-2 rounded-xl border border-dashed border-brand-300 p-3">
-            <input type="hidden" name="kind" value={kind} />
-            <label className="text-xs font-semibold text-slate-500">
-              Day
-              <input name="dayOffset" type="number" min={0} max={365} defaultValue={mySteps.length ? mySteps[mySteps.length - 1].dayOffset + 2 : 0} className={`${input} ml-1 w-16`} />
-            </label>
-            <label className="text-xs font-semibold text-slate-500">
-              Time
-              <input name="sendTime" type="time" defaultValue="10:00" className={`${input} ml-1`} />
-            </label>
-            <label className="text-xs font-semibold text-slate-500">
-              Template
-              <input name="templateName" placeholder="optional" className={`${input} ml-1 w-40`} />
-            </label>
-            <textarea name="message" required placeholder="New message, e.g. Namaste {name}, ..." rows={2} className={`${input} w-full`} />
-            <button className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">Add message</button>
-          </form>
-        </div>
-      </section>
+      <div className="flex flex-wrap items-center gap-2">
+        {[null, ...PROSPECT_KINDS].map((k) => (
+          <Link
+            key={k ?? "ALL"}
+            href={link({ kind: k })}
+            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              kind === k ? "bg-ink text-white shadow" : "border border-slate-200 bg-white text-slate-600 hover:border-brand-600"
+            }`}
+          >
+            {k ? PROSPECT_KIND_LABEL[k] : "All"} ({kindCount(k)})
+          </Link>
+        ))}
+        <form className="flex w-full gap-2 sm:w-auto sm:flex-1 sm:justify-end">
+          {kind && <input type="hidden" name="kind" value={kind} />}
+          {state && <input type="hidden" name="s" value={state} />}
+          <input name="q" type="search" defaultValue={q} aria-label="Search" placeholder="Name, number or partner" className={`${inputCls} sm:!w-64`} />
+          <button className={btnGhost}>Search</button>
+        </form>
+      </div>
 
-      <section>
-        <h2 className="mb-3 text-lg font-bold text-ink">Numbers added: {PROSPECT_KIND_LABEL[kind]}</h2>
-        {prospects.length === 0 ? (
-          <EmptyState icon={Megaphone} title="No numbers yet" text="Numbers partners add in this column appear here." />
-        ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-soft">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-2">Person</th>
-                  <th className="px-4 py-2">Added by</th>
-                  <th className="px-4 py-2">Messages</th>
-                  <th className="px-4 py-2">Status</th>
-                  <th className="px-4 py-2">Added</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {prospects.map((p) => {
-                  const sent = p.messages.filter((m) => m.status === "SENT").length;
-                  const failed = p.messages.filter((m) => m.status === "FAILED").length;
-                  return (
-                    <tr key={p.id}>
-                      <td className="px-4 py-2">
-                        <p className="font-semibold text-ink">{p.name}</p>
-                        <p className="text-xs text-slate-500">{p.phone}</p>
-                      </td>
-                      <td className="px-4 py-2 text-slate-600">
-                        {p.agent.user.name ?? "Partner"} {p.agent.agentCode && <span className="text-xs text-slate-400">({p.agent.agentCode})</span>}
-                      </td>
-                      <td className="px-4 py-2 text-slate-600">
-                        {sent}/{p.messages.length} sent{failed ? <span className="text-rose-600"> · {failed} failed</span> : null}
-                      </td>
-                      <td className="px-4 py-2">
-                        <Pill tone={p.status === "ACTIVE" ? "amber" : p.status === "JOINED" ? "green" : "slate"}>
-                          {p.status === "JOINED" ? (p.stopReason === "AUTO_MATCH" ? "Joined (auto)" : "Joined (marked)") : p.status}
-                        </Pill>
-                      </td>
-                      <td className="px-4 py-2 text-xs text-slate-500">{dt(p.createdAt)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {found > SHOWN && <p className="text-sm text-slate-500">Showing the newest {SHOWN} of {found}. Search or filter to find older ones.</p>}
+
+      {rows.length === 0 ? (
+        <EmptyState icon={UserPlus} title="Nobody here" text={found || q || state || kind ? "No one matches this filter." : "Names partners add under Leads & invites appear here."} />
+      ) : (
+        <ul className="space-y-4">
+          {rows.map((p) => {
+            const s = prospectState(p);
+            const partner = p.agent.user.name ?? "Partner";
+            const text = inviteText({ kind: p.kind, name: p.name, agentCode: p.agent.agentCode, partner }, settings.siteName);
+            return (
+              <li key={p.id} className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
+                      {p.name}
+                      <Pill tone={PILL[s]}>{PROSPECT_STATE_LABEL[s]}</Pill>
+                      <Pill tone="violet">{isProspectKind(p.kind) ? PROSPECT_KIND_LABEL[p.kind] : p.kind}</Pill>
+                    </p>
+                    <p className="font-semibold text-slate-700">{p.phone}</p>
+                    <p className="mt-1 text-sm text-slate-500">
+                      Added by{" "}
+                      <Link href={`/admin/people/${p.agent.userId}`} className="font-semibold text-brand-700 hover:underline">
+                        {partner}
+                      </Link>
+                      {[p.agent.agentCode, p.agent.user.phone].filter(Boolean).map((x) => ` · ${x}`)}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      Added {dt(p.createdAt)}
+                      {p.contactedAt && ` · Contacted ${dt(p.contactedAt)}`}
+                      {p.joinedAt && ` · Joined ${dt(p.joinedAt)}${p.stopReason === "AUTO_MATCH" ? " (matched by number)" : ""}`}
+                      {p.stoppedAt && ` · Closed ${dt(p.stoppedAt)}`}
+                      {p.joinedUserId && (
+                        <>
+                          {" · "}
+                          <Link href={`/admin/people/${p.joinedUserId}`} className="font-semibold text-brand-700 hover:underline">
+                            Open their account
+                          </Link>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <a href={`tel:${p.phone}`} className={btnPrimary}>
+                      <PhoneCall className="h-4 w-4" /> Call
+                    </a>
+                    <a href={`https://wa.me/${p.phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className={btnGhost}>
+                      <MessageCircle className="h-4 w-4" /> WhatsApp
+                    </a>
+                  </div>
+                </div>
+                {/* The key starts the form afresh when somebody else, or the person joining, changed the row. */}
+                <form key={`${s}|${p.adminNote}`} action={updateProspectAction} className="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="was" value={s} />
+                  <select name="state" defaultValue={s} aria-label={`Status of ${p.name}`} className={`${inputCls} !w-40`}>
+                    {STATES.map((x) => (
+                      <option key={x} value={x}>
+                        {PROSPECT_STATE_LABEL[x]}
+                      </option>
+                    ))}
+                  </select>
+                  <input name="note" defaultValue={p.adminNote ?? ""} maxLength={1000} aria-label={`Note about ${p.name}`} placeholder="What happened? The partner sees this note" className={`${inputCls} min-w-52 !w-auto flex-1`} />
+                  <button className={btnPrimary}>Save</button>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </AdminPage>
   );
 }

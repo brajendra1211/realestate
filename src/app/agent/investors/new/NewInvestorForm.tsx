@@ -12,6 +12,7 @@ import {
   inputCls,
   primaryBtn,
 } from "@/components/forms/FormKit";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 const initialState: CreateInvestorState = {};
 
@@ -62,7 +63,7 @@ export function NewInvestorForm({ fee = 20000 }: { fee?: number }) {
           </Field>
           <DobField />
           <Field label="Current office / residence address" wide>
-            <textarea name="address" rows={2} className={inputCls} />
+            <PlaceInput name="address" whole rows={2} className={inputCls} />
           </Field>
         </div>
       </FormSection>

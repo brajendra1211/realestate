@@ -118,6 +118,9 @@ export default async function AgentBroadcastPage({ searchParams }: { searchParam
               <p className="mt-1 text-xs text-slate-500">
                 {formatINR(broadcast.budgetMin)} – {formatINR(broadcast.budgetMax)}
               </p>
+              <p className="mt-1 text-xs text-slate-700">
+                {broadcast.status === "OPEN" ? "Partners near this area can see it and reply." : "You closed it, so other partners no longer see it."}
+              </p>
               {broadcast.responses.length > 0 && (
                 <div className="mt-2 space-y-1">
                   {broadcast.responses.map((response) => (

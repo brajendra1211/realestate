@@ -20,7 +20,9 @@ import '../../core/utils/area_units.dart';
 import '../../core/widgets/area_converter.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/gaj_converter.dart';
+import '../../core/widgets/place_field.dart';
 import '../../core/widgets/property_type_field.dart';
+import '../../core/widgets/slide_toggle.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/form_error_banner.dart';
 import '../../providers/customer_auth_provider.dart';
@@ -31,10 +33,13 @@ import '../../services/owner_service.dart';
 /// then the buzzer rings the partners near the property (5 km, 10, 15, then everyone). No plan and no payment
 /// here: the partner who accepts visits and fills in everything, and the owner pays only after verification.
 class OwnerStartScreen extends StatefulWidget {
-  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus, this.business});
+  const OwnerStartScreen({super.key, this.initialPurpose, this.city, this.locality, this.placePoint, this.propertyType, this.bhk, this.area, this.price, this.landSize, this.propertyStatus, this.business, this.partnerCode});
 
   final String? city;
   final String? locality;
+
+  /// The map point of the area chosen from the suggestions on the card before this screen.
+  final String? placePoint;
   final String? propertyType;
   final int? bhk;
   final int? area; // size in sq ft (plot, office, shop, warehouse)
@@ -42,6 +47,9 @@ class OwnerStartScreen extends StatefulWidget {
   final int? price;
   final String? business; // Business Setups: Hotel, Hospital, School ...
   final String? propertyStatus; // Sell only: READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH
+
+  /// The partner whose QR the owner scanned.
+  final String? partnerCode;
 
   /// 'RENT' (Rent Out) or 'SELL', preset from the home screen tabs.
   final String? initialPurpose;
@@ -58,6 +66,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
   late String _purpose = widget.initialPurpose == 'SELL' ? 'SELL' : 'RENT';
   late final _locality = TextEditingController(text: widget.locality ?? '');
   late final _city = TextEditingController(text: widget.city ?? '');
+  late final _place = PlacePick.carried(widget.placePoint, [_locality, _city]);
   late final _price = TextEditingController(text: widget.price?.toString() ?? '');
   late final _area = TextEditingController(text: widget.area?.toString() ?? '');
   late final _business = TextEditingController(text: widget.business ?? '');
@@ -181,6 +190,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         phoneProof: _signedIn ? null : _proof,
         city: _city.text.trim(),
         locality: _locality.text.trim(),
+        placePoint: _place.point,
         propertyType: _type,
         societyName: _type == 'BUSINESS_SETUP' ? _business.text.trim() : null,
         bhk: propertyTypeHasBhk(_type) ? _bhk : null,
@@ -188,12 +198,13 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
         landSize: _type == 'LAND' && (_bigha.isNotEmpty || _acre.isNotEmpty) ? '$_bigha Bigha = $_acre Acre' : null,
         expectedPrice: int.tryParse(_price.text),
         propertyStatus: _sell && propertyTypeHasStatus(_type) ? _status : null,
+        referredByAgentCode: widget.partnerCode,
       );
       if (!mounted) return;
       await context.read<CustomerAuthProvider>().restoreSession();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(existing ? 'You already have a request for this property. See its status below.' : 'Buzzer sent to partners near your property.'),
+        content: Text(existing ? 'You already have a request for this property. See its status below.' : 'Request saved. See its status below.'),
       ));
       context.go(RoutePaths.ownerStatus);
     } catch (e) {
@@ -215,20 +226,10 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            for (final (value, label) in const [('RENT', 'Rent out'), ('SELL', 'Sell')]) ...[
-              if (value == 'SELL') const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: AppButton(
-                  label: label,
-                  expand: true,
-                  variant: _purpose == value ? AppButtonVariant.primary : AppButtonVariant.secondary,
-                  onPressed: _busy ? null : () => setState(() { _purpose = value; }),
-                ),
-              ),
-            ],
-          ],
+        SlideToggle(
+          labels: const ['Rent out', 'Sell'],
+          index: _purpose == 'SELL' ? 1 : 0,
+          onChanged: _busy ? null : (i) => setState(() { _purpose = i == 1 ? 'SELL' : 'RENT'; }),
         ),
         const SizedBox(height: AppSpacing.md),
         PropertyTypeField(value: _type, onChanged: (v) => setState(() { _type = v; })),
@@ -241,13 +242,15 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        TextField(
+        PlaceField(
           controller: _locality,
+          pick: _place,
+          city: _city,
           textCapitalization: TextCapitalization.words,
           decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
         ),
         const SizedBox(height: AppSpacing.sm),
-        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality', prefixIcon: Icon(Icons.place))),
+        TextField(controller: _city, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'City', prefixIcon: Icon(Icons.place))),
         const SizedBox(height: AppSpacing.sm),
         if (propertyTypeUsesAreaConverter(_type)) ...[
           // Any Indian unit; it fills the sq ft box (or bigha / acre for land) the request already sends.
@@ -331,7 +334,7 @@ class _OwnerStartScreenState extends State<OwnerStartScreen> {
                 onChanged: (_) => setState(() {}),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                decoration: InputDecoration(labelText: _sell ? 'Budget (price)' : 'Budget (rent/month)', prefixText: '₹ '),
+                decoration: InputDecoration(labelText: _sell ? 'Expected price' : 'Expected rent / month', prefixText: '₹ '),
               ),
             ),
           ],

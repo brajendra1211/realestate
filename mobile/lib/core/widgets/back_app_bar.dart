@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../router/back_dispatcher.dart';
 import '../router/tab_roots.dart';
+import '../theme/app_spacing.dart';
+import 'brand_logo.dart';
 
 /// A "back" arrow. The released app's icon font has no back arrow glyph, so this mirrors the forward arrow.
 class BackArrowIcon extends StatelessWidget {
@@ -27,46 +29,45 @@ void goOneStepBack(BuildContext context) {
   if (nav.canPop()) nav.pop();
 }
 
-/// App bar with a back arrow on every screen (except the very first one).
-/// Same arguments as the usual [AppBar] for the ones this app uses.
+/// The header of every inner screen: night navy with the logo's construction lines, a back arrow (except on the
+/// screens that are a bottom tab) and the brand mark at the end. Same arguments as the usual [AppBar].
 class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
-  const BackAppBar({
-    super.key,
-    this.title,
-    this.actions,
-    this.bottom,
-    this.leading,
-    this.backgroundColor,
-    this.foregroundColor,
-    this.elevation,
-    this.centerTitle,
-    this.showBack = true,
-  });
+  const BackAppBar({super.key, this.title, this.actions, this.bottom, this.showBack = true}) : _logo = false;
+
+  /// For the sign-in screens: taller, with the full logo drawing itself in the middle.
+  const BackAppBar.logo({super.key})
+      : _logo = true,
+        title = null,
+        actions = null,
+        bottom = null,
+        showBack = true;
 
   final Widget? title;
   final List<Widget>? actions;
   final PreferredSizeWidget? bottom;
-  final Widget? leading;
-  final Color? backgroundColor;
-  final Color? foregroundColor;
-  final double? elevation;
-  final bool? centerTitle;
   final bool showBack;
+  final bool _logo;
+
+  double get _height => _logo ? 104 : 60;
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight + (bottom?.preferredSize.height ?? 0));
+  Size get preferredSize => Size.fromHeight(_height + (bottom?.preferredSize.height ?? 0));
 
   @override
   Widget build(BuildContext context) {
-    Widget? lead = leading;
-    if (lead == null && showBack) {
+    Widget? lead;
+    if (showBack) {
       String path = '';
-      try {
-        path = GoRouterState.of(context).uri.path;
-      } catch (_) {}
+      // Only for the router's own pages: on a page opened with Navigator.push inside the shell,
+      // GoRouterState.of never returns (go_router 14 keeps finding the same navigator) and the app freezes.
+      if (ModalRoute.of(context)?.settings is Page) {
+        try {
+          path = GoRouterState.of(context).uri.path;
+        } catch (_) {}
+      }
+      final canPop = ModalRoute.canPopOf(context) ?? false;
       // The screens that are a bottom tab have no back arrow; every other screen has one.
-      final isTabRoot = PanelTabs.rootPaths.contains(path);
-      final canGoBack = !isTabRoot && (Navigator.of(context).canPop() || AppBackDispatcher.parentOf(path) != null);
+      final canGoBack = PanelTabs.rootPaths.contains(path) ? canPop : (canPop || AppBackDispatcher.parentOf(path) != null);
       if (canGoBack) {
         lead = IconButton(
           icon: const BackArrowIcon(),
@@ -76,15 +77,32 @@ class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
       }
     }
     return AppBar(
+      toolbarHeight: _height,
       leading: lead,
       automaticallyImplyLeading: false,
-      title: title,
-      actions: actions,
+      titleSpacing: lead == null ? AppSpacing.s20 : 0,
+      centerTitle: _logo,
+      title: _logo
+          ? TweenAnimationBuilder<double>(
+              tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0, end: 1),
+              duration: const Duration(milliseconds: 1200),
+              builder: (context, t, _) => BrandLogo(height: 54, progress: t, glow: true),
+            )
+          : title,
+      actions: [
+        ...?actions,
+        if (!_logo)
+          const Padding(
+            padding: EdgeInsets.only(left: AppSpacing.xs, right: AppSpacing.md),
+            child: BrandMark(size: 30),
+          ),
+      ],
       bottom: bottom,
-      backgroundColor: backgroundColor,
-      foregroundColor: foregroundColor,
-      elevation: elevation,
-      centerTitle: centerTitle,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl))),
+      flexibleSpace: const ClipRRect(
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
+        child: BlueprintBackground(child: SizedBox.expand()),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { createAppointment, getAppointmentsForAgent, AppointmentServiceError } from "@/lib/appointment";
 import { prisma } from "@/lib/prisma";
+import { appointmentReason } from "@/lib/statusReason";
 
 async function requireAgent() {
   const session = await auth();
@@ -15,7 +16,7 @@ export async function GET() {
   if (!agent) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const appointments = await getAppointmentsForAgent(agent.id);
-  return NextResponse.json(appointments);
+  return NextResponse.json(appointments.map((a) => ({ ...a, statusReason: appointmentReason(a) })));
 }
 
 export async function POST(request: Request) {

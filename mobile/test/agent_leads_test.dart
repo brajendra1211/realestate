@@ -10,17 +10,40 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:bayaestate_app/core/network/api_client.dart';
 import 'package:bayaestate_app/core/theme/app_theme.dart';
+import 'package:bayaestate_app/features/agent/buyer_leads/agent_buyer_leads_screen.dart';
 import 'package:bayaestate_app/features/agent/prospects/agent_prospects_screen.dart';
 import 'package:bayaestate_app/features/agent/self_listing/agent_self_listing_screen.dart';
 
-/// Leads & Invites board and Self Property screen: render with sample server data at phone and tablet widths, with
+/// Leads & Invites board, Self Property and Buyer leads screens: render with sample server data at phone and tablet widths, with
 /// enlarged text, and fail on any overflow. Set SHOT_DIR to also save PNGs of the phone renders.
 final _now = DateTime.now();
 final _fake = <String, Object>{
+  '/api/agent/buyer-leads': {
+    'shopLink': 'https://example.com/shop/AGT-1',
+    'waiting': [
+      {'id': 'w1', 'title': '3 BHK with park view', 'summary': 's', 'where': 'Sector 150, Noida', 'price': 9800000, 'kind': '3 BHK apartment for sale', 'listedByLabel': 'Your own listing', 'distanceKm': 4.2, 'primary': true, 'requesterRole': 'OWNER', 'createdAt': _now.toIso8601String()},
+    ],
+    'openFee': 1,
+    'opened': [
+      {'slug': 'o1', 'title': '4 BHK independent house with a long title that wraps to a second line', 'where': 'Sector 27, Sonipat', 'price': 21000000, 'rent': false},
+    ],
+    'accepted': [
+      {
+        'id': 'a1', 'buyerName': 'Priya Verma with a much longer full name', 'buyerPhone': '9000000004', 'buyerWhatsapp': '9000000099', 'fromOwner': false,
+        'propertyTitle': 'Furnished 2 BHK near metro with a long title that wraps', 'propertyWhere': 'Sector 62, Noida', 'propertyKind': '2 BHK Flat for rent · 1,100 sq ft', 'propertyPrice': 28000, 'propertyRent': true,
+        'propertyPhoto': null, 'propertySlug': 'p1', 'listedByLabel': 'Listed by channel partner Sharma Properties',
+        'rows': [['Asked on', '28 Dec 2026, 12:45 am'], ['Rang the buzzer', '3 times'], ['Payment', 'Paid. Can open every property in full']],
+        'needs': [['Looking for', '3 BHK Flat to buy'], ['Budget', '₹80 Lac to ₹1 Cr'], ['Other needs', 'Near a school, east facing, two car parkings and a lift']],
+      },
+      // What a server that is not updated yet sends.
+      {'id': 'a2', 'interestId': 'i2', 'buyerName': 'Amit Gupta', 'buyerPhone': '9000000005', 'propertyTitle': 'Shop on main road', 'propertyWhere': 'Sector 18, Noida', 'listedByLabel': 'Your own listing', 'acceptedAt': _now.toIso8601String()},
+    ],
+  },
   '/api/agent/prospects': {
     'prospects': [
-      {'id': 'p1', 'kind': 'CP_JOINING', 'name': 'Rohit Sharma', 'phone': '+916000000011', 'status': 'ACTIVE', 'stopReason': null, 'createdAt': _now.toIso8601String(), 'sent': 1, 'total': 4, 'nextAt': _now.add(const Duration(days: 2)).toIso8601String()},
-      {'id': 'p2', 'kind': 'CP_JOINING', 'name': 'Priya Verma with a much longer full name', 'phone': '+916000000012', 'status': 'JOINED', 'stopReason': 'AUTO_MATCH', 'createdAt': _now.toIso8601String(), 'sent': 2, 'total': 4, 'nextAt': null},
+      {'id': 'p1', 'kind': 'CP_JOINING', 'name': 'Rohit Sharma', 'phone': '+916000000011', 'status': 'ACTIVE', 'createdAt': _now.toIso8601String(), 'statusInfo': {'label': 'Contacted', 'tone': 'wait', 'reason': 'Our team contacted them on 28 Dec 2026. Note from our team: Will send documents on Monday.'}},
+      {'id': 'p2', 'kind': 'CP_JOINING', 'name': 'Priya Verma with a much longer full name', 'phone': '+916000000012', 'status': 'JOINED', 'createdAt': _now.toIso8601String(), 'statusInfo': {'label': 'Joined', 'tone': 'ok', 'reason': 'They became a Channel Partner with this number on 28 Dec 2026.'}},
+      // What a server that is not updated yet sends.
       {'id': 'p3', 'kind': 'CP_JOINING', 'name': 'Amit Gupta', 'phone': '+916000000013', 'status': 'JOINED', 'stopReason': 'MANUAL', 'createdAt': _now.toIso8601String(), 'sent': 1, 'total': 4, 'nextAt': null},
     ],
   },
@@ -32,6 +55,7 @@ final _fake = <String, Object>{
     'listings': [
       {'id': 'l1', 'slug': 's1', 'title': '3 BHK flat in Sector 62 with park view', 'listingType': 'SALE', 'propertyType': 'APARTMENT', 'price': 7500000, 'listingPlan': 'GOLD', 'listingFee': 499, 'paid': false, 'expired': false, 'liveUntil': null, 'city': 'Noida', 'locality': 'Sector 62', 'imageUrl': null},
       {'id': 'l2', 'slug': 's2', 'title': 'Shop for rent on main road', 'listingType': 'RENT', 'propertyType': 'SHOP', 'price': 25000, 'listingPlan': 'BASIC', 'listingFee': 299, 'paid': true, 'expired': false, 'liveUntil': _now.add(const Duration(days: 30)).toIso8601String(), 'city': 'Noida', 'locality': 'Sector 18', 'imageUrl': null},
+      {'id': 'l3', 'slug': 's3', 'title': 'Office floor near the metro', 'listingType': 'RENT', 'propertyType': 'OFFICE', 'price': 90000, 'listingPlan': 'BASIC', 'listingFee': 249, 'paid': true, 'expired': false, 'due': null, 'liveUntil': null, 'city': 'Noida', 'locality': 'Sector 62', 'imageUrl': null, 'statusInfo': {'label': 'Rejected', 'tone': 'bad', 'reason': 'Our team did not approve it, so buyers cannot see it. Reason: Photos do not match the address.'}},
     ],
   },
 };
@@ -56,6 +80,7 @@ void main() {
   final screens = <String, Widget Function()>{
     'prospects': () => const AgentProspectsScreen(),
     'self_listing': () => const AgentSelfListingScreen(),
+    'buyer_leads': () => const AgentBuyerLeadsScreen(),
   };
   const sizes = {'phone': Size(360, 740), 'tablet': Size(800, 1280)};
 
@@ -83,8 +108,18 @@ void main() {
           expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           if (s.key == 'prospects') {
             expect(find.text('Rohit Sharma'), findsOneWidget);
-            expect(find.text('Mark Joined /\nStop Shoot'), findsOneWidget);
-            expect(find.text('Joined (auto)'), findsOneWidget);
+            expect(find.text('Mark joined'), findsOneWidget); // only the open one
+            expect(find.text('Contacted'), findsOneWidget);
+            expect(find.textContaining('Will send documents on Monday'), findsOneWidget);
+          } else if (s.key == 'buyer_leads') {
+            // The list builds as it scrolls: walk down it so every card is laid out and overflow-checked.
+            Future<void> see(String text) => tester.scrollUntilVisible(find.text(text), 200, scrollable: find.byType(Scrollable).first);
+            for (final text in ['Properties you opened (1)', 'The owner is ringing: 3 BHK with park view', '9000000004', 'WhatsApp 9000000099', '₹28,000/mo', 'Rang the buzzer', 'What this buyer needs', '₹80 Lac to ₹1 Cr', 'Amit Gupta', 'Shop on main road']) {
+              await see(text);
+            }
+            expect(find.text('Liked another property'), findsWidgets);
+            await tester.pump(const Duration(seconds: 1)); // the last cards finish lifting into place
+            expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           } else {
             expect(find.text('Pay to go live'), findsOneWidget);
             expect(find.text('Live · View'), findsOneWidget);

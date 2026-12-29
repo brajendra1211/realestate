@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, Check, Crown, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
+import { BadgeCheck, Check, Loader2, MessageCircle, ShieldCheck } from "lucide-react";
 import {
   sendRequestOtpAction,
   startListingRequestAction,
   verifyRequestPaymentAction,
 } from "./actions";
 import { SmartInput } from "@/components/forms/FormKit";
+import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
 import { blinkField } from "@/lib/blinkField";
 
 declare global {
@@ -31,33 +32,24 @@ function loadCheckoutScript(): Promise<void> {
 const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
 
-type Fees = { BASIC: { fee: number; agent: number }; GOLD: { fee: number; agent: number } };
-
-const PLAN_INFO = {
-  BASIC: {
-    name: "Basic",
-    validity: "Live for 1 month",
-    features: ["Listed for 30 days", "Property verified on site by a partner", "Verified badge on your listing", "Buyer enquiries on your phone"],
-  },
-  GOLD: {
-    name: "Pro",
-    validity: "Live for 3 months",
-    features: ["Listed for 90 days (3 months)", "Property verified on site by a partner", "Verified badge on your listing", "Buyer enquiries on your phone", "Best value: lowest cost per month"],
-  },
-} as const;
+const FEATURES = ["Listed for 30 days", "Property verified on site by a partner", "Verified badge on your listing", "Buyer enquiries on your phone"];
 
 export function RequestForm({
-  fees,
+  price,
   defaults,
   loggedIn,
+  initialPurpose,
+  partnerCode,
 }: {
-  fees: Fees;
+  price: number;
   defaults: { name?: string; phone?: string; email?: string };
   loggedIn: boolean;
+  initialPurpose: "RENT" | "SELL";
+  /** Filled in when the owner came from a partner's QR. */
+  partnerCode?: string;
 }) {
   const router = useRouter();
-  const [plan, setPlan] = useState<"BASIC" | "GOLD">("BASIC");
-  const [purpose, setPurpose] = useState<"RENT" | "SELL">("RENT");
+  const [purpose, setPurpose] = useState(initialPurpose);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [account, setAccount] = useState(loggedIn); // true once the owner is signed in (no OTP/password needed)
@@ -103,7 +95,7 @@ export function RequestForm({
         otp: String(d.get("otp") ?? ""),
         city: String(d.get("city") ?? ""),
         locality: String(d.get("locality") ?? ""),
-        plan,
+        placePoint: String(d.get("placePoint") ?? ""),
         purpose,
         referredByAgentCode: String(d.get("referredByAgentCode") ?? ""),
       });
@@ -120,7 +112,7 @@ export function RequestForm({
         currency: result.order.currency,
         order_id: result.order.id,
         name: "Pronesto",
-        description: `${PLAN_INFO[plan].name} listing plan`,
+        description: "Listing fee",
         handler: async (r: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
           try {
             const paid = await verifyRequestPaymentAction(result.requestId, result.statusToken, r.razorpay_order_id, r.razorpay_payment_id, r.razorpay_signature);
@@ -141,8 +133,6 @@ export function RequestForm({
       setBusy(false);
     }
   }
-
-  const price = fees[plan].fee;
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -169,39 +159,17 @@ export function RequestForm({
       </div>
 
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">2 · Choose a plan</p>
-        <div className="mt-2 grid gap-3 sm:grid-cols-2">
-          {(["BASIC", "GOLD"] as const).map((p) => {
-            const active = plan === p;
-            const info = PLAN_INFO[p];
-            return (
-              <button
-                type="button"
-                key={p}
-                onClick={() => setPlan(p)}
-                aria-pressed={active}
-                className={`relative cursor-pointer rounded-2xl border-2 p-4 text-left transition ${
-                  active ? "border-brand-600 bg-brand-50 shadow-soft" : "border-slate-200 bg-white hover:border-brand-300"
-                }`}
-              >
-                {p === "GOLD" && (
-                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-black text-ink">
-                    <Crown className="h-3 w-3" /> BEST VALUE
-                  </span>
-                )}
-                <p className="text-sm font-bold text-ink">{info.name}</p>
-                <p className="font-display mt-1 text-3xl font-semibold text-ink">₹{fees[p].fee.toLocaleString("en-IN")}</p>
-                <p className="mt-1 text-xs font-semibold text-slate-500">{info.validity}</p>
-                <ul className="mt-3 space-y-1.5">
-                  {info.features.map((f) => (
-                    <li key={f} className="flex items-start gap-1.5 text-xs text-slate-600">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> {f}
-                    </li>
-                  ))}
-                </ul>
-              </button>
-            );
-          })}
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-400">2 · Listing fee</p>
+        <div className="mt-2 rounded-2xl border-2 border-brand-600 bg-brand-50 p-4 shadow-soft">
+          <p className="font-display text-3xl font-semibold text-ink">₹{price.toLocaleString("en-IN")}</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">One property, live for 30 days</p>
+          <ul className="mt-3 space-y-1.5">
+            {FEATURES.map((f) => (
+              <li key={f} className="flex items-start gap-1.5 text-xs text-slate-600">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> {f}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
@@ -257,16 +225,17 @@ export function RequestForm({
             </>
           )}
           <label className="text-sm font-semibold text-slate-700">
+            Area / locality
+            <PlaceInput name="locality" className={input} placeholder="e.g. Sector 62" />
+            <PlacePoint />
+          </label>
+          <label className="text-sm font-semibold text-slate-700">
             City
             <input name="city" required className={input} placeholder="e.g. Noida" />
           </label>
-          <label className="text-sm font-semibold text-slate-700">
-            Area / locality
-            <input name="locality" className={input} placeholder="e.g. Sector 62" />
-          </label>
           <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
             Partner code (optional)
-            <input name="referredByAgentCode" className={input} placeholder="If a partner told you about us" />
+            <input name="referredByAgentCode" defaultValue={partnerCode} className={input} placeholder="If a partner told you about us" />
           </label>
         </div>
       </div>

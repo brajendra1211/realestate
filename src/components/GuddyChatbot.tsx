@@ -167,7 +167,7 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
   return (
     <>
       {open && (
-        <div className="fixed bottom-24 left-5 z-50 flex h-[32rem] w-[23rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:bottom-24">
+        <div className="fixed bottom-40 left-4 z-50 flex h-[32rem] w-[23rem] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl md:bottom-24 md:left-5">
           <div className="flex items-center justify-between bg-brand-700 px-4 py-3 text-white">
             <div>
               <p className="font-display text-sm font-semibold">Guddy AI</p>
@@ -286,7 +286,7 @@ export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? "Close Guddy AI chat" : "Chat with Guddy AI"}
-        className="fixed bottom-20 left-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg transition hover:scale-105 hover:bg-brand-800 sm:bottom-5"
+        className="fixed bottom-24 left-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg transition hover:scale-105 hover:bg-brand-800 md:bottom-5 md:left-5"
       >
         {open ? (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="h-6 w-6">

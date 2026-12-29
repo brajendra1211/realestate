@@ -20,18 +20,31 @@ class ListingPartner {
 
 /// Where this person's own buzzer stands (buyer after unlocking, or the owner of the listing).
 class BuzzState {
-  const BuzzState({required this.ringing, required this.stage, required this.rebuzzInSeconds, required this.acceptedBy});
+  const BuzzState({required this.ringing, required this.stage, required this.rebuzzInSeconds, required this.acceptedBy, this.note});
   final bool ringing;
   final String stage;
   final int rebuzzInSeconds;
   final List<String> acceptedBy;
+  /// Shown instead of the usual line (the buzzer waits for the morning).
+  final String? note;
 
   factory BuzzState.fromJson(Map<String, dynamic> j) => BuzzState(
         ringing: j['ringing'] as bool? ?? false,
         stage: j['stage'] as String? ?? '',
         rebuzzInSeconds: (j['rebuzzInSeconds'] as num?)?.toInt() ?? 0,
         acceptedBy: (j['acceptedBy'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+        note: j['note'] as String?,
       );
+}
+
+/// The buyer's one partner, shown on every other property in place of the Buzzer button. [name] is null while the
+/// buyer's buzzer on [waitingFor] is still looking for a partner.
+class YourPartner {
+  const YourPartner({this.name, this.code, this.phone, required this.waitingFor});
+  final String? name;
+  final String? code;
+  final String? phone;
+  final String waitingFor;
 }
 
 class SpecRow {
@@ -60,6 +73,7 @@ class ListingDetail {
     this.partners = const [],
     this.buzz,
     this.canBuzz = false,
+    this.yourPartner,
     required this.price,
     this.amenities,
     this.videoUrl,
@@ -102,6 +116,7 @@ class ListingDetail {
   final List<ListingPartner> partners;
   final BuzzState? buzz;
   final bool canBuzz;
+  final YourPartner? yourPartner;
   final int price;
   final String? amenities;
   final String? videoUrl;
@@ -175,6 +190,15 @@ class ListingDetail {
           .toList(),
       buzz: json['buzz'] is Map ? BuzzState.fromJson(Map<String, dynamic>.from(json['buzz'] as Map)) : null,
       canBuzz: json['canBuzz'] as bool? ?? false,
+      yourPartner: switch (json['yourPartner']) {
+        final Map y => YourPartner(
+            name: y['name'] as String?,
+            code: y['code'] as String?,
+            phone: y['phone'] as String?,
+            waitingFor: y['waitingFor'] as String? ?? '',
+          ),
+        _ => null,
+      },
       price: (json['price'] as num).toInt(),
       amenities: json['amenities'] as String?,
       videoUrl: json['videoUrl'] as String?,

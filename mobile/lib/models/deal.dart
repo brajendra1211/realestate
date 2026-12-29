@@ -36,6 +36,7 @@ class Deal {
     required this.id,
     required this.dealValue,
     required this.status,
+    this.statusReason,
     this.propertyTitle,
     this.broadcastId,
     this.buyerAgentId,
@@ -63,6 +64,9 @@ class Deal {
   final String id;
   final int dealValue;
   final String status; // ACTIVE|TOKEN_RECEIVED|AGREEMENT_DONE|REGISTRY_COMPLETED|CLOSED|CANCELLED
+
+  /// Where the deal stands and the next step, written by the server.
+  final String? statusReason;
   final String? propertyTitle;
   final String? broadcastId;
   final String? buyerAgentId;
@@ -103,6 +107,7 @@ class Deal {
       id: json['id'] as String,
       dealValue: (json['dealValue'] as num?)?.toInt() ?? 0,
       status: json['status'] as String? ?? 'ACTIVE',
+      statusReason: json['statusReason'] as String?,
       propertyTitle: json['propertyTitle'] as String?,
       broadcastId: json['broadcastId'] as String?,
       buyerAgentId: json['buyerAgentId'] as String?,

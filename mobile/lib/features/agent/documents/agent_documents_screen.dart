@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/error_view.dart';
 import '../../../models/agent_document.dart';
 import '../../../services/agent_documents_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentDocumentsScreen extends StatefulWidget {
   const AgentDocumentsScreen({super.key});
@@ -126,7 +128,7 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -144,28 +146,16 @@ class _AgentDocumentsScreenState extends State<AgentDocumentsScreen> {
                 icon: Icons.folder_outlined,
               );
             }
-            return ListView.separated(
+            return ListView.builder(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: documents.length,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
               itemBuilder: (context, index) {
                 final doc = documents[index];
-                return Card(
-                  child: ListTile(
-                    leading: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppColors.error.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(AppRadius.sm),
-                      ),
-                      child: const Icon(Icons.picture_as_pdf_outlined,
-                          color: AppColors.error, size: 20),
-                    ),
-                    title: Text(doc.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(doc.type),
-                  ),
+                return InfoCard(
+                  icon: Icons.picture_as_pdf_outlined,
+                  color: AppColors.errorDark,
+                  title: doc.title,
+                  facts: [(null, doc.type.replaceAll('_', ' '))],
                 );
               },
             );

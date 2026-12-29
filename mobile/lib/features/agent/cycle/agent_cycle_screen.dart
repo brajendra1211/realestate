@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -11,6 +12,9 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_cycle_progress.dart';
 import '../../../services/agent_cycle_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/theme/app_text_styles.dart';
 
 class AgentCycleScreen extends StatefulWidget {
   const AgentCycleScreen({super.key});
@@ -59,7 +63,7 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -74,24 +78,39 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
-                Row(
-                  children: [
-                    StatusBadge(
-                      label: progress.trafficLight,
-                      kind: switch (progress.trafficLight) {
-                        'GREEN' => BadgeKind.success,
-                        'RED' => BadgeKind.danger,
-                        _ => BadgeKind.warning,
-                      },
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      '${progress.daysRemaining} days remaining',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  ],
+                NightPanel(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${progress.daysRemaining}', style: AppTextStyles.display.copyWith(color: AppColors.onNight)),
+                            Text('days remaining', style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted)),
+                            if (progress.statusReason != null) ...[
+                              const SizedBox(height: AppSpacing.sm),
+                              Text(progress.statusReason!, style: AppTextStyles.caption.copyWith(color: AppColors.onNight)),
+                            ],
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      StatusBadge(
+                        solid: true,
+                        label: progress.trafficLight,
+                        kind: switch (progress.trafficLight) {
+                          'GREEN' => BadgeKind.success,
+                          'RED' => BadgeKind.danger,
+                          _ => BadgeKind.warning,
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                const SizedBox(height: AppSpacing.md),
+                AppCard(
+                  child: Column(
+                    children: [
                 _TargetRow(
                   label: 'Listings',
                   achieved: progress.achieved.listings,
@@ -122,13 +141,16 @@ class _AgentCycleScreenState extends State<AgentCycleScreen> {
                   achieved: progress.achieved.directAgents,
                   target: progress.targets.directAgents,
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.border),
+                    boxShadow: AppColors.cardShadow,
                   ),
                   child: Row(
                     children: [

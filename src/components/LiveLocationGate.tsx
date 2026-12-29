@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const SKIP = ["/terms", "/privacy-policy"];
 const SEND_EVERY_MS = 60_000;
@@ -64,6 +65,7 @@ export function LiveLocationGate() {
   return (
     <div className="fixed inset-0 z-[110] flex items-end justify-center bg-ink/80 p-4 backdrop-blur-sm sm:items-center">
       <div className="w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-2xl">
+        <BrandLogo tone="light" className="mx-auto mb-4 h-7" />
         <h2 className="font-display text-2xl font-semibold text-ink">Turn on your location</h2>
         <p className="mt-2 text-sm text-slate-600">
           Pronesto needs your live location to match you with properties and nearby partners. Please allow location access to continue.

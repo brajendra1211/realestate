@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId, getAgentCommissionSummary } from "@/lib/agent";
 import { formatINR } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
+import { computeSplit, splitListingFee } from "@/lib/commission";
 
 // Dynamic commission structure definitions with their rules & limitations
 export type CommissionRule = {
@@ -31,21 +32,25 @@ export default async function AgentCommissionsPage() {
     getAgentCommissionSummary(agent.id),
   ]);
 
+  const listing = splitListingFee(settings.basicListingFee, settings);
+  const joining = computeSplit(settings.agentPrimePlanPrice, settings.agentPlanSplitPercent);
+  const buyer = computeSplit(settings.unlockPassAmount, settings.unlockAgentSplitPercent);
+
   // Current active commissions arranged in logical flow
   const commissionRules: CommissionRule[] = [
     {
       id: "GOLD_SPLIT",
       number: 1,
-      title: "Property Listing Plans (₹300 & ₹500 Plans) — 50% Split",
+      title: "Owner ki property listing",
       category: "Inventory Facilitation",
-      rate: "50%",
-      rateDescription: `₹150 on Basic Plan (₹${settings.basicListingFee}) · ₹250 on Gold Plan (₹${settings.goldListingFee})`,
+      rate: formatINR(listing.agent),
+      rateDescription: `${formatINR(listing.fee)} listing fee me se ${formatINR(listing.agent)} aapka, ${formatINR(listing.company)} company ka`,
       howItWorks:
-        `Jab koi property owner aapke Channel Partner Code ke under pehli baar property list karta hai, toh 2 official plans available hain: ₹${settings.basicListingFee} (1 Month) ya ₹${settings.goldListingFee} (3 Months Gold). Dono me se kisi bhi plan purchase par 50% onboarding commission instant aapke partner wallet me credit hota hai.`,
+        `Sirf ek listing plan hai: ${formatINR(listing.fee)} per property, 30 din ke liye. Jab koi owner aapke Channel Partner Code ke under apni property ke liye pay karta hai, ${formatINR(listing.agent)} aapke wallet me credit hote hain.`,
       limitations: [
-        `Basic Listing Plan (₹${settings.basicListingFee}): Property 30 din (1 Month) active rehti hai. Partner wallet me ₹150 credit hota hai aur ₹150 company treasury me jata hai.`,
-        `Gold Listing Plan (₹${settings.goldListingFee}): Property 90 din (3 Months) verified priority tag ke sath active rehti hai. Partner wallet me ₹250 credit hota hai aur ₹250 company treasury me jata hai.`,
-        "Mapping Rule: Property listing form par aapka Channel Partner Code linked hona ya aapke portal se post hona zaroori hai.",
+        "Property 30 din live rehti hai, uske baad renew karni hoti hai.",
+        "Mapping Rule: Property listing par aapka Channel Partner Code linked hona zaroori hai.",
+        `Apni khud ki listing: jo property aap khud list karte hain, uske ${formatINR(listing.fee)} aap pay karte hain. Us par wallet credit nahi hota.`,
       ],
       status: "ACTIVE",
       badgeColor: "bg-amber-50 text-amber-700 border-amber-200",
@@ -53,17 +58,15 @@ export default async function AgentCommissionsPage() {
     {
       id: "REFERRAL_CUSTOMER_RENEWAL",
       number: 2,
-      title: "Property Renewal Royalty Income (50% Repeat Split)",
+      title: "Owner ki property renewal",
       category: "Passive Royalty Stream",
-      rate: "50%",
-      rateDescription: `₹150 on Basic Renewal (₹${settings.basicListingFee}) · ₹250 on Gold Renewal (₹${settings.goldListingFee})`,
+      rate: formatINR(listing.agent),
+      rateDescription: `Har ${formatINR(listing.fee)} renewal par ${formatINR(listing.agent)}`,
       howItWorks:
-        `Ek baar jab aap kisi property ko platform par list karwate hain, toh us property ki validity (30 din Basic / 90 din Gold) khatam hone ke baad, jab bhi owner us listing ko dobara renew ya relist karta hai, har baar renewal fee ka 50% royalty commission (₹150 ya ₹250) aapke wallet me automatically credit hota hai.`,
+        `30 din poore hone par jab owner listing ko ${formatINR(listing.fee)} me renew karta hai, har baar ${formatINR(listing.agent)} aapke wallet me credit hote hain.`,
       limitations: [
-        "Perpetual Mapping: Jab tak property aapke Agent Code se mapped hai, har renewal cycle par 50% recurring royalty milti rahegi.",
-        `Basic Plan Renewal: Har 30 din baad jab owner ₹${settings.basicListingFee} pay karega, ₹150 instant agent wallet me aur ₹150 company treasury me jayega.`,
-        `Gold Plan Renewal: Har 90 din baad jab owner ₹${settings.goldListingFee} pay karega, ₹250 instant agent wallet me aur ₹250 company treasury me jayega.`,
-        "Zero Effort Passive Income: Is renewal commission ke liye agent ko dobara property upload ya naya paperwork nahi karna padta; owner ke self-renewal se royalty real-time trigger hoti hai.",
+        "Jab tak property aapke Channel Partner Code se mapped hai, har renewal par ye share milta rahega.",
+        "Apni khud ki listing renew karne par wallet credit nahi hota.",
         "Audit Ledger: Ye earnings aapke transaction ledger me 'REFERRAL_CUSTOMER_RENEWAL' head ke under add hoti hain.",
       ],
       status: "ACTIVE",
@@ -72,17 +75,15 @@ export default async function AgentCommissionsPage() {
     {
       id: "AGENT_REFERRAL",
       number: 3,
-      title: "Partner-to-Partner Onboarding (₹1,000 & ₹2,000 Plans) — 50% Split",
+      title: "Naya Channel Partner jodne par",
       category: "Channel Network",
-      rate: "50%",
-      rateDescription: `₹500 on Basic Plan (₹${settings.agentBasicPlanPrice}) · ₹1,000 on Prime Plan (₹${settings.agentPrimePlanPrice})`,
+      rate: `${settings.agentPlanSplitPercent}%`,
+      rateDescription: `${formatINR(settings.agentPrimePlanPrice)} partner plan ki pehli payment ka ${settings.agentPlanSplitPercent}% (${formatINR(joining.agentSplit)})`,
       howItWorks:
-        `Jab aap kisi dusre naye Channel Partner (Agent) ko apne referral link ya Agent Code se onboard karte hain, aur woh apna partner membership plan purchase karta hai (₹${settings.agentBasicPlanPrice} Basic ya ₹${settings.agentPrimePlanPrice} Prime), toh plan amount ka 50% instant aapke wallet me credit hota hai aur 50% company ke paas jata hai.`,
+        `Partner plan ek hi hai: ${formatINR(settings.agentPrimePlanPrice)} per month. Jab aapke referral link ya Channel Partner Code se naya Channel Partner judkar pehli payment karta hai, ${formatINR(joining.agentSplit)} aapke wallet me aur ${formatINR(joining.companySplit)} company ke paas jate hain.`,
       limitations: [
-        `Basic Partner Plan (₹${settings.agentBasicPlanPrice}): Naya agent 10 properties limit ke sath onboard hota hai. Referring partner ko 50% (₹500) milta hai aur ₹500 company treasury me jata hai.`,
-        `Prime Partner Plan (₹${settings.agentPrimePlanPrice}): Naya agent unlimited properties listing aur priority direct leads ke sath onboard hota hai. Referring partner ko 50% (₹1,000) milta hai aur ₹1,000 company treasury me jata hai.`,
-        "Mapping Rule: Naye agent ke registration ke time aapka Agent Code (e.g. NP-1001) mapped hona anivarya hai.",
-        "Payout Trigger: Naye partner ki ID aur plan payment Admin Console se verify/activate hote hi instant wallet me credit trigger hota hai.",
+        "Ye share sirf naye partner ki pehli payment par milta hai, uske monthly renewal par nahi.",
+        "Mapping Rule: Naye agent ke registration ke time aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
       ],
       status: "ACTIVE",
       badgeColor: "bg-teal-50 text-teal-700 border-teal-200",
@@ -90,17 +91,15 @@ export default async function AgentCommissionsPage() {
     {
       id: "UNLOCK_SPLIT",
       number: 4,
-      title: "Property Full Detail & Contact Unlock Pass (₹100) — 50-50 Split",
+      title: "Buyer plan",
       category: "Customer Leads",
-      rate: "50%",
-      rateDescription: `₹50 per Unlock Pass via Agent Code (Pass MRP: ₹${settings.unlockPassAmount})`,
+      rate: `${settings.unlockAgentSplitPercent}%`,
+      rateDescription: `${formatINR(settings.unlockPassAmount)} buyer payment me se ${formatINR(buyer.agentSplit)}`,
       howItWorks:
-        `Website par public view me property ka sirf upar ka preview card (photos, price, basic overview) dikhta hai, andar ki main private info (exact unit address, owner contact, floor details) locked rehti hai. Pura data unlock karne ke liye ₹${settings.unlockPassAmount} ka pass lagta hai. Agar customer direct bina agent ke unlock karega toh 100% (₹100) company ke paas jata hai. Lekin agar customer aapke Agent Code ke through unlock karta hai ya aap customer ko dikhate hain, toh 50% (₹50) instant aapke wallet me credit hota hai aur ₹50 company ke paas jata hai.`,
+        `Buyer ek baar ${formatINR(settings.unlockPassAmount)} deta hai aur uske liye sabhi properties aur sabhi partner shops khul jati hain. Jis partner ki listing ya shop QR par ye payment hoti hai, uske wallet me ${formatINR(buyer.agentSplit)} credit hote hain.`,
       limitations: [
-        "Customer Verification: Is 50-50 split ke liye Buyer/Customer ko apna Name, Mobile Number, aur aapka Agent Code (e.g. NP-1001) daalna hota hai aur Mobile OTP se verify karna hota hai.",
-        "Direct vs Agent Split: Agar customer bina kisi Agent Code ke direct website se unlock karta hai toh ₹100 pura 100% company treasury me jata hai (zero partner credit).",
-        "Agent Assisted View: Agar agent khud apne customer ko property dikhane ke liye unlock kare ya customer se agent code daal kar unlock karwaye, toh instant ₹50 agent wallet me aur ₹50 company me divide hota hai.",
-        "Instant Credit: Jaise hi customer ka OTP verify aur ₹100 payment confirm hoga, ₹50 real-time aapke wallet me add ho jayega.",
+        "Buyer ek hi baar pay karta hai, isliye share bhi us ek payment par hi milta hai. Baad me wahi buyer aapki property dekhe to naya charge nahi lagta.",
+        "Agar payment kisi partner se judi nahi hai to poori amount company ki hoti hai.",
       ],
       status: "ACTIVE",
       badgeColor: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -115,7 +114,7 @@ export default async function AgentCommissionsPage() {
       howItWorks:
         `Jab aap kisi naye Referral Partner ko platform par onboard karte hain aur woh apna ₹${settings.investorRegistrationFee.toLocaleString("en-IN")}/year annual membership fee pay karta hai, toh 10% (₹2,000) instant aapke Channel Partner wallet me credit hota hai aur baaki ₹18,000 (90%) company treasury ke paas jata hai.`,
       limitations: [
-        "Agent Code Linkage: Referral Partner ke onboarding / registration form par aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
+        "Channel Partner Code Linkage: Referral Partner ke onboarding / registration form par aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
         "Split Structure: Total ₹20,000 me se 10% (₹2,000) Referring Agent ko milta hai aur 90% (₹18,000) Company Treasury me jata hai.",
         "Verification Trigger: Referral Partner dwara kiye gaye payment (Online / Bank Transfer) ki Admin Console se verification complete hote hi wallet me ₹2,000 credit hota hai.",
         "Double Benefit Hook: Is ₹2,000 onboarding bonus ke alawa, aage chalkar yeh referral partner jab bhi kisi property flip deal me invest karega, toh us deal ke realized profit ka 10% bhi aapko alag se milega.",
@@ -162,14 +161,14 @@ export default async function AgentCommissionsPage() {
     {
       id: "DEAL_PROFIT_SHARE",
       number: 8,
-      title: "Joint Venture Deal Profit Share (10% via Agent Code)",
+      title: "Joint Venture Deal Profit Share (10% via Channel Partner Code)",
       category: "Referral Partner Network",
       rate: `${settings.profitAgentSharePercent}%`,
       rateDescription: `10% of Deal Net Profit (Formula: 35% Referral Partner / 10% Agent / 55% Company)`,
       howItWorks:
-        `Jab company kisi property ko buy/renovate karke flip karti hai, toh banne wale total net profit ka 35% Referral Partner ko milta hai, 10% unke referring Agent (Agent Code) ke wallet me jata hai, aur baaki poora 55% company ke paas rehta hai. Agar kisi deal me multiple investors shamil hain, toh har investor ke proportionate hisse par yehi 35/10/55 formula lagta hai.`,
+        `Jab company kisi property ko buy/renovate karke flip karti hai, toh banne wale total net profit ka 35% Referral Partner ko milta hai, 10% unke referring Agent (Channel Partner Code) ke wallet me jata hai, aur baaki poora 55% company ke paas rehta hai. Agar kisi deal me multiple investors shamil hain, toh har investor ke proportionate hisse par yehi 35/10/55 formula lagta hai.`,
       limitations: [
-        "Agent Code Linkage: Referral Partner aapke Channel Partner Code ke through registered hona zaroori hai.",
+        "Channel Partner Code Linkage: Referral Partner aapke Channel Partner Code ke through registered hona zaroori hai.",
         "Split Formula (35 / 10 / 55): Har deal profit me se 35% Referral Partner ko, 10% Referring Agent ko, aur baaki poora 55% Company ke paas ek hi jagah rehta hai.",
         "Multiple Referral Partners & Multiple Agents: Ek deal me multiple referral partners invest kar sakte hain. Har referral partner ke proportionate profit me se unke respective agent ko 10% credit hoga. Ek agent ke multiple referral partners hone par un sabhi ka 10% us akele agent ke wallet me consolidate hoga.",
         "Payout Event: Payout tabhi trigger hota hai jab property registry/deed complete hokar final profit realize ho jaye.",

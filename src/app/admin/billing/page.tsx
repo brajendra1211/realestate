@@ -27,7 +27,7 @@ export default async function AdminBillingPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Prime Billing</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-500">
-            Monthly Prime subscription auto-debits from the agent&apos;s wallet daily at 3am (§3.1).
+            Monthly Prime subscription auto-debits from the agent&apos;s wallet daily at 3am.
           </p>
         </div>
         <Link

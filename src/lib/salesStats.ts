@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { PROSPECT_STATE_WHERE } from "@/lib/prospects";
 
 // IST day bucket so "today" matches the team's clock, not the server's.
 const IST_MS = 5.5 * 60 * 60 * 1000;
@@ -6,10 +7,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const dayKey = (d: Date) => new Date(d.getTime() + IST_MS).toISOString().slice(0, 10);
 
 export const STREAMS = [
-  { key: "unlocks", name: "Buyer ₹100 fees" },
-  { key: "owner", name: "Owner plans" },
+  { key: "unlocks", name: "Buyer fees" },
+  { key: "owner", name: "Listing plans" },
   { key: "partner", name: "Partner memberships" },
-  { key: "gold", name: "Gold listings" },
+  { key: "gold", name: "Customer self-listings" },
   { key: "investor", name: "Referral Partner fees" },
   { key: "deals", name: "Deal commission" },
 ] as const;
@@ -46,7 +47,7 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
   const index = new Map(labels.map((l, i) => [l, i]));
   const zeros = () => labels.map(() => 0);
 
-  const [unlocks, dispatches, listingReqs, subs, golds, investors, deals, enquiries, partners, dealGroups, ledger, shopUnlocks] = await Promise.all([
+  const [unlocks, dispatches, listingReqs, subs, golds, investors, deals, enquiries, partners, dealGroups, ledger, shopUnlocks, partnerListings, partnerUnlocks] = await Promise.all([
     prisma.propertyUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
     prisma.dispatchRequest.findMany({ where: { createdAt: { gte: prevStart }, amount: { gt: 0 } }, select: { createdAt: true, amount: true } }),
     prisma.listingRequest.findMany({ where: { paidAt: { gte: prevStart } }, select: { paidAt: true, amount: true } }),
@@ -72,6 +73,8 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
       take: 5,
     }),
     prisma.agentShopUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
+    prisma.agentListing.findMany({ where: { paidAt: { gte: prevStart } }, select: { paidAt: true, listingFee: true } }),
+    prisma.partnerListingUnlock.findMany({ where: { createdAt: { gte: prevStart } }, select: { createdAt: true, amount: true } }),
   ]);
 
   const revenue: Record<StreamKey, number[]> = {
@@ -95,7 +98,9 @@ export async function getSalesStats(days: number): Promise<SalesStats> {
   unlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   dispatches.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   shopUnlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
+  partnerUnlocks.forEach((r) => addMoney("unlocks", r.createdAt, r.amount));
   listingReqs.forEach((r) => addMoney("owner", r.paidAt, r.amount));
+  partnerListings.forEach((r) => addMoney("owner", r.paidAt, r.listingFee));
   // Channel-partner memberships vs owner/dealer plans go to their own streams.
   subs.forEach((r) => addMoney(r.user.role === "AGENT" ? "partner" : "owner", r.createdAt, r.amount));
   golds.forEach((r) => addMoney("gold", r.createdAt, r.amount));
@@ -156,6 +161,7 @@ export type MonitorStats = {
   ownerRequestsWaiting: number;
   buyerLeadsWaiting: number;
   buyLeadsUncalled: number;
+  partnerLeadsNew: number;
   supportOverdue: number;
   partnersLapsed: number;
   listingsExpiringWeek: number;
@@ -164,17 +170,18 @@ export type MonitorStats = {
 export async function getMonitorStats(): Promise<MonitorStats> {
   const now = new Date();
   const week = new Date(now.getTime() + 7 * DAY_MS);
-  const [pendingProperties, ownerRequestsWaiting, buyerLeadsWaiting, buyLeadsUncalled, supportOverdue, partnersLapsed, listingsExpiringWeek] =
+  const [pendingProperties, ownerRequestsWaiting, buyerLeadsWaiting, buyLeadsUncalled, partnerLeadsNew, supportOverdue, partnersLapsed, listingsExpiringWeek] =
     await Promise.all([
       prisma.property.count({ where: { approvalStatus: "PENDING" } }),
       prisma.listingRequest.count({ where: { status: { in: ["SEARCHING", "ADMIN_DESK"] } } }),
       prisma.buyerInterest.count({ where: { status: "OPEN" } }),
       prisma.dispatchRequest.count({ where: { purpose: "BUY", contactedAt: null } }),
+      prisma.partnerProspect.count({ where: PROSPECT_STATE_WHERE.NEW }),
       prisma.supportTicket.count({ where: { status: { not: "RESOLVED" }, dueAt: { lt: now } } }),
       prisma.agentProfile.count({ where: { status: "APPROVED", primeStatus: false } }),
       prisma.agentListing.count({ where: { isDelisted: false, agreementExpiryDate: { gte: now, lte: week } } }),
     ]);
-  return { pendingProperties, ownerRequestsWaiting, buyerLeadsWaiting, buyLeadsUncalled, supportOverdue, partnersLapsed, listingsExpiringWeek };
+  return { pendingProperties, ownerRequestsWaiting, buyerLeadsWaiting, buyLeadsUncalled, partnerLeadsNew, supportOverdue, partnersLapsed, listingsExpiringWeek };
 }
 
 export const formatINR = (n: number) =>

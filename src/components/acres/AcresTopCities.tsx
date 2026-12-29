@@ -9,7 +9,7 @@ const CITIES = [
   { name: "Delhi NCR", subtitle: "Gurugram & Noida", tag: "Expressways", tint: "from-violet-500 to-brand-600" },
   { name: "Pune", subtitle: "Oxford of the East", tag: "IT & auto", tint: "from-emerald-500 to-teal-600" },
   { name: "Hyderabad", subtitle: "Cyberabad corridor", tag: "Fast growing", tint: "from-cyan-500 to-sky-600" },
-  { name: "Dubai", subtitle: "Global luxury hub", tag: "Tax-free", tint: "from-amber-500 to-gold-600" },
+  { name: "Dubai", subtitle: "Global luxury hub", tag: "Tax-free", tint: "from-amber-500 to-orange-600" },
 ];
 
 export function AcresTopCities() {

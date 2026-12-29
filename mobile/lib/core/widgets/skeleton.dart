@@ -58,7 +58,7 @@ class ListingCardSkeleton extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       padding: const EdgeInsets.all(AppSpacing.sm),
       child: const Column(

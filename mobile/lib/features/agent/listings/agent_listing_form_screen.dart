@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/utils/property_type_spec.dart';
 import '../../../core/widgets/type_specific_fields.dart';
@@ -19,23 +20,24 @@ import '../../../core/widgets/form_error_banner.dart';
 import '../../../core/utils/property_type_options.dart';
 import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/location_picker_field.dart';
+import '../../../core/widgets/place_field.dart';
 import '../../../models/agent_profile.dart';
 import '../../../models/geo_option.dart';
 import '../../../services/self_listing_service.dart';
 import '../../../services/agent_listings_service.dart';
 import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
+import '../../../services/places_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/nearby_places_card.dart';
 import '../../../core/widgets/photo_tag_tile.dart';
 
 class AgentListingFormScreen extends StatefulWidget {
-  const AgentListingFormScreen({super.key, this.selfPlans});
+  const AgentListingFormScreen({super.key, required this.plan});
 
-  /// Set for a "Self Property Sell & Rent Out" listing: the plan to pay is picked here, and the screen pops with the
-  /// new listing's id so the caller can take the payment.
-  final List<SelfListingPlan>? selfPlans;
+  /// The fee is shown here, and the screen pops with the new listing's id so the caller can take the payment.
+  final SelfListingPlan plan;
 
   @override
   State<AgentListingFormScreen> createState() => _AgentListingFormScreenState();
@@ -53,6 +55,9 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   GeoOption? _selectedCity;
   GeoOption? _selectedLocality;
   final _addressController = TextEditingController();
+  final _place = PlacePick();
+  bool _cityPicked = false; // by hand: only then the address is searched in that city
+  String _pin = '';
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -63,7 +68,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   final List<TextEditingController> _videoControllers = [TextEditingController()];
 
   String _listingType = 'SALE';
-  String _selfPlan = 'BASIC';
   String _propertyType = 'APARTMENT';
 
   DedupSearchResult? _dedupResult;
@@ -97,6 +101,21 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     super.dispose();
   }
 
+  /// The city must be one of ours, so a city we do not have is still picked by hand.
+  void _useAddress(Place place) {
+    setState(() {
+      if (place.cityId != null) {
+        _selectedCity = GeoOption(id: place.cityId!, name: place.city);
+        _selectedLocality = place.area.isEmpty ? null : GeoOption(id: '', name: place.area);
+        _cityPicked = false;
+      }
+      if (place.pincode.isNotEmpty) {
+        _pin = place.pincode;
+        _typeValues.set('td_pinCode', _pin);
+      }
+    });
+  }
+
   Future<void> _searchDuplicates() async {
     if (!_addressFormKey.currentState!.validate()) return;
     setState(() {
@@ -108,6 +127,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         city: _selectedCity!.name,
         locality: _selectedLocality?.name ?? '',
         address: _addressController.text.trim(),
+        placePoint: _place.point,
       );
       setState(() {
         _dedupResult = result;
@@ -157,8 +177,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       setState(() { _uploadingImages = false; });
 
       final newId = await _listingsService.createListing(
-        self: widget.selfPlans != null,
-        listingPlan: widget.selfPlans != null ? _selfPlan : null,
         masterPropertyId: _selectedMasterId,
         city: _selectedCity!.name,
         locality: _selectedLocality?.name,
@@ -188,11 +206,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       );
 
       if (!mounted) return;
-      if (widget.selfPlans != null) {
-        Navigator.of(context).pop(newId);
-      } else {
-        Navigator.of(context).pop(true);
-      }
+      Navigator.of(context).pop(newId);
     } on ApiException catch (e) {
       setState(() { _errorMessage = errorMessageFor(e); });
     } finally {
@@ -208,12 +222,12 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: Text(widget.selfPlans != null ? 'Self Property: Sell or Rent Out' : 'New Listing')),
+      appBar: BackAppBar(title: const Text('Self Property: Sell or Rent Out')),
       body: FutureBuilder<AgentProfile>(
         future: _profileFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+            return const BrandLoader();
           }
           if (snapshot.hasError) {
             return ErrorView(
@@ -279,29 +293,39 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                 }),
               ),
               TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {'societyName'}),
+              PlaceField(
+                controller: _addressController,
+                pick: _place,
+                whole: true,
+                near: _cityPicked ? _selectedCity?.name : null,
+                onPlace: _useAddress,
+                decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
+                validator: (v) => Validators.required(v, label: 'Address'),
+              ),
               CityPickerField(
+                key: ValueKey('city ${_selectedCity?.id}'),
                 geoService: _geoService,
                 initialValue: _selectedCity,
                 onChanged: (city) => setState(() {
                   _selectedCity = city;
                   _selectedLocality = null;
+                  _cityPicked = true;
+                  _place.clear();
                 }),
                 validator: (v) => v == null ? 'City is required' : null,
               ),
               LocalityPickerField(
-                key: ValueKey(_selectedCity?.id),
+                key: ValueKey('${_selectedCity?.id} ${_selectedLocality?.name}'),
                 geoService: _geoService,
                 cityId: _selectedCity?.id,
                 initialValue: _selectedLocality,
                 onChanged: (locality) => setState(() { _selectedLocality = locality; }),
               ),
-              TextFormField(
-                controller: _addressController,
-                maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
-                validator: (v) => Validators.required(v, label: 'Address'),
+              // Keyed: a pin code filled in by the address has to show in its box.
+              KeyedSubtree(
+                key: ValueKey(_pin),
+                child: TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {}, onlyExtras: const {'pinCode'}),
               ),
-              TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {}, onlyExtras: const {'pinCode'}),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
@@ -506,43 +530,12 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
               ),
             ],
           ),
-          if (widget.selfPlans != null) ...[
-            const SizedBox(height: AppSpacing.lg),
-            Text('Payment plan', style: Theme.of(context).textTheme.titleSmall),
-            Text('The property goes live as soon as this plan is paid. No owner or OTP needed.', style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                for (final p in widget.selfPlans!) ...[
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      onTap: () => setState(() { _selfPlan = p.id; }),
-                      child: Container(
-                        padding: const EdgeInsets.all(AppSpacing.s12),
-                        decoration: BoxDecoration(
-                          color: _selfPlan == p.id ? AppColors.primaryLight : AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          border: Border.all(color: _selfPlan == p.id ? AppColors.primary : AppColors.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${p.name} · ₹${p.price}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                            Text(p.note, style: Theme.of(context).textTheme.bodySmall),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (p != widget.selfPlans!.last) const SizedBox(width: AppSpacing.sm),
-                ],
-              ],
-            ),
-          ],
+          const SizedBox(height: AppSpacing.lg),
+          Text('Listing fee ₹${widget.plan.price}', style: Theme.of(context).textTheme.titleSmall),
+          Text('${widget.plan.note}. The property goes live as soon as it is paid. No owner or OTP needed.', style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: AppSpacing.xl),
           AppButton(
-            label: _uploadingImages ? 'Uploading photos...' : widget.selfPlans != null ? 'Save & pay to go live' : 'Submit listing',
+            label: _uploadingImages ? 'Uploading photos...' : 'Save & pay to go live',
             expand: true,
             loading: _submitting,
             onPressed: _submit,

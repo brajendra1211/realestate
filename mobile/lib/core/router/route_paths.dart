@@ -10,8 +10,10 @@ class RoutePaths {
   static const rateAgent = '/rate/:agentCode';
   static const qrScanner = '/qr-scanner';
   static const agentShop = '/shop/:agentCode';
+  static const scanChoice = '/shop/:agentCode/start';
 
   static const account = '/account';
+  static const activity = '/activity';
 
   static const buyerLogin = '/buyer/login';
   static const buyerVerify = '/buyer/verify';
@@ -39,7 +41,6 @@ class RoutePaths {
   static const agentDashboard = '/agent/dashboard';
   static const agentProfile = '/agent/profile';
   static const agentListings = '/agent/listings';
-  static const agentListingNew = '/agent/listings/new';
   static const agentCommissions = '/agent/commissions';
   static const agentInvestors = '/agent/investors';
   static const agentDocuments = '/agent/documents';
@@ -76,5 +77,9 @@ class RoutePaths {
   static String ownerDetailsPath(String token) => '/owner/details/$token';
   static String listingDetailPath(String slug) => '/listing/$slug';
   static String rateAgentPath(String agentCode) => '/rate/$agentCode';
-  static String agentShopPath(String agentCode) => '/shop/$agentCode';
+  /// [choice] is what the person picked after the scan: 'buy' or 'rent'.
+  static String agentShopPath(String agentCode, [String? choice]) => '/shop/$agentCode${choice == null ? '' : '?for=$choice'}';
+  static String shopPayPath(String agentCode, [String? choice]) =>
+      '$qrScanner?code=${Uri.encodeQueryComponent(agentCode)}${choice == null ? '' : '&for=$choice'}';
+  static String scanChoicePath(String agentCode, String shop) => '/shop/$agentCode/start?shop=${Uri.encodeQueryComponent(shop)}';
 }

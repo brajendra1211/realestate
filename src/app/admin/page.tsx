@@ -140,7 +140,7 @@ export default async function AdminPage() {
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2 bg-white/10 rounded-xl p-2.5 backdrop-blur-xs border border-white/10 text-center text-xs">
               <div>
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Agent Code</div>
+                <div className="text-[10px] text-slate-400 uppercase font-bold">Channel Partner Code</div>
                 <div className="text-sm font-black text-emerald-400">10%</div>
               </div>
               <span className="text-slate-600">|</span>
@@ -313,7 +313,7 @@ export default async function AdminPage() {
           className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs hover:border-blue-400 hover:shadow-xs transition"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Gold Listings</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Customer listings</span>
             <span className="text-blue-600 opacity-0 group-hover:opacity-100 transition">→</span>
           </div>
           <div className="mt-2 text-2xl font-black text-slate-900">{pendingGoldCount}</div>

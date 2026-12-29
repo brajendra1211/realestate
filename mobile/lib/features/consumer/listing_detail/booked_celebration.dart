@@ -65,7 +65,7 @@ class _BookedCelebrationState extends State<BookedCelebration> with SingleTicker
                   color: AppColors.success,
                   boxShadow: [BoxShadow(color: AppColors.success.withValues(alpha: 0.4), blurRadius: 24, spreadRadius: 4)],
                 ),
-                child: const Icon(Icons.check_rounded, color: Colors.white, size: 58),
+                child: const Icon(Icons.check, color: Colors.white, size: 58),
               ),
             ),
             const SizedBox(height: AppSpacing.md),

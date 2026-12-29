@@ -64,7 +64,7 @@ export function UnifiedLoginCard({
               >
                 <Icon className="h-4 w-4" />
               </span>
-              <span className="block truncate text-[13px] font-bold text-ink">{r.label}</span>
+              <span className="block min-w-0 text-[13px] font-bold leading-tight text-ink">{r.label}</span>
             </button>
           );
         })}

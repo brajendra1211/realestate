@@ -175,7 +175,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4.5 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Deal Volume (GMV)</span>
-          <p className="mt-2 text-2xl font-black text-slate-900 tracking-tight">{formatINR(totalDealVolume)}</p>
+          <p className="mt-2 text-xl sm:text-2xl font-black text-slate-900 tracking-tight">{formatINR(totalDealVolume)}</p>
           <p className="mt-0.5 text-xs text-slate-500">{deals.length} recorded transactions</p>
         </div>
 
@@ -686,7 +686,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
                                   </h4>
                                 </div>
                                 <p className="text-xs text-slate-500 mt-0.5">
-                                  Referral Partners referred by this agent code. Earns 10% on registration fee + 10% on every flip deal profit.
+                                  Referral Partners referred by this Channel Partner code. Earns 10% on registration fee + 10% on every flip deal profit.
                                 </p>
                               </div>
                               <Link
@@ -920,7 +920,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mb-4">
-                  35% Referral Partner, 10% Referring Agent (Agent Code), 55% Company Treasury — supports multiple referral partners per deal with automatic agent mapping.
+                  35% Referral Partner, 10% Referring Agent (Channel Partner Code), 55% Company Treasury — supports multiple referral partners per deal with automatic agent mapping.
                 </p>
 
                 <form action={distributeProfitAction} className="space-y-3.5">

@@ -1,8 +1,6 @@
-import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
-import { getSiteSettings } from "@/lib/site-settings";
-import type { ListingPlanTier } from "@/generated/prisma";
+import { NOT_UNPAID } from "@/lib/listing";
 
 export interface AgreementUrgencyInfo {
   tier: "NORMAL" | "PRIORITY" | "HOT_DEAL" | "EXPIRED";
@@ -92,6 +90,7 @@ export async function checkAndDelistExpiredListings() {
   const now = new Date();
   const expiredListings = await prisma.agentListing.findMany({
     where: {
+      ...NOT_UNPAID,
       isDelisted: false,
       listingExpiresAt: { lte: now },
     },
@@ -107,6 +106,7 @@ export async function checkAndDelistExpiredListings() {
       data: {
         isDelisted: true,
         delistedAt: now,
+        statusNote: null,
       },
     });
 
@@ -135,6 +135,7 @@ export async function checkUpcomingListingExpiries() {
 
   const upcomingExpiries = await prisma.agentListing.findMany({
     where: {
+      ...NOT_UNPAID,
       isDelisted: false,
       listingExpiresAt: {
         gt: now,
@@ -206,6 +207,7 @@ export async function checkAgreementExpiryAlerts() {
 
   const activeAgreements = await prisma.agentListing.findMany({
     where: {
+      ...NOT_UNPAID,
       isDelisted: false,
       agreementExpiryDate: {
         gt: now,
@@ -254,69 +256,4 @@ export async function checkAgreementExpiryAlerts() {
   }
 
   return { alerts30d, alerts15d };
-}
-
-/**
- * Re-list or Renew a Listing (PDF 1 Page 1 & 2):
- * Basic (₹200, 30 days) vs Gold (₹500, 90 days)
- * 50% credited to agent wallet, 50% to company.
- */
-export async function renewPropertyListing(
-  listingId: string,
-  planTier: ListingPlanTier,
-  agentProfileId: string
-) {
-  const listing = await prisma.agentListing.findUnique({
-    where: { id: listingId },
-  });
-  if (!listing) throw new Error("Listing not found");
-
-  const settings = await getSiteSettings();
-  const fee = planTier === "GOLD" ? settings.goldListingFee : settings.basicListingFee;
-  const validityDays = planTier === "GOLD" ? 90 : 30;
-
-  const splitPercent = settings.listingSplitPercent ?? 50;
-  const agentSplit = Math.round(fee * (splitPercent / 100));
-  const companySplit = fee - agentSplit;
-
-  const now = new Date();
-  const newExpiry = new Date(now.getTime() + validityDays * 24 * 60 * 60 * 1000);
-
-  const renewalAuto = await canAutoCredit("REFERRAL_CUSTOMER_RENEWAL", agentProfileId);
-  const updated = await prisma.$transaction([
-    prisma.agentListing.update({
-      where: { id: listingId },
-      data: {
-        listingPlan: planTier,
-        listingFee: fee,
-        listingAgentSplit: agentSplit,
-        listingCompanySplit: companySplit,
-        listingExpiresAt: newExpiry,
-        isDelisted: false,
-        delistedAt: null,
-        expiryWarning7dSentAt: null,
-        expiryWarning2dSentAt: null,
-      },
-    }),
-    // Credit the split to the agent wallet if renewed (skipped when the admin handles it by hand)
-    ...(renewalAuto
-      ? [
-          prisma.agentProfile.update({
-            where: { id: agentProfileId },
-            data: { walletBalance: { increment: agentSplit } },
-          }),
-          prisma.commissionLedgerEntry.create({
-            data: {
-              agentId: agentProfileId,
-              type: "REFERRAL_CUSTOMER_RENEWAL",
-              amount: agentSplit,
-              refId: listingId,
-              note: `50% Property Renewal Royalty for ${planTier} listing on "${listing.title}"`,
-            },
-          }),
-        ]
-      : []),
-  ]);
-
-  return updated[0];
 }

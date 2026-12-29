@@ -86,16 +86,16 @@ export default async function BuzzerControlPage({ searchParams }: { searchParams
 
               <div className="flex flex-wrap items-end gap-4 border-t border-slate-100 pt-4">
                 {/* 2. Buzz by area */}
-                <form action={buzzAreaAction} className="flex items-center gap-2">
+                <form action={buzzAreaAction} className="flex max-w-full items-center gap-2">
                   <input type="hidden" name="id" value={r.id} />
                   <input name="pincode" placeholder="Pincode (area agents)" className={`${inputCls} !w-48`} />
                   <button type="submit" className={btnGhost}>Buzz area agents</button>
                 </form>
 
                 {/* 3. Direct send, no buzzer */}
-                <form action={sendDirectAction} className="flex items-center gap-2">
+                <form action={sendDirectAction} className="flex max-w-full items-center gap-2">
                   <input type="hidden" name="id" value={r.id} />
-                  <select name="agentId" required defaultValue="" className={`${inputCls} !w-64`}>
+                  <select name="agentId" required defaultValue="" className={`${inputCls} !w-64 min-w-0`}>
                     <option value="" disabled>Send directly to…</option>
                     {agents.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -104,7 +104,7 @@ export default async function BuzzerControlPage({ searchParams }: { searchParams
                     ))}
                   </select>
                   <button type="submit" className={btnGhost}>
-                    <Send className="h-4 w-4" /> Send lead
+                    <Send className="h-4 w-4 shrink-0" /> <span className="whitespace-nowrap">Send lead</span>
                   </button>
                 </form>
               </div>
@@ -116,7 +116,7 @@ export default async function BuzzerControlPage({ searchParams }: { searchParams
       <section className="space-y-4">
         <h2 className="text-lg font-bold text-ink">Customer visit history</h2>
         <form method="get" className="flex items-center gap-2">
-          <SmartInput kind="mobile" name="phone" defaultValue={phone ?? ""} placeholder="Customer mobile number" className={`${inputCls} !w-64`} />
+          <SmartInput kind="mobile" name="phone" defaultValue={phone ?? ""} placeholder="Customer mobile number" className={`${inputCls} !w-64 min-w-0`} />
           <button type="submit" className={btnGhost}>
             <Eye className="h-4 w-4" /> Look up
           </button>
@@ -132,7 +132,7 @@ export default async function BuzzerControlPage({ searchParams }: { searchParams
                     <th className="p-3">Customer (last 5)</th>
                     <th className="p-3">Property code</th>
                     <th className="p-3">Area</th>
-                    <th className="p-3">Agent code</th>
+                    <th className="p-3">Channel Partner code</th>
                     <th className="p-3">Visited</th>
                     <th className="p-3">Conflict</th>
                   </tr>

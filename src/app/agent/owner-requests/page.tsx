@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { formLink, REQUEST_STATUS_LABEL, visibleToAgentWhere, parseOwnerDetails, advanceListingRequests } from "@/lib/listingRequest";
 import { formatINR } from "@/lib/format";
+import { requestStatus } from "@/lib/statusReason";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { ShareLinkButtons } from "./ShareLinkButtons";
 import { VerifyPanel } from "./VerifyPanel";
@@ -12,8 +13,11 @@ import { VerifyPanel } from "./VerifyPanel";
 const tone: Record<string, string> = {
   ACCEPTED: "bg-amber-50 text-amber-700 ring-amber-200",
   LINK_SENT: "bg-sky-50 text-sky-700 ring-sky-200",
-  SUBMITTED: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  CANCELLED: "bg-slate-100 text-slate-600 ring-slate-200",
+};
+const TONE = {
+  ok: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  wait: "bg-amber-50 text-amber-700 ring-amber-200",
+  bad: "bg-rose-50 text-rose-700 ring-rose-200",
 };
 
 export default async function OwnerRequestsPage() {
@@ -32,11 +36,11 @@ export default async function OwnerRequestsPage() {
       where: { acceptedByAgentId: agent.id },
       orderBy: { acceptedAt: "desc" },
       take: 50,
-      include: { agentListing: { select: { slug: true } } },
+      include: { agentListing: { select: { slug: true, selfListed: true, approvalStatus: true, isDelisted: true, listingExpiresAt: true, statusNote: true, isBooked: true } } },
     }),
   ]);
   const active = mine.filter((r) => r.status === "ACCEPTED" || r.status === "LINK_SENT");
-  const done = mine.filter((r) => r.status === "SUBMITTED" || r.status === "CANCELLED");
+  const done = mine.filter((r) => r.status === "AWAITING_PAYMENT" || r.status === "SUBMITTED" || r.status === "CANCELLED");
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
@@ -59,11 +63,11 @@ export default async function OwnerRequestsPage() {
           </p>
         ) : (
           waiting.map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-gold-400 bg-white p-4 shadow-soft">
+            <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-neon-400 bg-white p-4 shadow-soft">
               <div>
                 <p className="font-bold text-ink">New owner in {[r.locality, r.city].filter(Boolean).join(", ")}</p>
                 <p className="text-xs text-slate-500">
-                  {r.plan === "GOLD" ? "Pro" : "Basic"} plan · you earn {formatINR(r.agentSplit)} after verification
+                  You earn {formatINR(r.agentSplit)} after verification
                 </p>
               </div>
               <p className="text-xs font-semibold text-slate-500">Use the buzzer on screen to accept</p>
@@ -83,10 +87,10 @@ export default async function OwnerRequestsPage() {
                 <div>
                   <p className="text-lg font-bold text-ink">{r.ownerName}</p>
                   <p className="text-sm text-slate-500">
-                    {[r.locality, r.city].filter(Boolean).join(", ")} · {r.plan === "GOLD" ? "Pro" : "Basic"} · you earn {formatINR(r.agentSplit)}
+                    {[r.locality, r.city].filter(Boolean).join(", ")} · you earn {formatINR(r.agentSplit)}
                   </p>
                 </div>
-                <span className={`rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status]}`}>{REQUEST_STATUS_LABEL[r.status]}</span>
+                <span className={`rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status]}`}>{r.status === "ACCEPTED" ? "You have to verify" : REQUEST_STATUS_LABEL[r.status]}</span>
               </div>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
@@ -127,12 +131,15 @@ export default async function OwnerRequestsPage() {
 
       {done.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">Completed</h2>
-          {done.map((r) => (
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-400">Verified and completed</h2>
+          {done.map((r) => {
+            const status = requestStatus(r);
+            return (
             <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white p-4">
               <div>
                 <p className="font-bold text-ink">{r.ownerName}</p>
                 <p className="text-xs text-slate-500">{[r.locality, r.city].filter(Boolean).join(", ")}</p>
+                <p className="mt-1 text-sm text-slate-700">{status.reason}</p>
               </div>
               <div className="flex items-center gap-3">
                 {r.agentListing && (
@@ -140,13 +147,14 @@ export default async function OwnerRequestsPage() {
                     View listing
                   </Link>
                 )}
-                <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${tone[r.status]}`}>
-                  {r.status === "SUBMITTED" && <CheckCircle2 className="h-3 w-3" />}
-                  {REQUEST_STATUS_LABEL[r.status]}
+                <span className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold ring-1 ring-inset ${TONE[status.tone]}`}>
+                  {status.tone === "ok" && <CheckCircle2 className="h-3 w-3" />}
+                  {status.label}
                 </span>
               </div>
             </div>
-          ))}
+            );
+          })}
         </section>
       )}
     </div>

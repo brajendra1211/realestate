@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/auth_header.dart';
 import '../../../core/widgets/form_section.dart';
+import '../../../core/widgets/login_method_toggle.dart';
 import '../../../providers/agent_auth_provider.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/widgets/blink_error.dart';
@@ -90,6 +92,7 @@ class _AgentLoginScreenState extends State<AgentLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -105,22 +108,10 @@ class _AgentLoginScreenState extends State<AgentLoginScreen> {
                       : "No password needed — we'll send a one-time code on WhatsApp (or email).",
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                SegmentedButton<_LoginMode>(
-                  segments: const [
-                    ButtonSegment(
-                      value: _LoginMode.password,
-                      label: Text('Password'),
-                      icon: Icon(Icons.lock_outline),
-                    ),
-                    ButtonSegment(
-                      value: _LoginMode.otp,
-                      label: Text('OTP'),
-                      icon: Icon(Icons.sms_outlined),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (selection) => setState(() {
-                    _mode = selection.first;
+                LoginMethodToggle(
+                  usePassword: _isPassword,
+                  onChanged: (v) => setState(() {
+                    _mode = v ? _LoginMode.password : _LoginMode.otp;
                     _errorMessage = null;
                   }),
                 ),

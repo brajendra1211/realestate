@@ -8,14 +8,14 @@ export type RingAlert = {
   createdAt: Date;
 };
 
-// Live delivery (Socket.io / Firebase push — src/lib/propertyRing.ts,
-// src/lib/agentListingRing.ts) only reaches an agent whose dashboard tab is
+// Live delivery (Socket.io / Firebase push, src/lib/propertyRing.ts) only reaches an agent whose dashboard tab is
 // open or who has the mobile app installed and logged in at that exact
 // moment — nothing persists it anywhere else. An agent who was offline when
 // a buyer rang had no way to ever find out. This reads both ring-log tables
 // (Property's via the owner->agentProfile indirection, AgentListing's via
 // its direct agentId) back out, merged and sorted, as an always-available
-// history regardless of whether the live alert was seen.
+// history regardless of whether the live alert was seen. (AgentListing rows are
+// old ones: those listings ring through src/lib/buyerInterest.ts now.)
 export async function getRingAlertsForAgent(agentProfileId: string, take = 20): Promise<RingAlert[]> {
   const [propertyRings, agentListingRings] = await Promise.all([
     prisma.propertyRingLog.findMany({

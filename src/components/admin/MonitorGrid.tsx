@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlarmClock, BellRing, Building2, CalendarClock, ShoppingBag, UserSearch, Users, type LucideIcon } from "lucide-react";
+import { AlarmClock, BellRing, Building2, CalendarClock, ShoppingBag, UserPlus, UserSearch, Users, type LucideIcon } from "lucide-react";
 import type { MonitorStats } from "@/lib/salesStats";
 
 type Item = { label: string; value: number; href: string; icon: LucideIcon; urgent?: boolean };
@@ -11,6 +11,7 @@ export function MonitorGrid({ stats }: { stats: MonitorStats }) {
     { label: "Owner requests waiting", value: stats.ownerRequestsWaiting, href: "/admin/listing-requests", icon: BellRing, urgent: true },
     { label: "Buyer leads waiting", value: stats.buyerLeadsWaiting, href: "/admin/buyer-leads", icon: UserSearch, urgent: true },
     { label: "Buy leads not called", value: stats.buyLeadsUncalled, href: "/admin/buy-leads", icon: ShoppingBag, urgent: true },
+    { label: "Partner leads not contacted", value: stats.partnerLeadsNew, href: "/admin/prospects?s=NEW", icon: UserPlus, urgent: true },
     { label: "Support past 2h SLA", value: stats.supportOverdue, href: "/admin/support", icon: AlarmClock, urgent: true },
     { label: "Partners not renewed", value: stats.partnersLapsed, href: "/admin/prime-expiry", icon: Users },
     { label: "Agreements ending in 7 days", value: stats.listingsExpiringWeek, href: "/admin/properties", icon: CalendarClock },
@@ -18,7 +19,7 @@ export function MonitorGrid({ stats }: { stats: MonitorStats }) {
   return (
     <section>
       <h2 className="mb-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Needs attention</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {items.map((i) => {
           const hot = i.urgent && i.value > 0;
           const Icon = i.icon;

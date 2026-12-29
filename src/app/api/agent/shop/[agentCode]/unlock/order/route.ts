@@ -8,7 +8,8 @@ export async function POST(
 ) {
   const { agentCode } = await context.params;
   const session = await auth();
-  const buyerId = session?.user?.id;
+  // Without an account the payment could not be found again: it opens every property and shop for that buyer.
+  if (!session) return NextResponse.json({ error: "Please log in first, then pay. Your payment stays on your account." }, { status: 401 });
 
   let body: { customerPhone?: string } = {};
   try {
@@ -20,7 +21,7 @@ export async function POST(
   try {
     const result = await createAgentShopUnlockOrder(
       agentCode,
-      buyerId,
+      session.user,
       body.customerPhone
     );
     return NextResponse.json(result);

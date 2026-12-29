@@ -9,7 +9,8 @@ import { geocodeLocation } from "@/lib/geocode";
 import { findAssignedAgentsForLocation } from "@/lib/areaRouting";
 import { emitToAgent, emitToDispatch } from "@/lib/socket";
 import { filterAgentsByAlert } from "@/lib/agentAlerts";
-import { sendPushToUser } from "@/lib/push";
+import { sendPushToUser, stopBuzzer } from "@/lib/push";
+import { isQuietHours, ringAt, QUIET_TEXT } from "@/lib/quietHours";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { computeSplit } from "@/lib/commission";
 import { haversineDistanceKm } from "@/lib/geo";
@@ -17,6 +18,8 @@ import { getSiteSettings } from "@/lib/site-settings";
 
 export class DispatchServiceError extends Error {}
 
+/** DispatchNotification.batch of a partner who must never be rung for this request (did not show up, or was changed). */
+export const EXCLUDED_BATCH = 0;
 const BATCH_SIZE = 8; // "5-10 nearest Prime agents" — §3.5
 // PDF 1 Page 4 & 5, PDF 2 Page 7: Cascade Broadcast Radius Ladder
 // Batch 1 (5km radius) -> Batch 2 (10km radius) -> Batch 3 (Citywide 25km radius)
@@ -82,16 +85,19 @@ export const BUZZER_ERROR_TEXT: Record<string, string> = {
   buzzerDailyLimit: "You have used all 3 buzzers for today. Please try again tomorrow.",
   buzzerWeeklyLimit: "You have used all 3 buzzers for this week. Please try again next week.",
   buzzerCooldown: "Please wait 1 hour between buzzers.",
+  buzzerQuietHours: `${QUIET_TEXT} Please try again in the morning. You have not been charged.`,
   buzzerOutOfArea: "The buzzer only works within 5 km of the area where you first searched.",
 };
 
-// The dispatch trigger reuses the exact ₹100 unlock-pass payment/split —
+// The dispatch trigger reuses the exact unlock-pass payment/split —
 // docs/platform-requirements.md §3.17's monetization table has only one
-// "₹100 unlock pass" revenue line, not a second one for dispatch, so this
+// "unlock pass" revenue line, not a second one for dispatch, so this
 // mirrors src/lib/unlock.ts's createUnlockOrder/verifyAndUnlockListing shape
 // rather than inventing a separate charge.
 export async function createDispatchOrder(input: CreateDispatchInput) {
   await assertBuzzerAllowed(input.buyerId, input.latitude, input.longitude);
+  // Nobody pays for a search that cannot ring yet (a Buy requirement goes to the company, not to partners).
+  if (input.purpose !== "BUY" && isQuietHours()) throw new DispatchServiceError("buzzerQuietHours");
   if (!isRazorpayConfigured()) throw new DispatchServiceError("paymentUnavailable");
 
   const settings = await getSiteSettings();
@@ -123,7 +129,7 @@ export async function verifyAndStartDispatch(
 async function createDispatchRecordAndCascade(
   input: CreateDispatchInput,
   razorpayOrderId: string | null,
-  overrides?: { amount: number; agentSplit: number; companySplit: number; excludeAgentIds?: string[] }
+  overrides?: { amount: number; agentSplit: number; companySplit: number; excludeAgentId: string }
 ) {
   if (!overrides) await assertBuzzerAllowed(input.buyerId, input.latitude, input.longitude);
   const purpose = input.purpose ?? "RENT";
@@ -168,6 +174,7 @@ async function createDispatchRecordAndCascade(
       // BUY leads are handled by company staff — they never go to partners.
       status: isBuy ? "COMPANY" : "SEARCHING",
       ...(isBuy ? { agentSplit: 0, companySplit: amount } : {}),
+      ...(overrides ? { notifications: { create: { agentId: overrides.excludeAgentId, batch: EXCLUDED_BATCH } } } : {}),
     },
     include: { buyer: { select: { name: true, phone: true, email: true } } },
   });
@@ -181,14 +188,7 @@ async function createDispatchRecordAndCascade(
     return dispatch;
   }
 
-  await dispatchBatch(
-    dispatch.id,
-    input.latitude,
-    input.longitude,
-    1,
-    radiusKm,
-    overrides?.excludeAgentIds ?? []
-  );
+  await startCascade(dispatch.id, input.latitude, input.longitude, radiusKm);
   return dispatch;
 }
 
@@ -196,7 +196,7 @@ async function createDispatchRecordAndCascade(
 // broadcasts to 5-10 new nearby agents using the customer's existing unique
 // booking code." Reuses the exact same cascade engine as a paid dispatch
 // (findNearbyAgents, batch/radius widening, Socket.io push, BullMQ
-// timeout) — the only difference is amount: 0 (no new ₹100 charge; the
+// timeout) — the only difference is amount: 0 (no new charge; the
 // customer already paid for the original engagement) and the no-show
 // agent is excluded from ever being re-matched to this escalation.
 export async function createFreeDispatchForEscalation(
@@ -208,8 +208,20 @@ export async function createFreeDispatchForEscalation(
   return createDispatchRecordAndCascade(
     { buyerId, latitude, longitude },
     null,
-    { amount: 0, agentSplit: 0, companySplit: 0, excludeAgentIds: [excludeAgentId] }
+    { amount: 0, agentSplit: 0, companySplit: 0, excludeAgentId }
   );
+}
+
+/** Rings the first batch now, or in the morning if it is night: advanceDueDispatches() then finds its minute over. */
+async function startCascade(dispatchRequestId: string, latitude: number, longitude: number, radiusKm: number) {
+  if (!isQuietHours()) {
+    await dispatchBatch(dispatchRequestId, latitude, longitude, 1, radiusKm);
+    return;
+  }
+  await prisma.dispatchRequest.update({
+    where: { id: dispatchRequestId },
+    data: { currentBatch: 0, currentRadiusKm: radiusKm, batchStartedAt: new Date(ringAt().getTime() - BATCH_TIMEOUT_MS) },
+  });
 }
 
 // Notifies the next 5-10 nearest not-yet-notified Prime agents, pushes a
@@ -220,14 +232,13 @@ async function dispatchBatch(
   latitude: number,
   longitude: number,
   batch: number,
-  radiusKm: number,
-  extraExcludeAgentIds: string[] = []
+  radiusKm: number
 ) {
   const alreadyNotified = await prisma.dispatchNotification.findMany({
     where: { dispatchRequestId },
     select: { agentId: true },
   });
-  const excludeAgentIds = [...alreadyNotified.map((n) => n.agentId), ...extraExcludeAgentIds];
+  const excludeAgentIds = alreadyNotified.map((n) => n.agentId);
 
   // Two places are searched: where the customer is, and the area they typed (if it was found on the map).
   // At each place an admin's pincode assignment takes priority over the radius search — "call random na jaakar
@@ -250,7 +261,7 @@ async function dispatchBatch(
     // are actually notified, below.
     const widerKm = nextRungKm(radiusKm);
     if (widerKm !== undefined) {
-      return dispatchBatch(dispatchRequestId, latitude, longitude, batch + 1, widerKm, extraExcludeAgentIds);
+      return dispatchBatch(dispatchRequestId, latitude, longitude, batch + 1, widerKm);
     }
     await expireDispatch(dispatchRequestId);
     return { notifiedCount: 0 };
@@ -350,7 +361,8 @@ export async function advanceDispatchBatch(dispatchRequestId: string, batch: num
   if (claim.count === 0) return;
 
   const nextBatch = batch + 1;
-  const widerKm = nextRungKm(dispatch.currentRadiusKm) ?? dispatch.currentRadiusKm;
+  // Batch 0 waited for the morning: it starts at the radius the customer chose.
+  const widerKm = batch === 0 ? dispatch.currentRadiusKm : nextRungKm(dispatch.currentRadiusKm) ?? dispatch.currentRadiusKm;
 
   await dispatchBatch(
     dispatchRequestId,
@@ -394,7 +406,7 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
   const notified = await prisma.dispatchNotification.findUnique({
     where: { dispatchRequestId_agentId: { dispatchRequestId, agentId: agentProfileId } },
   });
-  if (!notified) throw new DispatchServiceError("notNotified");
+  if (!notified || notified.batch === EXCLUDED_BATCH) throw new DispatchServiceError("notNotified");
 
   // §3.1: an agent demoted after a failed Prime renewal can't accept leads
   // they were notified about before losing Prime — the batch simply times
@@ -418,14 +430,14 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
 
   // Free no-show-escalation dispatches (§3.7, agentSplit: 0 — see
   // createFreeDispatchForEscalation) don't credit anything: there's no new
-  // ₹100 charge behind them, just a re-match of an engagement the customer
+  // charge behind them, just a re-match of an engagement the customer
   // already paid for once.
   if (dispatch.agentSplit > 0 && (await canAutoCredit("UNLOCK_SPLIT", agentProfileId))) {
     await prisma.$transaction([
       prisma.commissionLedgerEntry.create({
         data: {
           agentId: agentProfileId,
-          // Same revenue line as the ₹100 listing unlock (§3.17 has one
+          // Same revenue line as the listing unlock (§3.17 has one
           // "customer unlock pass" line, not a separate dispatch fee).
           type: "UNLOCK_SPLIT",
           amount: dispatch.agentSplit,
@@ -449,6 +461,7 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
   for (const otherAgentId of otherAgentIds) {
     emitToAgent(otherAgentId, "dispatch:cancelled", { dispatchRequestId });
   }
+  void stopBuzzer([agentProfileId, ...otherAgentIds], dispatchRequestId).catch(() => {});
 
   emitToDispatch(dispatchRequestId, "dispatch:matched", {
     agentCode: dispatch.acceptedAgent!.agentCode,
@@ -516,8 +529,9 @@ export async function restartDispatchWithoutAgent(dispatchRequestId: string, buy
   if (claim.count === 0) throw new DispatchServiceError("cannotChange");
   // Partners who were rung before may be rung again, except the one who was changed.
   await prisma.dispatchNotification.deleteMany({ where: { dispatchRequestId, agentId: { not: agentId } } });
+  await prisma.dispatchNotification.updateMany({ where: { dispatchRequestId, agentId }, data: { batch: EXCLUDED_BATCH } });
   emitToDispatch(dispatchRequestId, "dispatch:rematch", {});
-  await dispatchBatch(dispatchRequestId, dispatch.latitude, dispatch.longitude, 1, dispatch.selectedRadiusKm);
+  await startCascade(dispatchRequestId, dispatch.latitude, dispatch.longitude, dispatch.selectedRadiusKm);
   return dispatch;
 }
 
@@ -543,7 +557,7 @@ export async function getDispatchStatus(dispatchRequestId: string) {
 // every SEARCHING dispatch this agent is still an active candidate for.
 export async function getActiveDispatchesForAgent(agentProfileId: string) {
   const notifications = await prisma.dispatchNotification.findMany({
-    where: { agentId: agentProfileId, dispatchRequest: { status: "SEARCHING" } },
+    where: { agentId: agentProfileId, batch: { not: EXCLUDED_BATCH }, dispatchRequest: { status: "SEARCHING" } },
     include: { dispatchRequest: true },
     orderBy: { createdAt: "desc" },
   });

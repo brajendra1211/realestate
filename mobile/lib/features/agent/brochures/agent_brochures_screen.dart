@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,6 +11,8 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Brochure maker: one credit per brochure, 10 credits for Rs 100 (Razorpay).
 class AgentBrochuresScreen extends StatefulWidget {
@@ -84,7 +87,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
         child: FutureBuilder<BrochuresData>(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+            if (snap.connectionState != ConnectionState.done) return const BrandLoader();
             if (snap.hasError) {
               return ListView(children: [Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(workError(snap.error!), textAlign: TextAlign.center))]);
             }
@@ -94,7 +97,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), border: Border.all(color: AppColors.border)),
+                  decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), boxShadow: AppColors.cardShadow),
                   child: Row(
                     children: [
                       Expanded(
@@ -126,22 +129,27 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                   const EmptyState(icon: Icons.description_outlined, message: 'No brochures yet.')
                 else
                   for (final b in d.brochures)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.description, color: AppColors.primary),
-                        title: Text(b.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        subtitle: Text(b.createdAt.split('T').first),
-                        trailing: Wrap(children: [
-                          IconButton(icon: const Icon(Icons.open_in_new), onPressed: () => launchUrl(Uri.parse(b.url), mode: LaunchMode.externalApplication)),
-                          IconButton(
-                            icon: const Icon(Icons.copy),
-                            onPressed: () {
-                              Clipboard.setData(ClipboardData(text: b.url));
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
-                            },
-                          ),
-                        ]),
-                      ),
+                    InfoCard(
+                      icon: Icons.description_outlined,
+                      title: b.title,
+                      facts: [(Icons.event_outlined, b.createdAt.isEmpty ? null : Formatters.date(DateTime.parse(b.createdAt)))],
+                      actions: [
+                        AppButton(
+                          label: 'Open',
+                          icon: Icons.open_in_new,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () => launchUrl(Uri.parse(b.url), mode: LaunchMode.externalApplication),
+                        ),
+                        AppButton(
+                          label: 'Copy link',
+                          icon: Icons.copy,
+                          variant: AppButtonVariant.secondary,
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: b.url));
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied')));
+                          },
+                        ),
+                      ],
                     ),
               ],
             );

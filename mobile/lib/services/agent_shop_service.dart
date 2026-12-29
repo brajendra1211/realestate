@@ -10,21 +10,16 @@ class AgentShopService {
   final Dio _dio;
 
   /// Fetches agent shop profile, unlock status, and properties.
-  Future<AgentShopResponse> getAgentShop(String agentCode, {String? phone}) async {
+  Future<AgentShopResponse> getAgentShop(String agentCode) async {
     try {
-      final res = await _dio.get(
-        Endpoints.agentShop(agentCode.trim().toUpperCase()),
-        queryParameters: {
-          if (phone != null && phone.isNotEmpty) 'phone': phone,
-        },
-      );
+      final res = await _dio.get(Endpoints.agentShop(agentCode.trim().toUpperCase()));
       return AgentShopResponse.fromJson(res.data as Map<String, dynamic>);
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }
   }
 
-  /// Initiates ₹50 Razorpay payment order for the agent shop.
+  /// Initiates the Razorpay payment order for the agent shop.
   Future<Map<String, dynamic>> createUnlockOrder(
     String agentCode, {
     String? phone,

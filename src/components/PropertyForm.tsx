@@ -9,6 +9,7 @@ import { IMAGE_CATEGORIES, IMAGE_CATEGORY_LABELS, parseVideoUrls } from "@/lib/f
 import { parseAmenitiesString } from "@/lib/amenities";
 import { amenityIcon } from "@/lib/amenityIcons";
 import { LocationFields } from "@/components/LocationFields";
+import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
 import { SmartInput } from "@/components/forms/FormKit";
 
 type PropertyFormActionResult = { redirectTo?: string } | void;
@@ -453,12 +454,13 @@ export function PropertyForm({
 
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-slate-700">Address</label>
-          <input
-            type="text"
+          <PlaceInput
             name="address"
+            whole
             defaultValue={defaultValues?.address ?? undefined}
             className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
+          <PlacePoint />
         </div>
 
         <div className="sm:col-span-2">

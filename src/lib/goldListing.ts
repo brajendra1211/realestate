@@ -10,7 +10,7 @@ import { emitToAgent } from "@/lib/socket";
 import { filterAgentsByAlert } from "@/lib/agentAlerts";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
 import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
-import { computeSplit } from "@/lib/commission";
+import { listingPlanDays, splitListingFee } from "@/lib/commission";
 import { getSiteSettings } from "@/lib/site-settings";
 import type { ListingType, PropertyType } from "@/generated/prisma";
 
@@ -88,7 +88,7 @@ export async function createGoldListingOrder(input: CreateGoldListingInput) {
   if (!isRazorpayConfigured()) throw new GoldListingServiceError("paymentUnavailable");
 
   const settings = await getSiteSettings();
-  const order = await createRazorpayOrder(settings.goldListingAmount, `gold_${input.buyerId}_${Date.now()}`);
+  const order = await createRazorpayOrder(settings.basicListingFee, `gold_${input.buyerId}_${Date.now()}`);
   return { order, keyId: order ? process.env.RAZORPAY_KEY_ID ?? null : null };
 }
 
@@ -104,7 +104,7 @@ export async function verifyAndCreateGoldListing(
     orderId: razorpayOrderId,
     paymentId: razorpayPaymentId,
     signature: razorpaySignature,
-    amountRupees: settings.goldListingAmount,
+    amountRupees: settings.basicListingFee,
     receiptPrefix: `gold_${input.buyerId}_`,
   });
   if (!valid) throw new GoldListingServiceError("invalidSignature");
@@ -118,8 +118,8 @@ export async function verifyAndCreateGoldListing(
 }
 
 // "Customer self-uploads... goes to company moderation queue... system
-// auto-assigns a Master Property ID... revenue split on the ₹500: 50%
-// instant credit to the referring agent's wallet" — §3.4. The referral
+// auto-assigns a Master Property ID... instant credit to the referring
+// agent's wallet" — §3.4 (same listing fee and partner share as every other listing). The referral
 // commission is credited immediately on payment, independent of the
 // listing's moderation outcome (moderation only gates whether it goes
 // public/gets auto-injected, not whether the referral was earned).
@@ -140,12 +140,10 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
   });
 
   const settings = await getSiteSettings();
-  const { agentSplit: splitAgentShare, companySplit: splitCompanyShare } = computeSplit(
-    settings.goldListingAmount,
-    settings.goldAgentSplitPercent
-  );
-  const agentSplit = referringAgentId ? splitAgentShare : 0;
-  const companySplit = referringAgentId ? splitCompanyShare : settings.goldListingAmount;
+  const fee = settings.basicListingFee;
+  const split = splitListingFee(fee, settings);
+  const agentSplit = referringAgentId ? split.agent : 0;
+  const companySplit = fee - agentSplit;
 
   const listing = await prisma.agentListing.create({
     data: {
@@ -179,8 +177,8 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
       exactAddress: input.exactAddress.trim(),
       amenities: input.amenities?.trim() || null,
       videoUrl: input.videoUrl?.trim() || null,
-      listingPlan: "GOLD",
-      listingFee: settings.goldListingAmount,
+      listingPlan: "BASIC",
+      listingFee: fee,
       listingAgentSplit: agentSplit,
       listingCompanySplit: companySplit,
       images: { create: input.images.map((url, order) => ({ url, order })) },
@@ -194,7 +192,7 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
     data: {
       agentListingId: listing.id,
       buyerId: input.buyerId,
-      amount: settings.goldListingAmount,
+      amount: fee,
       agentSplit,
       companySplit,
       razorpayOrderId,
@@ -214,7 +212,7 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
           type: "GOLD_SPLIT",
           amount: agentSplit,
           refId: listing.id,
-          note: `${settings.goldAgentSplitPercent}% of ₹${settings.goldListingAmount} Gold Membership self-listing "${listing.title}"`,
+          note: `Partner share of the ₹${fee} listing fee for "${listing.title}"`,
         },
       }),
       prisma.agentProfile.update({
@@ -225,8 +223,8 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
 
     await notifyUser(
       agent.user,
-      `A customer used your Channel Partner Code to self-list a property (Gold Membership). ₹${agentSplit} has been credited to your wallet.`,
-      "Gold listing referral credited"
+      `A customer used your Channel Partner Code to list a property. ₹${agentSplit} has been credited to your wallet.`,
+      "Listing fee share credited"
     );
   }
 
@@ -236,7 +234,9 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
 // "Goes to company moderation queue (anti-fake-listing check) before going live" — §3.4, PDF 1 Page 1 & PDF 2 Page 9.
 export async function approveGoldListing(agentListingId: string) {
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000); // 90-day validity
+  const { listingPlan } = await prisma.agentListing.findUniqueOrThrow({ where: { id: agentListingId }, select: { listingPlan: true } });
+  const days = listingPlanDays(listingPlan);
+  const expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
   const agreementExpiry = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000); // 6-month agreement countdown
 
   const listing = await prisma.agentListing.update({
@@ -247,6 +247,7 @@ export async function approveGoldListing(agentListingId: string) {
       agreementStartDate: now,
       agreementExpiryDate: agreementExpiry,
       isDelisted: false,
+      statusNote: null,
     },
     include: {
       masterProperty: true,
@@ -257,8 +258,8 @@ export async function approveGoldListing(agentListingId: string) {
   if (listing.goldPurchase?.buyer) {
     await notifyUser(
       listing.goldPurchase.buyer,
-      `Your Gold Listing "${listing.title}" passed anti-fake moderation checks and is now LIVE on the platform! Valid for 90 days.`,
-      "Gold Listing Approved & Live"
+      `Your listing "${listing.title}" passed our checks and is now LIVE on the platform! Valid for ${days} days.`,
+      "Your listing is live"
     );
   }
 
@@ -270,17 +271,17 @@ export async function approveGoldListing(agentListingId: string) {
 export async function rejectGoldListing(agentListingId: string, reason?: string) {
   const listing = await prisma.agentListing.update({
     where: { id: agentListingId },
-    data: { approvalStatus: "REJECTED" },
+    data: { approvalStatus: "REJECTED", statusNote: reason?.trim() || null },
     include: { goldPurchase: { include: { buyer: true } } },
   });
 
   if (listing.goldPurchase?.buyer) {
     await notifyUser(
       listing.goldPurchase.buyer,
-      `Your Gold Listing "${listing.title}" could not be approved. Reason: ${
+      `Your listing "${listing.title}" could not be approved. Reason: ${
         reason || "Failed verification checks (address/pricing sanity)"
       }. Please edit and resubmit.`,
-      "Gold Listing Rejected"
+      "Listing not approved"
     );
   }
 

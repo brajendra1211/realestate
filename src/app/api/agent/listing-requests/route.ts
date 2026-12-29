@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { visibleToAgentWhere, parseOwnerDetails, ownerAsk, advanceListingRequestsThrottled } from "@/lib/listingRequest";
 import { agentPoint, nearestKm } from "@/lib/agentGeo";
 import { visibleInterestsForAgent } from "@/lib/buyerInterest";
-import { advanceDueDispatches, dispatchSummary, DISPATCH_LIVE_MS } from "@/lib/dispatch";
+import { advanceDueDispatches, dispatchSummary, DISPATCH_LIVE_MS, EXCLUDED_BATCH } from "@/lib/dispatch";
 
 const FRESH_MS = 10 * 60 * 1000;
 const MISSED_GAP_MS = 3 * 60 * 1000;
@@ -18,8 +18,9 @@ export async function GET() {
   if (!session || session.user.role !== "AGENT") {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const agent = await prisma.agentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true, status: true, primeStatus: true, shopLatitude: true, shopLongitude: true, user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } } } });
-  if (!agent || agent.status !== "APPROVED" || !agent.primeStatus) return NextResponse.json({ pending: [], interests: [], dispatches: [] });
+  const agent = await prisma.agentProfile.findUnique({ where: { userId: session.user.id }, select: { id: true, status: true, primeStatus: true, buzzerAlerts: true, shopLatitude: true, shopLongitude: true, user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } } } });
+  // Buzzer alerts off: nothing to ring or pop up. Buyers still wait in Buyer Leads.
+  if (!agent || agent.status !== "APPROVED" || !agent.primeStatus || !agent.buzzerAlerts) return NextResponse.json({ pending: [], interests: [], dispatches: [] });
 
   // "While your internet was off": this poll runs every few seconds while the app is open, so a long gap since the
   // last one means the partner was offline. Count the leads that rang for them in that gap; nothing else is shared.
@@ -32,7 +33,7 @@ export async function GET() {
     const [a, b, c] = await Promise.all([
       prisma.listingRequest.count({ where: { alertedAgentIds: { contains: agent.id }, createdAt: { gte: since } } }),
       prisma.buyerInterest.count({ where: { notifiedAgentIds: { contains: agent.id }, cycleStartedAt: { gte: since } } }),
-      prisma.dispatchNotification.count({ where: { agentId: agent.id, createdAt: { gte: since } } }),
+      prisma.dispatchNotification.count({ where: { agentId: agent.id, batch: { not: EXCLUDED_BATCH }, createdAt: { gte: since } } }),
     ]).catch(() => [0, 0, 0]);
     if (a + b + c > 0) missed = { count: a + b + c, since };
   }
@@ -42,14 +43,14 @@ export async function GET() {
     where: visibleToAgentWhere(agent.id),
     orderBy: { createdAt: "desc" },
     take: 10,
-    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, areaSqft: true, landSize: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, ownerLatitude: true, ownerLongitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true },
+    select: { id: true, purpose: true, propertyType: true, societyName: true, bhk: true, areaSqft: true, landSize: true, expectedPrice: true, agentSplit: true, city: true, locality: true, plan: true, createdAt: true, buzzCount: true, latitude: true, longitude: true, ownerLatitude: true, ownerLongitude: true, detailsJson: true, buzzRadiusKm: true, lastBuzzAt: true, searchStartedAt: true },
   });
   const here = agentPoint(agent);
   const pending = rows.map((r) => {
     const d = parseOwnerDetails(r);
     const distanceKm = nearestKm(here, [r, { latitude: r.ownerLatitude, longitude: r.ownerLongitude }]);
     return {
-      id: r.id, purpose: r.purpose, propertyType: r.propertyType, ask: ownerAsk(r), agentSplit: r.agentSplit, city: r.city, locality: r.locality, plan: r.plan, createdAt: r.createdAt, buzzCount: r.buzzCount,
+      id: r.id, purpose: r.purpose, propertyType: r.propertyType, ask: ownerAsk(r), agentSplit: r.agentSplit, city: r.city, locality: r.locality, plan: r.plan, createdAt: r.createdAt, buzzCount: r.buzzCount, searchStartedAt: r.searchStartedAt,
       distanceKm,
       // Buzzed moments ago: ring even if the partner has only just opened the app.
       fresh: r.lastBuzzAt != null && Date.now() - r.lastBuzzAt.getTime() < FRESH_MS,
@@ -64,7 +65,7 @@ export async function GET() {
   // Customers asking for a partner near them right now ("Find me a channel partner").
   await advanceDueDispatches().catch(() => {});
   const notified = await prisma.dispatchNotification.findMany({
-    where: { agentId: agent.id, dispatchRequest: { status: "SEARCHING", batchStartedAt: { gte: new Date(Date.now() - DISPATCH_LIVE_MS) } } },
+    where: { agentId: agent.id, batch: { not: EXCLUDED_BATCH }, dispatchRequest: { status: "SEARCHING", batchStartedAt: { gte: new Date(Date.now() - DISPATCH_LIVE_MS) } } },
     include: { dispatchRequest: true },
     orderBy: { createdAt: "desc" },
     take: 10,

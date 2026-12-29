@@ -21,7 +21,7 @@ export function DocPage({
 }) {
   return (
     <div className="bg-slate-50">
-      <PageBanner art="home" eyebrow={eyebrow} title={title} subtitle={subtitle} />
+      <PageBanner className="rounded-t-none" art="home" eyebrow={eyebrow} title={title} subtitle={subtitle} />
       <div className={`mx-auto px-4 py-10 sm:px-6 ${wide ? "max-w-5xl" : "max-w-3xl"}`}>
         <Link href="/" className="text-sm font-semibold text-brand-700 hover:underline">
           ← Back to home

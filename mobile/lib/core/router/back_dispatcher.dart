@@ -23,6 +23,9 @@ class AppBackDispatcher extends RootBackButtonDispatcher {
   /// The one dispatcher of the running app, so in-screen back arrows share the same history.
   static AppBackDispatcher? instance;
 
+  /// Profile is a tab of both bars; this says whose bar is on screen.
+  bool Function() partnerSignedIn = () => false;
+
   final GoRouter router;
   final GlobalKey<ScaffoldMessengerState> messengerKey;
   final List<String> _history = [];
@@ -62,7 +65,7 @@ class AppBackDispatcher extends RootBackButtonDispatcher {
     // A bottom tab: back goes to the first tab of its bar, from there out of the panel to the public Home,
     // and only from Home does it offer to leave the app. (Other screens use the history below.)
     final path = Uri.parse(_current).path;
-    final tabs = PanelTabs.groupOf(path);
+    final tabs = PanelTabs.groupOf(path, partner: partnerSignedIn());
     if (tabs != null) {
       final first = tabs.first.path;
       final target = path != first ? first : (path != RoutePaths.home ? RoutePaths.home : null);
@@ -147,7 +150,6 @@ class AppBackDispatcher extends RootBackButtonDispatcher {
     if (path.startsWith('/owner/details/')) return RoutePaths.ownerStatus;
 
     // Inside a panel: sub-screens go to that panel's dashboard, the dashboard goes home.
-    if (path == RoutePaths.agentListingNew) return RoutePaths.agentListings;
     if (path == RoutePaths.agentDashboard) return RoutePaths.home;
     if (path.startsWith('/agent/')) return RoutePaths.agentDashboard;
     if (path == RoutePaths.buyerDashboard) return RoutePaths.home;

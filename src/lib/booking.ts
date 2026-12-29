@@ -1,5 +1,6 @@
 import { randomBytes } from "crypto";
 import { prisma } from "@/lib/prisma";
+import { NOT_UNPAID } from "@/lib/listing";
 import { notifyUser } from "@/lib/notify";
 import { sendWhatsAppText, isWhatsAppConfigured } from "@/lib/whatsapp";
 import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/lib/razorpay";
@@ -72,7 +73,7 @@ export async function createSelfBooking(input: { buyerUserId: string; agentListi
   if (!user) throw new BookingError("Please sign in to book.");
   const phone = normalizePhone(user.phone ?? "");
   if (!isValidMobile(phone)) throw new BookingError("Add your mobile number to your profile first, then book.");
-  const listing = await prisma.agentListing.findUnique({ where: { id: input.agentListingId } });
+  const listing = await prisma.agentListing.findUnique({ where: { id: input.agentListingId, ...NOT_UNPAID } });
   if (!listing || listing.isDelisted) throw new BookingError("Property not found.");
   if (listing.isBooked) throw new BookingError("This property is already booked.");
   // A listing with no partner behind it (added by the company itself) has nobody to credit.
@@ -110,7 +111,7 @@ export async function createBooking(input: { agentId: string; agentListingId: st
   if (!isValidMobile(phone)) throw new BookingError("Enter the buyer's 10-digit mobile number.");
 
   const listing = await prisma.agentListing.findUnique({
-    where: { id: input.agentListingId },
+    where: { id: input.agentListingId, ...NOT_UNPAID },
     include: { attachedAgents: { select: { agentId: true } } },
   });
   if (!listing || listing.isDelisted) throw new BookingError("Property not found.");
@@ -233,11 +234,11 @@ export async function markBookingPaid(booking: BookingForPaid, ids: { orderId?: 
 }
 
 /** Admin only: cancels or refunds a booking and frees the property again. */
-export async function releaseBooking(bookingId: string, status: "CANCELLED" | "REFUNDED") {
+export async function releaseBooking(bookingId: string, status: "CANCELLED" | "REFUNDED", reason?: string) {
   const b = await prisma.propertyBooking.findUnique({ where: { id: bookingId } });
   if (!b) throw new BookingError("Booking not found.");
   await prisma.$transaction(async (tx) => {
-    await tx.propertyBooking.update({ where: { id: b.id }, data: { status } });
+    await tx.propertyBooking.update({ where: { id: b.id }, data: { status, note: reason?.trim() || null } });
     if (b.status !== "PAID") return;
     await tx.agentListing.update({ where: { id: b.agentListingId }, data: { isBooked: false, bookedAt: null } });
     // The partner's share was paid out of this token; if it was credited, take it back.

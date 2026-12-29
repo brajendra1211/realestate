@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -14,6 +15,8 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_owned_listing.dart';
 import '../../../services/agent_booking_service.dart';
 import '../../../services/agent_listings_service.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Property bookings: send a buyer the booking link / QR (token money) and see the booking history.
 class AgentBookingsScreen extends StatefulWidget {
@@ -176,13 +179,14 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
           Text('Booking history', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: AppSpacing.sm),
           if (_history == null)
-            const Center(child: CircularProgressIndicator())
+            const BrandLoader()
           else if (_history!.isEmpty)
             const Text('No bookings yet.')
           else
             for (final b in _history!)
-              Card(
-                child: Padding(
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                child: AppCard(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -194,7 +198,7 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      Text('₹${b.amount}${b.when != null ? ' · ${b.when!.toLocal().toString().substring(0, 16)}' : ''}', style: Theme.of(context).textTheme.bodySmall),
+                      Text('${Formatters.price(b.amount)}${b.when != null ? ' · ${Formatters.dateTime(b.when!)}' : ''}', style: Theme.of(context).textTheme.bodySmall),
                       if (b.status == 'PAID' && b.agentShare > 0)
                         Text('Your share: ₹${b.agentShare} (added to your wallet)', style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.success)),
                       if (b.selfBooked) Text('Booked by the buyer in the app', style: Theme.of(context).textTheme.bodySmall),
@@ -215,7 +219,7 @@ class _AgentBookingsScreenState extends State<AgentBookingsScreen> {
                         width: double.infinity,
                         padding: const EdgeInsets.all(AppSpacing.sm),
                         decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(12)),
-                        child: Text(_nextStep(b), style: const TextStyle(fontWeight: FontWeight.w600)),
+                        child: Text(b.statusReason ?? _nextStep(b), style: const TextStyle(fontWeight: FontWeight.w600)),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(

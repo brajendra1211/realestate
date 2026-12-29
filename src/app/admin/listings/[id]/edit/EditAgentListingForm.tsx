@@ -4,6 +4,7 @@ import MoneyInput from "@/components/MoneyInput";
 import { useState } from "react";
 import { ListingTypeFields, typeFieldInitialValues } from "@/components/listing/ListingTypeFields";
 import { updateAgentListingAction, deleteAgentListingAction } from "../../actions";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDENT_HOUSE", "PLOT", "COMMERCIAL", "OFFICE", "SHOP", "WAREHOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND", "COMMERCIAL_PLOT", "CAFE_RESTAURANT", "PG", "BUSINESS_SETUP"];
 
@@ -20,6 +21,7 @@ export type EditableListing = {
   propertyType: string;
   approvalStatus: string;
   isDelisted: boolean;
+  statusNote: string | null;
   amenities: string | null;
   videoUrl: string | null;
   saved: Record<string, unknown>;
@@ -66,7 +68,7 @@ export function EditAgentListingForm({ listing }: { listing: EditableListing }) 
         </div>
         <div>
           <label className={label}>Exact address</label>
-          <input name="exactAddress" required defaultValue={listing.exactAddress} className={input} />
+          <PlaceInput name="exactAddress" whole required defaultValue={listing.exactAddress} className={input} />
         </div>
 
         {/* Only the fields the chosen property type needs */}
@@ -93,6 +95,10 @@ export function EditAgentListingForm({ listing }: { listing: EditableListing }) 
           <input type="checkbox" name="isDelisted" defaultChecked={listing.isDelisted} className="h-4 w-4 rounded border-slate-300" />
           Delisted (hidden from the public)
         </label>
+        <div className="sm:col-span-2">
+          <label className={label}>Reason, when rejected or delisted (the partner and the owner see it)</label>
+          <input name="statusNote" defaultValue={listing.statusNote ?? ""} className={input} />
+        </div>
 
         <div className="sm:col-span-2">
           <button type="submit" className="rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700">

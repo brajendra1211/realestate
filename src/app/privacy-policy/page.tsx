@@ -13,7 +13,7 @@ export default async function PrivacyPolicyPage() {
 
   return (
     <div className="bg-slate-50">
-      <PageBanner
+      <PageBanner className="rounded-t-none"
         art="home"
         eyebrow="Legal"
         title="Privacy Policy"
@@ -88,7 +88,8 @@ export default async function PrivacyPolicyPage() {
           </li>
           <li>
             <strong>Service providers:</strong> Razorpay (payments), Firebase (push
-            notifications), and our WhatsApp messaging partners — strictly to operate the
+            notifications), Google Maps (suggests addresses from what you type in an address
+            box), and our WhatsApp messaging partners — strictly to operate the
             Service, under their own confidentiality obligations.
           </li>
           <li>

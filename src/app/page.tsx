@@ -237,9 +237,9 @@ export default async function Home() {
           <Reveal className="lg:col-span-4 xl:col-span-3">
             <div className="relative flex h-full min-h-[320px] flex-col justify-between overflow-hidden rounded-[22px] bg-brand-950 p-6 text-white shadow-soft">
               <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/40 blur-3xl" />
-              <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-gold-400/20 blur-3xl" />
+              <div className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-neon-400/20 blur-3xl" />
               <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gold-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-neon-300">
                   <Crown className="h-3.5 w-3.5" /> For owners
                 </span>
                 <h3 className="font-display mt-4 text-2xl font-semibold leading-snug">
@@ -250,7 +250,7 @@ export default async function Home() {
                 </p>
               </div>
               <div className="relative mt-6">
-                <Link href="/list-property/request" className="shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gold-400 px-5 py-3.5 text-sm font-bold text-ink transition hover:bg-gold-300">
+                <Link href="/list-property/request" className="shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-neon-400 px-5 py-3.5 text-sm font-bold text-ink transition hover:bg-neon-300">
                   Post property <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link href="/login" className="mt-3 block text-center text-xs font-semibold text-slate-300 hover:text-white">
@@ -341,7 +341,7 @@ export default async function Home() {
                   <span className="glass-dark inline-block rounded-full px-2.5 py-1 text-[10px] font-semibold">{sec.stats}</span>
                   <h3 className="font-display mt-3 text-xl font-semibold leading-tight">{sec.title}</h3>
                   <p className="mt-1 text-xs text-slate-300">{sec.tagline}</p>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-gold-300 transition-all group-hover:gap-2">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-neon-300 transition-all group-hover:gap-2">
                     Explore <ArrowRight className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -371,16 +371,16 @@ export default async function Home() {
           </Reveal>
           <Reveal delay={0.1}>
             <div className="relative h-full overflow-hidden rounded-[28px] bg-brand-950 p-8 text-white shadow-soft sm:p-10">
-              <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-gold-400/20 blur-3xl" />
-              <span className="relative inline-flex rounded-full bg-gold-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink">Buy</span>
+              <div className="absolute -right-10 -top-10 h-48 w-48 rounded-full bg-neon-400/20 blur-3xl" />
+              <span className="relative inline-flex rounded-full bg-neon-400 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-ink">Buy</span>
               <h3 className="font-display relative mt-4 text-3xl font-semibold">Curated by our admin team</h3>
               <p className="relative mt-2 text-slate-300">Sale properties are registered only by the platform, so what you see is audited and genuine.</p>
               <ul className="relative mt-6 space-y-2.5 text-sm font-medium text-slate-200">
                 {["Physical & legal title audit", "RERA sanction verified", "Escrow-protected transactions"].map((t) => (
-                  <li key={t} className="flex items-center gap-2.5"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-gold-400/20 text-gold-300"><Check className="h-3 w-3" /></span>{t}</li>
+                  <li key={t} className="flex items-center gap-2.5"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-neon-400/20 text-neon-300"><Check className="h-3 w-3" /></span>{t}</li>
                 ))}
               </ul>
-              <Link href="/properties?listingType=SALE" className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-ink transition hover:bg-gold-300">
+              <Link href="/properties?listingType=SALE" className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-ink transition hover:bg-neon-300">
                 Browse homes for sale <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

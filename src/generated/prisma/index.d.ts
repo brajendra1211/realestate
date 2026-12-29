@@ -294,6 +294,11 @@ export type ListingRequest = $Result.DefaultSelection<Prisma.$ListingRequestPayl
  */
 export type BuyerInterest = $Result.DefaultSelection<Prisma.$BuyerInterestPayload>
 /**
+ * Model PartnerListingUnlock
+ * 
+ */
+export type PartnerListingUnlock = $Result.DefaultSelection<Prisma.$PartnerListingUnlockPayload>
+/**
  * Model AgentListingAttachedAgent
  * 
  */
@@ -1512,6 +1517,16 @@ export class PrismaClient<
   get buyerInterest(): Prisma.BuyerInterestDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.partnerListingUnlock`: Exposes CRUD operations for the **PartnerListingUnlock** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PartnerListingUnlocks
+    * const partnerListingUnlocks = await prisma.partnerListingUnlock.findMany()
+    * ```
+    */
+  get partnerListingUnlock(): Prisma.PartnerListingUnlockDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.agentListingAttachedAgent`: Exposes CRUD operations for the **AgentListingAttachedAgent** model.
     * Example usage:
     * ```ts
@@ -2163,6 +2178,7 @@ export namespace Prisma {
     PushToken: 'PushToken',
     ListingRequest: 'ListingRequest',
     BuyerInterest: 'BuyerInterest',
+    PartnerListingUnlock: 'PartnerListingUnlock',
     AgentListingAttachedAgent: 'AgentListingAttachedAgent',
     BuyerInterestAcceptance: 'BuyerInterestAcceptance',
     SupportTicket: 'SupportTicket',
@@ -2193,7 +2209,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "userIdentity" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
+      modelProps: "user" | "userIdentity" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "partnerListingUnlock" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5893,6 +5909,72 @@ export namespace Prisma {
           }
         }
       }
+      PartnerListingUnlock: {
+        payload: Prisma.$PartnerListingUnlockPayload<ExtArgs>
+        fields: Prisma.PartnerListingUnlockFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PartnerListingUnlockFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PartnerListingUnlockFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          findFirst: {
+            args: Prisma.PartnerListingUnlockFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PartnerListingUnlockFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          findMany: {
+            args: Prisma.PartnerListingUnlockFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>[]
+          }
+          create: {
+            args: Prisma.PartnerListingUnlockCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          createMany: {
+            args: Prisma.PartnerListingUnlockCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.PartnerListingUnlockDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          update: {
+            args: Prisma.PartnerListingUnlockUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          deleteMany: {
+            args: Prisma.PartnerListingUnlockDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PartnerListingUnlockUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.PartnerListingUnlockUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PartnerListingUnlockPayload>
+          }
+          aggregate: {
+            args: Prisma.PartnerListingUnlockAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePartnerListingUnlock>
+          }
+          groupBy: {
+            args: Prisma.PartnerListingUnlockGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PartnerListingUnlockGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PartnerListingUnlockCountArgs<ExtArgs>
+            result: $Utils.Optional<PartnerListingUnlockCountAggregateOutputType> | number
+          }
+        }
+      }
       AgentListingAttachedAgent: {
         payload: Prisma.$AgentListingAttachedAgentPayload<ExtArgs>
         fields: Prisma.AgentListingAttachedAgentFieldRefs
@@ -7062,6 +7144,7 @@ export namespace Prisma {
     pushToken?: PushTokenOmit
     listingRequest?: ListingRequestOmit
     buyerInterest?: BuyerInterestOmit
+    partnerListingUnlock?: PartnerListingUnlockOmit
     agentListingAttachedAgent?: AgentListingAttachedAgentOmit
     buyerInterestAcceptance?: BuyerInterestAcceptanceOmit
     supportTicket?: SupportTicketOmit
@@ -7619,6 +7702,7 @@ export namespace Prisma {
     acceptedBuyerInterests: number
     buyerInterestAcceptances: number
     attachedListings: number
+    listingUnlocks: number
     dealsAsBuyerAgent: number
     dealsAsSellerAgent: number
     profitDistributions: number
@@ -7655,6 +7739,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: boolean | AgentProfileCountOutputTypeCountAcceptedBuyerInterestsArgs
     buyerInterestAcceptances?: boolean | AgentProfileCountOutputTypeCountBuyerInterestAcceptancesArgs
     attachedListings?: boolean | AgentProfileCountOutputTypeCountAttachedListingsArgs
+    listingUnlocks?: boolean | AgentProfileCountOutputTypeCountListingUnlocksArgs
     dealsAsBuyerAgent?: boolean | AgentProfileCountOutputTypeCountDealsAsBuyerAgentArgs
     dealsAsSellerAgent?: boolean | AgentProfileCountOutputTypeCountDealsAsSellerAgentArgs
     profitDistributions?: boolean | AgentProfileCountOutputTypeCountProfitDistributionsArgs
@@ -7771,6 +7856,13 @@ export namespace Prisma {
    */
   export type AgentProfileCountOutputTypeCountAttachedListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AgentListingAttachedAgentWhereInput
+  }
+
+  /**
+   * AgentProfileCountOutputType without action
+   */
+  export type AgentProfileCountOutputTypeCountListingUnlocksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerListingUnlockWhereInput
   }
 
   /**
@@ -8050,6 +8142,7 @@ export namespace Prisma {
     savedBy: number
     ringLogs: number
     attachedAgents: number
+    partnerUnlocks: number
   }
 
   export type AgentListingCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -8061,6 +8154,7 @@ export namespace Prisma {
     savedBy?: boolean | AgentListingCountOutputTypeCountSavedByArgs
     ringLogs?: boolean | AgentListingCountOutputTypeCountRingLogsArgs
     attachedAgents?: boolean | AgentListingCountOutputTypeCountAttachedAgentsArgs
+    partnerUnlocks?: boolean | AgentListingCountOutputTypeCountPartnerUnlocksArgs
   }
 
   // Custom InputTypes
@@ -8128,6 +8222,13 @@ export namespace Prisma {
    */
   export type AgentListingCountOutputTypeCountAttachedAgentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AgentListingAttachedAgentWhereInput
+  }
+
+  /**
+   * AgentListingCountOutputType without action
+   */
+  export type AgentListingCountOutputTypeCountPartnerUnlocksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerListingUnlockWhereInput
   }
 
 
@@ -29086,6 +29187,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     partnerTargetDays: number | null
@@ -29111,6 +29213,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     partnerTargetDays: number | null
@@ -29160,6 +29263,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     manualCommissionTypes: string | null
@@ -29212,6 +29316,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number | null
     agentPlanSplitPercent: number | null
     basicListingFee: number | null
+    listingAgentShare: number | null
     goldListingFee: number | null
     listingSplitPercent: number | null
     manualCommissionTypes: string | null
@@ -29264,6 +29369,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number
     agentPlanSplitPercent: number
     basicListingFee: number
+    listingAgentShare: number
     goldListingFee: number
     listingSplitPercent: number
     manualCommissionTypes: number
@@ -29294,6 +29400,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     partnerTargetDays?: true
@@ -29319,6 +29426,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     partnerTargetDays?: true
@@ -29368,6 +29476,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29420,6 +29529,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29472,6 +29582,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: true
     agentPlanSplitPercent?: true
     basicListingFee?: true
+    listingAgentShare?: true
     goldListingFee?: true
     listingSplitPercent?: true
     manualCommissionTypes?: true
@@ -29611,6 +29722,7 @@ export namespace Prisma {
     agentPrimePlanPrice: number
     agentPlanSplitPercent: number
     basicListingFee: number
+    listingAgentShare: number
     goldListingFee: number
     listingSplitPercent: number
     manualCommissionTypes: string
@@ -29682,6 +29794,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: boolean
     agentPlanSplitPercent?: boolean
     basicListingFee?: boolean
+    listingAgentShare?: boolean
     goldListingFee?: boolean
     listingSplitPercent?: boolean
     manualCommissionTypes?: boolean
@@ -29736,6 +29849,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: boolean
     agentPlanSplitPercent?: boolean
     basicListingFee?: boolean
+    listingAgentShare?: boolean
     goldListingFee?: boolean
     listingSplitPercent?: boolean
     manualCommissionTypes?: boolean
@@ -29747,7 +29861,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "chatbotQuickReplies" | "updatedAt", ExtArgs["result"]["siteSettings"]>
+  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "listingAgentShare" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "chatbotQuickReplies" | "updatedAt", ExtArgs["result"]["siteSettings"]>
 
   export type $SiteSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SiteSettings"
@@ -29793,6 +29907,7 @@ export namespace Prisma {
       agentPrimePlanPrice: number
       agentPlanSplitPercent: number
       basicListingFee: number
+      listingAgentShare: number
       goldListingFee: number
       listingSplitPercent: number
       manualCommissionTypes: string
@@ -30211,6 +30326,7 @@ export namespace Prisma {
     readonly agentPrimePlanPrice: FieldRef<"SiteSettings", 'Int'>
     readonly agentPlanSplitPercent: FieldRef<"SiteSettings", 'Int'>
     readonly basicListingFee: FieldRef<"SiteSettings", 'Int'>
+    readonly listingAgentShare: FieldRef<"SiteSettings", 'Int'>
     readonly goldListingFee: FieldRef<"SiteSettings", 'Int'>
     readonly listingSplitPercent: FieldRef<"SiteSettings", 'Int'>
     readonly manualCommissionTypes: FieldRef<"SiteSettings", 'String'>
@@ -31166,6 +31282,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: boolean | AgentProfile$acceptedBuyerInterestsArgs<ExtArgs>
     buyerInterestAcceptances?: boolean | AgentProfile$buyerInterestAcceptancesArgs<ExtArgs>
     attachedListings?: boolean | AgentProfile$attachedListingsArgs<ExtArgs>
+    listingUnlocks?: boolean | AgentProfile$listingUnlocksArgs<ExtArgs>
     dealsAsBuyerAgent?: boolean | AgentProfile$dealsAsBuyerAgentArgs<ExtArgs>
     dealsAsSellerAgent?: boolean | AgentProfile$dealsAsSellerAgentArgs<ExtArgs>
     profitDistributions?: boolean | AgentProfile$profitDistributionsArgs<ExtArgs>
@@ -31259,6 +31376,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: boolean | AgentProfile$acceptedBuyerInterestsArgs<ExtArgs>
     buyerInterestAcceptances?: boolean | AgentProfile$buyerInterestAcceptancesArgs<ExtArgs>
     attachedListings?: boolean | AgentProfile$attachedListingsArgs<ExtArgs>
+    listingUnlocks?: boolean | AgentProfile$listingUnlocksArgs<ExtArgs>
     dealsAsBuyerAgent?: boolean | AgentProfile$dealsAsBuyerAgentArgs<ExtArgs>
     dealsAsSellerAgent?: boolean | AgentProfile$dealsAsSellerAgentArgs<ExtArgs>
     profitDistributions?: boolean | AgentProfile$profitDistributionsArgs<ExtArgs>
@@ -31300,6 +31418,7 @@ export namespace Prisma {
       acceptedBuyerInterests: Prisma.$BuyerInterestPayload<ExtArgs>[]
       buyerInterestAcceptances: Prisma.$BuyerInterestAcceptancePayload<ExtArgs>[]
       attachedListings: Prisma.$AgentListingAttachedAgentPayload<ExtArgs>[]
+      listingUnlocks: Prisma.$PartnerListingUnlockPayload<ExtArgs>[]
       dealsAsBuyerAgent: Prisma.$DealPayload<ExtArgs>[]
       dealsAsSellerAgent: Prisma.$DealPayload<ExtArgs>[]
       profitDistributions: Prisma.$ProfitDistributionPayload<ExtArgs>[]
@@ -31725,6 +31844,7 @@ export namespace Prisma {
     acceptedBuyerInterests<T extends AgentProfile$acceptedBuyerInterestsArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$acceptedBuyerInterestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BuyerInterestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     buyerInterestAcceptances<T extends AgentProfile$buyerInterestAcceptancesArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$buyerInterestAcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BuyerInterestAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     attachedListings<T extends AgentProfile$attachedListingsArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$attachedListingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentListingAttachedAgentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    listingUnlocks<T extends AgentProfile$listingUnlocksArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$listingUnlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dealsAsBuyerAgent<T extends AgentProfile$dealsAsBuyerAgentArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$dealsAsBuyerAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     dealsAsSellerAgent<T extends AgentProfile$dealsAsSellerAgentArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$dealsAsSellerAgentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DealPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     profitDistributions<T extends AgentProfile$profitDistributionsArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfile$profitDistributionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfitDistributionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -32475,6 +32595,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AgentListingAttachedAgentScalarFieldEnum | AgentListingAttachedAgentScalarFieldEnum[]
+  }
+
+  /**
+   * AgentProfile.listingUnlocks
+   */
+  export type AgentProfile$listingUnlocksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    where?: PartnerListingUnlockWhereInput
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerListingUnlockScalarFieldEnum | PartnerListingUnlockScalarFieldEnum[]
   }
 
   /**
@@ -38159,6 +38303,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource | null
     approvalStatus: $Enums.ApprovalStatus | null
+    statusNote: string | null
     slug: string | null
     title: string | null
     description: string | null
@@ -38217,6 +38362,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource | null
     approvalStatus: $Enums.ApprovalStatus | null
+    statusNote: string | null
     slug: string | null
     title: string | null
     description: string | null
@@ -38275,6 +38421,7 @@ export namespace Prisma {
     agentId: number
     source: number
     approvalStatus: number
+    statusNote: number
     slug: number
     title: number
     description: number
@@ -38370,6 +38517,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38428,6 +38576,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38486,6 +38635,7 @@ export namespace Prisma {
     agentId?: true
     source?: true
     approvalStatus?: true
+    statusNote?: true
     slug?: true
     title?: true
     description?: true
@@ -38632,6 +38782,7 @@ export namespace Prisma {
     agentId: string | null
     source: $Enums.ListingSource
     approvalStatus: $Enums.ApprovalStatus
+    statusNote: string | null
     slug: string
     title: string
     description: string
@@ -38710,6 +38861,7 @@ export namespace Prisma {
     agentId?: boolean
     source?: boolean
     approvalStatus?: boolean
+    statusNote?: boolean
     slug?: boolean
     title?: boolean
     description?: boolean
@@ -38773,6 +38925,7 @@ export namespace Prisma {
     savedBy?: boolean | AgentListing$savedByArgs<ExtArgs>
     ringLogs?: boolean | AgentListing$ringLogsArgs<ExtArgs>
     attachedAgents?: boolean | AgentListing$attachedAgentsArgs<ExtArgs>
+    partnerUnlocks?: boolean | AgentListing$partnerUnlocksArgs<ExtArgs>
     _count?: boolean | AgentListingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["agentListing"]>
 
@@ -38784,6 +38937,7 @@ export namespace Prisma {
     agentId?: boolean
     source?: boolean
     approvalStatus?: boolean
+    statusNote?: boolean
     slug?: boolean
     title?: boolean
     description?: boolean
@@ -38837,7 +38991,7 @@ export namespace Prisma {
     paidAt?: boolean
   }
 
-  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt" | "selfListed" | "paymentStatus" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt", ExtArgs["result"]["agentListing"]>
+  export type AgentListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "masterPropertyId" | "agentId" | "source" | "approvalStatus" | "statusNote" | "slug" | "title" | "description" | "listingType" | "propertyType" | "bedrooms" | "bathrooms" | "areaSqft" | "price" | "exactAddress" | "amenities" | "nearbyAmenities" | "videoUrl" | "commercialSubtype" | "pgGender" | "pgSharing" | "foodIncluded" | "furnishing" | "floorNumber" | "totalFloors" | "carpetAreaSqft" | "superAreaSqft" | "facingDirection" | "maintenanceCharges" | "securityDeposit" | "bachelorFriendly" | "societyName" | "typeDetails" | "listingPlan" | "listingFee" | "listingAgentSplit" | "listingCompanySplit" | "listingExpiresAt" | "isDelisted" | "delistedAt" | "expiryWarning7dSentAt" | "expiryWarning2dSentAt" | "agreementStartDate" | "agreementExpiryDate" | "hotDealAlert30dSentAt" | "hotDealAlert15dSentAt" | "viewCount" | "isBooked" | "bookedAt" | "createdAt" | "updatedAt" | "selfListed" | "paymentStatus" | "razorpayOrderId" | "razorpayPaymentId" | "paidAt", ExtArgs["result"]["agentListing"]>
   export type AgentListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     masterProperty?: boolean | MasterPropertyDefaultArgs<ExtArgs>
     agent?: boolean | AgentListing$agentArgs<ExtArgs>
@@ -38851,6 +39005,7 @@ export namespace Prisma {
     savedBy?: boolean | AgentListing$savedByArgs<ExtArgs>
     ringLogs?: boolean | AgentListing$ringLogsArgs<ExtArgs>
     attachedAgents?: boolean | AgentListing$attachedAgentsArgs<ExtArgs>
+    partnerUnlocks?: boolean | AgentListing$partnerUnlocksArgs<ExtArgs>
     _count?: boolean | AgentListingCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -38869,6 +39024,7 @@ export namespace Prisma {
       savedBy: Prisma.$SavedAgentListingPayload<ExtArgs>[]
       ringLogs: Prisma.$AgentListingRingLogPayload<ExtArgs>[]
       attachedAgents: Prisma.$AgentListingAttachedAgentPayload<ExtArgs>[]
+      partnerUnlocks: Prisma.$PartnerListingUnlockPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -38876,6 +39032,7 @@ export namespace Prisma {
       agentId: string | null
       source: $Enums.ListingSource
       approvalStatus: $Enums.ApprovalStatus
+      statusNote: string | null
       slug: string
       title: string
       description: string
@@ -39279,6 +39436,7 @@ export namespace Prisma {
     savedBy<T extends AgentListing$savedByArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$savedByArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedAgentListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     ringLogs<T extends AgentListing$ringLogsArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$ringLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentListingRingLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     attachedAgents<T extends AgentListing$attachedAgentsArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$attachedAgentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentListingAttachedAgentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    partnerUnlocks<T extends AgentListing$partnerUnlocksArgs<ExtArgs> = {}>(args?: Subset<T, AgentListing$partnerUnlocksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -39313,6 +39471,7 @@ export namespace Prisma {
     readonly agentId: FieldRef<"AgentListing", 'String'>
     readonly source: FieldRef<"AgentListing", 'ListingSource'>
     readonly approvalStatus: FieldRef<"AgentListing", 'ApprovalStatus'>
+    readonly statusNote: FieldRef<"AgentListing", 'String'>
     readonly slug: FieldRef<"AgentListing", 'String'>
     readonly title: FieldRef<"AgentListing", 'String'>
     readonly description: FieldRef<"AgentListing", 'String'>
@@ -39958,6 +40117,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AgentListingAttachedAgentScalarFieldEnum | AgentListingAttachedAgentScalarFieldEnum[]
+  }
+
+  /**
+   * AgentListing.partnerUnlocks
+   */
+  export type AgentListing$partnerUnlocksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    where?: PartnerListingUnlockWhereInput
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PartnerListingUnlockScalarFieldEnum | PartnerListingUnlockScalarFieldEnum[]
   }
 
   /**
@@ -48255,6 +48438,7 @@ export namespace Prisma {
     netAmount: number | null
     status: $Enums.PayoutStatus | null
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date | null
     processedAt: Date | null
   }
@@ -48268,6 +48452,7 @@ export namespace Prisma {
     netAmount: number | null
     status: $Enums.PayoutStatus | null
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date | null
     processedAt: Date | null
   }
@@ -48281,6 +48466,7 @@ export namespace Prisma {
     netAmount: number
     status: number
     paymentMode: number
+    note: number
     requestedAt: number
     processedAt: number
     _all: number
@@ -48310,6 +48496,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
   }
@@ -48323,6 +48510,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
   }
@@ -48336,6 +48524,7 @@ export namespace Prisma {
     netAmount?: true
     status?: true
     paymentMode?: true
+    note?: true
     requestedAt?: true
     processedAt?: true
     _all?: true
@@ -48436,6 +48625,7 @@ export namespace Prisma {
     netAmount: number
     status: $Enums.PayoutStatus
     paymentMode: $Enums.PaymentMode | null
+    note: string | null
     requestedAt: Date
     processedAt: Date | null
     _count: PayoutRequestCountAggregateOutputType | null
@@ -48468,6 +48658,7 @@ export namespace Prisma {
     netAmount?: boolean
     status?: boolean
     paymentMode?: boolean
+    note?: boolean
     requestedAt?: boolean
     processedAt?: boolean
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
@@ -48484,11 +48675,12 @@ export namespace Prisma {
     netAmount?: boolean
     status?: boolean
     paymentMode?: boolean
+    note?: boolean
     requestedAt?: boolean
     processedAt?: boolean
   }
 
-  export type PayoutRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "grossAmount" | "tdsPercent" | "tdsAmount" | "netAmount" | "status" | "paymentMode" | "requestedAt" | "processedAt", ExtArgs["result"]["payoutRequest"]>
+  export type PayoutRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "grossAmount" | "tdsPercent" | "tdsAmount" | "netAmount" | "status" | "paymentMode" | "note" | "requestedAt" | "processedAt", ExtArgs["result"]["payoutRequest"]>
   export type PayoutRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
   }
@@ -48507,6 +48699,7 @@ export namespace Prisma {
       netAmount: number
       status: $Enums.PayoutStatus
       paymentMode: $Enums.PaymentMode | null
+      note: string | null
       requestedAt: Date
       processedAt: Date | null
     }, ExtArgs["result"]["payoutRequest"]>
@@ -48887,6 +49080,7 @@ export namespace Prisma {
     readonly netAmount: FieldRef<"PayoutRequest", 'Int'>
     readonly status: FieldRef<"PayoutRequest", 'PayoutStatus'>
     readonly paymentMode: FieldRef<"PayoutRequest", 'PaymentMode'>
+    readonly note: FieldRef<"PayoutRequest", 'String'>
     readonly requestedAt: FieldRef<"PayoutRequest", 'DateTime'>
     readonly processedAt: FieldRef<"PayoutRequest", 'DateTime'>
   }
@@ -70366,6 +70560,1000 @@ export namespace Prisma {
 
 
   /**
+   * Model PartnerListingUnlock
+   */
+
+  export type AggregatePartnerListingUnlock = {
+    _count: PartnerListingUnlockCountAggregateOutputType | null
+    _avg: PartnerListingUnlockAvgAggregateOutputType | null
+    _sum: PartnerListingUnlockSumAggregateOutputType | null
+    _min: PartnerListingUnlockMinAggregateOutputType | null
+    _max: PartnerListingUnlockMaxAggregateOutputType | null
+  }
+
+  export type PartnerListingUnlockAvgAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PartnerListingUnlockSumAggregateOutputType = {
+    amount: number | null
+  }
+
+  export type PartnerListingUnlockMinAggregateOutputType = {
+    id: string | null
+    agentId: string | null
+    agentListingId: string | null
+    amount: number | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerListingUnlockMaxAggregateOutputType = {
+    id: string | null
+    agentId: string | null
+    agentListingId: string | null
+    amount: number | null
+    razorpayOrderId: string | null
+    razorpayPaymentId: string | null
+    createdAt: Date | null
+  }
+
+  export type PartnerListingUnlockCountAggregateOutputType = {
+    id: number
+    agentId: number
+    agentListingId: number
+    amount: number
+    razorpayOrderId: number
+    razorpayPaymentId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PartnerListingUnlockAvgAggregateInputType = {
+    amount?: true
+  }
+
+  export type PartnerListingUnlockSumAggregateInputType = {
+    amount?: true
+  }
+
+  export type PartnerListingUnlockMinAggregateInputType = {
+    id?: true
+    agentId?: true
+    agentListingId?: true
+    amount?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    createdAt?: true
+  }
+
+  export type PartnerListingUnlockMaxAggregateInputType = {
+    id?: true
+    agentId?: true
+    agentListingId?: true
+    amount?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    createdAt?: true
+  }
+
+  export type PartnerListingUnlockCountAggregateInputType = {
+    id?: true
+    agentId?: true
+    agentListingId?: true
+    amount?: true
+    razorpayOrderId?: true
+    razorpayPaymentId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PartnerListingUnlockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerListingUnlock to aggregate.
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerListingUnlocks to fetch.
+     */
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerListingUnlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerListingUnlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PartnerListingUnlocks
+    **/
+    _count?: true | PartnerListingUnlockCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PartnerListingUnlockAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PartnerListingUnlockSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PartnerListingUnlockMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PartnerListingUnlockMaxAggregateInputType
+  }
+
+  export type GetPartnerListingUnlockAggregateType<T extends PartnerListingUnlockAggregateArgs> = {
+        [P in keyof T & keyof AggregatePartnerListingUnlock]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePartnerListingUnlock[P]>
+      : GetScalarType<T[P], AggregatePartnerListingUnlock[P]>
+  }
+
+
+
+
+  export type PartnerListingUnlockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PartnerListingUnlockWhereInput
+    orderBy?: PartnerListingUnlockOrderByWithAggregationInput | PartnerListingUnlockOrderByWithAggregationInput[]
+    by: PartnerListingUnlockScalarFieldEnum[] | PartnerListingUnlockScalarFieldEnum
+    having?: PartnerListingUnlockScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PartnerListingUnlockCountAggregateInputType | true
+    _avg?: PartnerListingUnlockAvgAggregateInputType
+    _sum?: PartnerListingUnlockSumAggregateInputType
+    _min?: PartnerListingUnlockMinAggregateInputType
+    _max?: PartnerListingUnlockMaxAggregateInputType
+  }
+
+  export type PartnerListingUnlockGroupByOutputType = {
+    id: string
+    agentId: string
+    agentListingId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt: Date
+    _count: PartnerListingUnlockCountAggregateOutputType | null
+    _avg: PartnerListingUnlockAvgAggregateOutputType | null
+    _sum: PartnerListingUnlockSumAggregateOutputType | null
+    _min: PartnerListingUnlockMinAggregateOutputType | null
+    _max: PartnerListingUnlockMaxAggregateOutputType | null
+  }
+
+  type GetPartnerListingUnlockGroupByPayload<T extends PartnerListingUnlockGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PartnerListingUnlockGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PartnerListingUnlockGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PartnerListingUnlockGroupByOutputType[P]>
+            : GetScalarType<T[P], PartnerListingUnlockGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PartnerListingUnlockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    agentId?: boolean
+    agentListingId?: boolean
+    amount?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    createdAt?: boolean
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+    agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["partnerListingUnlock"]>
+
+
+
+  export type PartnerListingUnlockSelectScalar = {
+    id?: boolean
+    agentId?: boolean
+    agentListingId?: boolean
+    amount?: boolean
+    razorpayOrderId?: boolean
+    razorpayPaymentId?: boolean
+    createdAt?: boolean
+  }
+
+  export type PartnerListingUnlockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "agentListingId" | "amount" | "razorpayOrderId" | "razorpayPaymentId" | "createdAt", ExtArgs["result"]["partnerListingUnlock"]>
+  export type PartnerListingUnlockInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
+    agentListing?: boolean | AgentListingDefaultArgs<ExtArgs>
+  }
+
+  export type $PartnerListingUnlockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PartnerListingUnlock"
+    objects: {
+      agent: Prisma.$AgentProfilePayload<ExtArgs>
+      agentListing: Prisma.$AgentListingPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      agentId: string
+      agentListingId: string
+      amount: number
+      razorpayOrderId: string
+      razorpayPaymentId: string
+      createdAt: Date
+    }, ExtArgs["result"]["partnerListingUnlock"]>
+    composites: {}
+  }
+
+  type PartnerListingUnlockGetPayload<S extends boolean | null | undefined | PartnerListingUnlockDefaultArgs> = $Result.GetResult<Prisma.$PartnerListingUnlockPayload, S>
+
+  type PartnerListingUnlockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PartnerListingUnlockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PartnerListingUnlockCountAggregateInputType | true
+    }
+
+  export interface PartnerListingUnlockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PartnerListingUnlock'], meta: { name: 'PartnerListingUnlock' } }
+    /**
+     * Find zero or one PartnerListingUnlock that matches the filter.
+     * @param {PartnerListingUnlockFindUniqueArgs} args - Arguments to find a PartnerListingUnlock
+     * @example
+     * // Get one PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PartnerListingUnlockFindUniqueArgs>(args: SelectSubset<T, PartnerListingUnlockFindUniqueArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PartnerListingUnlock that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PartnerListingUnlockFindUniqueOrThrowArgs} args - Arguments to find a PartnerListingUnlock
+     * @example
+     * // Get one PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PartnerListingUnlockFindUniqueOrThrowArgs>(args: SelectSubset<T, PartnerListingUnlockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerListingUnlock that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockFindFirstArgs} args - Arguments to find a PartnerListingUnlock
+     * @example
+     * // Get one PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PartnerListingUnlockFindFirstArgs>(args?: SelectSubset<T, PartnerListingUnlockFindFirstArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PartnerListingUnlock that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockFindFirstOrThrowArgs} args - Arguments to find a PartnerListingUnlock
+     * @example
+     * // Get one PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PartnerListingUnlockFindFirstOrThrowArgs>(args?: SelectSubset<T, PartnerListingUnlockFindFirstOrThrowArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PartnerListingUnlocks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PartnerListingUnlocks
+     * const partnerListingUnlocks = await prisma.partnerListingUnlock.findMany()
+     * 
+     * // Get first 10 PartnerListingUnlocks
+     * const partnerListingUnlocks = await prisma.partnerListingUnlock.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const partnerListingUnlockWithIdOnly = await prisma.partnerListingUnlock.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PartnerListingUnlockFindManyArgs>(args?: SelectSubset<T, PartnerListingUnlockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PartnerListingUnlock.
+     * @param {PartnerListingUnlockCreateArgs} args - Arguments to create a PartnerListingUnlock.
+     * @example
+     * // Create one PartnerListingUnlock
+     * const PartnerListingUnlock = await prisma.partnerListingUnlock.create({
+     *   data: {
+     *     // ... data to create a PartnerListingUnlock
+     *   }
+     * })
+     * 
+     */
+    create<T extends PartnerListingUnlockCreateArgs>(args: SelectSubset<T, PartnerListingUnlockCreateArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PartnerListingUnlocks.
+     * @param {PartnerListingUnlockCreateManyArgs} args - Arguments to create many PartnerListingUnlocks.
+     * @example
+     * // Create many PartnerListingUnlocks
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PartnerListingUnlockCreateManyArgs>(args?: SelectSubset<T, PartnerListingUnlockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a PartnerListingUnlock.
+     * @param {PartnerListingUnlockDeleteArgs} args - Arguments to delete one PartnerListingUnlock.
+     * @example
+     * // Delete one PartnerListingUnlock
+     * const PartnerListingUnlock = await prisma.partnerListingUnlock.delete({
+     *   where: {
+     *     // ... filter to delete one PartnerListingUnlock
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PartnerListingUnlockDeleteArgs>(args: SelectSubset<T, PartnerListingUnlockDeleteArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PartnerListingUnlock.
+     * @param {PartnerListingUnlockUpdateArgs} args - Arguments to update one PartnerListingUnlock.
+     * @example
+     * // Update one PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PartnerListingUnlockUpdateArgs>(args: SelectSubset<T, PartnerListingUnlockUpdateArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PartnerListingUnlocks.
+     * @param {PartnerListingUnlockDeleteManyArgs} args - Arguments to filter PartnerListingUnlocks to delete.
+     * @example
+     * // Delete a few PartnerListingUnlocks
+     * const { count } = await prisma.partnerListingUnlock.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PartnerListingUnlockDeleteManyArgs>(args?: SelectSubset<T, PartnerListingUnlockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PartnerListingUnlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PartnerListingUnlocks
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PartnerListingUnlockUpdateManyArgs>(args: SelectSubset<T, PartnerListingUnlockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one PartnerListingUnlock.
+     * @param {PartnerListingUnlockUpsertArgs} args - Arguments to update or create a PartnerListingUnlock.
+     * @example
+     * // Update or create a PartnerListingUnlock
+     * const partnerListingUnlock = await prisma.partnerListingUnlock.upsert({
+     *   create: {
+     *     // ... data to create a PartnerListingUnlock
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PartnerListingUnlock we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PartnerListingUnlockUpsertArgs>(args: SelectSubset<T, PartnerListingUnlockUpsertArgs<ExtArgs>>): Prisma__PartnerListingUnlockClient<$Result.GetResult<Prisma.$PartnerListingUnlockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PartnerListingUnlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockCountArgs} args - Arguments to filter PartnerListingUnlocks to count.
+     * @example
+     * // Count the number of PartnerListingUnlocks
+     * const count = await prisma.partnerListingUnlock.count({
+     *   where: {
+     *     // ... the filter for the PartnerListingUnlocks we want to count
+     *   }
+     * })
+    **/
+    count<T extends PartnerListingUnlockCountArgs>(
+      args?: Subset<T, PartnerListingUnlockCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PartnerListingUnlockCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PartnerListingUnlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PartnerListingUnlockAggregateArgs>(args: Subset<T, PartnerListingUnlockAggregateArgs>): Prisma.PrismaPromise<GetPartnerListingUnlockAggregateType<T>>
+
+    /**
+     * Group by PartnerListingUnlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PartnerListingUnlockGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PartnerListingUnlockGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PartnerListingUnlockGroupByArgs['orderBy'] }
+        : { orderBy?: PartnerListingUnlockGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PartnerListingUnlockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPartnerListingUnlockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PartnerListingUnlock model
+   */
+  readonly fields: PartnerListingUnlockFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PartnerListingUnlock.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PartnerListingUnlockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    agent<T extends AgentProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AgentProfileDefaultArgs<ExtArgs>>): Prisma__AgentProfileClient<$Result.GetResult<Prisma.$AgentProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    agentListing<T extends AgentListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AgentListingDefaultArgs<ExtArgs>>): Prisma__AgentListingClient<$Result.GetResult<Prisma.$AgentListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PartnerListingUnlock model
+   */
+  interface PartnerListingUnlockFieldRefs {
+    readonly id: FieldRef<"PartnerListingUnlock", 'String'>
+    readonly agentId: FieldRef<"PartnerListingUnlock", 'String'>
+    readonly agentListingId: FieldRef<"PartnerListingUnlock", 'String'>
+    readonly amount: FieldRef<"PartnerListingUnlock", 'Int'>
+    readonly razorpayOrderId: FieldRef<"PartnerListingUnlock", 'String'>
+    readonly razorpayPaymentId: FieldRef<"PartnerListingUnlock", 'String'>
+    readonly createdAt: FieldRef<"PartnerListingUnlock", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PartnerListingUnlock findUnique
+   */
+  export type PartnerListingUnlockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerListingUnlock to fetch.
+     */
+    where: PartnerListingUnlockWhereUniqueInput
+  }
+
+  /**
+   * PartnerListingUnlock findUniqueOrThrow
+   */
+  export type PartnerListingUnlockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerListingUnlock to fetch.
+     */
+    where: PartnerListingUnlockWhereUniqueInput
+  }
+
+  /**
+   * PartnerListingUnlock findFirst
+   */
+  export type PartnerListingUnlockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerListingUnlock to fetch.
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerListingUnlocks to fetch.
+     */
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerListingUnlocks.
+     */
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerListingUnlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerListingUnlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerListingUnlocks.
+     */
+    distinct?: PartnerListingUnlockScalarFieldEnum | PartnerListingUnlockScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerListingUnlock findFirstOrThrow
+   */
+  export type PartnerListingUnlockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerListingUnlock to fetch.
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerListingUnlocks to fetch.
+     */
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PartnerListingUnlocks.
+     */
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerListingUnlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerListingUnlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerListingUnlocks.
+     */
+    distinct?: PartnerListingUnlockScalarFieldEnum | PartnerListingUnlockScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerListingUnlock findMany
+   */
+  export type PartnerListingUnlockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter, which PartnerListingUnlocks to fetch.
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PartnerListingUnlocks to fetch.
+     */
+    orderBy?: PartnerListingUnlockOrderByWithRelationInput | PartnerListingUnlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PartnerListingUnlocks.
+     */
+    cursor?: PartnerListingUnlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PartnerListingUnlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PartnerListingUnlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PartnerListingUnlocks.
+     */
+    distinct?: PartnerListingUnlockScalarFieldEnum | PartnerListingUnlockScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerListingUnlock create
+   */
+  export type PartnerListingUnlockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PartnerListingUnlock.
+     */
+    data: XOR<PartnerListingUnlockCreateInput, PartnerListingUnlockUncheckedCreateInput>
+  }
+
+  /**
+   * PartnerListingUnlock createMany
+   */
+  export type PartnerListingUnlockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PartnerListingUnlocks.
+     */
+    data: PartnerListingUnlockCreateManyInput | PartnerListingUnlockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PartnerListingUnlock update
+   */
+  export type PartnerListingUnlockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PartnerListingUnlock.
+     */
+    data: XOR<PartnerListingUnlockUpdateInput, PartnerListingUnlockUncheckedUpdateInput>
+    /**
+     * Choose, which PartnerListingUnlock to update.
+     */
+    where: PartnerListingUnlockWhereUniqueInput
+  }
+
+  /**
+   * PartnerListingUnlock updateMany
+   */
+  export type PartnerListingUnlockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PartnerListingUnlocks.
+     */
+    data: XOR<PartnerListingUnlockUpdateManyMutationInput, PartnerListingUnlockUncheckedUpdateManyInput>
+    /**
+     * Filter which PartnerListingUnlocks to update
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * Limit how many PartnerListingUnlocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerListingUnlock upsert
+   */
+  export type PartnerListingUnlockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PartnerListingUnlock to update in case it exists.
+     */
+    where: PartnerListingUnlockWhereUniqueInput
+    /**
+     * In case the PartnerListingUnlock found by the `where` argument doesn't exist, create a new PartnerListingUnlock with this data.
+     */
+    create: XOR<PartnerListingUnlockCreateInput, PartnerListingUnlockUncheckedCreateInput>
+    /**
+     * In case the PartnerListingUnlock was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PartnerListingUnlockUpdateInput, PartnerListingUnlockUncheckedUpdateInput>
+  }
+
+  /**
+   * PartnerListingUnlock delete
+   */
+  export type PartnerListingUnlockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+    /**
+     * Filter which PartnerListingUnlock to delete.
+     */
+    where: PartnerListingUnlockWhereUniqueInput
+  }
+
+  /**
+   * PartnerListingUnlock deleteMany
+   */
+  export type PartnerListingUnlockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PartnerListingUnlocks to delete
+     */
+    where?: PartnerListingUnlockWhereInput
+    /**
+     * Limit how many PartnerListingUnlocks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PartnerListingUnlock without action
+   */
+  export type PartnerListingUnlockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerListingUnlock
+     */
+    select?: PartnerListingUnlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerListingUnlock
+     */
+    omit?: PartnerListingUnlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerListingUnlockInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model AgentListingAttachedAgent
    */
 
@@ -75170,6 +76358,10 @@ export namespace Prisma {
     agentId: string | null
     visited: boolean | null
     visitedAt: Date | null
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -75181,6 +76373,10 @@ export namespace Prisma {
     agentId: string | null
     visited: boolean | null
     visitedAt: Date | null
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -75192,6 +76388,10 @@ export namespace Prisma {
     agentId: number
     visited: number
     visitedAt: number
+    purpose: number
+    propertyRef: number
+    metWith: number
+    employeeCode: number
     notes: number
     markedById: number
     markedByName: number
@@ -75205,6 +76405,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -75216,6 +76420,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -75227,6 +76435,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -75311,6 +76523,10 @@ export namespace Prisma {
     agentId: string
     visited: boolean
     visitedAt: Date
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -75339,6 +76555,10 @@ export namespace Prisma {
     agentId?: boolean
     visited?: boolean
     visitedAt?: boolean
+    purpose?: boolean
+    propertyRef?: boolean
+    metWith?: boolean
+    employeeCode?: boolean
     notes?: boolean
     markedById?: boolean
     markedByName?: boolean
@@ -75354,13 +76574,17 @@ export namespace Prisma {
     agentId?: boolean
     visited?: boolean
     visitedAt?: boolean
+    purpose?: boolean
+    propertyRef?: boolean
+    metWith?: boolean
+    employeeCode?: boolean
     notes?: boolean
     markedById?: boolean
     markedByName?: boolean
     createdAt?: boolean
   }
 
-  export type AgentOfficeVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "visited" | "visitedAt" | "notes" | "markedById" | "markedByName" | "createdAt", ExtArgs["result"]["agentOfficeVisit"]>
+  export type AgentOfficeVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "visited" | "visitedAt" | "purpose" | "propertyRef" | "metWith" | "employeeCode" | "notes" | "markedById" | "markedByName" | "createdAt", ExtArgs["result"]["agentOfficeVisit"]>
   export type AgentOfficeVisitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     visitors?: boolean | AgentOfficeVisit$visitorsArgs<ExtArgs>
     _count?: boolean | AgentOfficeVisitCountOutputTypeDefaultArgs<ExtArgs>
@@ -75376,6 +76600,10 @@ export namespace Prisma {
       agentId: string
       visited: boolean
       visitedAt: Date
+      purpose: string | null
+      propertyRef: string | null
+      metWith: string | null
+      employeeCode: string | null
       notes: string | null
       markedById: string | null
       markedByName: string | null
@@ -75754,6 +76982,10 @@ export namespace Prisma {
     readonly agentId: FieldRef<"AgentOfficeVisit", 'String'>
     readonly visited: FieldRef<"AgentOfficeVisit", 'Boolean'>
     readonly visitedAt: FieldRef<"AgentOfficeVisit", 'DateTime'>
+    readonly purpose: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly propertyRef: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly metWith: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly employeeCode: FieldRef<"AgentOfficeVisit", 'String'>
     readonly notes: FieldRef<"AgentOfficeVisit", 'String'>
     readonly markedById: FieldRef<"AgentOfficeVisit", 'String'>
     readonly markedByName: FieldRef<"AgentOfficeVisit", 'String'>
@@ -81220,6 +82452,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -81235,6 +82469,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -81250,6 +82486,8 @@ export namespace Prisma {
     joinedAt: number
     stoppedAt: number
     stopReason: number
+    contactedAt: number
+    adminNote: number
     joinedUserId: number
     createdAt: number
     updatedAt: number
@@ -81267,6 +82505,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81282,6 +82522,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81297,6 +82539,8 @@ export namespace Prisma {
     joinedAt?: true
     stoppedAt?: true
     stopReason?: true
+    contactedAt?: true
+    adminNote?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -81385,6 +82629,8 @@ export namespace Prisma {
     joinedAt: Date | null
     stoppedAt: Date | null
     stopReason: string | null
+    contactedAt: Date | null
+    adminNote: string | null
     joinedUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -81417,6 +82663,8 @@ export namespace Prisma {
     joinedAt?: boolean
     stoppedAt?: boolean
     stopReason?: boolean
+    contactedAt?: boolean
+    adminNote?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -81437,12 +82685,14 @@ export namespace Prisma {
     joinedAt?: boolean
     stoppedAt?: boolean
     stopReason?: boolean
+    contactedAt?: boolean
+    adminNote?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
+  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "contactedAt" | "adminNote" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
   export type PartnerProspectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
     messages?: boolean | PartnerProspect$messagesArgs<ExtArgs>
@@ -81465,6 +82715,8 @@ export namespace Prisma {
       joinedAt: Date | null
       stoppedAt: Date | null
       stopReason: string | null
+      contactedAt: Date | null
+      adminNote: string | null
       joinedUserId: string | null
       createdAt: Date
       updatedAt: Date
@@ -81848,6 +83100,8 @@ export namespace Prisma {
     readonly joinedAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly stoppedAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly stopReason: FieldRef<"PartnerProspect", 'String'>
+    readonly contactedAt: FieldRef<"PartnerProspect", 'DateTime'>
+    readonly adminNote: FieldRef<"PartnerProspect", 'String'>
     readonly joinedUserId: FieldRef<"PartnerProspect", 'String'>
     readonly createdAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly updatedAt: FieldRef<"PartnerProspect", 'DateTime'>
@@ -85668,6 +86922,7 @@ export namespace Prisma {
     agentPrimePlanPrice: 'agentPrimePlanPrice',
     agentPlanSplitPercent: 'agentPlanSplitPercent',
     basicListingFee: 'basicListingFee',
+    listingAgentShare: 'listingAgentShare',
     goldListingFee: 'goldListingFee',
     listingSplitPercent: 'listingSplitPercent',
     manualCommissionTypes: 'manualCommissionTypes',
@@ -85806,6 +87061,7 @@ export namespace Prisma {
     agentId: 'agentId',
     source: 'source',
     approvalStatus: 'approvalStatus',
+    statusNote: 'statusNote',
     slug: 'slug',
     title: 'title',
     description: 'description',
@@ -85993,6 +87249,7 @@ export namespace Prisma {
     netAmount: 'netAmount',
     status: 'status',
     paymentMode: 'paymentMode',
+    note: 'note',
     requestedAt: 'requestedAt',
     processedAt: 'processedAt'
   };
@@ -86365,6 +87622,19 @@ export namespace Prisma {
   export type BuyerInterestScalarFieldEnum = (typeof BuyerInterestScalarFieldEnum)[keyof typeof BuyerInterestScalarFieldEnum]
 
 
+  export const PartnerListingUnlockScalarFieldEnum: {
+    id: 'id',
+    agentId: 'agentId',
+    agentListingId: 'agentListingId',
+    amount: 'amount',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId',
+    createdAt: 'createdAt'
+  };
+
+  export type PartnerListingUnlockScalarFieldEnum = (typeof PartnerListingUnlockScalarFieldEnum)[keyof typeof PartnerListingUnlockScalarFieldEnum]
+
+
   export const AgentListingAttachedAgentScalarFieldEnum: {
     id: 'id',
     agentListingId: 'agentListingId',
@@ -86436,6 +87706,10 @@ export namespace Prisma {
     agentId: 'agentId',
     visited: 'visited',
     visitedAt: 'visitedAt',
+    purpose: 'purpose',
+    propertyRef: 'propertyRef',
+    metWith: 'metWith',
+    employeeCode: 'employeeCode',
     notes: 'notes',
     markedById: 'markedById',
     markedByName: 'markedByName',
@@ -86547,6 +87821,8 @@ export namespace Prisma {
     joinedAt: 'joinedAt',
     stoppedAt: 'stoppedAt',
     stopReason: 'stopReason',
+    contactedAt: 'contactedAt',
+    adminNote: 'adminNote',
     joinedUserId: 'joinedUserId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -87027,6 +88303,7 @@ export namespace Prisma {
     id: 'id',
     masterPropertyId: 'masterPropertyId',
     agentId: 'agentId',
+    statusNote: 'statusNote',
     slug: 'slug',
     title: 'title',
     description: 'description',
@@ -87131,7 +88408,8 @@ export namespace Prisma {
 
   export const PayoutRequestOrderByRelevanceFieldEnum: {
     id: 'id',
-    agentId: 'agentId'
+    agentId: 'agentId',
+    note: 'note'
   };
 
   export type PayoutRequestOrderByRelevanceFieldEnum = (typeof PayoutRequestOrderByRelevanceFieldEnum)[keyof typeof PayoutRequestOrderByRelevanceFieldEnum]
@@ -87393,6 +88671,17 @@ export namespace Prisma {
   export type BuyerInterestOrderByRelevanceFieldEnum = (typeof BuyerInterestOrderByRelevanceFieldEnum)[keyof typeof BuyerInterestOrderByRelevanceFieldEnum]
 
 
+  export const PartnerListingUnlockOrderByRelevanceFieldEnum: {
+    id: 'id',
+    agentId: 'agentId',
+    agentListingId: 'agentListingId',
+    razorpayOrderId: 'razorpayOrderId',
+    razorpayPaymentId: 'razorpayPaymentId'
+  };
+
+  export type PartnerListingUnlockOrderByRelevanceFieldEnum = (typeof PartnerListingUnlockOrderByRelevanceFieldEnum)[keyof typeof PartnerListingUnlockOrderByRelevanceFieldEnum]
+
+
   export const AgentListingAttachedAgentOrderByRelevanceFieldEnum: {
     id: 'id',
     agentListingId: 'agentListingId',
@@ -87451,6 +88740,10 @@ export namespace Prisma {
   export const AgentOfficeVisitOrderByRelevanceFieldEnum: {
     id: 'id',
     agentId: 'agentId',
+    purpose: 'purpose',
+    propertyRef: 'propertyRef',
+    metWith: 'metWith',
+    employeeCode: 'employeeCode',
     notes: 'notes',
     markedById: 'markedById',
     markedByName: 'markedByName'
@@ -87536,6 +88829,7 @@ export namespace Prisma {
     phone: 'phone',
     status: 'status',
     stopReason: 'stopReason',
+    adminNote: 'adminNote',
     joinedUserId: 'joinedUserId'
   };
 
@@ -89841,6 +91135,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntFilter<"SiteSettings"> | number
     basicListingFee?: IntFilter<"SiteSettings"> | number
+    listingAgentShare?: IntFilter<"SiteSettings"> | number
     goldListingFee?: IntFilter<"SiteSettings"> | number
     listingSplitPercent?: IntFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringFilter<"SiteSettings"> | string
@@ -89893,6 +91188,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -89949,6 +91245,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntFilter<"SiteSettings"> | number
     basicListingFee?: IntFilter<"SiteSettings"> | number
+    listingAgentShare?: IntFilter<"SiteSettings"> | number
     goldListingFee?: IntFilter<"SiteSettings"> | number
     listingSplitPercent?: IntFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringFilter<"SiteSettings"> | string
@@ -90001,6 +91298,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -90061,6 +91359,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntWithAggregatesFilter<"SiteSettings"> | number
     agentPlanSplitPercent?: IntWithAggregatesFilter<"SiteSettings"> | number
     basicListingFee?: IntWithAggregatesFilter<"SiteSettings"> | number
+    listingAgentShare?: IntWithAggregatesFilter<"SiteSettings"> | number
     goldListingFee?: IntWithAggregatesFilter<"SiteSettings"> | number
     listingSplitPercent?: IntWithAggregatesFilter<"SiteSettings"> | number
     manualCommissionTypes?: StringWithAggregatesFilter<"SiteSettings"> | string
@@ -90138,6 +91437,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestListRelationFilter
     buyerInterestAcceptances?: BuyerInterestAcceptanceListRelationFilter
     attachedListings?: AgentListingAttachedAgentListRelationFilter
+    listingUnlocks?: PartnerListingUnlockListRelationFilter
     dealsAsBuyerAgent?: DealListRelationFilter
     dealsAsSellerAgent?: DealListRelationFilter
     profitDistributions?: ProfitDistributionListRelationFilter
@@ -90224,6 +91524,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestOrderByRelationAggregateInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceOrderByRelationAggregateInput
     attachedListings?: AgentListingAttachedAgentOrderByRelationAggregateInput
+    listingUnlocks?: PartnerListingUnlockOrderByRelationAggregateInput
     dealsAsBuyerAgent?: DealOrderByRelationAggregateInput
     dealsAsSellerAgent?: DealOrderByRelationAggregateInput
     profitDistributions?: ProfitDistributionOrderByRelationAggregateInput
@@ -90314,6 +91615,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestListRelationFilter
     buyerInterestAcceptances?: BuyerInterestAcceptanceListRelationFilter
     attachedListings?: AgentListingAttachedAgentListRelationFilter
+    listingUnlocks?: PartnerListingUnlockListRelationFilter
     dealsAsBuyerAgent?: DealListRelationFilter
     dealsAsSellerAgent?: DealListRelationFilter
     profitDistributions?: ProfitDistributionListRelationFilter
@@ -90812,6 +92114,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     slug?: StringFilter<"AgentListing"> | string
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
@@ -90875,6 +92178,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingListRelationFilter
     ringLogs?: AgentListingRingLogListRelationFilter
     attachedAgents?: AgentListingAttachedAgentListRelationFilter
+    partnerUnlocks?: PartnerListingUnlockListRelationFilter
   }
 
   export type AgentListingOrderByWithRelationInput = {
@@ -90883,6 +92187,7 @@ export namespace Prisma {
     agentId?: SortOrderInput | SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrderInput | SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -90946,6 +92251,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingOrderByRelationAggregateInput
     ringLogs?: AgentListingRingLogOrderByRelationAggregateInput
     attachedAgents?: AgentListingAttachedAgentOrderByRelationAggregateInput
+    partnerUnlocks?: PartnerListingUnlockOrderByRelationAggregateInput
     _relevance?: AgentListingOrderByRelevanceInput
   }
 
@@ -90960,6 +92266,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
     listingType?: EnumListingTypeFilter<"AgentListing"> | $Enums.ListingType
@@ -91021,6 +92328,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingListRelationFilter
     ringLogs?: AgentListingRingLogListRelationFilter
     attachedAgents?: AgentListingAttachedAgentListRelationFilter
+    partnerUnlocks?: PartnerListingUnlockListRelationFilter
   }, "id" | "slug" | "razorpayPaymentId">
 
   export type AgentListingOrderByWithAggregationInput = {
@@ -91029,6 +92337,7 @@ export namespace Prisma {
     agentId?: SortOrderInput | SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrderInput | SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -91096,6 +92405,7 @@ export namespace Prisma {
     agentId?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
     source?: EnumListingSourceWithAggregatesFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusWithAggregatesFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableWithAggregatesFilter<"AgentListing"> | string | null
     slug?: StringWithAggregatesFilter<"AgentListing"> | string
     title?: StringWithAggregatesFilter<"AgentListing"> | string
     description?: StringWithAggregatesFilter<"AgentListing"> | string
@@ -91820,6 +93130,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
     agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
@@ -91834,6 +93145,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrderInput | SortOrder
     agent?: AgentProfileOrderByWithRelationInput
@@ -91852,6 +93164,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
     agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
@@ -91866,6 +93179,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrderInput | SortOrder
     _count?: PayoutRequestCountOrderByAggregateInput
@@ -91887,6 +93201,7 @@ export namespace Prisma {
     netAmount?: IntWithAggregatesFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusWithAggregatesFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableWithAggregatesFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableWithAggregatesFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeWithAggregatesFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableWithAggregatesFilter<"PayoutRequest"> | Date | string | null
   }
@@ -93819,6 +95134,78 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"BuyerInterest"> | Date | string
   }
 
+  export type PartnerListingUnlockWhereInput = {
+    AND?: PartnerListingUnlockWhereInput | PartnerListingUnlockWhereInput[]
+    OR?: PartnerListingUnlockWhereInput[]
+    NOT?: PartnerListingUnlockWhereInput | PartnerListingUnlockWhereInput[]
+    id?: StringFilter<"PartnerListingUnlock"> | string
+    agentId?: StringFilter<"PartnerListingUnlock"> | string
+    agentListingId?: StringFilter<"PartnerListingUnlock"> | string
+    amount?: IntFilter<"PartnerListingUnlock"> | number
+    razorpayOrderId?: StringFilter<"PartnerListingUnlock"> | string
+    razorpayPaymentId?: StringFilter<"PartnerListingUnlock"> | string
+    createdAt?: DateTimeFilter<"PartnerListingUnlock"> | Date | string
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+    agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
+  }
+
+  export type PartnerListingUnlockOrderByWithRelationInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    agentListingId?: SortOrder
+    amount?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    createdAt?: SortOrder
+    agent?: AgentProfileOrderByWithRelationInput
+    agentListing?: AgentListingOrderByWithRelationInput
+    _relevance?: PartnerListingUnlockOrderByRelevanceInput
+  }
+
+  export type PartnerListingUnlockWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    agentId_agentListingId?: PartnerListingUnlockAgentIdAgentListingIdCompoundUniqueInput
+    AND?: PartnerListingUnlockWhereInput | PartnerListingUnlockWhereInput[]
+    OR?: PartnerListingUnlockWhereInput[]
+    NOT?: PartnerListingUnlockWhereInput | PartnerListingUnlockWhereInput[]
+    agentId?: StringFilter<"PartnerListingUnlock"> | string
+    agentListingId?: StringFilter<"PartnerListingUnlock"> | string
+    amount?: IntFilter<"PartnerListingUnlock"> | number
+    razorpayOrderId?: StringFilter<"PartnerListingUnlock"> | string
+    razorpayPaymentId?: StringFilter<"PartnerListingUnlock"> | string
+    createdAt?: DateTimeFilter<"PartnerListingUnlock"> | Date | string
+    agent?: XOR<AgentProfileScalarRelationFilter, AgentProfileWhereInput>
+    agentListing?: XOR<AgentListingScalarRelationFilter, AgentListingWhereInput>
+  }, "id" | "agentId_agentListingId">
+
+  export type PartnerListingUnlockOrderByWithAggregationInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    agentListingId?: SortOrder
+    amount?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    createdAt?: SortOrder
+    _count?: PartnerListingUnlockCountOrderByAggregateInput
+    _avg?: PartnerListingUnlockAvgOrderByAggregateInput
+    _max?: PartnerListingUnlockMaxOrderByAggregateInput
+    _min?: PartnerListingUnlockMinOrderByAggregateInput
+    _sum?: PartnerListingUnlockSumOrderByAggregateInput
+  }
+
+  export type PartnerListingUnlockScalarWhereWithAggregatesInput = {
+    AND?: PartnerListingUnlockScalarWhereWithAggregatesInput | PartnerListingUnlockScalarWhereWithAggregatesInput[]
+    OR?: PartnerListingUnlockScalarWhereWithAggregatesInput[]
+    NOT?: PartnerListingUnlockScalarWhereWithAggregatesInput | PartnerListingUnlockScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PartnerListingUnlock"> | string
+    agentId?: StringWithAggregatesFilter<"PartnerListingUnlock"> | string
+    agentListingId?: StringWithAggregatesFilter<"PartnerListingUnlock"> | string
+    amount?: IntWithAggregatesFilter<"PartnerListingUnlock"> | number
+    razorpayOrderId?: StringWithAggregatesFilter<"PartnerListingUnlock"> | string
+    razorpayPaymentId?: StringWithAggregatesFilter<"PartnerListingUnlock"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"PartnerListingUnlock"> | Date | string
+  }
+
   export type AgentListingAttachedAgentWhereInput = {
     AND?: AgentListingAttachedAgentWhereInput | AgentListingAttachedAgentWhereInput[]
     OR?: AgentListingAttachedAgentWhereInput[]
@@ -94169,6 +95556,10 @@ export namespace Prisma {
     agentId?: StringFilter<"AgentOfficeVisit"> | string
     visited?: BoolFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableFilter<"AgentOfficeVisit"> | string | null
@@ -94181,6 +95572,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrderInput | SortOrder
+    propertyRef?: SortOrderInput | SortOrder
+    metWith?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     markedById?: SortOrderInput | SortOrder
     markedByName?: SortOrderInput | SortOrder
@@ -94197,6 +95592,10 @@ export namespace Prisma {
     agentId?: StringFilter<"AgentOfficeVisit"> | string
     visited?: BoolFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableFilter<"AgentOfficeVisit"> | string | null
@@ -94209,6 +95608,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrderInput | SortOrder
+    propertyRef?: SortOrderInput | SortOrder
+    metWith?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     markedById?: SortOrderInput | SortOrder
     markedByName?: SortOrderInput | SortOrder
@@ -94226,6 +95629,10 @@ export namespace Prisma {
     agentId?: StringWithAggregatesFilter<"AgentOfficeVisit"> | string
     visited?: BoolWithAggregatesFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeWithAggregatesFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
@@ -94710,6 +96117,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -94727,6 +96136,8 @@ export namespace Prisma {
     joinedAt?: SortOrderInput | SortOrder
     stoppedAt?: SortOrderInput | SortOrder
     stopReason?: SortOrderInput | SortOrder
+    contactedAt?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -94749,6 +96160,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -94766,6 +96179,8 @@ export namespace Prisma {
     joinedAt?: SortOrderInput | SortOrder
     stoppedAt?: SortOrderInput | SortOrder
     stopReason?: SortOrderInput | SortOrder
+    contactedAt?: SortOrderInput | SortOrder
+    adminNote?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -94787,6 +96202,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
@@ -97316,6 +98733,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97368,6 +98786,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97420,6 +98839,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97472,6 +98892,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97524,6 +98945,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: number
     agentPlanSplitPercent?: number
     basicListingFee?: number
+    listingAgentShare?: number
     goldListingFee?: number
     listingSplitPercent?: number
     manualCommissionTypes?: string
@@ -97576,6 +98998,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97628,6 +99051,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: IntFieldUpdateOperationsInput | number
     agentPlanSplitPercent?: IntFieldUpdateOperationsInput | number
     basicListingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentShare?: IntFieldUpdateOperationsInput | number
     goldListingFee?: IntFieldUpdateOperationsInput | number
     listingSplitPercent?: IntFieldUpdateOperationsInput | number
     manualCommissionTypes?: StringFieldUpdateOperationsInput | string
@@ -97700,6 +99124,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -97784,6 +99209,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -97868,6 +99294,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -97952,6 +99379,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -98500,6 +99928,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98563,6 +99992,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateInput = {
@@ -98571,6 +100001,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98632,12 +100063,14 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98701,6 +100134,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateInput = {
@@ -98709,6 +100143,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98770,6 +100205,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingCreateManyInput = {
@@ -98778,6 +100214,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -98835,6 +100272,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -98894,6 +100332,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -99629,6 +101068,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
     agent: AgentProfileCreateNestedOneWithoutPayoutRequestsInput
@@ -99643,6 +101083,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -99655,6 +101096,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     agent?: AgentProfileUpdateOneRequiredWithoutPayoutRequestsNestedInput
@@ -99669,6 +101111,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -99682,6 +101125,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -99694,6 +101138,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -99707,6 +101152,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -101836,6 +103282,74 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PartnerListingUnlockCreateInput = {
+    id?: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+    agent: AgentProfileCreateNestedOneWithoutListingUnlocksInput
+    agentListing: AgentListingCreateNestedOneWithoutPartnerUnlocksInput
+  }
+
+  export type PartnerListingUnlockUncheckedCreateInput = {
+    id?: string
+    agentId: string
+    agentListingId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerListingUnlockUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agent?: AgentProfileUpdateOneRequiredWithoutListingUnlocksNestedInput
+    agentListing?: AgentListingUpdateOneRequiredWithoutPartnerUnlocksNestedInput
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerListingUnlockCreateManyInput = {
+    id?: string
+    agentId: string
+    agentListingId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerListingUnlockUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type AgentListingAttachedAgentCreateInput = {
     id?: string
     source?: string
@@ -102192,6 +103706,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -102204,6 +103722,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -102216,6 +103738,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -102228,6 +103754,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -102240,6 +103770,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -102251,6 +103785,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -102262,6 +103800,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -102813,6 +104355,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102830,6 +104374,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102845,6 +104391,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102862,6 +104410,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102878,6 +104428,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102892,6 +104444,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -102907,6 +104461,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105165,6 +106721,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105193,6 +106750,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     partnerTargetDays?: SortOrder
@@ -105242,6 +106800,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105294,6 +106853,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     manualCommissionTypes?: SortOrder
@@ -105322,6 +106882,7 @@ export namespace Prisma {
     agentPrimePlanPrice?: SortOrder
     agentPlanSplitPercent?: SortOrder
     basicListingFee?: SortOrder
+    listingAgentShare?: SortOrder
     goldListingFee?: SortOrder
     listingSplitPercent?: SortOrder
     partnerTargetDays?: SortOrder
@@ -105407,6 +106968,12 @@ export namespace Prisma {
     every?: AgentListingAttachedAgentWhereInput
     some?: AgentListingAttachedAgentWhereInput
     none?: AgentListingAttachedAgentWhereInput
+  }
+
+  export type PartnerListingUnlockListRelationFilter = {
+    every?: PartnerListingUnlockWhereInput
+    some?: PartnerListingUnlockWhereInput
+    none?: PartnerListingUnlockWhereInput
   }
 
   export type DealListRelationFilter = {
@@ -105538,6 +107105,10 @@ export namespace Prisma {
   }
 
   export type AgentListingAttachedAgentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PartnerListingUnlockOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -106187,6 +107758,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106263,6 +107835,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106321,6 +107894,7 @@ export namespace Prisma {
     agentId?: SortOrder
     source?: SortOrder
     approvalStatus?: SortOrder
+    statusNote?: SortOrder
     slug?: SortOrder
     title?: SortOrder
     description?: SortOrder
@@ -106916,6 +108490,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -106936,6 +108511,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -106949,6 +108525,7 @@ export namespace Prisma {
     netAmount?: SortOrder
     status?: SortOrder
     paymentMode?: SortOrder
+    note?: SortOrder
     requestedAt?: SortOrder
     processedAt?: SortOrder
   }
@@ -108353,6 +109930,55 @@ export namespace Prisma {
     _max?: NestedEnumBuyerInterestStatusFilter<$PrismaModel>
   }
 
+  export type PartnerListingUnlockOrderByRelevanceInput = {
+    fields: PartnerListingUnlockOrderByRelevanceFieldEnum | PartnerListingUnlockOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type PartnerListingUnlockAgentIdAgentListingIdCompoundUniqueInput = {
+    agentId: string
+    agentListingId: string
+  }
+
+  export type PartnerListingUnlockCountOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    agentListingId?: SortOrder
+    amount?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerListingUnlockAvgOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
+  export type PartnerListingUnlockMaxOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    agentListingId?: SortOrder
+    amount?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerListingUnlockMinOrderByAggregateInput = {
+    id?: SortOrder
+    agentId?: SortOrder
+    agentListingId?: SortOrder
+    amount?: SortOrder
+    razorpayOrderId?: SortOrder
+    razorpayPaymentId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PartnerListingUnlockSumOrderByAggregateInput = {
+    amount?: SortOrder
+  }
+
   export type AgentListingAttachedAgentOrderByRelevanceInput = {
     fields: AgentListingAttachedAgentOrderByRelevanceFieldEnum | AgentListingAttachedAgentOrderByRelevanceFieldEnum[]
     sort: SortOrder
@@ -108616,6 +110242,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -108627,6 +110257,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -108638,6 +110272,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -108990,6 +110628,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -109005,6 +110645,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -109020,6 +110662,8 @@ export namespace Prisma {
     joinedAt?: SortOrder
     stoppedAt?: SortOrder
     stopReason?: SortOrder
+    contactedAt?: SortOrder
+    adminNote?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -110944,6 +112588,13 @@ export namespace Prisma {
     connect?: AgentListingAttachedAgentWhereUniqueInput | AgentListingAttachedAgentWhereUniqueInput[]
   }
 
+  export type PartnerListingUnlockCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput> | PartnerListingUnlockCreateWithoutAgentInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentInput | PartnerListingUnlockCreateOrConnectWithoutAgentInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentInputEnvelope
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+  }
+
   export type DealCreateNestedManyWithoutBuyerAgentInput = {
     create?: XOR<DealCreateWithoutBuyerAgentInput, DealUncheckedCreateWithoutBuyerAgentInput> | DealCreateWithoutBuyerAgentInput[] | DealUncheckedCreateWithoutBuyerAgentInput[]
     connectOrCreate?: DealCreateOrConnectWithoutBuyerAgentInput | DealCreateOrConnectWithoutBuyerAgentInput[]
@@ -111173,6 +112824,13 @@ export namespace Prisma {
     connectOrCreate?: AgentListingAttachedAgentCreateOrConnectWithoutAgentInput | AgentListingAttachedAgentCreateOrConnectWithoutAgentInput[]
     createMany?: AgentListingAttachedAgentCreateManyAgentInputEnvelope
     connect?: AgentListingAttachedAgentWhereUniqueInput | AgentListingAttachedAgentWhereUniqueInput[]
+  }
+
+  export type PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput> | PartnerListingUnlockCreateWithoutAgentInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentInput | PartnerListingUnlockCreateOrConnectWithoutAgentInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentInputEnvelope
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
   }
 
   export type DealUncheckedCreateNestedManyWithoutBuyerAgentInput = {
@@ -111510,6 +113168,20 @@ export namespace Prisma {
     update?: AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentInput | AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentInput[]
     updateMany?: AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentInput | AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentInput[]
     deleteMany?: AgentListingAttachedAgentScalarWhereInput | AgentListingAttachedAgentScalarWhereInput[]
+  }
+
+  export type PartnerListingUnlockUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput> | PartnerListingUnlockCreateWithoutAgentInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentInput | PartnerListingUnlockCreateOrConnectWithoutAgentInput[]
+    upsert?: PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentInput | PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentInputEnvelope
+    set?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    disconnect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    delete?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    update?: PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentInput | PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PartnerListingUnlockUpdateManyWithWhereWithoutAgentInput | PartnerListingUnlockUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
   }
 
   export type DealUpdateManyWithoutBuyerAgentNestedInput = {
@@ -111972,6 +113644,20 @@ export namespace Prisma {
     update?: AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentInput | AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentInput[]
     updateMany?: AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentInput | AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentInput[]
     deleteMany?: AgentListingAttachedAgentScalarWhereInput | AgentListingAttachedAgentScalarWhereInput[]
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput> | PartnerListingUnlockCreateWithoutAgentInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentInput | PartnerListingUnlockCreateOrConnectWithoutAgentInput[]
+    upsert?: PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentInput | PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentInputEnvelope
+    set?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    disconnect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    delete?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    update?: PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentInput | PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentInput[]
+    updateMany?: PartnerListingUnlockUpdateManyWithWhereWithoutAgentInput | PartnerListingUnlockUpdateManyWithWhereWithoutAgentInput[]
+    deleteMany?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
   }
 
   export type DealUncheckedUpdateManyWithoutBuyerAgentNestedInput = {
@@ -112778,6 +114464,13 @@ export namespace Prisma {
     connect?: AgentListingAttachedAgentWhereUniqueInput | AgentListingAttachedAgentWhereUniqueInput[]
   }
 
+  export type PartnerListingUnlockCreateNestedManyWithoutAgentListingInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput> | PartnerListingUnlockCreateWithoutAgentListingInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentListingInput | PartnerListingUnlockCreateOrConnectWithoutAgentListingInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentListingInputEnvelope
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+  }
+
   export type PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput = {
     create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
     connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
@@ -112844,6 +114537,13 @@ export namespace Prisma {
     connectOrCreate?: AgentListingAttachedAgentCreateOrConnectWithoutAgentListingInput | AgentListingAttachedAgentCreateOrConnectWithoutAgentListingInput[]
     createMany?: AgentListingAttachedAgentCreateManyAgentListingInputEnvelope
     connect?: AgentListingAttachedAgentWhereUniqueInput | AgentListingAttachedAgentWhereUniqueInput[]
+  }
+
+  export type PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput> | PartnerListingUnlockCreateWithoutAgentListingInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentListingInput | PartnerListingUnlockCreateOrConnectWithoutAgentListingInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentListingInputEnvelope
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
   }
 
   export type EnumListingSourceFieldUpdateOperationsInput = {
@@ -113004,6 +114704,20 @@ export namespace Prisma {
     deleteMany?: AgentListingAttachedAgentScalarWhereInput | AgentListingAttachedAgentScalarWhereInput[]
   }
 
+  export type PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput> | PartnerListingUnlockCreateWithoutAgentListingInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentListingInput | PartnerListingUnlockCreateOrConnectWithoutAgentListingInput[]
+    upsert?: PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentListingInput | PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentListingInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentListingInputEnvelope
+    set?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    disconnect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    delete?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    update?: PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentListingInput | PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentListingInput[]
+    updateMany?: PartnerListingUnlockUpdateManyWithWhereWithoutAgentListingInput | PartnerListingUnlockUpdateManyWithWhereWithoutAgentListingInput[]
+    deleteMany?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
+  }
+
   export type PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput = {
     create?: XOR<PropertyBookingCreateWithoutAgentListingInput, PropertyBookingUncheckedCreateWithoutAgentListingInput> | PropertyBookingCreateWithoutAgentListingInput[] | PropertyBookingUncheckedCreateWithoutAgentListingInput[]
     connectOrCreate?: PropertyBookingCreateOrConnectWithoutAgentListingInput | PropertyBookingCreateOrConnectWithoutAgentListingInput[]
@@ -113134,6 +114848,20 @@ export namespace Prisma {
     update?: AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentListingInput | AgentListingAttachedAgentUpdateWithWhereUniqueWithoutAgentListingInput[]
     updateMany?: AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentListingInput | AgentListingAttachedAgentUpdateManyWithWhereWithoutAgentListingInput[]
     deleteMany?: AgentListingAttachedAgentScalarWhereInput | AgentListingAttachedAgentScalarWhereInput[]
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput = {
+    create?: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput> | PartnerListingUnlockCreateWithoutAgentListingInput[] | PartnerListingUnlockUncheckedCreateWithoutAgentListingInput[]
+    connectOrCreate?: PartnerListingUnlockCreateOrConnectWithoutAgentListingInput | PartnerListingUnlockCreateOrConnectWithoutAgentListingInput[]
+    upsert?: PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentListingInput | PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentListingInput[]
+    createMany?: PartnerListingUnlockCreateManyAgentListingInputEnvelope
+    set?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    disconnect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    delete?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    connect?: PartnerListingUnlockWhereUniqueInput | PartnerListingUnlockWhereUniqueInput[]
+    update?: PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentListingInput | PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentListingInput[]
+    updateMany?: PartnerListingUnlockUpdateManyWithWhereWithoutAgentListingInput | PartnerListingUnlockUpdateManyWithWhereWithoutAgentListingInput[]
+    deleteMany?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutSavedAgentListingsInput = {
@@ -114210,6 +115938,34 @@ export namespace Prisma {
     update?: BuyerInterestAcceptanceUpdateWithWhereUniqueWithoutInterestInput | BuyerInterestAcceptanceUpdateWithWhereUniqueWithoutInterestInput[]
     updateMany?: BuyerInterestAcceptanceUpdateManyWithWhereWithoutInterestInput | BuyerInterestAcceptanceUpdateManyWithWhereWithoutInterestInput[]
     deleteMany?: BuyerInterestAcceptanceScalarWhereInput | BuyerInterestAcceptanceScalarWhereInput[]
+  }
+
+  export type AgentProfileCreateNestedOneWithoutListingUnlocksInput = {
+    create?: XOR<AgentProfileCreateWithoutListingUnlocksInput, AgentProfileUncheckedCreateWithoutListingUnlocksInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutListingUnlocksInput
+    connect?: AgentProfileWhereUniqueInput
+  }
+
+  export type AgentListingCreateNestedOneWithoutPartnerUnlocksInput = {
+    create?: XOR<AgentListingCreateWithoutPartnerUnlocksInput, AgentListingUncheckedCreateWithoutPartnerUnlocksInput>
+    connectOrCreate?: AgentListingCreateOrConnectWithoutPartnerUnlocksInput
+    connect?: AgentListingWhereUniqueInput
+  }
+
+  export type AgentProfileUpdateOneRequiredWithoutListingUnlocksNestedInput = {
+    create?: XOR<AgentProfileCreateWithoutListingUnlocksInput, AgentProfileUncheckedCreateWithoutListingUnlocksInput>
+    connectOrCreate?: AgentProfileCreateOrConnectWithoutListingUnlocksInput
+    upsert?: AgentProfileUpsertWithoutListingUnlocksInput
+    connect?: AgentProfileWhereUniqueInput
+    update?: XOR<XOR<AgentProfileUpdateToOneWithWhereWithoutListingUnlocksInput, AgentProfileUpdateWithoutListingUnlocksInput>, AgentProfileUncheckedUpdateWithoutListingUnlocksInput>
+  }
+
+  export type AgentListingUpdateOneRequiredWithoutPartnerUnlocksNestedInput = {
+    create?: XOR<AgentListingCreateWithoutPartnerUnlocksInput, AgentListingUncheckedCreateWithoutPartnerUnlocksInput>
+    connectOrCreate?: AgentListingCreateOrConnectWithoutPartnerUnlocksInput
+    upsert?: AgentListingUpsertWithoutPartnerUnlocksInput
+    connect?: AgentListingWhereUniqueInput
+    update?: XOR<XOR<AgentListingUpdateToOneWithWhereWithoutPartnerUnlocksInput, AgentListingUpdateWithoutPartnerUnlocksInput>, AgentListingUncheckedUpdateWithoutPartnerUnlocksInput>
   }
 
   export type AgentListingCreateNestedOneWithoutAttachedAgentsInput = {
@@ -115621,6 +117377,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -115704,6 +117461,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -116492,6 +118250,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -116575,6 +118334,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -119019,6 +120779,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -119102,6 +120863,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -119485,6 +121247,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -119568,6 +121331,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -121760,6 +123524,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -121843,6 +123608,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -121931,6 +123697,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -122014,6 +123781,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -122147,6 +123915,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -122209,6 +123978,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutAgentInput = {
@@ -122216,6 +123986,7 @@ export namespace Prisma {
     masterPropertyId: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -122277,6 +124048,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutAgentInput = {
@@ -122507,6 +124279,34 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PartnerListingUnlockCreateWithoutAgentInput = {
+    id?: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+    agentListing: AgentListingCreateNestedOneWithoutPartnerUnlocksInput
+  }
+
+  export type PartnerListingUnlockUncheckedCreateWithoutAgentInput = {
+    id?: string
+    agentListingId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerListingUnlockCreateOrConnectWithoutAgentInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    create: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PartnerListingUnlockCreateManyAgentInputEnvelope = {
+    data: PartnerListingUnlockCreateManyAgentInput | PartnerListingUnlockCreateManyAgentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type DealCreateWithoutBuyerAgentInput = {
     id?: string
     dealValue: number
@@ -122667,6 +124467,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -122679,6 +124480,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -123318,6 +125120,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -123333,6 +125137,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -123657,6 +125463,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -123740,6 +125547,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -123947,6 +125755,7 @@ export namespace Prisma {
     agentId?: StringNullableFilter<"AgentListing"> | string | null
     source?: EnumListingSourceFilter<"AgentListing"> | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFilter<"AgentListing"> | $Enums.ApprovalStatus
+    statusNote?: StringNullableFilter<"AgentListing"> | string | null
     slug?: StringFilter<"AgentListing"> | string
     title?: StringFilter<"AgentListing"> | string
     description?: StringFilter<"AgentListing"> | string
@@ -124168,6 +125977,35 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AgentListingAttachedAgent"> | Date | string
   }
 
+  export type PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    update: XOR<PartnerListingUnlockUpdateWithoutAgentInput, PartnerListingUnlockUncheckedUpdateWithoutAgentInput>
+    create: XOR<PartnerListingUnlockCreateWithoutAgentInput, PartnerListingUnlockUncheckedCreateWithoutAgentInput>
+  }
+
+  export type PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    data: XOR<PartnerListingUnlockUpdateWithoutAgentInput, PartnerListingUnlockUncheckedUpdateWithoutAgentInput>
+  }
+
+  export type PartnerListingUnlockUpdateManyWithWhereWithoutAgentInput = {
+    where: PartnerListingUnlockScalarWhereInput
+    data: XOR<PartnerListingUnlockUpdateManyMutationInput, PartnerListingUnlockUncheckedUpdateManyWithoutAgentInput>
+  }
+
+  export type PartnerListingUnlockScalarWhereInput = {
+    AND?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
+    OR?: PartnerListingUnlockScalarWhereInput[]
+    NOT?: PartnerListingUnlockScalarWhereInput | PartnerListingUnlockScalarWhereInput[]
+    id?: StringFilter<"PartnerListingUnlock"> | string
+    agentId?: StringFilter<"PartnerListingUnlock"> | string
+    agentListingId?: StringFilter<"PartnerListingUnlock"> | string
+    amount?: IntFilter<"PartnerListingUnlock"> | number
+    razorpayOrderId?: StringFilter<"PartnerListingUnlock"> | string
+    razorpayPaymentId?: StringFilter<"PartnerListingUnlock"> | string
+    createdAt?: DateTimeFilter<"PartnerListingUnlock"> | Date | string
+  }
+
   export type DealUpsertWithWhereUniqueWithoutBuyerAgentInput = {
     where: DealWhereUniqueInput
     update: XOR<DealUpdateWithoutBuyerAgentInput, DealUncheckedUpdateWithoutBuyerAgentInput>
@@ -124289,6 +126127,7 @@ export namespace Prisma {
     netAmount?: IntFilter<"PayoutRequest"> | number
     status?: EnumPayoutStatusFilter<"PayoutRequest"> | $Enums.PayoutStatus
     paymentMode?: EnumPaymentModeNullableFilter<"PayoutRequest"> | $Enums.PaymentMode | null
+    note?: StringNullableFilter<"PayoutRequest"> | string | null
     requestedAt?: DateTimeFilter<"PayoutRequest"> | Date | string
     processedAt?: DateTimeNullableFilter<"PayoutRequest"> | Date | string | null
   }
@@ -124705,6 +126544,8 @@ export namespace Prisma {
     joinedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stoppedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
+    contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
+    adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -124771,6 +126612,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -124854,6 +126696,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -124953,6 +126796,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -125036,6 +126880,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -125118,6 +126963,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -125201,6 +127047,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -125300,6 +127147,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -125383,6 +127231,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -125589,6 +127438,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -125672,6 +127522,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -126038,6 +127889,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -126121,6 +127973,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -126300,6 +128153,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -126383,6 +128237,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -126482,6 +128337,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -126565,6 +128421,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -126592,6 +128449,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -126654,6 +128512,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutMasterPropertyInput = {
@@ -126661,6 +128520,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -126722,6 +128582,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutMasterPropertyInput = {
@@ -126989,6 +128850,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -127072,6 +128934,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -127512,6 +129375,34 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PartnerListingUnlockCreateWithoutAgentListingInput = {
+    id?: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+    agent: AgentProfileCreateNestedOneWithoutListingUnlocksInput
+  }
+
+  export type PartnerListingUnlockUncheckedCreateWithoutAgentListingInput = {
+    id?: string
+    agentId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerListingUnlockCreateOrConnectWithoutAgentListingInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    create: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput>
+  }
+
+  export type PartnerListingUnlockCreateManyAgentListingInputEnvelope = {
+    data: PartnerListingUnlockCreateManyAgentListingInput | PartnerListingUnlockCreateManyAgentListingInput[]
+    skipDuplicates?: boolean
+  }
+
   export type MasterPropertyUpsertWithoutListingsInput = {
     update: XOR<MasterPropertyUpdateWithoutListingsInput, MasterPropertyUncheckedUpdateWithoutListingsInput>
     create: XOR<MasterPropertyCreateWithoutListingsInput, MasterPropertyUncheckedCreateWithoutListingsInput>
@@ -127620,6 +129511,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -127703,6 +129595,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -128001,6 +129894,22 @@ export namespace Prisma {
     data: XOR<AgentListingAttachedAgentUpdateManyMutationInput, AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingInput>
   }
 
+  export type PartnerListingUnlockUpsertWithWhereUniqueWithoutAgentListingInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    update: XOR<PartnerListingUnlockUpdateWithoutAgentListingInput, PartnerListingUnlockUncheckedUpdateWithoutAgentListingInput>
+    create: XOR<PartnerListingUnlockCreateWithoutAgentListingInput, PartnerListingUnlockUncheckedCreateWithoutAgentListingInput>
+  }
+
+  export type PartnerListingUnlockUpdateWithWhereUniqueWithoutAgentListingInput = {
+    where: PartnerListingUnlockWhereUniqueInput
+    data: XOR<PartnerListingUnlockUpdateWithoutAgentListingInput, PartnerListingUnlockUncheckedUpdateWithoutAgentListingInput>
+  }
+
+  export type PartnerListingUnlockUpdateManyWithWhereWithoutAgentListingInput = {
+    where: PartnerListingUnlockScalarWhereInput
+    data: XOR<PartnerListingUnlockUpdateManyMutationInput, PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingInput>
+  }
+
   export type UserCreateWithoutSavedAgentListingsInput = {
     id?: string
     name: string
@@ -128128,6 +130037,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128190,6 +130100,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutSavedByInput = {
@@ -128198,6 +130109,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128258,6 +130170,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutSavedByInput = {
@@ -128409,6 +130322,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -128471,6 +130385,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutSavedByInput = {
@@ -128479,6 +130394,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -128539,6 +130455,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type UserCreateWithoutAgentListingRingsInput = {
@@ -128668,6 +130585,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128730,6 +130648,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutAgentListingInput
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutRingLogsInput = {
@@ -128738,6 +130657,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -128798,6 +130718,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutAgentListingInput
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutRingLogsInput = {
@@ -128949,6 +130870,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129011,6 +130933,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutAgentListingNestedInput
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutRingLogsInput = {
@@ -129019,6 +130942,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129079,12 +131003,14 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutAgentListingNestedInput
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingCreateWithoutImagesInput = {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129147,6 +131073,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutImagesInput = {
@@ -129155,6 +131082,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129215,6 +131143,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutImagesInput = {
@@ -129237,6 +131166,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129299,6 +131229,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutImagesInput = {
@@ -129307,6 +131238,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129367,12 +131299,14 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingCreateWithoutUnlocksInput = {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129435,6 +131369,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutUnlocksInput = {
@@ -129443,6 +131378,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -129503,6 +131439,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutUnlocksInput = {
@@ -129694,6 +131631,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -129777,6 +131715,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -129882,6 +131821,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -129944,6 +131884,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutUnlocksInput = {
@@ -129952,6 +131893,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -130012,6 +131954,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type UserUpsertWithoutPropertyUnlocksInput = {
@@ -130215,6 +132158,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -130298,6 +132242,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -130393,6 +132338,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -130455,6 +132401,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutGoldPurchaseInput = {
@@ -130463,6 +132410,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -130523,6 +132471,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutGoldPurchaseInput = {
@@ -130668,6 +132617,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -130730,6 +132680,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutGoldPurchaseInput = {
@@ -130738,6 +132689,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -130798,6 +132750,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type UserUpsertWithoutGoldListingPurchasesInput = {
@@ -131029,6 +132982,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
@@ -131112,6 +133066,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
@@ -131200,6 +133155,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
@@ -131283,6 +133239,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
@@ -131427,6 +133384,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
@@ -131510,6 +133468,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
@@ -131604,6 +133563,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
@@ -131687,6 +133647,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
@@ -131809,6 +133770,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
@@ -131892,6 +133854,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
@@ -132036,6 +133999,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
@@ -132119,6 +134083,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
@@ -132286,6 +134251,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -132369,6 +134335,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -132468,6 +134435,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -132551,6 +134519,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -132757,6 +134726,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -132840,6 +134810,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -133092,6 +135063,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -133175,6 +135147,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -133347,6 +135320,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -133430,6 +135404,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -133608,6 +135583,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -133691,6 +135667,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -133774,6 +135751,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -133857,6 +135835,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -134064,6 +136043,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -134147,6 +136127,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -134317,6 +136298,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -134400,6 +136382,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -134544,6 +136527,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -134627,6 +136611,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -134749,6 +136734,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -134832,6 +136818,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -134920,6 +136907,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -135003,6 +136991,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -135147,6 +137136,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -135230,6 +137220,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -135324,6 +137315,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -135407,6 +137399,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -135521,6 +137514,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -135604,6 +137598,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -135740,6 +137735,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -135823,6 +137819,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -135906,6 +137903,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -135989,6 +137987,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -136088,6 +138087,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -136171,6 +138171,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -136254,6 +138255,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -136337,6 +138339,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -136436,6 +138439,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -136519,6 +138523,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -136602,6 +138607,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -136685,6 +138691,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -136784,6 +138791,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -136867,6 +138875,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -136981,6 +138990,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -137064,6 +139074,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -137239,6 +139250,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -137322,6 +139334,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -137657,6 +139670,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -137740,6 +139754,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -137999,6 +140014,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -138082,6 +140098,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -138145,6 +140162,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138207,6 +140225,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutDirectVisitsInput = {
@@ -138215,6 +140234,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138275,6 +140295,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutDirectVisitsInput = {
@@ -138470,6 +140491,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -138532,6 +140554,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutDirectVisitsInput = {
@@ -138540,6 +140563,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -138600,6 +140624,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type UserUpsertWithoutDirectVisitsInput = {
@@ -138786,6 +140811,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138848,6 +140874,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutAntiBypassAgreementsInput = {
@@ -138856,6 +140883,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -138916,6 +140944,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutAntiBypassAgreementsInput = {
@@ -139102,6 +141131,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -139164,6 +141194,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutAntiBypassAgreementsInput = {
@@ -139172,6 +141203,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -139232,6 +141264,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type UserUpsertWithoutAntiBypassAgreementsInput = {
@@ -139424,6 +141457,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -139507,6 +141541,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -139729,6 +141764,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -139812,6 +141848,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -140275,6 +142312,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -140358,6 +142396,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -140390,6 +142429,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -140452,6 +142492,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutListingRequestInput = {
@@ -140460,6 +142501,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -140520,6 +142562,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutListingRequestInput = {
@@ -140598,6 +142641,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -140681,6 +142725,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -140719,6 +142764,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -140781,6 +142827,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutListingRequestInput = {
@@ -140789,6 +142836,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -140849,6 +142897,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type PropertyUnlockCreateWithoutBuyerInterestInput = {
@@ -140946,6 +142995,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -141029,6 +143079,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -141191,6 +143242,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -141274,6 +143326,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -141313,10 +143366,184 @@ export namespace Prisma {
     data: XOR<BuyerInterestAcceptanceUpdateManyMutationInput, BuyerInterestAcceptanceUncheckedUpdateManyWithoutInterestInput>
   }
 
-  export type AgentListingCreateWithoutAttachedAgentsInput = {
+  export type AgentProfileCreateWithoutListingUnlocksInput = {
+    id?: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    propertyBookings?: PropertyBookingCreateNestedManyWithoutAgentInput
+    user: UserCreateNestedOneWithoutAgentProfileInput
+    brochures?: BrochureCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeCreateNestedManyWithoutAgentInput
+    referringAgent?: AgentProfileCreateNestedOneWithoutReferredAgentsInput
+    referredAgents?: AgentProfileCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryCreateNestedManyWithoutAgentInput
+    listings?: AgentListingCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectCreateNestedManyWithoutAgentInput
+  }
+
+  export type AgentProfileUncheckedCreateWithoutListingUnlocksInput = {
+    id?: string
+    userId: string
+    agentCode?: string | null
+    manualCommissionTypes?: string
+    city?: string | null
+    shopName?: string | null
+    shopAddress?: string | null
+    shopLatitude?: number | null
+    shopLongitude?: number | null
+    alternatePhone?: string | null
+    yearsExperience?: number | null
+    staffCount?: number | null
+    reraNumber?: string | null
+    gstNumber?: string | null
+    status?: $Enums.ApprovalStatus
+    rejectionReason?: string | null
+    planTier?: $Enums.AgentPlanTier
+    primeStatus?: boolean
+    buzzerAlerts?: boolean
+    lastSeenAt?: Date | string | null
+    listingAlerts?: boolean
+    brochureCredits?: number
+    visibilityDeprioritized?: boolean
+    autoPayMandate?: string | null
+    autoPayActive?: boolean
+    renewalAlertSentAt?: Date | string | null
+    walletBalance?: number
+    warningCount?: number
+    ratingAvg?: number | null
+    verifiedAt?: Date | string | null
+    cycleStartDate?: Date | string | null
+    cycleEndDate?: Date | string | null
+    cycleDaysTarget?: number
+    customTargetEnabled?: boolean
+    cycleListingsTarget?: number
+    cycleDealsTarget?: number
+    cycleVisitsTarget?: number
+    cycleDirectAgentsTarget?: number
+    cycleCustomerPropertiesTarget?: number
+    cycleInvestorsTarget?: number
+    targetStatus?: string
+    carryForwardScore?: number
+    cycleCompletedCount?: number
+    activeDiscountCoupon?: string | null
+    couponExpiresAt?: Date | string | null
+    referringAgentId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    propertyBookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentInput
+    brochures?: BrochureUncheckedCreateNestedManyWithoutAgentInput
+    brochureRecharges?: BrochureRechargeUncheckedCreateNestedManyWithoutAgentInput
+    referredAgents?: AgentProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    documents?: AgentDocumentUncheckedCreateNestedManyWithoutAgentProfileInput
+    investors?: InvestorProfileUncheckedCreateNestedManyWithoutReferringAgentInput
+    commissionEntries?: CommissionLedgerEntryUncheckedCreateNestedManyWithoutAgentInput
+    listings?: AgentListingUncheckedCreateNestedManyWithoutAgentInput
+    acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
+    attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
+    dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
+    profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
+    payoutRequests?: PayoutRequestUncheckedCreateNestedManyWithoutAgentInput
+    dispatchNotifications?: DispatchNotificationUncheckedCreateNestedManyWithoutAgentInput
+    dispatchesAccepted?: DispatchRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
+    broadcastsPosted?: BroadcastUncheckedCreateNestedManyWithoutAgentInput
+    broadcastResponses?: BroadcastResponseUncheckedCreateNestedManyWithoutAgentInput
+    chatMessagesSent?: AgentChatMessageUncheckedCreateNestedManyWithoutFromAgentInput
+    chatMessagesReceived?: AgentChatMessageUncheckedCreateNestedManyWithoutToAgentInput
+    visitLogs?: PropertyVisitLogUncheckedCreateNestedManyWithoutAgentInput
+    ratings?: AgentRatingUncheckedCreateNestedManyWithoutAgentInput
+    warnings?: AgentWarningUncheckedCreateNestedManyWithoutAgentInput
+    customerBlocks?: CustomerAgentBlockUncheckedCreateNestedManyWithoutAgentInput
+    documentVaultItems?: DocumentVaultItemUncheckedCreateNestedManyWithoutAgentInput
+    visitAppointments?: VisitAppointmentUncheckedCreateNestedManyWithoutAgentInput
+    areaAssignments?: AreaAgentAssignmentUncheckedCreateNestedManyWithoutAgentInput
+    assignedUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAssignedAgentInput
+    shopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutAgentInput
+    assignedProperties?: PropertyUncheckedCreateNestedManyWithoutAssignedAgentInput
+    prospects?: PartnerProspectUncheckedCreateNestedManyWithoutAgentInput
+  }
+
+  export type AgentProfileCreateOrConnectWithoutListingUnlocksInput = {
+    where: AgentProfileWhereUniqueInput
+    create: XOR<AgentProfileCreateWithoutListingUnlocksInput, AgentProfileUncheckedCreateWithoutListingUnlocksInput>
+  }
+
+  export type AgentListingCreateWithoutPartnerUnlocksInput = {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -141379,14 +143606,16 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutAgentListingInput
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
+    attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
   }
 
-  export type AgentListingUncheckedCreateWithoutAttachedAgentsInput = {
+  export type AgentListingUncheckedCreateWithoutPartnerUnlocksInput = {
     id?: string
     masterPropertyId: string
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -141447,6 +143676,482 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutAgentListingInput
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
+    attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+  }
+
+  export type AgentListingCreateOrConnectWithoutPartnerUnlocksInput = {
+    where: AgentListingWhereUniqueInput
+    create: XOR<AgentListingCreateWithoutPartnerUnlocksInput, AgentListingUncheckedCreateWithoutPartnerUnlocksInput>
+  }
+
+  export type AgentProfileUpsertWithoutListingUnlocksInput = {
+    update: XOR<AgentProfileUpdateWithoutListingUnlocksInput, AgentProfileUncheckedUpdateWithoutListingUnlocksInput>
+    create: XOR<AgentProfileCreateWithoutListingUnlocksInput, AgentProfileUncheckedCreateWithoutListingUnlocksInput>
+    where?: AgentProfileWhereInput
+  }
+
+  export type AgentProfileUpdateToOneWithWhereWithoutListingUnlocksInput = {
+    where?: AgentProfileWhereInput
+    data: XOR<AgentProfileUpdateWithoutListingUnlocksInput, AgentProfileUncheckedUpdateWithoutListingUnlocksInput>
+  }
+
+  export type AgentProfileUpdateWithoutListingUnlocksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUpdateManyWithoutAgentNestedInput
+    user?: UserUpdateOneRequiredWithoutAgentProfileNestedInput
+    brochures?: BrochureUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUpdateManyWithoutAgentNestedInput
+    referringAgent?: AgentProfileUpdateOneWithoutReferredAgentsNestedInput
+    referredAgents?: AgentProfileUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUpdateManyWithoutAgentNestedInput
+  }
+
+  export type AgentProfileUncheckedUpdateWithoutListingUnlocksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    agentCode?: NullableStringFieldUpdateOperationsInput | string | null
+    manualCommissionTypes?: StringFieldUpdateOperationsInput | string
+    city?: NullableStringFieldUpdateOperationsInput | string | null
+    shopName?: NullableStringFieldUpdateOperationsInput | string | null
+    shopAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    shopLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    shopLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    alternatePhone?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    staffCount?: NullableIntFieldUpdateOperationsInput | number | null
+    reraNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    gstNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    rejectionReason?: NullableStringFieldUpdateOperationsInput | string | null
+    planTier?: EnumAgentPlanTierFieldUpdateOperationsInput | $Enums.AgentPlanTier
+    primeStatus?: BoolFieldUpdateOperationsInput | boolean
+    buzzerAlerts?: BoolFieldUpdateOperationsInput | boolean
+    lastSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    listingAlerts?: BoolFieldUpdateOperationsInput | boolean
+    brochureCredits?: IntFieldUpdateOperationsInput | number
+    visibilityDeprioritized?: BoolFieldUpdateOperationsInput | boolean
+    autoPayMandate?: NullableStringFieldUpdateOperationsInput | string | null
+    autoPayActive?: BoolFieldUpdateOperationsInput | boolean
+    renewalAlertSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    walletBalance?: IntFieldUpdateOperationsInput | number
+    warningCount?: IntFieldUpdateOperationsInput | number
+    ratingAvg?: NullableFloatFieldUpdateOperationsInput | number | null
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleEndDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cycleDaysTarget?: IntFieldUpdateOperationsInput | number
+    customTargetEnabled?: BoolFieldUpdateOperationsInput | boolean
+    cycleListingsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDealsTarget?: IntFieldUpdateOperationsInput | number
+    cycleVisitsTarget?: IntFieldUpdateOperationsInput | number
+    cycleDirectAgentsTarget?: IntFieldUpdateOperationsInput | number
+    cycleCustomerPropertiesTarget?: IntFieldUpdateOperationsInput | number
+    cycleInvestorsTarget?: IntFieldUpdateOperationsInput | number
+    targetStatus?: StringFieldUpdateOperationsInput | string
+    carryForwardScore?: IntFieldUpdateOperationsInput | number
+    cycleCompletedCount?: IntFieldUpdateOperationsInput | number
+    activeDiscountCoupon?: NullableStringFieldUpdateOperationsInput | string | null
+    couponExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    referringAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    propertyBookings?: PropertyBookingUncheckedUpdateManyWithoutAgentNestedInput
+    brochures?: BrochureUncheckedUpdateManyWithoutAgentNestedInput
+    brochureRecharges?: BrochureRechargeUncheckedUpdateManyWithoutAgentNestedInput
+    referredAgents?: AgentProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    documents?: AgentDocumentUncheckedUpdateManyWithoutAgentProfileNestedInput
+    investors?: InvestorProfileUncheckedUpdateManyWithoutReferringAgentNestedInput
+    commissionEntries?: CommissionLedgerEntryUncheckedUpdateManyWithoutAgentNestedInput
+    listings?: AgentListingUncheckedUpdateManyWithoutAgentNestedInput
+    acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
+    attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
+    dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
+    profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
+    payoutRequests?: PayoutRequestUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchNotifications?: DispatchNotificationUncheckedUpdateManyWithoutAgentNestedInput
+    dispatchesAccepted?: DispatchRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
+    broadcastsPosted?: BroadcastUncheckedUpdateManyWithoutAgentNestedInput
+    broadcastResponses?: BroadcastResponseUncheckedUpdateManyWithoutAgentNestedInput
+    chatMessagesSent?: AgentChatMessageUncheckedUpdateManyWithoutFromAgentNestedInput
+    chatMessagesReceived?: AgentChatMessageUncheckedUpdateManyWithoutToAgentNestedInput
+    visitLogs?: PropertyVisitLogUncheckedUpdateManyWithoutAgentNestedInput
+    ratings?: AgentRatingUncheckedUpdateManyWithoutAgentNestedInput
+    warnings?: AgentWarningUncheckedUpdateManyWithoutAgentNestedInput
+    customerBlocks?: CustomerAgentBlockUncheckedUpdateManyWithoutAgentNestedInput
+    documentVaultItems?: DocumentVaultItemUncheckedUpdateManyWithoutAgentNestedInput
+    visitAppointments?: VisitAppointmentUncheckedUpdateManyWithoutAgentNestedInput
+    areaAssignments?: AreaAgentAssignmentUncheckedUpdateManyWithoutAgentNestedInput
+    assignedUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    shopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutAgentNestedInput
+    assignedProperties?: PropertyUncheckedUpdateManyWithoutAssignedAgentNestedInput
+    prospects?: PartnerProspectUncheckedUpdateManyWithoutAgentNestedInput
+  }
+
+  export type AgentListingUpsertWithoutPartnerUnlocksInput = {
+    update: XOR<AgentListingUpdateWithoutPartnerUnlocksInput, AgentListingUncheckedUpdateWithoutPartnerUnlocksInput>
+    create: XOR<AgentListingCreateWithoutPartnerUnlocksInput, AgentListingUncheckedCreateWithoutPartnerUnlocksInput>
+    where?: AgentListingWhereInput
+  }
+
+  export type AgentListingUpdateToOneWithWhereWithoutPartnerUnlocksInput = {
+    where?: AgentListingWhereInput
+    data: XOR<AgentListingUpdateWithoutPartnerUnlocksInput, AgentListingUncheckedUpdateWithoutPartnerUnlocksInput>
+  }
+
+  export type AgentListingUpdateWithoutPartnerUnlocksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
+    approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    listingType?: EnumListingTypeFieldUpdateOperationsInput | $Enums.ListingType
+    propertyType?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    exactAddress?: StringFieldUpdateOperationsInput | string
+    amenities?: NullableStringFieldUpdateOperationsInput | string | null
+    nearbyAmenities?: NullableStringFieldUpdateOperationsInput | string | null
+    videoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialSubtype?: NullableStringFieldUpdateOperationsInput | string | null
+    pgGender?: NullableStringFieldUpdateOperationsInput | string | null
+    pgSharing?: NullableStringFieldUpdateOperationsInput | string | null
+    foodIncluded?: BoolFieldUpdateOperationsInput | boolean
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    floorNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    totalFloors?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    superAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    facingDirection?: NullableStringFieldUpdateOperationsInput | string | null
+    maintenanceCharges?: NullableIntFieldUpdateOperationsInput | number | null
+    securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
+    bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
+    listingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentSplit?: IntFieldUpdateOperationsInput | number
+    listingCompanySplit?: IntFieldUpdateOperationsInput | number
+    listingExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isDelisted?: BoolFieldUpdateOperationsInput | boolean
+    delistedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning7dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning2dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    masterProperty?: MasterPropertyUpdateOneRequiredWithoutListingsNestedInput
+    agent?: AgentProfileUpdateOneWithoutListingsNestedInput
+    bookings?: PropertyBookingUpdateManyWithoutAgentListingNestedInput
+    images?: AgentListingImageUpdateManyWithoutAgentListingNestedInput
+    listingRequest?: ListingRequestUpdateOneWithoutAgentListingNestedInput
+    unlocks?: PropertyUnlockUpdateManyWithoutAgentListingNestedInput
+    goldPurchase?: GoldListingPurchaseUpdateOneWithoutAgentListingNestedInput
+    directVisits?: DirectPropertyVisitUpdateManyWithoutAgentListingNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutAgentListingNestedInput
+    savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
+    ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
+    attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+  }
+
+  export type AgentListingUncheckedUpdateWithoutPartnerUnlocksInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    masterPropertyId?: StringFieldUpdateOperationsInput | string
+    agentId?: NullableStringFieldUpdateOperationsInput | string | null
+    source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
+    approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    listingType?: EnumListingTypeFieldUpdateOperationsInput | $Enums.ListingType
+    propertyType?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+    bedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    bathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    areaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    exactAddress?: StringFieldUpdateOperationsInput | string
+    amenities?: NullableStringFieldUpdateOperationsInput | string | null
+    nearbyAmenities?: NullableStringFieldUpdateOperationsInput | string | null
+    videoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    commercialSubtype?: NullableStringFieldUpdateOperationsInput | string | null
+    pgGender?: NullableStringFieldUpdateOperationsInput | string | null
+    pgSharing?: NullableStringFieldUpdateOperationsInput | string | null
+    foodIncluded?: BoolFieldUpdateOperationsInput | boolean
+    furnishing?: NullableStringFieldUpdateOperationsInput | string | null
+    floorNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    totalFloors?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    superAreaSqft?: NullableIntFieldUpdateOperationsInput | number | null
+    facingDirection?: NullableStringFieldUpdateOperationsInput | string | null
+    maintenanceCharges?: NullableIntFieldUpdateOperationsInput | number | null
+    securityDeposit?: NullableIntFieldUpdateOperationsInput | number | null
+    bachelorFriendly?: BoolFieldUpdateOperationsInput | boolean
+    societyName?: NullableStringFieldUpdateOperationsInput | string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: EnumListingPlanTierFieldUpdateOperationsInput | $Enums.ListingPlanTier
+    listingFee?: IntFieldUpdateOperationsInput | number
+    listingAgentSplit?: IntFieldUpdateOperationsInput | number
+    listingCompanySplit?: IntFieldUpdateOperationsInput | number
+    listingExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isDelisted?: BoolFieldUpdateOperationsInput | boolean
+    delistedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning7dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    expiryWarning2dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementStartDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    agreementExpiryDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert30dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    hotDealAlert15dSentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    viewCount?: IntFieldUpdateOperationsInput | number
+    isBooked?: BoolFieldUpdateOperationsInput | boolean
+    bookedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    selfListed?: BoolFieldUpdateOperationsInput | boolean
+    paymentStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    razorpayPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    paidAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    bookings?: PropertyBookingUncheckedUpdateManyWithoutAgentListingNestedInput
+    images?: AgentListingImageUncheckedUpdateManyWithoutAgentListingNestedInput
+    listingRequest?: ListingRequestUncheckedUpdateOneWithoutAgentListingNestedInput
+    unlocks?: PropertyUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
+    goldPurchase?: GoldListingPurchaseUncheckedUpdateOneWithoutAgentListingNestedInput
+    directVisits?: DirectPropertyVisitUncheckedUpdateManyWithoutAgentListingNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutAgentListingNestedInput
+    savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
+    ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
+    attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+  }
+
+  export type AgentListingCreateWithoutAttachedAgentsInput = {
+    id?: string
+    source?: $Enums.ListingSource
+    approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
+    slug: string
+    title: string
+    description: string
+    listingType: $Enums.ListingType
+    propertyType: $Enums.PropertyType
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    price: number
+    exactAddress: string
+    amenities?: string | null
+    nearbyAmenities?: string | null
+    videoUrl?: string | null
+    commercialSubtype?: string | null
+    pgGender?: string | null
+    pgSharing?: string | null
+    foodIncluded?: boolean
+    furnishing?: string | null
+    floorNumber?: number | null
+    totalFloors?: number | null
+    carpetAreaSqft?: number | null
+    superAreaSqft?: number | null
+    facingDirection?: string | null
+    maintenanceCharges?: number | null
+    securityDeposit?: number | null
+    bachelorFriendly?: boolean
+    societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: $Enums.ListingPlanTier
+    listingFee?: number
+    listingAgentSplit?: number
+    listingCompanySplit?: number
+    listingExpiresAt?: Date | string | null
+    isDelisted?: boolean
+    delistedAt?: Date | string | null
+    expiryWarning7dSentAt?: Date | string | null
+    expiryWarning2dSentAt?: Date | string | null
+    agreementStartDate?: Date | string | null
+    agreementExpiryDate?: Date | string | null
+    hotDealAlert30dSentAt?: Date | string | null
+    hotDealAlert15dSentAt?: Date | string | null
+    viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    masterProperty: MasterPropertyCreateNestedOneWithoutListingsInput
+    agent?: AgentProfileCreateNestedOneWithoutListingsInput
+    bookings?: PropertyBookingCreateNestedManyWithoutAgentListingInput
+    images?: AgentListingImageCreateNestedManyWithoutAgentListingInput
+    listingRequest?: ListingRequestCreateNestedOneWithoutAgentListingInput
+    unlocks?: PropertyUnlockCreateNestedManyWithoutAgentListingInput
+    goldPurchase?: GoldListingPurchaseCreateNestedOneWithoutAgentListingInput
+    directVisits?: DirectPropertyVisitCreateNestedManyWithoutAgentListingInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutAgentListingInput
+    savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
+    ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
+  }
+
+  export type AgentListingUncheckedCreateWithoutAttachedAgentsInput = {
+    id?: string
+    masterPropertyId: string
+    agentId?: string | null
+    source?: $Enums.ListingSource
+    approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
+    slug: string
+    title: string
+    description: string
+    listingType: $Enums.ListingType
+    propertyType: $Enums.PropertyType
+    bedrooms?: number | null
+    bathrooms?: number | null
+    areaSqft?: number | null
+    price: number
+    exactAddress: string
+    amenities?: string | null
+    nearbyAmenities?: string | null
+    videoUrl?: string | null
+    commercialSubtype?: string | null
+    pgGender?: string | null
+    pgSharing?: string | null
+    foodIncluded?: boolean
+    furnishing?: string | null
+    floorNumber?: number | null
+    totalFloors?: number | null
+    carpetAreaSqft?: number | null
+    superAreaSqft?: number | null
+    facingDirection?: string | null
+    maintenanceCharges?: number | null
+    securityDeposit?: number | null
+    bachelorFriendly?: boolean
+    societyName?: string | null
+    typeDetails?: NullableJsonNullValueInput | InputJsonValue
+    listingPlan?: $Enums.ListingPlanTier
+    listingFee?: number
+    listingAgentSplit?: number
+    listingCompanySplit?: number
+    listingExpiresAt?: Date | string | null
+    isDelisted?: boolean
+    delistedAt?: Date | string | null
+    expiryWarning7dSentAt?: Date | string | null
+    expiryWarning2dSentAt?: Date | string | null
+    agreementStartDate?: Date | string | null
+    agreementExpiryDate?: Date | string | null
+    hotDealAlert30dSentAt?: Date | string | null
+    hotDealAlert15dSentAt?: Date | string | null
+    viewCount?: number
+    isBooked?: boolean
+    bookedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    selfListed?: boolean
+    paymentStatus?: string | null
+    razorpayOrderId?: string | null
+    razorpayPaymentId?: string | null
+    paidAt?: Date | string | null
+    bookings?: PropertyBookingUncheckedCreateNestedManyWithoutAgentListingInput
+    images?: AgentListingImageUncheckedCreateNestedManyWithoutAgentListingInput
+    listingRequest?: ListingRequestUncheckedCreateNestedOneWithoutAgentListingInput
+    unlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutAgentListingInput
+    goldPurchase?: GoldListingPurchaseUncheckedCreateNestedOneWithoutAgentListingInput
+    directVisits?: DirectPropertyVisitUncheckedCreateNestedManyWithoutAgentListingInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutAgentListingInput
+    savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
+    ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutAttachedAgentsInput = {
@@ -141514,6 +144219,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -141597,6 +144303,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -141640,6 +144347,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -141702,6 +144410,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutAgentListingNestedInput
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutAttachedAgentsInput = {
@@ -141710,6 +144419,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -141770,6 +144480,7 @@ export namespace Prisma {
     antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutAgentListingNestedInput
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentProfileUpsertWithoutAttachedListingsInput = {
@@ -141843,6 +144554,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -141926,6 +144638,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -142072,6 +144785,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestCreateNestedManyWithoutAcceptedAgentInput
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -142155,6 +144869,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -142323,6 +145038,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUpdateManyWithoutAcceptedAgentNestedInput
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -142406,6 +145122,7 @@ export namespace Prisma {
     acceptedListingRequests?: ListingRequestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -142489,6 +145206,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -142572,6 +145290,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -142671,6 +145390,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -142754,6 +145474,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -142837,6 +145558,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -142920,6 +145642,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -143019,6 +145742,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -143102,6 +145826,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -143190,6 +145915,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -143201,6 +145930,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -143228,6 +145961,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143239,6 +145976,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -143249,6 +145990,7 @@ export namespace Prisma {
     id?: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -143311,6 +146053,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingUncheckedCreateWithoutBookingsInput = {
@@ -143319,6 +146062,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -143379,6 +146123,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedCreateNestedManyWithoutAgentListingInput
     ringLogs?: AgentListingRingLogUncheckedCreateNestedManyWithoutAgentListingInput
     attachedAgents?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentListingInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentListingInput
   }
 
   export type AgentListingCreateOrConnectWithoutBookingsInput = {
@@ -143446,6 +146191,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -143529,6 +146275,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -143572,6 +146319,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -143634,6 +146382,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutBookingsInput = {
@@ -143642,6 +146391,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -143702,6 +146452,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentProfileUpsertWithoutPropertyBookingsInput = {
@@ -143775,6 +146526,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -143858,6 +146610,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -143942,6 +146695,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionCreateNestedManyWithoutAgentInput
@@ -144025,6 +146779,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedCreateNestedManyWithoutAcceptedAgentInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedCreateNestedManyWithoutAgentInput
     attachedListings?: AgentListingAttachedAgentUncheckedCreateNestedManyWithoutAgentInput
+    listingUnlocks?: PartnerListingUnlockUncheckedCreateNestedManyWithoutAgentInput
     dealsAsBuyerAgent?: DealUncheckedCreateNestedManyWithoutBuyerAgentInput
     dealsAsSellerAgent?: DealUncheckedCreateNestedManyWithoutSellerAgentInput
     profitDistributions?: ProfitDistributionUncheckedCreateNestedManyWithoutAgentInput
@@ -144158,6 +146913,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -144241,6 +146997,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -144304,6 +147061,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -144320,6 +147079,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -144350,6 +147111,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -144366,6 +147129,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -146089,6 +148854,7 @@ export namespace Prisma {
     masterPropertyId: string
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -146230,6 +148996,15 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type PartnerListingUnlockCreateManyAgentInput = {
+    id?: string
+    agentListingId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
+    createdAt?: Date | string
+  }
+
   export type DealCreateManyBuyerAgentInput = {
     id?: string
     dealValue: number
@@ -146299,6 +149074,7 @@ export namespace Prisma {
     netAmount: number
     status?: $Enums.PayoutStatus
     paymentMode?: $Enums.PaymentMode | null
+    note?: string | null
     requestedAt?: Date | string
     processedAt?: Date | string | null
   }
@@ -146531,6 +149307,8 @@ export namespace Prisma {
     joinedAt?: Date | string | null
     stoppedAt?: Date | string | null
     stopReason?: string | null
+    contactedAt?: Date | string | null
+    adminNote?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -146740,6 +149518,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUpdateManyWithoutAgentNestedInput
@@ -146823,6 +149602,7 @@ export namespace Prisma {
     acceptedBuyerInterests?: BuyerInterestUncheckedUpdateManyWithoutAcceptedAgentNestedInput
     buyerInterestAcceptances?: BuyerInterestAcceptanceUncheckedUpdateManyWithoutAgentNestedInput
     attachedListings?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentNestedInput
+    listingUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentNestedInput
     dealsAsBuyerAgent?: DealUncheckedUpdateManyWithoutBuyerAgentNestedInput
     dealsAsSellerAgent?: DealUncheckedUpdateManyWithoutSellerAgentNestedInput
     profitDistributions?: ProfitDistributionUncheckedUpdateManyWithoutAgentNestedInput
@@ -146995,6 +149775,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147057,6 +149838,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutAgentInput = {
@@ -147064,6 +149846,7 @@ export namespace Prisma {
     masterPropertyId?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147125,6 +149908,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateManyWithoutAgentInput = {
@@ -147132,6 +149916,7 @@ export namespace Prisma {
     masterPropertyId?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -147451,6 +150236,33 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PartnerListingUnlockUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agentListing?: AgentListingUpdateOneRequiredWithoutPartnerUnlocksNestedInput
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateManyWithoutAgentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentListingId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type DealUpdateWithoutBuyerAgentInput = {
     id?: StringFieldUpdateOperationsInput | string
     dealValue?: IntFieldUpdateOperationsInput | number
@@ -147642,6 +150454,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -147654,6 +150467,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -147666,6 +150480,7 @@ export namespace Prisma {
     netAmount?: IntFieldUpdateOperationsInput | number
     status?: EnumPayoutStatusFieldUpdateOperationsInput | $Enums.PayoutStatus
     paymentMode?: NullableEnumPaymentModeFieldUpdateOperationsInput | $Enums.PaymentMode | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     requestedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     processedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -148354,6 +151169,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148369,6 +151186,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148384,6 +151203,8 @@ export namespace Prisma {
     joinedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stoppedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
+    contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminNote?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148590,6 +151411,7 @@ export namespace Prisma {
     agentId?: string | null
     source?: $Enums.ListingSource
     approvalStatus?: $Enums.ApprovalStatus
+    statusNote?: string | null
     slug: string
     title: string
     description: string
@@ -148682,6 +151504,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -148744,6 +151567,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateWithoutMasterPropertyInput = {
@@ -148751,6 +151575,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -148812,6 +151637,7 @@ export namespace Prisma {
     savedBy?: SavedAgentListingUncheckedUpdateManyWithoutAgentListingNestedInput
     ringLogs?: AgentListingRingLogUncheckedUpdateManyWithoutAgentListingNestedInput
     attachedAgents?: AgentListingAttachedAgentUncheckedUpdateManyWithoutAgentListingNestedInput
+    partnerUnlocks?: PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingNestedInput
   }
 
   export type AgentListingUncheckedUpdateManyWithoutMasterPropertyInput = {
@@ -148819,6 +151645,7 @@ export namespace Prisma {
     agentId?: NullableStringFieldUpdateOperationsInput | string | null
     source?: EnumListingSourceFieldUpdateOperationsInput | $Enums.ListingSource
     approvalStatus?: EnumApprovalStatusFieldUpdateOperationsInput | $Enums.ApprovalStatus
+    statusNote?: NullableStringFieldUpdateOperationsInput | string | null
     slug?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     description?: StringFieldUpdateOperationsInput | string
@@ -149076,6 +151903,15 @@ export namespace Prisma {
     id?: string
     agentId: string
     source?: string
+    createdAt?: Date | string
+  }
+
+  export type PartnerListingUnlockCreateManyAgentListingInput = {
+    id?: string
+    agentId: string
+    amount: number
+    razorpayOrderId: string
+    razorpayPaymentId: string
     createdAt?: Date | string
   }
 
@@ -149386,6 +152222,33 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     agentId?: StringFieldUpdateOperationsInput | string
     source?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerListingUnlockUpdateWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    agent?: AgentProfileUpdateOneRequiredWithoutListingUnlocksNestedInput
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PartnerListingUnlockUncheckedUpdateManyWithoutAgentListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agentId?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    razorpayOrderId?: StringFieldUpdateOperationsInput | string
+    razorpayPaymentId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

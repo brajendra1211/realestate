@@ -17,15 +17,17 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../../core/widgets/form_section.dart';
 import '../../../core/widgets/location_picker_field.dart';
+import '../../../core/widgets/place_field.dart';
 import '../../../models/geo_option.dart';
 import '../../../services/agent_service.dart';
 import '../../../services/geo_service.dart';
 import '../../../services/gold_listing_submission_service.dart';
+import '../../../services/places_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 /// Customer self-service "Gold" listing: a buyer lists their own property
-/// (₹500 pass, 90-day validity, admin anti-fake moderation before it goes
+/// (listing fee, 30-day validity, admin anti-fake moderation before it goes
 /// live) — see `GoldListingSubmissionService` for why this hits the
 /// simulated payment path.
 class GoldListingScreen extends StatefulWidget {
@@ -47,6 +49,8 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
   GeoOption? _selectedCity;
   GeoOption? _selectedLocality;
   final _addressController = TextEditingController();
+  final _place = PlacePick();
+  bool _cityPicked = false; // by hand: only then the address is searched in that city
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -103,6 +107,17 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
     super.dispose();
   }
 
+  /// The city must be one of ours, so a city we do not have is still picked by hand.
+  void _useAddress(Place place) {
+    setState(() {
+      if (place.cityId != null) {
+        _selectedCity = GeoOption(id: place.cityId!, name: place.city);
+        _selectedLocality = place.area.isEmpty ? null : GeoOption(id: '', name: place.area);
+        _cityPicked = false;
+      }
+    });
+  }
+
   void _continueToDetails() {
     if (!_addressFormKey.currentState!.validate()) return;
     setState(() { _step = 1; });
@@ -132,6 +147,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
       final referral = _referralController.text.trim();
       final slug = await _service.submit(
         address: _addressController.text.trim(),
+        placePoint: _place.point,
         city: _selectedCity!.name,
         locality: _selectedLocality?.name,
         title: _titleController.text.trim(),
@@ -179,7 +195,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: const Text('List your property — Gold')),
+      appBar: BackAppBar(title: const Text('List your property')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -205,30 +221,36 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
         children: [
           FormSection(
             title: 'Property address',
-            subtitle: '₹500 Gold pass — 90-day listing, reviewed by our team before it goes live.',
+            subtitle: '₹249 for 30 days, reviewed by our team before it goes live.',
             stepNumber: 1,
             children: [
+              PlaceField(
+                controller: _addressController,
+                pick: _place,
+                whole: true,
+                near: _cityPicked ? _selectedCity?.name : null,
+                onPlace: _useAddress,
+                decoration: const InputDecoration(labelText: 'Exact address'),
+                validator: (v) => Validators.required(v, label: 'Address'),
+              ),
               CityPickerField(
+                key: ValueKey('city ${_selectedCity?.id}'),
                 geoService: _geoService,
                 initialValue: _selectedCity,
                 onChanged: (city) => setState(() {
                   _selectedCity = city;
                   _selectedLocality = null;
+                  _cityPicked = true;
+                  _place.clear();
                 }),
                 validator: (v) => v == null ? 'City is required' : null,
               ),
               LocalityPickerField(
-                key: ValueKey(_selectedCity?.id),
+                key: ValueKey('${_selectedCity?.id} ${_selectedLocality?.name}'),
                 geoService: _geoService,
                 cityId: _selectedCity?.id,
                 initialValue: _selectedLocality,
                 onChanged: (locality) => setState(() { _selectedLocality = locality; }),
-              ),
-              TextFormField(
-                controller: _addressController,
-                maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Exact address'),
-                validator: (v) => Validators.required(v, label: 'Address'),
               ),
             ],
           ),
@@ -356,7 +378,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
                 controller: _referralController,
                 decoration: InputDecoration(
                   labelText: 'Referring channel partner code (optional)',
-                  helperText: _referralStatus ?? "Half the ₹500 fee goes to this channel partner's wallet.",
+                  helperMaxLines: 3, helperText: _referralStatus ?? "This channel partner gets their share of the listing fee.",
                   suffixIcon: TextButton(
                     onPressed: _verifyReferral,
                     child: const Text('Verify'),

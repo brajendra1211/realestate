@@ -4,10 +4,13 @@ import Link from "next/link";
 import { getAgentByCode } from "@/lib/agent";
 import { generateQrDataUrl, getAgentShopUrl } from "@/lib/qr";
 import { getSiteSettings } from "@/lib/site-settings";
+import { ScanChoices } from "./ScanChoices";
 import { ShopClientView } from "./ShopClientView";
 
 type Props = {
   params: Promise<{ agentCode: string }>;
+  /** What the visitor chose after the scan: buy or rent. Links inside the site say "all" to open the shop directly. */
+  searchParams: Promise<{ for?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -45,8 +48,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function AgentShopPage({ params }: Props) {
-  const { agentCode } = await params;
+export default async function AgentShopPage({ params, searchParams }: Props) {
+  const [{ agentCode }, { for: choice }] = await Promise.all([params, searchParams]);
   const agent = await getAgentByCode(agentCode);
 
   if (!agent || !agent.agentCode) {
@@ -77,15 +80,19 @@ export default async function AgentShopPage({ params }: Props) {
     );
   }
 
+  const { auth } = await import("@/auth");
+  const session = await auth();
+  // The QR holds the plain shop address, so without a choice this is a fresh scan.
+  if (!choice) return <ScanChoices agentCode={agent.agentCode} shop={agent.shopName || agent.user.name} signedIn={Boolean(session)} />;
+
   const originUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   const shopUrl = getAgentShopUrl(agent.agentCode, originUrl);
   const qrDataUrl = await generateQrDataUrl(shopUrl, { width: 360, margin: 2 });
   const { siteName, unlockPassAmount } = await getSiteSettings();
 
-  const { auth } = await import("@/auth");
-  const { isAgentShopUnlocked } = await import("@/lib/agentShopUnlock");
-  const session = await auth();
-  const initialUnlocked = await isAgentShopUnlocked(agent.id, session?.user?.id);
+  const { isAgentShopUnlocked, maskPhone, shopListing } = await import("@/lib/agentShopUnlock");
+  const { PARTNER_UNLOCK_FEE } = await import("@/lib/partnerUnlock");
+  const isUnlocked = await isAgentShopUnlocked(agent.id, session?.user);
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-16 pt-6">
@@ -123,9 +130,9 @@ export default async function AgentShopPage({ params }: Props) {
           shopName={agent.shopName}
           shopAddress={agent.shopAddress}
           city={agent.city}
-          phone={agent.user.phone || agent.alternatePhone || ""}
-          alternatePhone={agent.alternatePhone}
-          whatsappNumber={agent.user.identity?.whatsappNumber || agent.user.phone}
+          // Everything passed here is readable in the page source, so a locked shop gets no number and no exact address.
+          phone={isUnlocked ? agent.user.phone || agent.alternatePhone || "" : maskPhone(agent.user.phone)}
+          whatsappNumber={isUnlocked ? agent.user.identity?.whatsappNumber || agent.user.phone : null}
           avatar={agent.user.identity?.logoUrl ?? null}
           primeStatus={agent.primeStatus}
           yearsExperience={agent.yearsExperience}
@@ -135,8 +142,10 @@ export default async function AgentShopPage({ params }: Props) {
           ratingCount={agent.ratings.length}
           qrDataUrl={qrDataUrl}
           shopUrl={shopUrl}
-          listings={agent.listings}
-          initialUnlocked={initialUnlocked}
+          listings={agent.listings.map((l) => shopListing(l, isUnlocked))}
+          isUnlocked={isUnlocked}
+          partnerFee={session?.user.role === "AGENT" ? PARTNER_UNLOCK_FEE : null}
+          initialFilter={choice === "buy" ? "SALE" : choice === "rent" ? "RENT" : "ALL"}
           siteName={siteName}
           unlockFee={unlockPassAmount}
         />

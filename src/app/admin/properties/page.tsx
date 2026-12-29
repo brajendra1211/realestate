@@ -10,12 +10,13 @@ import { approveProperty, rejectProperty } from "@/app/admin/actions";
 import { deleteProperty } from "@/app/dashboard/actions";
 import { deleteAgentListingAction, setAgentListingStateAction } from "@/app/admin/listings/actions";
 import { assignPropertyAgentAction } from "./actions";
-import { ConfirmForm } from "./ConfirmForm";
+import { ConfirmForm, ReasonForm } from "./ConfirmForm";
 
 const PAGE_SIZE = 30;
 
 const APPROVAL_STYLES: Record<string, string> = {
   PENDING: "bg-amber-50 text-amber-800 border-amber-200",
+  "NOT PAID": "bg-amber-50 text-amber-800 border-amber-200",
   APPROVED: "bg-emerald-50 text-emerald-800 border-emerald-200",
   REJECTED: "bg-red-50 text-red-800 border-red-200",
 };
@@ -36,6 +37,8 @@ const PROPERTY_TYPES = ["APARTMENT", "PENTHOUSE", "DUPLEX", "VILLA", "INDEPENDEN
 type SP = Record<string, string | undefined>;
 
 const smallBtn = "rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition";
+const rejectBtn = `${smallBtn} border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100`;
+const delistBtn = `${smallBtn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`;
 
 type Row = {
   key: string;
@@ -249,7 +252,7 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
         areaSqft: l.areaSqft,
         city: l.masterProperty.city,
         locality: l.masterProperty.locality,
-        approvalStatus: l.approvalStatus,
+        approvalStatus: l.selfListed && l.approvalStatus === "PENDING" ? "NOT PAID" : l.approvalStatus,
         state: l.isDelisted ? "DELISTED" : "AVAILABLE",
         image: l.images[0]?.url ?? null,
         createdAt: l.createdAt,
@@ -429,8 +432,8 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
             key={row.key}
             className="group flex flex-col sm:flex-row items-start sm:items-center justify-between rounded-2xl border border-slate-200 bg-white p-4.5 shadow-2xs hover:border-slate-300 hover:shadow-xs transition gap-4"
           >
-            <div className="flex items-center gap-4 min-w-0 flex-1">
-              <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/80">
+            <div className="flex w-full min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
+              <div className="relative h-20 w-24 shrink-0 sm:h-24 sm:w-32 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/80">
                 {row.image ? (
                   <Image src={row.image} alt={row.title} fill sizes="128px" className="object-cover group-hover:scale-105 transition duration-300" />
                 ) : (
@@ -488,7 +491,7 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
                 )}
 
                 {row.canAssign && (
-                  <form action={assignPropertyAgentAction} className="mt-2 flex items-center gap-2">
+                  <form action={assignPropertyAgentAction} className="mt-2 flex flex-wrap items-center gap-2">
                     <input type="hidden" name="propertyId" value={row.id} />
                     <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Channel Partner</label>
                     <select
@@ -535,23 +538,32 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
                 </form>
               )}
               {row.approvalStatus !== "REJECTED" && (
-                <form action={row.kind === "property" ? rejectProperty : setAgentListingStateAction}>
-                  <input type="hidden" name="id" value={row.id} />
-                  {row.kind === "agentListing" && <input type="hidden" name="action" value="reject" />}
-                  <button type="submit" className={`${smallBtn} border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100`}>
-                    Reject
-                  </button>
-                </form>
+                row.kind === "property" ? (
+                  <form action={rejectProperty}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <button type="submit" className={rejectBtn}>Reject</button>
+                  </form>
+                ) : (
+                  <ReasonForm action={setAgentListingStateAction} message={`Why are you rejecting "${row.title}"? The partner and the owner will see this.`}>
+                    <input type="hidden" name="id" value={row.id} />
+                    <input type="hidden" name="action" value="reject" />
+                    <button type="submit" className={rejectBtn}>Reject</button>
+                  </ReasonForm>
+                )
               )}
-              {row.kind === "agentListing" && (
+              {row.kind === "agentListing" && (row.state === "DELISTED" ? (
                 <form action={setAgentListingStateAction}>
                   <input type="hidden" name="id" value={row.id} />
-                  <input type="hidden" name="action" value={row.state === "DELISTED" ? "relist" : "delist"} />
-                  <button type="submit" className={`${smallBtn} border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}>
-                    {row.state === "DELISTED" ? "Relist" : "Delist"}
-                  </button>
+                  <input type="hidden" name="action" value="relist" />
+                  <button type="submit" className={delistBtn}>Relist</button>
                 </form>
-              )}
+              ) : (
+                <ReasonForm action={setAgentListingStateAction} message={`Why are you hiding "${row.title}"? The partner and the owner will see this.`}>
+                  <input type="hidden" name="id" value={row.id} />
+                  <input type="hidden" name="action" value="delist" />
+                  <button type="submit" className={delistBtn}>Delist</button>
+                </ReasonForm>
+              ))}
               <ConfirmForm
                 action={row.kind === "property" ? deleteProperty : deleteAgentListingAction}
                 message={`Delete "${row.title}" permanently? This cannot be undone.`}

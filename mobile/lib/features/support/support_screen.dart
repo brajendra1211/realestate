@@ -1,16 +1,17 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../core/widgets/brand_logo.dart';
 
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/app_button.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/form_error_banner.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
-import '../../core/theme/app_text_styles.dart';
+import '../../core/widgets/info_card.dart';
+import '../../core/widgets/status_badge.dart';
 
 const _categories = {
   'COMMISSION_CONFLICT': 'Commission conflict',
@@ -98,27 +99,25 @@ class _SupportScreenState extends State<SupportScreen> {
           FutureBuilder<List<Map<String, dynamic>>>(
             future: _future,
             builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+              if (snap.connectionState != ConnectionState.done) return const BrandLoader();
               if (snap.hasError) return Text('Sign in to see your tickets.', style: t.bodySmall);
               final list = snap.data ?? [];
               if (list.isEmpty) return const EmptyState(icon: Icons.support_agent, message: 'No tickets yet.');
               return Column(
                 children: [
                   for (final k in list)
-                    Card(
-                      child: ListTile(
-                        title: Text('${k['subject']}'),
-                        subtitle: Text(
-                          '${_categories[k['category']] ?? k['category']}\n${k['resolution'] ?? k['message']}',
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        isThreeLine: true,
-                        trailing: Text(
-                          '${k['status']}'.replaceAll('_', ' '),
-                          style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: k['status'] == 'RESOLVED' ? AppColors.success : AppColors.warning),
-                        ),
+                    InfoCard(
+                      icon: Icons.support_agent_outlined,
+                      title: '${k['subject']}',
+                      trailing: StatusBadge(
+                        label: '${k['status']}'.replaceAll('_', ' '),
+                        kind: k['status'] == 'RESOLVED' ? BadgeKind.success : BadgeKind.warning,
                       ),
+                      facts: [
+                        (null, '${_categories[k['category']] ?? k['category']}'),
+                        (Icons.chat_outlined, '${k['statusReason'] == null ? k['resolution'] ?? k['message'] : k['message']}'),
+                        (Icons.info_outline, k['statusReason'] as String?),
+                      ],
                     ),
                 ],
               );

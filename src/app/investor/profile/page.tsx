@@ -6,6 +6,7 @@ import { SingleImageField } from "@/components/SingleImageField";
 import { formatINR } from "@/lib/format";
 import { updateInvestorProfileAction } from "./actions";
 import { SmartInput } from "@/components/forms/FormKit";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 type SearchParams = Promise<{ saved?: string; error?: string }>;
 
@@ -217,8 +218,9 @@ export default async function InvestorProfilePage({ searchParams }: { searchPara
 
             <div className="sm:col-span-2">
               <label className="text-xs font-bold text-slate-700">Current Office / Residence Address</label>
-              <textarea
+              <PlaceInput
                 name="address"
+                whole
                 rows={2}
                 placeholder="Complete address with landmark and city"
                 defaultValue={user.identity?.address ?? ""}

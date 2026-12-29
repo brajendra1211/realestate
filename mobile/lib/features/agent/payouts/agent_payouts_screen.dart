@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
@@ -13,7 +14,9 @@ import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_payment_history.dart';
 import '../../../services/agent_payouts_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/brand_page.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/info_card.dart';
 
 class AgentPayoutsScreen extends StatefulWidget {
   const AgentPayoutsScreen({super.key});
@@ -133,11 +136,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: BackAppBar(
-        title: Text(
-          'Earnings & Payments',
-          style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
-        ),
-        elevation: 0,
+        title: const Text('Earnings & Payments'),
       ),
       body: RefreshIndicator(
         color: AppColors.primary,
@@ -146,7 +145,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snapshot.hasError) {
               final message = snapshot.error is ApiException
@@ -208,10 +207,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 ? null
                 : () => _requestPayout(balance),
             icon: const Icon(Icons.account_balance_wallet_outlined, size: 20),
-            label: Text(
-              'Withdraw',
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold),
-            ),
+            label: const Text('Withdraw'),
           );
         },
       ),
@@ -219,19 +215,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
   }
 
   Widget _buildWalletSummaryCard(AgentPaymentHistory data) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.s20),
-      decoration: BoxDecoration(
-        gradient: AppColors.gradientPrimary,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryDark.withValues(alpha: 0.35),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+    return NightPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -240,7 +224,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
             children: [
               Text(
                 'Available Wallet Balance',
-                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.5),
+                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.onNightMuted, letterSpacing: 0.5),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
@@ -250,7 +234,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                 ),
                 child: Text(
                   'ACTIVE',
-                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.primaryLight),
+                  style: AppTextStyles.small.copyWith(fontWeight: FontWeight.w800, color: AppColors.primaryNeon),
                 ),
               ),
             ],
@@ -258,10 +242,10 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           const SizedBox(height: AppSpacing.sm),
           Text(
             Formatters.price(data.walletBalance),
-            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.surface),
+            style: AppTextStyles.display.copyWith(fontWeight: FontWeight.bold, color: AppColors.onNight),
           ),
           const SizedBox(height: AppSpacing.s20),
-          const Divider(color: AppColors.textSecondary, height: 1),
+          const Divider(color: AppColors.nightLine, height: 1),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -271,12 +255,12 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Lifetime Earned',
-                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.small.copyWith(color: AppColors.onNightMuted),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       Formatters.price(data.totalEarned),
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryLight),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryNeon),
                     ),
                   ],
                 ),
@@ -287,12 +271,12 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
                   children: [
                     Text(
                       'Total Withdrawn',
-                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.small.copyWith(color: AppColors.onNightMuted),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       Formatters.price(data.totalWithdrawn),
-                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.surface),
+                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700, color: AppColors.onNight),
                     ),
                   ],
                 ),
@@ -312,70 +296,20 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
       );
     }
 
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 80),
       itemCount: earnings.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         final item = earnings[index];
-        return Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            side: BorderSide(color: AppColors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryLight,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '+₹',
-                      style: AppTextStyles.h3.copyWith(color: AppColors.successDark, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        item.displayTitle,
-                        style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w700, color: AppColors.textPrimary),
-                      ),
-                      if (item.note != null && item.note!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          item.note!,
-                          style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year}',
-                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '+${Formatters.price(item.amount)}',
-                  style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800, color: AppColors.successDark),
-                ),
-              ],
-            ),
-          ),
+        return InfoCard(
+          icon: Icons.currency_rupee,
+          color: AppColors.successDark,
+          title: item.displayTitle,
+          trailing: Text('+${Formatters.price(item.amount)}', style: AppTextStyles.h3.copyWith(color: AppColors.successDark)),
+          facts: [
+            (null, item.note),
+            (Icons.event_outlined, Formatters.date(item.createdAt)),
+          ],
         );
       },
     );
@@ -406,55 +340,20 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
       );
     }
 
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 80),
       itemCount: payouts.length,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, index) {
         final payout = payouts[index];
-        return Card(
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            side: BorderSide(color: AppColors.border),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text(
-                            Formatters.price(payout.netAmount),
-                            style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.textPrimary),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          StatusBadge(
-                            label: payout.status,
-                            kind: _statusKind(payout.status),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Gross ${Formatters.price(payout.grossAmount)} · TDS ${Formatters.price(payout.tdsAmount)}',
-                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Requested: ${payout.requestedAt.day}/${payout.requestedAt.month}/${payout.requestedAt.year}',
-                        style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        return InfoCard(
+          icon: Icons.account_balance_outlined,
+          title: Formatters.price(payout.netAmount),
+          trailing: StatusBadge(label: payout.status, kind: _statusKind(payout.status)),
+          facts: [
+            (null, 'Gross ${Formatters.price(payout.grossAmount)} · TDS ${Formatters.price(payout.tdsAmount)}'),
+            (Icons.event_outlined, 'Requested: ${Formatters.date(payout.requestedAt)}'),
+            (Icons.info_outline, payout.statusReason),
+          ],
         );
       },
     );

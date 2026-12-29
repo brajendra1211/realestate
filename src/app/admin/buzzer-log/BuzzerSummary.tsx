@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { RINGING_MS } from "@/lib/buyerInterest";
-import { STAGE_GAP_MS } from "@/lib/listingRequest";
-import { DISPATCH_LIVE_MS } from "@/lib/dispatch";
+import { STAGE_GAP_MS, isHeldForMorning } from "@/lib/listingRequest";
+import { DISPATCH_LIVE_MS, EXCLUDED_BATCH } from "@/lib/dispatch";
 import { Pill } from "@/components/admin/ui";
 import { areaKey, buzzerState, matchesPartner, rungPartners } from "./rung";
 
@@ -10,6 +10,7 @@ const WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 const STATE = {
   RINGING: { label: "Ringing now", tone: "blue" },
+  HELD: { label: "Rings at 7 am", tone: "slate" },
   PICKED: { label: "Picked up", tone: "green" },
   MISSED: { label: "Nobody picked up", tone: "red" },
   CLOSED: { label: "Closed", tone: "slate" },
@@ -63,7 +64,7 @@ async function loadItems(interest?: string): Promise<Item[]> {
       ? []
       : prisma.dispatchRequest.findMany({
           where: { createdAt: { gte: since }, status: { not: "COMPANY" } },
-          include: { acceptedAgent: { select: agentSelect }, buyer: { select: { name: true, phone: true } }, notifications: { select: { agentId: true } } },
+          include: { acceptedAgent: { select: agentSelect }, buyer: { select: { name: true, phone: true } }, notifications: { where: { batch: { not: EXCLUDED_BATCH } }, select: { agentId: true } } },
           orderBy: { createdAt: "desc" },
           take: 200,
         }),
@@ -107,7 +108,7 @@ async function loadItems(interest?: string): Promise<Item[]> {
       whoNote: `Owner · ${r.ownerPhone}`,
       rungIds: ids(r.alertedAgentIds),
       // Each widening step refreshes lastBuzzAt, so a quiet couple of minutes means the ladder has finished.
-      state: buzzerState(!!r.acceptedAgent, r.status === "CANCELLED", r.lastBuzzAt, 2 * STAGE_GAP_MS, now),
+      state: isHeldForMorning(r) ? "HELD" : buzzerState(!!r.acceptedAgent, r.status === "CANCELLED", r.lastBuzzAt, 2 * STAGE_GAP_MS, now),
       picked: r.acceptedAgent ? [picker(r.acceptedAgent, r.acceptedAt)] : [],
     })),
     ...finds.map((r): Item => ({

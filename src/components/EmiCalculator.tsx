@@ -327,7 +327,7 @@ export function EmiCalculator({ bare = false }: { bare?: boolean } = {}) {
             <dl className="mt-6 space-y-4">
               <div className="rounded-2xl bg-brand-950 p-5 text-white">
                 <dt className="text-xs font-bold uppercase tracking-widest text-slate-300">Monthly EMI Amount</dt>
-                <dd className="mt-1 text-4xl font-black text-gold-300">{inr(emi)}<Words n={emi} className="text-slate-200" /></dd>
+                <dd className="mt-1 text-4xl font-black text-neon-300">{inr(emi)}<Words n={emi} className="text-slate-200" /></dd>
               </div>
               <div className="rounded-2xl border border-slate-200 p-5">
                 <dt className="text-xs font-bold uppercase tracking-widest text-slate-500">Total Payment</dt>

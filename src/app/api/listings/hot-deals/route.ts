@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAgreementUrgency } from "@/lib/listingDelist";
+import { publicListing } from "@/lib/listing";
 
 /**
  * GET /api/listings/hot-deals
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
       include: {
         images: true,
         masterProperty: true,
-        agent: { select: { agentCode: true, primeStatus: true, visibilityDeprioritized: true, ratingAvg: true } },
+        agent: { select: { agentCode: true, primeStatus: true, verifiedAt: true } },
       },
       orderBy: [
         { agent: { visibilityDeprioritized: "asc" } },
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
     });
 
     const enriched = listings.map((item) => ({
-      ...item,
+      ...publicListing(item),
       urgency: getAgreementUrgency(item.agreementExpiryDate, item.agreementStartDate),
     }));
 

@@ -43,8 +43,8 @@ export default async function AdminDocumentsPage({ searchParams }: { searchParam
     <div className="px-4 py-8 sm:px-8 lg:px-10">
       <h1 className="text-2xl font-bold text-slate-900">Document Vault Management</h1>
       <p className="mt-1 max-w-2xl text-sm text-slate-500">
-        Upload on behalf of any Agent Code / Referral Partner Code, or record a Customer↔Referral Partner
-        agreement (§3.10).
+        Upload on behalf of any Channel Partner Code / Referral Partner Code, or record a Customer↔Referral Partner
+        agreement.
       </p>
 
       {saved === "1" && (

@@ -13,21 +13,17 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const { k } = await searchParams;
   const r = await prisma.listingRequest.findUnique({
     where: { id },
-    select: { statusToken: true, status: true, purpose: true, plan: true, city: true, locality: true, propertyType: true },
+    select: { statusToken: true, status: true, purpose: true, city: true, locality: true, propertyType: true },
   });
   if (!r || !k || r.statusToken !== k) notFound();
-  const s = await getSiteSettings();
-  const plans = [
-    { id: "BASIC", name: "Basic", price: s.basicListingFee, note: "Listed for 30 days" },
-    { id: "GOLD", name: "Pro", price: s.goldListingFee, note: "Listed for 3 months" },
-  ];
+  const { basicListingFee } = await getSiteSettings();
   return (
     <main className="mx-auto max-w-md px-4 py-10">
       <div className="space-y-3 rounded-3xl border border-slate-200 bg-white p-6 shadow-soft">
         <p className="text-xs font-bold uppercase tracking-wider text-brand-600">Listing fee</p>
         <h1 className="text-xl font-bold text-ink">{r.purpose === "SELL" ? "Sell" : "Rent out"} a property</h1>
         <p className="text-sm text-slate-500">{[r.locality, r.city].filter(Boolean).join(", ")}</p>
-        <OwnerPayClient requestId={id} statusToken={k} status={r.status} purpose={r.purpose} plans={plans} defaultPlan={r.plan === "GOLD" ? "GOLD" : "BASIC"} />
+        <OwnerPayClient requestId={id} statusToken={k} status={r.status} purpose={r.purpose} price={basicListingFee} />
       </div>
     </main>
   );

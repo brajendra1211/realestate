@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -104,6 +105,7 @@ class _InvestorLoginScreenState extends State<InvestorLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -117,7 +119,7 @@ class _InvestorLoginScreenState extends State<InvestorLoginScreen> {
                   subtitle:
                       'Sign in with the phone or email your channel partner registered: a one-time code or your password.',
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 LoginMethodToggle(
                   usePassword: _usePassword,
                   onChanged: (v) => setState(() {

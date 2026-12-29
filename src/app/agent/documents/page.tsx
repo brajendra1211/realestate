@@ -56,7 +56,7 @@ export default async function AgentDocumentsPage({ searchParams }: { searchParam
       <h1 className="text-2xl font-bold text-slate-900">Document Vault</h1>
       <p className="mt-1 text-sm text-slate-500">
         Registry, sale deed, encumbrance certificate, layout plans, receipts — scoped to your
-        Agent Code only (§3.10).
+        Channel Partner Code only.
       </p>
 
       {saved === "1" && (

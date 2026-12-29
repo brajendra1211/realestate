@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { ensureDefaultOwnerPlans } from "@/lib/ownerPlans";
+import { ensureOwnerPlan } from "@/lib/ownerPlans";
 import {
   createRazorpayOrder,
   getRazorpayKeyId,
@@ -12,7 +12,7 @@ export class PlanPurchaseError extends Error {}
 const receiptPrefix = (userId: string, planId: string) => `plan_${userId}_${planId}_`;
 
 async function loadPlan(user: { id: string; role: string }, planId: string) {
-  await ensureDefaultOwnerPlans();
+  await ensureOwnerPlan();
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan || !plan.active) throw new PlanPurchaseError("planNotFound");
   const allowed = plan.role === "BOTH" || plan.role === user.role || user.role === "ADMIN";

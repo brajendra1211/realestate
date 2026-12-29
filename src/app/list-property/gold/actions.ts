@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { geocodeLocation } from "@/lib/geocode";
+import { chosenPoint } from "@/lib/places";
 import {
   createGoldListingOrder,
   verifyAndCreateGoldListing,
@@ -15,6 +16,8 @@ export type GoldListingFormInput = Omit<
   "buyerId" | "latitude" | "longitude" | "exactAddress"
 > & {
   address: string;
+  /** The map point of the address chosen from the suggestions. */
+  placePoint?: string;
 };
 
 async function requireBuyer() {
@@ -31,7 +34,7 @@ async function requireBuyer() {
 export async function submitGoldListingAction(form: GoldListingFormInput) {
   const session = await requireBuyer();
 
-  const coords = await geocodeLocation(`${form.address}, ${form.city}`);
+  const coords = chosenPoint(form.placePoint) ?? (await geocodeLocation(`${form.address}, ${form.city}`));
   if (!coords) {
     throw new Error("Couldn't locate that address. Check it and try again.");
   }

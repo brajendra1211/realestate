@@ -186,7 +186,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
 
         <Section
           title="Payments"
-          description="TDS deducted automatically from a channel partner's wallet balance when a payout is processed (docs/platform-requirements.md §3.14)."
+          description="TDS deducted automatically from a channel partner's wallet balance when a payout is processed."
         >
           <Field
             label="TDS percentage"
@@ -197,91 +197,58 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
         </Section>
 
         <Section
-          title="Channel Partner Plans & Membership Fees"
-          description="Monthly membership fees charged for Channel Partner codes (Basic with 10 listings limit vs Prime with Unlimited listings) and referral splits. Updating these prices will automatically sync active database plans."
+          title="Channel Partner plan"
+          description="One plan for every partner, paid at registration and then every month. It gives the partner code, unlimited listings and buyer leads."
         >
           <Field
-            label="Basic Partner Plan price (₹) — 10 Listings Limit"
-            name="agentBasicPlanPrice"
-            type="number"
-            defaultValue={String(settings?.agentBasicPlanPrice ?? 999)}
-            placeholder="Default ₹1,000 / month — 10 listings limit"
-          />
-          <Field
-            label="Prime Partner Plan price (₹) — Unlimited Listings"
+            label="Partner plan price (₹ per month)"
             name="agentPrimePlanPrice"
             type="number"
-            defaultValue={String(settings?.agentPrimePlanPrice ?? 1999)}
-            placeholder="Default ₹2,000 / month — Unlimited listings"
+            defaultValue={String(settings?.agentPrimePlanPrice ?? 9)}
           />
           <Field
-            label="Partner Plan referral split (%)"
+            label="Partner referral split (%)"
             name="agentPlanSplitPercent"
             type="number"
             defaultValue={String(settings?.agentPlanSplitPercent ?? 50)}
-            placeholder="50% credited to referring partner wallet"
-          />
-          <Field
-            label="Partner-to-partner Prime referral bonus (%)"
-            name="agentReferralPercent"
-            type="number"
-            defaultValue={String(settings?.agentReferralPercent ?? 10)}
-            placeholder="Legacy one-time bonus on first Prime payment"
+            placeholder="Share of a new partner's first payment that goes to the partner who referred them"
           />
         </Section>
 
         <Section
-          title="Owner Property Listing Plans & Marketplace Charges"
-          description="Listing fees when owners list properties directly (1 Month Basic ₹200 vs 3 Months Gold ₹500). Free listings are disabled platform-wide. Customer contact unlock charges and referral splits."
+          title="Property listing plan"
+          description="One fee for one property for 30 days, new or renewed. The partner's share goes to the wallet when the property is an owner's; a partner listing their own property pays the full fee to the company."
         >
           <Field
-            label="Owner Basic Listing Plan fee (₹) — 1 Month (30 Days)"
+            label="Listing fee (₹ per property, 30 days)"
             name="basicListingFee"
             type="number"
-            defaultValue={String(settings?.basicListingFee ?? 300)}
-            placeholder="₹300 for 1 month active listing"
+            defaultValue={String(settings?.basicListingFee ?? 249)}
           />
           <Field
-            label="Owner Gold Listing Plan fee (₹) — 3 Months (90 Days)"
-            name="goldListingFee"
+            label="Partner's share of the listing fee (₹)"
+            name="listingAgentShare"
             type="number"
-            defaultValue={String(settings?.goldListingFee ?? 500)}
-            placeholder="₹500 for 3 months active listing"
+            defaultValue={String(settings?.listingAgentShare ?? 240)}
+            placeholder="The rest of the fee is the company's"
           />
+        </Section>
+
+        <Section
+          title="Buyer plan"
+          description="Paid once: opens every property and every partner shop for that buyer. The same amount is charged for each buzzer search and each Buy or Rent requirement."
+        >
           <Field
-            label="Listing fee split to partner wallet (%)"
-            name="listingSplitPercent"
-            type="number"
-            defaultValue={String(settings?.listingSplitPercent ?? 50)}
-            placeholder="50% credited to partner wallet on new/renewal listing"
-          />
-          <Field
-            label="Customer Contact Unlock Pass (₹)"
+            label="Buyer fee (₹)"
             name="unlockPassAmount"
             type="number"
-            defaultValue={String(settings?.unlockPassAmount ?? 100)}
-            placeholder="Buyer pays to reveal exact address & contact"
+            defaultValue={String(settings?.unlockPassAmount ?? 9)}
           />
           <Field
-            label="Contact Unlock — Partner Split (%)"
+            label="Partner's share of the buyer fee (%)"
             name="unlockAgentSplitPercent"
             type="number"
             defaultValue={String(settings?.unlockAgentSplitPercent ?? 50)}
-            placeholder="50% to listing partner, rest to company"
-          />
-          <Field
-            label="Customer Direct Self-Listing Fee (₹)"
-            name="goldListingAmount"
-            type="number"
-            defaultValue={String(settings?.goldListingAmount ?? 500)}
-            placeholder="Direct owner self-listing fee"
-          />
-          <Field
-            label="Direct Self-Listing — Partner Split (%)"
-            name="goldAgentSplitPercent"
-            type="number"
-            defaultValue={String(settings?.goldAgentSplitPercent ?? 50)}
-            placeholder="Split if listing has a referring partner code"
           />
         </Section>
 
@@ -318,7 +285,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             defaultValue={String(settings?.profitInvestorSharePercent ?? 35)}
           />
           <Field
-            label="Deal profit — Channel Partner (Agent Code) share (%)"
+            label="Deal profit — Channel Partner share (%)"
             name="profitAgentSharePercent"
             type="number"
             defaultValue={String(settings?.profitAgentSharePercent ?? 10)}

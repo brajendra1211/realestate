@@ -15,7 +15,7 @@ class AgentProspectsScreen extends StatelessWidget {
         padding: const EdgeInsets.all(AppSpacing.md),
         children: [
           Text(
-            'Add a name and mobile number. The company sends them messages on a fixed schedule. Messages stop on their own when the person joins or posts their property with the same number. If they used another number, press Mark Joined / Stop Shoot.',
+            'Add a name and mobile number. It goes to our team, who will contact them and write the status here. If the person joined or posted their property with another number, press Mark joined.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: AppSpacing.md),

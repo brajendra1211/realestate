@@ -19,7 +19,7 @@ export default async function BrochurePage({ params }: { params: Promise<{ id: s
   const data = JSON.parse(b.data) as BrochureData;
 
   return (
-    <div className="px-4 py-6">
+    <div className="px-4 py-6 print:p-0">
       <Link href="/agent/brochures" className="no-print mb-3 inline-block text-xs font-semibold text-blue-600 hover:text-blue-800">
         ← Back to brochures
       </Link>

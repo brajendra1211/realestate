@@ -4,6 +4,7 @@ import { useState } from "react";
 import { SmartInput } from "@/components/forms/FormKit";
 import { btnDanger, btnPrimary, inputCls } from "@/components/admin/ui";
 import { createUserAction, deleteUserAction, updateUserAction } from "./actions";
+import { PlaceInput } from "@/components/forms/PlaceInput";
 
 type U = {
   id: string;
@@ -55,7 +56,7 @@ export function EditUserCard({ user, isSelf }: { user: U; isSelf: boolean }) {
         </label>
         <label className="md:col-span-2">
           <span className={lab}>Address</span>
-          <input name="address" defaultValue={user.identity?.address ?? ""} className={inputCls} />
+          <PlaceInput name="address" whole defaultValue={user.identity?.address ?? ""} className={inputCls} />
         </label>
         <div className="md:col-span-2">
           <button type="submit" className={btnPrimary}>

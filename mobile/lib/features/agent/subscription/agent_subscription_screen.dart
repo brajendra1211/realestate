@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -15,7 +16,9 @@ import '../../../models/agent_plan.dart';
 import '../../../models/agent_subscription_status.dart';
 import '../../../services/agent_subscription_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/brand_page.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_card.dart';
 
 class AgentSubscriptionScreen extends StatefulWidget {
   const AgentSubscriptionScreen({super.key});
@@ -112,7 +115,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
+                    child: const BrandLoader(),
                   );
                 }
                 if (snapshot.hasError) {
@@ -126,7 +129,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
             ),
             const SizedBox(height: AppSpacing.xl),
             Text(
-              'Plans',
+              'Plan',
               style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -134,7 +137,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
               future: _plansFuture,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+                  return const BrandLoader();
                 }
                 if (snapshot.hasError) return const SizedBox.shrink();
                 final plans = snapshot.data ?? [];
@@ -184,30 +187,37 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: AppColors.gradientPrimary,
-        boxShadow: AppColors.neonGlow,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
+    // Prime switched on by the company has no end date: active, the same as "My plan and payments" says.
+    final openEnded = status.primeStatus && status.currentSubscription == null;
+    final active = openEnded || status.daysRemaining > 0;
+    return NightPanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               StatusBadge(
-                label: status.planTier,
-                kind: status.planTier == 'PRIME' ? BadgeKind.success : BadgeKind.neutral,
+                solid: active,
+                label: active ? 'ACTIVE' : 'NOT ACTIVE',
+                kind: active ? BadgeKind.success : BadgeKind.neutral,
               ),
               const SizedBox(width: AppSpacing.sm),
               if (status.agentCode != null)
                 Text(
                   status.agentCode!,
-                  style: const TextStyle(color: AppColors.surface, fontWeight: FontWeight.w600),
+                  style: const TextStyle(color: AppColors.onNight, fontWeight: FontWeight.w600),
                 ),
             ],
           ),
+          if (!active) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              status.currentSubscription == null
+                  ? 'You have not paid for a plan yet, so you get no buzzers. Pay below to start.'
+                  : 'Your plan has ended, so you get no buzzers. Pay below to start again.',
+              style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
+            ),
+          ],
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
@@ -215,7 +225,7 @@ class _StatusCard extends StatelessWidget {
                 child: _StatTile(label: 'Wallet', value: '₹${status.walletBalance}'),
               ),
               Expanded(
-                child: _StatTile(label: 'Days left', value: '${status.daysRemaining}'),
+                child: _StatTile(label: 'Days left', value: openEnded ? 'No end date' : '${status.daysRemaining}'),
               ),
             ],
           ),
@@ -243,7 +253,7 @@ class _StatusCard extends StatelessWidget {
               ),
               child: Text(
                 'Your listings are currently deprioritized in search.',
-                style: AppTextStyles.caption.copyWith(color: AppColors.surface),
+                style: AppTextStyles.caption.copyWith(color: AppColors.onNight),
               ),
             ),
           ],
@@ -251,7 +261,7 @@ class _StatusCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Auto-pay: ${status.autoPayMandate}',
-              style: AppTextStyles.caption.copyWith(color: AppColors.border),
+              style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
             ),
           ],
         ],
@@ -272,8 +282,8 @@ class _StatTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(value,
-            style: AppTextStyles.h2.copyWith(color: AppColors.primaryLight, fontWeight: FontWeight.w700)),
-        Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.border)),
+            style: AppTextStyles.h2.copyWith(color: AppColors.onNight, fontWeight: FontWeight.w700)),
+        Text(label, style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted)),
       ],
     );
   }
@@ -288,43 +298,21 @@ class _PlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(plan.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 2),
-                Text(
-                  '${plan.durationDays}-day validity · up to ${plan.listingLimit} listings',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                Text(
-                  '₹${plan.referralAmount} referral split per sign-up',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+          Row(
             children: [
-              Text(
-                '₹${plan.price}',
-                style: AppTextStyles.h3.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              ElevatedButton(onPressed: busy ? null : onBuy, child: const Text('Buy')),
+              Expanded(child: Text(plan.name, style: AppTextStyles.h3)),
+              Text('₹${plan.price}', style: AppTextStyles.display.copyWith(color: AppColors.primaryDark)),
             ],
           ),
+          const SizedBox(height: 2),
+          Text('${plan.durationDays} days · unlimited listings', style: AppTextStyles.caption),
+          Text('Bring a new partner and earn ₹${plan.referralAmount}', style: AppTextStyles.caption),
+          const SizedBox(height: AppSpacing.md),
+          AppButton(label: 'Pay ₹${plan.price}', onPressed: busy ? null : onBuy),
         ],
       ),
     );

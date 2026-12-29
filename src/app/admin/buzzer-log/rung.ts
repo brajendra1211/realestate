@@ -18,9 +18,10 @@ export const matchesPartner = (query: string, codes: string[]) => codes.some((c)
 
 export const areaKey = (area: string) => area.trim().toLowerCase();
 
-/** Picked up wins over closed, closed over ringing; ringing lasts `ringsForMs` from the last ring. */
+/** Picked up wins over closed, closed over ringing; ringing lasts `ringsForMs` from the last ring. A ring in the future waits for the morning. */
 export function buzzerState(picked: boolean, closed: boolean, lastRungAt: Date | null, ringsForMs: number, now: number) {
   if (picked) return "PICKED";
   if (closed) return "CLOSED";
+  if (lastRungAt && lastRungAt.getTime() > now) return "HELD";
   return lastRungAt && now - lastRungAt.getTime() < ringsForMs ? "RINGING" : "MISSED";
 }

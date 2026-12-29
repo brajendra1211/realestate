@@ -10,6 +10,7 @@ import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/li
 import { getSiteSettings } from "@/lib/site-settings";
 import { buildSpecRows, isPropertyType, stdFieldsFromJson } from "@/lib/propertyTypeSpec";
 import { assertBuyRequirement, createBuyRequirement, DispatchServiceError, type BuyRequirementInput } from "@/lib/dispatch";
+import { chosenPoint } from "@/lib/places";
 
 /**
  * "Post my Rent requirement": the customer fills the whole form and pays once (the fee is the company's).
@@ -122,7 +123,7 @@ export async function confirmRentRequirement(
   const f = await readForm(buyerId, form);
   const d = f.details;
   // Where the customer wants the home, and where they are now (used if the typed area is not found on the map).
-  const area = await geocodeWithFallback([[d.locality, d.city].filter(Boolean).join(", "), d.city]).catch(() => null);
+  const area = chosenPoint(form.placePoint) ?? (await geocodeWithFallback([[d.locality, d.city].filter(Boolean).join(", "), d.city]).catch(() => null));
   const latitude = num(form.latitude);
   const longitude = num(form.longitude);
 

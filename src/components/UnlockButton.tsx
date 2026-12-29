@@ -46,7 +46,7 @@ export function UnlockButton({
         return;
       }
       if (!result.order || !result.keyId) {
-        throw new Error("Payment isn't available right now. Please try again shortly.");
+        throw new Error(("error" in result && result.error) || "Payment isn't available right now. Please try again shortly.");
       }
 
       await loadCheckoutScript();
@@ -94,7 +94,7 @@ export function UnlockButton({
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="h-12 w-full cursor-pointer rounded-2xl bg-brand-600 px-5 text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {loading ? "Opening payment…" : `Pay ₹${amount} & Unlock`}
       </button>

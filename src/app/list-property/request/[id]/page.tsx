@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckCircle2, Circle, Loader2, PhoneCall } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { REQUEST_STATUS_LABEL, advanceListingRequests } from "@/lib/listingRequest";
+import { REQUEST_STATUS_LABEL, advanceListingRequests, isHeldForMorning } from "@/lib/listingRequest";
+import { QUIET_HELD_TEXT } from "@/lib/quietHours";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { RebuzzButton } from "./RebuzzButton";
 
@@ -32,15 +33,15 @@ export default async function RequestStatusPage({ params, searchParams }: { para
   const sell = request.purpose === "SELL";
   const paidDone = request.status !== "PENDING_PAYMENT";
   const sellSteps = [
-    { key: "paid", label: "Payment received", done: paidDone, text: `₹${request.amount.toLocaleString("en-IN")} · ${request.plan === "GOLD" ? "Gold" : "Basic"} plan` },
+    { key: "paid", label: "Payment received", done: paidDone, text: `₹${request.amount.toLocaleString("en-IN")}` },
     { key: "team", label: "Our team will call you", done: request.status === "SUBMITTED", text: request.status === "ADMIN_DESK" ? "Your sell request is with our team. Keep your phone nearby: we will call you and take your property details and documents." : undefined },
     { key: "live", label: "Your property is listed", done: request.status === "SUBMITTED" },
   ];
 
   const steps = sell ? sellSteps : [
-    { key: "paid", label: "Payment received", done: idx >= 1, text: `₹${request.amount.toLocaleString("en-IN")} · ${request.plan === "GOLD" ? "Pro" : "Basic"} plan` },
+    { key: "paid", label: "Payment received", done: idx >= 1, text: `₹${request.amount.toLocaleString("en-IN")}` },
     { key: "details", label: "Add your property details", done: idx >= 2, text: idx === 1 ? "Fill in the details and photos (keep your location ON)." : undefined },
-    { key: "search", label: "A nearby partner accepts your request", done: idx >= 3, text: idx === 2 ? "Partners within 5 km have been alerted. We widen to 10 km and 15 km if nobody accepts." : undefined },
+    { key: "search", label: "A nearby partner accepts your request", done: idx >= 3, text: isHeldForMorning(request) ? QUIET_HELD_TEXT : idx === 2 ? "Partners within 5 km have been alerted. We widen to 10 km and 15 km if nobody accepts." : undefined },
     {
       key: "verify",
       label: "Your partner visits and verifies your property",

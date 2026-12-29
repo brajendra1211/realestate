@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { formatINR } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
+import { splitListingFee } from "@/lib/commission";
 import { parseTypes } from "@/lib/commissionMode";
 import { setCommissionModeAction, creditCommissionManuallyAction } from "./actions";
 import { getAdminCommissionLedger } from "@/lib/deal";
@@ -15,7 +16,7 @@ type SearchParams = Promise<Record<string, string | undefined>>;
 const COMMISSION_TYPE_META: Record<string, { label: string; badge: string }> = {
   BROKERAGE: { label: "Deal brokerage", badge: "bg-emerald-50 text-emerald-800 border-emerald-200" },
   UNLOCK_SPLIT: { label: "Contact unlock split", badge: "bg-blue-50 text-blue-800 border-blue-200" },
-  GOLD_SPLIT: { label: "Gold listing split", badge: "bg-amber-50 text-amber-800 border-amber-200" },
+  GOLD_SPLIT: { label: "Listing fee share", badge: "bg-amber-50 text-amber-800 border-amber-200" },
   BOOKING_SPLIT: { label: "Booking token share", badge: "bg-sky-50 text-sky-800 border-sky-200" },
   DEAL_PROFIT_SHARE: { label: "Referral Partner deal profit", badge: "bg-purple-50 text-purple-800 border-purple-200" },
   REGISTRATION_REFERRAL: { label: "Referral Partner joining referral", badge: "bg-indigo-50 text-indigo-800 border-indigo-200" },
@@ -43,6 +44,7 @@ export async function CommissionsTab({
   ]);
 
   const manualSet = parseTypes(st.manualCommissionTypes);
+  const listing = splitListingFee(st.basicListingFee, st);
   const { entries, totalCount, totalsByType, grandTotal, totalWallets } = ledgerData;
   const brokerageTotal = totalsByType.find((t) => t.type === "BROKERAGE")?._sum.amount ?? 0;
   const referralAndSplitsTotal = grandTotal - brokerageTotal;
@@ -62,7 +64,7 @@ export async function CommissionsTab({
         <StatCard label="Total credited" value={formatINR(grandTotal)} hint={`${totalCount} transactions`} icon={IndianRupee} />
         <StatCard label="Wallet balance owed" value={formatINR(totalWallets)} hint="Not yet withdrawn" icon={Wallet} tone="green" />
         <StatCard label="Deal brokerage" value={formatINR(brokerageTotal)} hint="From sales & rentals" icon={Handshake} tone="amber" />
-        <StatCard label="Referrals & splits" value={formatINR(referralAndSplitsTotal)} hint="Unlocks, gold, referral partners" icon={Layers} tone="violet" />
+        <StatCard label="Referrals & splits" value={formatINR(referralAndSplitsTotal)} hint="Unlocks, listings, referral partners" icon={Layers} tone="violet" />
       </div>
 
       {saved === "manual" && <Notice tone="green">Commission credited to the partner wallet.</Notice>}
@@ -81,11 +83,11 @@ export async function CommissionsTab({
           {[
             { k: "BROKERAGE", rate: `${st.brokeragePercent}%`, rule: `${st.brokeragePercent}% of deal value, from each side of a sale or rental` },
             { k: "UNLOCK_SPLIT", rate: `${st.unlockAgentSplitPercent}%`, rule: `${st.unlockAgentSplitPercent}% of the ${formatINR(st.unlockPassAmount)} contact unlock fee` },
-            { k: "GOLD_SPLIT", rate: `${st.goldAgentSplitPercent}%`, rule: `${st.goldAgentSplitPercent}% of the ${formatINR(st.goldListingAmount)} Gold listing fee` },
-            { k: "AGENT_REFERRAL", rate: `${st.agentReferralPercent}%`, rule: `${st.agentReferralPercent}% of a referred partner's first Prime payment` },
+            { k: "GOLD_SPLIT", rate: formatINR(listing.agent), rule: `${formatINR(listing.agent)} of the ${formatINR(listing.fee)} an owner pays for a new listing (company keeps ${formatINR(listing.company)})` },
+            { k: "AGENT_REFERRAL", rate: `${st.agentPlanSplitPercent}%`, rule: `${st.agentPlanSplitPercent}% of a referred partner's first ${formatINR(st.agentPrimePlanPrice)} plan payment` },
             { k: "REGISTRATION_REFERRAL", rate: `${st.investorReferralPercent}%`, rule: `${st.investorReferralPercent}% of the ${formatINR(st.investorRegistrationFee)} referral partner joining fee` },
             { k: "DEAL_PROFIT_SHARE", rate: `${st.profitAgentSharePercent}%`, rule: `${st.profitAgentSharePercent}% of deal profit to the referring partner (referral partner gets ${st.profitInvestorSharePercent}%)` },
-            { k: "REFERRAL_CUSTOMER_RENEWAL", rate: `${st.listingSplitPercent}%`, rule: `${st.listingSplitPercent}% of a referred customer's listing renewal fee (${formatINR(st.basicListingFee)} Basic / ${formatINR(st.goldListingFee)} Gold)` },
+            { k: "REFERRAL_CUSTOMER_RENEWAL", rate: formatINR(listing.agent), rule: `${formatINR(listing.agent)} of the ${formatINR(listing.fee)} each time an owner renews a listing` },
             { k: "CUSTOMER_PROPERTY_UPDATE", rate: "—", rule: "No automatic payout is set up for this type yet" },
             { k: "COMPANY_FIVE_STAR_REWARD", rate: "—", rule: "No automatic payout is set up for this type yet" },
           ].map((r) => {

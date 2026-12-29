@@ -43,7 +43,7 @@ const DOC_LABELS: Record<string, string> = {
 const COMMISSION_TYPES: [string, string][] = [
   ["BROKERAGE", "Deal brokerage"],
   ["UNLOCK_SPLIT", "Contact unlock split"],
-  ["GOLD_SPLIT", "Gold listing split"],
+  ["GOLD_SPLIT", "Listing fee share"],
   ["BOOKING_SPLIT", "Booking token share"],
   ["DEAL_PROFIT_SHARE", "Referral Partner deal profit"],
   ["REGISTRATION_REFERRAL", "Referral Partner joining referral"],
@@ -296,7 +296,7 @@ export async function PartnersTab({ searchParams }: { searchParams: SearchParams
                       <input type="hidden" name="id" value={agent.id} />
                       <select name="planId" required defaultValue="" className={`${inputCls} min-w-[160px] flex-1`}>
                         <option value="" disabled>
-                          Select Prime plan…
+                          Select plan…
                         </option>
                         {plans.map((plan) => (
                           <option key={plan.id} value={plan.id}>

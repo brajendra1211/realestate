@@ -19,7 +19,8 @@ import {
 import { auth } from "@/auth";
 import { LogoutButton } from "@/components/LogoutButton";
 import { LocationMenu } from "@/components/LocationMenu";
-import { NavbarMobileMenu } from "@/components/NavbarMobileMenu";
+import { BrandLogo } from "@/components/BrandLogo";
+import { NavbarStart } from "@/components/NavbarStart";
 
 type MenuItem = { href: string; title: string; desc: string; icon: React.ReactNode };
 
@@ -67,10 +68,10 @@ function MegaMenu({
     <div className="group relative">
       <Link
         href={href}
-        className="flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+        className="flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
       >
         {label}
-        <ChevronDown className="h-3.5 w-3.5 text-slate-400 transition duration-300 group-hover:rotate-180 group-hover:text-brand-600" />
+        <ChevronDown className="h-3.5 w-3.5 text-white/50 transition duration-300 group-hover:rotate-180 group-hover:text-neon-400" />
       </Link>
 
       <div
@@ -121,7 +122,7 @@ function MegaMenu({
 }
 
 const pillBtn =
-  "inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand-600 hover:text-brand-700";
+  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/25 transition hover:bg-white/10 hover:ring-neon-400";
 
 export async function Navbar({
   siteName,
@@ -147,25 +148,19 @@ export async function Navbar({
   const role = session?.user.role;
 
   return (
-    <header className="glass sticky top-0 z-50 border-b border-slate-200/70">
-      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex shrink-0 items-center gap-4">
-          <Link href="/" className="group flex items-center">
-            {logoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={brandTitle} className="h-8 w-auto shrink-0 object-contain" />
-            ) : (
-              <span className="font-display text-[28px] font-semibold tracking-tight text-brand-900 transition group-hover:text-brand-600">
-                pronesto<span className="text-gold-500">.</span>
-              </span>
-            )}
-          </Link>
-          <div className="hidden sm:block">
-            <LocationMenu currentCity={currentCity} cities={cities} />
-          </div>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-neon-400/25 bg-brand-950 pt-[env(safe-area-inset-top)] text-white print:hidden">
+      <div className="mx-auto flex h-[68px] max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <NavbarStart
+          role={role ?? null}
+          logo={
+            <Link href="/" className="shrink-0">
+              <BrandLogo logoUrl={logoUrl} alt={brandTitle} className="h-8 sm:h-9" />
+            </Link>
+          }
+          city={<LocationMenu currentCity={currentCity} cities={cities} />}
+        />
 
-        <nav className="hidden items-center gap-0.5 md:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           <MegaMenu label="Buy" href="/properties?listingType=SALE" items={BUY_ITEMS} budgets={BUY_BUDGETS} budgetTitle="By budget" cta="All properties for sale" width="w-[560px]" />
           <MegaMenu label="Rent" href="/properties?listingType=RENT" items={RENT_ITEMS} budgets={RENT_BUDGETS} budgetTitle="By monthly budget" cta="Browse all rentals" width="w-[560px]" />
           {[
@@ -175,7 +170,7 @@ export async function Navbar({
             <Link
               key={l.label}
               href={l.href}
-              className="rounded-full px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-50 hover:text-brand-700"
+              className="rounded-full px-3.5 py-2 text-sm font-semibold text-white/85 transition hover:bg-white/10 hover:text-white"
             >
               {l.label}
             </Link>
@@ -184,38 +179,40 @@ export async function Navbar({
 
         <div className="flex items-center gap-2.5">
           {role === "ADMIN" ? (
-            <Link href="/dashboard/properties/new" className={`${pillBtn} max-sm:hidden`}>
+            <Link href="/dashboard/properties/new" className={`${pillBtn} max-md:hidden`}>
               <Plus className="h-4 w-4" /> Add listing
             </Link>
           ) : role === "AGENT" ? (
-            <Link href="/agent/listings/new" className={`${pillBtn} max-sm:hidden`}>
+            <Link href="/agent/listings/new" className={`${pillBtn} max-md:hidden`}>
               <Plus className="h-4 w-4" /> Add rent listing
             </Link>
           ) : (
-            <Link href="/list-property/request" className={`${pillBtn} max-sm:hidden`}>
+            <Link href="/list-property/request" className={`${pillBtn} max-md:hidden`}>
               Post property
             </Link>
           )}
 
           {session ? (
             <div className="group relative">
-              <button
-                type="button"
-                className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-sm font-semibold text-ink transition hover:border-brand-600"
+              <Link
+                href="/account"
+                aria-label="My profile"
+                className="flex items-center gap-2 rounded-full text-sm font-semibold text-white transition md:bg-white/10 md:py-1 md:pl-1 md:pr-3 md:ring-1 md:ring-white/15 md:hover:bg-white/15"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-400 text-xs font-bold text-white">
+                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-700 to-brand-400 text-sm font-extrabold text-white ring-2 ring-neon-400 md:h-8 md:w-8 md:text-xs">
                   {session.user.name ? session.user.name.charAt(0).toUpperCase() : "U"}
                 </span>
-                <span className="hidden max-w-[100px] truncate sm:inline">{session.user.name}</span>
-                <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-              </button>
+                <span className="hidden max-w-[100px] truncate md:inline">{session.user.name}</span>
+                <ChevronDown className="hidden h-3.5 w-3.5 text-white/60 md:block" />
+              </Link>
 
-              <div className="invisible absolute right-0 top-full z-50 w-60 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+              <div className="invisible absolute right-0 top-full z-50 max-md:hidden w-60 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-2 shadow-[0_30px_80px_-20px_rgba(10,18,48,0.25)]">
                   <div className="border-b border-slate-100 px-3 py-2.5">
                     <p className="truncate text-sm font-bold text-ink">{session.user.name}</p>
                     <p className="truncate text-xs text-slate-400">{session.user.email}</p>
                   </div>
+                  <MenuLink href="/account" icon={<UserRound className="h-4 w-4" />}>My profile</MenuLink>
                   {role === "ADMIN" && <MenuLink href="/admin" icon={<Crown className="h-4 w-4" />}>Admin console</MenuLink>}
                   {role === "AGENT" && <MenuLink href="/agent/dashboard" icon={<LayoutDashboard className="h-4 w-4" />}>Partner hub</MenuLink>}
                   {role === "OWNER" && <MenuLink href="/dashboard" icon={<Home className="h-4 w-4" />}>My listings</MenuLink>}
@@ -232,11 +229,11 @@ export async function Navbar({
             <div className="group relative">
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-brand-600"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-brand-600 to-brand-500 px-4 py-2 text-sm font-bold text-white transition hover:brightness-110 md:px-5 md:py-2.5"
               >
-                <LogIn className="h-4 w-4" /> Sign in <ChevronDown className="h-3.5 w-3.5 opacity-70" />
+                <LogIn className="h-4 w-4" /> Sign in <ChevronDown className="hidden h-3.5 w-3.5 opacity-70 md:block" />
               </Link>
-              <div className="invisible absolute right-0 top-full z-50 w-64 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <div className="invisible absolute right-0 top-full z-50 max-md:hidden w-64 translate-y-2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
                 <div className="rounded-2xl border border-slate-200/80 bg-white p-2 shadow-[0_30px_80px_-20px_rgba(10,18,48,0.25)]">
                   <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Sign in as</p>
                   <MenuLink href="/login" icon={<UserRound className="h-4 w-4" />}>Buyer / Owner</MenuLink>
@@ -247,41 +244,6 @@ export async function Navbar({
               </div>
             </div>
           )}
-
-          <NavbarMobileMenu>
-            <div className="space-y-1 py-2 text-base">
-              {[
-                { href: "/properties?listingType=SALE", l: "Buy properties" },
-                { href: "/properties?listingType=RENT", l: "Rental properties" },
-                { href: "/properties?propertyType=COMMERCIAL", l: "Commercial" },
-                { href: "/properties?propertyType=PG", l: "PG / Co-Living" },
-                { href: "/list-property/request", l: "Post property" },
-              ].map((x) => (
-                <Link key={x.href} href={x.href} className="block rounded-xl px-3 py-3 font-semibold text-ink hover:bg-brand-50">
-                  {x.l}
-                </Link>
-              ))}
-              <div className="mt-2 border-t border-slate-100 pt-3">
-                {session ? (
-                  <LogoutButton className="w-full px-3 py-2 text-left font-bold text-rose-600" />
-                ) : (
-                  <div className="space-y-0.5">
-                    <p className="px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sign in as</p>
-                    {[
-                      { href: "/login", l: "Buyer / Owner" },
-                      { href: "/login?as=agent", l: "Channel partner" },
-                      { href: "/login?as=investor", l: "Referral partner" },
-                      { href: "/login?as=admin", l: "Admin" },
-                    ].map((x) => (
-                      <Link key={x.href} href={x.href} className="block px-3 py-2 font-bold text-brand-700">
-                        {x.l}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          </NavbarMobileMenu>
         </div>
       </div>
     </header>

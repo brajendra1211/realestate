@@ -31,7 +31,6 @@ class Endpoints {
   static const listings = '/api/listings';
   static String listingDetail(String slug) => '/api/listings/$slug';
   static String listingUnlock(String slug) => '/api/listings/$slug/unlock';
-  static String listingRing(String slug) => '/api/listings/$slug/ring';
   static String listingBuzz(String slug) => '/api/listings/$slug/buzz';
   static String rateAgent(String agentCode) => '/api/rate/$agentCode';
   static const leaderboard = '/api/leaderboard';
@@ -87,6 +86,7 @@ class Endpoints {
   static const geoLocalities = '/api/geo/localities';
   static const geoLocationListings = '/api/geo/location-listings';
   static const geoNearest = '/api/geo/nearest';
+  static const places = '/api/places';
 
   // --- Buyer direct visit + anti-bypass agreement ---
   static const buyerDirectVisitRequest = '/api/buyer/direct-visit/request';
@@ -113,13 +113,12 @@ class Endpoints {
 
   // --- Small gaps ---
   static const listingsHotDeals = '/api/listings/hot-deals';
-  static String agentListingRenew(String id) => '/api/agent/listings/$id/renew';
   static const agentLookup = '/api/agent/lookup';
   static const dispatchCreate = '/api/dispatch';
   static const dispatchVerify = '/api/dispatch/verify';
   static const uploadGeneric = '/api/upload';
 
-  // --- Agent Shop QR Unlock (₹50) ---
+  // --- Agent Shop QR Unlock ---
   static String agentShop(String agentCode) => '/api/agent/shop/$agentCode';
   static String agentShopUnlockOrder(String agentCode) =>
       '/api/agent/shop/$agentCode/unlock/order';

@@ -3,11 +3,9 @@ import 'package:dio/dio.dart';
 import '../core/network/api_exception.dart';
 
 class OwnerPlan {
-  const OwnerPlan({required this.id, required this.name, required this.price, required this.months});
+  const OwnerPlan({required this.id, required this.price});
   final String id;
-  final String name;
   final int price;
-  final int months;
 }
 
 class OwnerStartResult {
@@ -40,6 +38,7 @@ class OwnerRequest {
         formToken = j['formToken'] as String,
         statusToken = j['statusToken'] as String,
         buzzRadiusKm = (j['buzzRadiusKm'] as num?)?.toInt() ?? 0,
+        note = j['note'] as String?,
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
         lastBuzzAt = j['lastBuzzAt'] == null ? null : DateTime.tryParse(j['lastBuzzAt'] as String),
         partnerName = j['partnerName'] as String?,
@@ -62,6 +61,8 @@ class OwnerRequest {
   final String formToken;
   final String statusToken;
   final int buzzRadiusKm;
+  /// Shown instead of "Ringing partners" (the buzzer waits for the morning).
+  final String? note;
   final int buzzCount;
   final DateTime? lastBuzzAt;
   final String? partnerName;
@@ -72,8 +73,6 @@ class OwnerRequest {
   final String? listingTitle;
   final int views;
   final DateTime? verifiedAt;
-
-  String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }
 
 /// REST client for the owner "list my property" flow (/api/owner/*).
@@ -89,9 +88,7 @@ class OwnerService {
       return ((res.data as Map)['plans'] as List)
           .map((p) => OwnerPlan(
                 id: p['id'] as String,
-                name: p['name'] as String,
                 price: (p['price'] as num).toInt(),
-                months: (p['months'] as num).toInt(),
               ))
           .toList();
     } on DioException catch (e) {
@@ -127,6 +124,7 @@ class OwnerService {
     String? phoneProof,
     String? city,
     String? locality,
+    String? placePoint,
     String? propertyType,
     String? societyName,
     int? bhk,
@@ -134,6 +132,7 @@ class OwnerService {
     String? landSize,
     int? expectedPrice,
     String? propertyStatus,
+    String? referredByAgentCode,
   }) async {
     try {
       final res = await _dio.post('/api/owner/request', data: {
@@ -145,6 +144,7 @@ class OwnerService {
         if (phoneProof != null) 'phoneProof': phoneProof,
         if (city != null && city.isNotEmpty) 'city': city,
         if (locality != null && locality.isNotEmpty) 'locality': locality,
+        'placePoint': ?placePoint,
         if (propertyType != null) 'propertyType': propertyType,
         if (societyName != null && societyName.isNotEmpty) 'societyName': societyName,
         if (bhk != null) 'bhk': bhk,
@@ -152,6 +152,7 @@ class OwnerService {
         if (landSize != null && landSize.isNotEmpty) 'landSize': landSize,
         if (expectedPrice != null) 'expectedPrice': expectedPrice,
         if (propertyStatus != null) 'propertyStatus': propertyStatus,
+        'referredByAgentCode': ?referredByAgentCode,
       });
       return (res.data as Map)['existing'] == true;
     } on DioException catch (e) {

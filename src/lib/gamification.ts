@@ -10,7 +10,6 @@ export type AgentOfWeekCard = {
   agentCode: string;
   agentName: string;
   city: string | null;
-  phone: string | null;
   badge: AgentOfWeekBadge;
 };
 
@@ -27,7 +26,7 @@ async function topSeller(since: Date): Promise<AgentOfWeekCard | null> {
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: top.agentId },
-    include: { user: { select: { name: true, phone: true } } },
+    include: { user: { select: { name: true } } },
   });
   if (!agent?.agentCode) return null;
 
@@ -36,7 +35,6 @@ async function topSeller(since: Date): Promise<AgentOfWeekCard | null> {
     agentCode: agent.agentCode,
     agentName: agent.user.name,
     city: agent.city,
-    phone: agent.user.phone,
     badge: "TOP_SELLER",
   };
 }
@@ -73,7 +71,7 @@ async function fastestResponder(since: Date): Promise<AgentOfWeekCard | null> {
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: bestAgentId },
-    include: { user: { select: { name: true, phone: true } } },
+    include: { user: { select: { name: true } } },
   });
   if (!agent?.agentCode) return null;
 
@@ -82,7 +80,6 @@ async function fastestResponder(since: Date): Promise<AgentOfWeekCard | null> {
     agentCode: agent.agentCode,
     agentName: agent.user.name,
     city: agent.city,
-    phone: agent.user.phone,
     badge: "FASTEST_RESPONDER",
   };
 }
@@ -90,7 +87,7 @@ async function fastestResponder(since: Date): Promise<AgentOfWeekCard | null> {
 async function fiveStarAgent(): Promise<AgentOfWeekCard | null> {
   const agent = await prisma.agentProfile.findFirst({
     where: { primeStatus: true, ratingAvg: { gte: 4.5 } },
-    include: { user: { select: { name: true, phone: true } }, _count: { select: { ratings: true } } },
+    include: { user: { select: { name: true } }, _count: { select: { ratings: true } } },
     orderBy: { ratingAvg: "desc" },
   });
   if (!agent?.agentCode || !isTopRatedAgent(agent.ratingAvg, agent._count.ratings)) return null;
@@ -100,7 +97,6 @@ async function fiveStarAgent(): Promise<AgentOfWeekCard | null> {
     agentCode: agent.agentCode,
     agentName: agent.user.name,
     city: agent.city,
-    phone: agent.user.phone,
     badge: "5-STAR",
   };
 }

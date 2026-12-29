@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../models/listing_status.dart';
 import 'owner_service.dart';
 
 /// An owner request offered to this partner by the buzzer (no owner contact yet).
@@ -15,6 +16,7 @@ class OwnerBuzz {
         ask = j['ask'] as String? ?? '',
         agentSplit = (j['agentSplit'] as num?)?.toInt() ?? 0,
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
+        round = 'o:${j['id']}:${j['searchStartedAt']}',
         distanceKm = (j['distanceKm'] as num?)?.toDouble(),
         mapUrl = j['mapUrl'] as String?,
         fresh = j['fresh'] == true,
@@ -37,7 +39,8 @@ class OwnerBuzz {
 
   bool get sell => purpose == 'SELL';
   String get key => 'o:$id:$buzzCount';
-  String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
+  /// Stays the same while the buzzer widens step by step; changes when the search starts again.
+  final String round;
 }
 
 class BuyerBuzz {
@@ -53,6 +56,8 @@ class BuyerBuzz {
         listedByLabel = j['listedByLabel'] as String? ?? '',
         distanceKm = (j['distanceKm'] as num?)?.toDouble(),
         stage = j['stage'] as String? ?? '',
+        round = 'b:${j['id']}:${j['cycleStartedAt']}',
+        createdAt = DateTime.tryParse(j['createdAt'] as String? ?? ''),
         buzzCount = (j['buzzCount'] as num?)?.toInt() ?? 0,
         fresh = j['fresh'] == true;
 
@@ -70,8 +75,11 @@ class BuyerBuzz {
   final String stage;
   final int buzzCount;
   final bool fresh;
+  final DateTime? createdAt;
 
   String get key => 'b:$id:$buzzCount';
+  /// Stays the same while the buzzer widens step by step; changes when the buyer rings again.
+  final String round;
 }
 
 /// A customer near this partner asking for one right now ("Find me a channel partner").
@@ -109,12 +117,13 @@ class AcceptedOwnerRequest {
         latitude = (j['latitude'] as num?)?.toDouble(),
         longitude = (j['longitude'] as num?)?.toDouble(),
         listingSlug = j['listingSlug'] as String?,
+        listingStatus = ListingStatus.fromJson(j['statusInfo']),
         purpose = j['purpose'] as String? ?? 'RENT',
         propertyType = j['propertyType'] as String?,
         ask = j['ask'] as String? ?? '',
         formToken = j['formToken'] as String? ?? '',
         prefill = {
-          for (final (key, value) in [('locality', j['locality']), ('bhk', j['bhk']), ('area', j['areaSqft']), ('land', j['landSize']), ('price', j['expectedPrice']), ('society', j['societyName'])])
+          for (final (key, value) in [('city', j['city']), ('locality', j['locality']), ('bhk', j['bhk']), ('area', j['areaSqft']), ('land', j['landSize']), ('price', j['expectedPrice']), ('society', j['societyName'])])
             if (value != null) key: '$value',
         },
         details = j['details'] is Map ? Map<String, dynamic>.from(j['details'] as Map) : null;
@@ -130,6 +139,9 @@ class AcceptedOwnerRequest {
   final double? latitude;
   final double? longitude;
   final String? listingSlug;
+
+  /// How the listing made from this request is doing now; null before the owner pays.
+  final ListingStatus? listingStatus;
   final String purpose;
   final String? propertyType;
   final String ask;
@@ -143,30 +155,75 @@ class AcceptedOwnerRequest {
   /// The owner's OTP verified the property (it goes live once the owner pays).
   bool get verified => status == 'AWAITING_PAYMENT' || status == 'SUBMITTED';
   bool get live => status == 'SUBMITTED';
-  String get planName => plan == 'GOLD' ? 'Pro' : 'Basic';
 }
 
+/// A buyer this partner accepted: the contact, the property they asked about, and everything else as label / value rows
+/// (the server writes the rows, so a new detail shows up without an app update).
 class BuyerLead {
   BuyerLead(Map<String, dynamic> j)
       : buyerName = j['buyerName'] as String? ?? 'Buyer',
         buyerPhone = j['buyerPhone'] as String?,
+        buyerWhatsapp = j['buyerWhatsapp'] as String? ?? j['buyerPhone'] as String?,
+        fromOwner = j['fromOwner'] == true,
         propertyTitle = j['propertyTitle'] as String? ?? '',
         propertyWhere = j['propertyWhere'] as String? ?? '',
+        propertyKind = j['propertyKind'] as String? ?? '',
+        propertyPrice = (j['propertyPrice'] as num?)?.toInt(),
+        propertyRent = j['propertyRent'] == true,
+        propertyPhoto = j['propertyPhoto'] as String?,
+        propertySlug = j['propertySlug'] as String?,
         listedByLabel = j['listedByLabel'] as String? ?? '',
-        acceptedAt = j['acceptedAt'] as String? ?? '';
-  final String propertyTitle;
-  final String propertyWhere;
-  final String listedByLabel;
+        rows = _rows(j['rows']),
+        needs = _rows(j['needs']);
+
   final String buyerName;
   final String? buyerPhone;
-  final String acceptedAt;
+  final String? buyerWhatsapp;
+  /// True when the owner of the property rang (otherwise a buyer).
+  final bool fromOwner;
+  final String propertyTitle;
+  final String propertyWhere;
+  final String propertyKind;
+  final int? propertyPrice;
+  final bool propertyRent;
+  final String? propertyPhoto;
+  /// Null when the property has no page this partner can open.
+  final String? propertySlug;
+  final String listedByLabel;
+  final List<(String, String)> rows;
+
+  /// What the buyer wrote in their own requirement; empty when they never posted one.
+  final List<(String, String)> needs;
+
+  static List<(String, String)> _rows(Object? json) => [
+        for (final r in (json as List?) ?? const []) ('${(r as List)[0]}', '${r[1]}'),
+      ];
+}
+
+/// Another partner's property this partner paid to open for a buyer.
+class OpenedProperty {
+  OpenedProperty(Map<String, dynamic> j)
+      : slug = j['slug'] as String,
+        title = j['title'] as String? ?? '',
+        where = j['where'] as String? ?? '',
+        price = (j['price'] as num).toInt(),
+        rent = j['rent'] == true;
+  final String slug;
+  final String title;
+  final String where;
+  final int price;
+  final bool rent;
 }
 
 class BuyerLeadsData {
-  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted});
+  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted, this.opened = const [], this.openFee = 1});
   final String? shopLink;
   final List<BuyerBuzz> waiting;
   final List<BuyerLead> accepted;
+  final List<OpenedProperty> opened;
+
+  /// What opening one property of another partner costs, in rupees.
+  final int openFee;
 }
 
 class Brochure {
@@ -254,6 +311,8 @@ class AgentWorkService {
           shopLink: d['shopLink'] as String?,
           waiting: ((d['waiting'] as List?) ?? []).map((e) => BuyerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           accepted: ((d['accepted'] as List?) ?? []).map((e) => BuyerLead(Map<String, dynamic>.from(e as Map))).toList(),
+          opened: ((d['opened'] as List?) ?? []).map((e) => OpenedProperty(Map<String, dynamic>.from(e as Map))).toList(),
+          openFee: (d['openFee'] as num?)?.toInt() ?? 1,
         );
       });
 

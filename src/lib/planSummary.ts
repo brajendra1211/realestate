@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { buyerHasPaidAccess } from "@/lib/access";
 import { getAgentPlans, getAgentSubscriptionStatus } from "@/lib/agentPlans";
-import { getPlanFees } from "@/lib/listingRequest";
+import { getListingFee } from "@/lib/listingRequest";
 import { getSiteSettings } from "@/lib/site-settings";
+import { isTakenDown } from "@/lib/statusReason";
 import type { AgentListing, ListingRequest } from "@/generated/prisma";
 
 /**
@@ -24,24 +25,23 @@ const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 const day = (d: Date) => d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 const daysLeft = (d: Date) => Math.max(0, Math.ceil((d.getTime() - Date.now()) / 86_400_000));
 const left = (n: number) => `${n} day${n === 1 ? "" : "s"} left`;
-const planName = (plan: string) => (plan === "GOLD" ? "Pro" : "Basic");
 
 type OwnerRow = ListingRequest & {
-  agentListing: Pick<AgentListing, "title" | "approvalStatus" | "listingExpiresAt" | "isDelisted"> | null;
+  agentListing: Pick<AgentListing, "title" | "approvalStatus" | "listingExpiresAt" | "isDelisted" | "statusNote"> | null;
 };
-type Fees = Awaited<ReturnType<typeof getPlanFees>>;
 
 /** What the owner owes (or has running) for one property. */
-export function ownerPayment(r: OwnerRow, fees: Fees): { state: PlanState; lines: string[] } {
-  const prices = `Basic ${rupees(fees.BASIC.fee)} (30 days) or Pro ${rupees(fees.GOLD.fee)} (3 months)`;
-  const paid = `${planName(r.plan)} plan, ${rupees(r.amount)} paid${r.paidAt ? ` on ${day(r.paidAt)}` : ""}.`;
+export function ownerPayment(r: OwnerRow, fee: number): { state: PlanState; lines: string[] } {
+  const price = `${rupees(fee)} for 30 days`;
+  const paid = `${rupees(r.amount)} paid${r.paidAt ? ` on ${day(r.paidAt)}` : ""}.`;
   switch (r.status) {
     case "AWAITING_PAYMENT":
-      return { state: "PAY", lines: ["Your property is verified. Pay now to list it.", prices] };
+      return { state: "PAY", lines: ["Your property is verified. Pay now to list it.", price] };
     case "SUBMITTED": {
       const l = r.agentListing;
       if (l?.approvalStatus === "PENDING") return { state: "WAIT", lines: [paid, "Our team is checking it. Nothing more to pay."] };
-      if (l?.approvalStatus === "REJECTED") return { state: "WAIT", lines: [paid, "It was not listed. Our team will contact you."] };
+      if (l?.approvalStatus === "REJECTED") return { state: "WAIT", lines: [paid, l.statusNote ? `It was not listed. Reason: ${l.statusNote}` : "It was not listed. Our team will contact you."] };
+      if (l && isTakenDown(l)) return { state: "WAIT", lines: [paid, l.statusNote ? `Our team has hidden it. Reason: ${l.statusNote}` : "Our team has hidden it. Ask us for the reason from Support."] };
       const until = l?.listingExpiresAt;
       if (!l || l.isDelisted || (until && until.getTime() <= Date.now())) {
         return { state: "ENDED", lines: [paid, until ? `Your plan ended on ${day(until)}.` : "This listing is no longer live."] };
@@ -55,22 +55,22 @@ export function ownerPayment(r: OwnerRow, fees: Fees): { state: PlanState; lines
     case "CANCELLED":
       return { state: "ENDED", lines: ["This request was closed. Nothing to pay."] };
     default:
-      return { state: "FREE", lines: ["Nothing to pay now.", `You pay only after a partner verifies your property: ${prices}.`] };
+      return { state: "FREE", lines: ["Nothing to pay now.", `You pay only after a partner verifies your property: ${price}.`] };
   }
 }
 
 async function ownerCards(userId: string): Promise<PlanCard[]> {
-  const [rows, fees] = await Promise.all([
+  const [rows, { fee }] = await Promise.all([
     prisma.listingRequest.findMany({
       where: { userId, status: { not: "CANCELLED" } },
       orderBy: { createdAt: "desc" },
       take: 10,
-      include: { agentListing: { select: { title: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true } } },
+      include: { agentListing: { select: { title: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true, statusNote: true } } },
     }),
-    getPlanFees(),
+    getListingFee(),
   ]);
   return rows.map((r) => {
-    const p = ownerPayment(r, fees);
+    const p = ownerPayment(r, fee);
     return {
       ...p,
       title: r.agentListing?.title ?? `${r.purpose === "SELL" ? "Sell" : "Rent out"}: ${[r.locality, r.city].filter(Boolean).join(", ")}`,
@@ -107,7 +107,7 @@ async function buyerCards(userId: string): Promise<PlanCard[]> {
           title: "Browsing is free",
           lines: [
             "Nothing to pay now.",
-            `Pay ${rupees(settings.unlockPassAmount)} only when you want a property's full address and partner number.`,
+            `Pay ${rupees(settings.unlockPassAmount)} only once to see the full address and partner number of every property.`,
           ],
           action: { label: "Find a property", to: "search" },
         },
@@ -147,9 +147,9 @@ async function agentCards(userId: string): Promise<PlanCard[]> {
   if (!agent) return [];
   const [status, plans] = await Promise.all([getAgentSubscriptionStatus(agent.id), getAgentPlans()]);
   if (!status) return [];
-  const from = plans.length ? `Plans start at ${rupees(Math.min(...plans.map((p) => p.price)))}.` : "";
+  const from = plans.length ? `${rupees(plans[0].price)} per month.` : "";
   const sub = status.currentSubscription;
-  const choose = { label: "See plans and pay", to: "agentPlan" as const };
+  const choose = { label: "Pay now", to: "agentPlan" as const };
 
   if (status.primeStatus && sub?.endDate && sub.endDate.getTime() > Date.now()) {
     const n = daysLeft(sub.endDate);
@@ -159,7 +159,7 @@ async function agentCards(userId: string): Promise<PlanCard[]> {
         state: soon ? "PAY" : "ACTIVE",
         title: sub.planName,
         lines: [
-          `${rupees(sub.planPrice)} plan · valid till ${day(sub.endDate)} · ${left(n)}.`,
+          `Valid till ${day(sub.endDate)} · ${left(n)}.`,
           soon ? "Renew now so your buzzer does not stop." : "Nothing to pay now. Your buzzer is on.",
         ],
         action: { label: soon ? "Renew now" : "See plans", to: "agentPlan" },

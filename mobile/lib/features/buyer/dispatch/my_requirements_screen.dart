@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
@@ -11,6 +12,7 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/requirement_board_service.dart';
+import '../../../core/widgets/app_card.dart';
 
 /// The customer's own Buy and Rent requirements and whether a partner has taken them up.
 class MyRequirementsScreen extends StatefulWidget {
@@ -31,7 +33,7 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _future,
         builder: (context, snap) {
-          if (snap.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator());
+          if (snap.connectionState != ConnectionState.done) return const BrandLoader();
           if (snap.hasError) return ErrorView(message: snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : "Could not load. Try again.", onRetry: () => setState(() { _future = _service.mine(); }));
           final items = snap.data ?? [];
           if (items.isEmpty) return const EmptyState(message: 'You have not posted a requirement yet.', icon: Icons.receipt_long_outlined);
@@ -39,9 +41,9 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
             padding: const EdgeInsets.all(AppSpacing.screenH),
             children: [
               for (final r in items)
-                Card(
-                  margin: const EdgeInsets.only(bottom: AppSpacing.md),
-                  child: Padding(
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: AppCard(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

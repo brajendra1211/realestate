@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -10,6 +11,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/info_card.dart';
 
 /// Property cart (share / send to agent) and the saved-requirement watch-list.
 class BuyerCartScreen extends StatefulWidget {
@@ -81,11 +83,11 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
     final code = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send to agent'),
+        title: const Text('Send to Channel Partner'),
         content: TextField(
           controller: ctrl,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(labelText: 'Agent code'),
+          decoration: const InputDecoration(labelText: 'Channel Partner code'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
@@ -96,7 +98,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
     if (code == null || code.isEmpty) return;
     try {
       await _service.shareCart(agentCode: code);
-      _toast('Cart sent to the agent');
+      _toast('Cart sent to the Channel Partner');
     } catch (e) {
       _toast(_err(e));
     }
@@ -121,7 +123,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
           bottom: const TabBar(tabs: [Tab(text: 'Cart'), Tab(text: 'My requirements')]),
         ),
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const BrandLoader()
             : TabBarView(children: [_cartTab(), _reqTab()]),
       ),
     );
@@ -134,21 +136,23 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
     return Column(
       children: [
         Expanded(
-          child: ListView.separated(
+          child: ListView.builder(
             padding: const EdgeInsets.all(AppSpacing.screenH),
             itemCount: _cart.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (_, i) {
               final it = _cart[i];
-              return Card(
-                child: ListTile(
-                  title: Text('${it['title']}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('${it['city'] ?? ''} · ₹${it['price']}'),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => _remove(it['id'] as String),
-                  ),
+              return InfoCard(
+                icon: Icons.home_outlined,
+                title: '${it['title']}',
+                trailing: IconButton(
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: 'Remove',
+                  onPressed: () => _remove(it['id'] as String),
                 ),
+                facts: [
+                  (Icons.location_on_outlined, it['city'] as String?),
+                  (Icons.payments_outlined, '₹${it['price']}'),
+                ],
               );
             },
           ),
@@ -170,7 +174,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
                   child: FilledButton.icon(
                     onPressed: _sendToAgent,
                     icon: const Icon(Icons.send_outlined),
-                    label: const Text('Send to Agent'),
+                    label: const Text('Send to Partner'),
                   ),
                 ),
               ],
@@ -188,27 +192,23 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
         icon: Icons.radar_outlined,
       );
     }
-    return ListView.separated(
+    return ListView.builder(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       itemCount: _reqs.length,
-      separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.sm),
       itemBuilder: (_, i) {
         final r = _reqs[i];
         final status = '${r['status']}';
-        return Card(
-          child: ListTile(
-            title: Text(
-              '${r['purpose']} · ${r['bhk'] != null ? '${r['bhk']} BHK' : 'Any size'}',
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-            subtitle: Text(
-              '${r['societyName'] ?? 'Any society'} · within ${r['radiusKm']} km${r['budgetMax'] != null ? ' · up to ₹${r['budgetMax']}' : ''}\n$status',
-            ),
-            isThreeLine: true,
-            trailing: status == 'ACTIVE'
-                ? IconButton(icon: const Icon(Icons.close), onPressed: () => _cancelReq(r['id'] as String))
-                : const Icon(Icons.check_circle, color: AppColors.success),
-          ),
+        return InfoCard(
+          icon: Icons.home_work_outlined,
+          title: '${r['purpose']} · ${r['bhk'] != null ? '${r['bhk']} BHK' : 'Any size'}',
+          trailing: status == 'ACTIVE'
+              ? IconButton(icon: const Icon(Icons.close), tooltip: 'Cancel', onPressed: () => _cancelReq(r['id'] as String))
+              : const Icon(Icons.check_circle, color: AppColors.success),
+          facts: [
+            (Icons.location_on_outlined, '${r['societyName'] ?? 'Any society'} · within ${r['radiusKm']} km'),
+            if (r['budgetMax'] != null) (Icons.payments_outlined, 'Up to ₹${r['budgetMax']}'),
+            (Icons.info_outline, status),
+          ],
         );
       },
     );

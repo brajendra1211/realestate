@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { isQuietHours } from "@/lib/quietHours";
 
 // Lazily-initialized singleton, same pattern as src/lib/redis.ts — avoids
 // crashing module load when Firebase env vars aren't set yet (dev, or before
@@ -63,9 +64,13 @@ export async function sendPushToUser(
   // through our own handler, foreground, background, or killed alike, so we
   // keep full control every time.
   const realtime = REALTIME_TYPES.includes(data?.type ?? "");
+  // Buzzer alerts off: the message still arrives, without a sound. At night ordinary messages are soundless too
+  // (a buzzer never starts at night, see quietHours.ts; one already running at 11 pm finishes its few minutes).
+  const agent = await prisma.agentProfile.findUnique({ where: { userId }, select: { buzzerAlerts: true } });
+  const silent = agent?.buzzerAlerts === false || (!realtime && isQuietHours());
   const androidTokens = tokens.filter((t) => t.platform !== "IOS");
   const iosTokens = tokens.filter((t) => t.platform === "IOS");
-  const payloadData = { ...data, title: notification.title, body: notification.body };
+  const payloadData = { ...data, title: notification.title, body: notification.body, ...(silent ? { silent: "1" } : {}) };
 
   // iPhones: iOS only shows a push while the app is closed when it carries a normal `notification` (alert) part,
   // so these go out as visible notifications with the high-priority APNs headers. Buzzers expire after a minute.
@@ -90,7 +95,7 @@ export async function sendPushToUser(
         data: payloadData,
         apns: {
           headers: { "apns-priority": "10", ...(realtime ? { "apns-expiration": String(Math.floor(Date.now() / 1000) + 5 * 60) } : {}) },
-          payload: { aps: { sound: "default", "interruption-level": realtime ? "time-sensitive" : "active" } },
+          payload: { aps: silent ? { "interruption-level": "passive" } : { sound: "default", "interruption-level": realtime ? "time-sensitive" : "active" } },
         },
       }),
     );
@@ -125,4 +130,25 @@ export async function sendPushToUser(
       )
       .filter(Boolean),
   };
+}
+
+/**
+ * A partner accepted: phones still ringing for this request go quiet.
+ * Android only, an iPhone plays its sound once and has nothing to stop.
+ */
+export async function stopBuzzer(agentProfileIds: string[], requestId: string) {
+  const fcm = await getMessaging();
+  if (!fcm || agentProfileIds.length === 0) return;
+  const tokens = await prisma.pushToken.findMany({
+    where: { platform: "ANDROID", user: { agentProfile: { id: { in: agentProfileIds } } } },
+    select: { token: true },
+  });
+  // Firebase takes at most 500 phones per call.
+  for (let i = 0; i < tokens.length; i += 500) {
+    await fcm.sendEachForMulticast({
+      tokens: tokens.slice(i, i + 500).map((t) => t.token),
+      data: { type: "buzzer-stop", id: requestId },
+      android: { priority: "high", ttl: 60_000 },
+    });
+  }
 }

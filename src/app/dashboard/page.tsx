@@ -101,7 +101,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
             {listingRequests.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <span className="font-semibold text-slate-800">
-                  {[r.locality, r.city].filter(Boolean).join(", ")} · {r.plan === "GOLD" ? "Pro" : "Basic"}
+                  {[r.locality, r.city].filter(Boolean).join(", ")} 
                 </span>
                 <span className="flex items-center gap-3">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{REQUEST_STATUS_LABEL[r.status]}</span>
@@ -165,14 +165,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               <div>
                 <p className="text-sm font-bold text-blue-900">Active Paid Plan Required</p>
                 <p className="text-xs text-blue-700">
-                  Select an Owner Plan (₹{settings.basicListingFee} for 1 Month or ₹{settings.goldListingFee} for 3 Months) to start publishing verified properties.
+                  List a property for ₹{settings.basicListingFee}. It stays live for 30 days.
                 </p>
               </div>
               <Link
                 href={newHref}
                 className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 transition"
               >
-                Select Plan &amp; List
+                List a property
               </Link>
             </div>
           )}
@@ -218,7 +218,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
           ) : plans.length > 0 && (usage.atLimit || !activeSubscription) ? (
             <div className="mt-5">
               <p className="text-sm font-semibold text-slate-900">
-                {usage.atLimit ? "Quota Reached — Upgrade to add more listings" : "Available plans"}
+                {usage.atLimit ? "Pay again to add another property" : "Listing plan"}
               </p>
               <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {plans.map((plan) => (
@@ -228,7 +228,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                       {plan.price === 0 ? "Free" : `₹${plan.price.toLocaleString("en-IN")}`}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      Up to {plan.listingLimit} listings ·{" "}
+                      {plan.listingLimit} {plan.listingLimit === 1 ? "property" : "properties"} ·{" "}
                       {plan.leadLimit === null ? "Unlimited" : plan.leadLimit} leads
                       {plan.durationDays ? ` · ${plan.durationDays} days` : " · No expiry"}
                     </p>
@@ -243,13 +243,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                 ))}
               </div>
             </div>
-          ) : (
+          ) : activeSubscription ? (
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-50 border border-emerald-200 p-4">
               <div className="flex items-center gap-3">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-xs text-white font-bold">✓</span>
                 <div>
                   <p className="text-sm font-bold text-emerald-950">
-                    Your {activeSubscription?.plan.name} is Active!
+                    {activeSubscription.plan.name} is active
                   </p>
                   <p className="text-xs text-emerald-700">
                     You have <span className="font-bold">{usage.remaining} listing{usage.remaining === 1 ? "" : "s"}</span> remaining in this plan cycle.
@@ -263,7 +263,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                 + List Property Now
               </Link>
             </div>
-          )}
+          ) : null}
         </div>
       )}
 

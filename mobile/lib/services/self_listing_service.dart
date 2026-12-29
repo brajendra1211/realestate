@@ -1,10 +1,11 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../models/listing_status.dart';
 
 class SelfListingPlan {
   const SelfListingPlan({required this.id, required this.name, required this.price, required this.note});
-  final String id; // BASIC | GOLD
+  final String id;
   final String name;
   final int price;
   final String note;
@@ -21,10 +22,12 @@ class SelfListing {
     required this.listingType,
     required this.propertyType,
     required this.price,
-    required this.listingPlan,
     required this.listingFee,
     required this.paid,
     required this.expired,
+    required this.renewable,
+    required this.canPay,
+    required this.status,
     required this.liveUntil,
     required this.where,
     required this.imageUrl,
@@ -36,10 +39,14 @@ class SelfListing {
   final String listingType;
   final String propertyType;
   final int price;
-  final String listingPlan;
   final int listingFee;
   final bool paid;
   final bool expired;
+  /// Ended or ending within 7 days: it can be paid again.
+  final bool renewable;
+  /// Money can be taken for it now (first payment or renewal).
+  final bool canPay;
+  final ListingStatus? status;
   final DateTime? liveUntil;
   final String where;
   final String? imageUrl;
@@ -51,10 +58,12 @@ class SelfListing {
         listingType: j['listingType'] as String,
         propertyType: j['propertyType'] as String,
         price: (j['price'] as num).toInt(),
-        listingPlan: j['listingPlan'] as String? ?? 'BASIC',
         listingFee: (j['listingFee'] as num?)?.toInt() ?? 0,
         paid: j['paid'] as bool? ?? false,
         expired: j['expired'] as bool? ?? false,
+        renewable: j['renewable'] as bool? ?? false,
+        canPay: j.containsKey('due') ? j['due'] != null : j['paid'] != true || j['renewable'] == true,
+        status: ListingStatus.fromJson(j['statusInfo']),
         liveUntil: j['liveUntil'] == null ? null : DateTime.parse(j['liveUntil'] as String).toLocal(),
         where: [j['locality'], j['city']].whereType<String>().where((s) => s.isNotEmpty).join(', '),
         imageUrl: j['imageUrl'] as String?,
@@ -85,9 +94,9 @@ class SelfListingService {
     }
   }
 
-  Future<SelfListingOrder> order(String listingId, String plan) async {
+  Future<SelfListingOrder> order(String listingId) async {
     try {
-      final d = (await _dio.post('/api/agent/self-listings/$listingId/order', data: {'plan': plan})).data as Map;
+      final d = (await _dio.post('/api/agent/self-listings/$listingId/order')).data as Map;
       return SelfListingOrder(
         orderId: d['orderId'] as String,
         amountPaise: (d['amountPaise'] as num).toInt(),

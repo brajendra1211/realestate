@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { AdminPage, StatCard, Pill, EmptyState } from "@/components/admin/ui";
 import { releaseBookingAction } from "./actions";
+import { ReasonForm } from "../properties/ConfirmForm";
 
 const dt = (d: Date | null) => (d ? d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—");
 
@@ -65,11 +66,11 @@ export default async function AdminBookingsPage() {
                   </td>
                   <td className="px-4 py-3">
                     {(r.status === "PAID" || r.status === "PENDING") && (
-                      <form action={releaseBookingAction} className="flex gap-2">
+                      <ReasonForm action={releaseBookingAction} message="Why? The partner will see this." className="flex gap-2">
                         <input type="hidden" name="id" value={r.id} />
                         <button name="status" value="CANCELLED" className="text-xs font-semibold text-slate-500 hover:underline">Cancel</button>
                         {r.status === "PAID" && <button name="status" value="REFUNDED" className="text-xs font-semibold text-rose-600 hover:underline">Mark refunded</button>}
-                      </form>
+                      </ReasonForm>
                     )}
                   </td>
                 </tr>

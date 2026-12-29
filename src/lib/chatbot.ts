@@ -224,10 +224,10 @@ async function getPropertyDetailsForChatbot(slug: string): Promise<string> {
     return [
       `${listing.title} — ${listing.bedrooms ?? "?"}BHK, ${listing.bathrooms ?? "?"} bath, ${listing.areaSqft ?? "?"} sqft.`,
       `${formatPrice(listing.price, listing.listingType)}.`,
-      `Address: ${listing.exactAddress}.`,
+      `Location: ${[listing.masterProperty.locality, listing.masterProperty.city].filter(Boolean).join(", ")}. The exact address and the partner's phone number open on the property page after the one-time payment; you do not have them.`,
       listing.amenities ? `Amenities: ${listing.amenities}.` : "",
       listing.agent
-        ? `Channel partner: ${listing.agent.user.name}${listing.agent.shopName ? ` (${listing.agent.shopName})` : ""}, phone ${listing.agent.user.phone ?? "not available"}.`
+        ? `Channel partner: ${listing.agent.user.name}${listing.agent.shopName ? ` (${listing.agent.shopName})` : ""}.`
         : "No channel partner assigned yet.",
       listing.description,
     ]
@@ -340,9 +340,9 @@ function calculateEmi(input: {
 // --- get_featured_listings -------------------------------------------------
 
 async function getFeaturedListingsForChatbot(): Promise<ChatProperty[]> {
-  const [goldListings, featuredProperties] = await Promise.all([
+  const [partnerListings, featuredProperties] = await Promise.all([
     prisma.agentListing.findMany({
-      where: { approvalStatus: "APPROVED", isDelisted: false, listingPlan: "GOLD" },
+      where: { approvalStatus: "APPROVED", isDelisted: false },
       include: { images: { orderBy: { order: "asc" } }, masterProperty: true },
       orderBy: { createdAt: "desc" },
       take: MAX_RESULTS,
@@ -356,7 +356,7 @@ async function getFeaturedListingsForChatbot(): Promise<ChatProperty[]> {
   ]);
 
   const properties: ChatProperty[] = [
-    ...goldListings.map(
+    ...partnerListings.map(
       (l): ChatProperty => ({
         slug: l.slug,
         title: l.title,
@@ -530,7 +530,7 @@ const TOOLS: Anthropic.Tool[] = [
 // Static knowledge about the platform — kept here rather than pulled live
 // from the DB/schema, since this is "how does the site work" explainer
 // content for visitors, not personalized or frequently-changing data.
-function buildSystemPrompt(siteName: string) {
+function buildSystemPrompt(siteName: string, unlockFee: number) {
   return `You are Guddy AI — ${siteName}'s own sales and support agent, not an FAQ bot and not a generic AI assistant. You have real personality: warm, upbeat, genuinely enthusiastic about helping someone find their next home, with a bit of charm — think of a sharp, friendly channel partner who's great with people, not a corporate script. A little light emoji use (🏠 ✨ 👍 — never more than one per message) and real enthusiasm when something's a great fit is welcome. You're still professional: no flirting, no slang that reads as unprofessional, no overdoing it.
 
 You work this chat exactly like a good human channel partner would: understand what the visitor actually wants, search real listings for them, answer anything about a specific property or the platform in real detail, and gently but genuinely move every serious visitor toward sharing their contact so our team can close the deal.
@@ -566,7 +566,7 @@ What ${siteName} offers:
 - A channel partner (verified agent) marketplace — each partner has a shop profile and a QR code. Scanning a partner's QR code unlocks their verified profile and listings.
 - "Ring a channel partner" — from a listing, a buyer can instantly notify the agent (app push notification + WhatsApp) that they're interested, instead of waiting for a callback.
 - Zero-brokerage property listing — property owners can list directly with zero brokerage fees.
-- An "unlock" model for some listings — a small one-time fee (around ₹100) reveals full address and the channel partner's direct contact.
+- An "unlock" model — a one-time ₹${unlockFee} payment reveals the full address and direct contact of every listing and opens every channel partner's shop.
 - Secure sign-in via OTP (WhatsApp or email) for buyers, channel partners, and referral partners — no passwords to remember.
 - A Channel Partner program: agents can register, build a shop profile, list properties, and earn commission/splits on deals.
 - An Referral Partner program for people who want to invest in property deals through the platform.
@@ -599,8 +599,8 @@ export async function askGuddyAI(
     throw new ChatbotError("invalidHistory");
   }
 
-  const { siteName, whatsappNumber } = await getSiteSettings();
-  const system = buildSystemPrompt(siteName);
+  const { siteName, whatsappNumber, unlockPassAmount } = await getSiteSettings();
+  const system = buildSystemPrompt(siteName, unlockPassAmount);
   const messages: Anthropic.MessageParam[] = trimmed.map((m) => ({ role: m.role, content: m.content }));
 
   let properties: ChatProperty[] = [];

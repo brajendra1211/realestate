@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { rentTasksFor } from "@/lib/rentTask";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { DetailRows } from "@/components/DetailRows";
 import { acceptRentTaskAction } from "./actions";
 
 const dt = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
@@ -36,14 +37,9 @@ export default async function DailyTaskPage() {
               <p className="text-sm font-bold text-ink">{(t.propertyType ?? "Any property").replace(/_/g, " ")} on rent</p>
               <p className="text-sm text-slate-600">{t.where}</p>
               <p className="text-xs text-slate-400">{dt(t.createdAt)}</p>
-              <dl className="mt-3 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
-                {t.rows.map(([label, value]) => (
-                  <div key={label} className="flex gap-2">
-                    <dt className="text-slate-500">{label}:</dt>
-                    <dd className="font-semibold text-ink">{value}</dd>
-                  </div>
-                ))}
-              </dl>
+              <div className="mt-3">
+                <DetailRows rows={t.rows} />
+              </div>
               {t.accepted ? (
                 <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-brand-700">
                   <Phone className="h-4 w-4" /> {t.clientName}

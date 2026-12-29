@@ -18,11 +18,8 @@ function loadScript(): Promise<void> {
   });
 }
 
-type Plan = { id: string; name: string; price: number; note: string };
-
-export function OwnerPayClient({ requestId, statusToken, status, purpose, plans, defaultPlan }: { requestId: string; statusToken: string; status: string; purpose: string; plans: Plan[]; defaultPlan: string }) {
+export function OwnerPayClient({ requestId, statusToken, status, purpose, price }: { requestId: string; statusToken: string; status: string; purpose: string; price: number }) {
   const [state, setState] = useState(status);
-  const [plan, setPlan] = useState(defaultPlan);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -37,13 +34,11 @@ export function OwnerPayClient({ requestId, statusToken, status, purpose, plans,
     return <p className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-700">This property is not ready for payment yet. The partner has to visit and verify it first. Please try again later.</p>;
   }
 
-  const chosen = plans.find((p) => p.id === plan) ?? plans[0];
-
   async function pay() {
     setBusy(true);
     setMsg(null);
     try {
-      const r = await fetch("/api/owner/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId, statusToken, plan }) });
+      const r = await fetch("/api/owner/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ requestId, statusToken }) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Could not start the payment.");
       await loadScript();
@@ -74,21 +69,9 @@ export function OwnerPayClient({ requestId, statusToken, status, purpose, plans,
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-600">The property is verified. Choose a plan and pay to list it.</p>
-      {plans.map((p) => (
-        <label key={p.id} className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3 text-sm ${plan === p.id ? "border-brand-600 bg-brand-50" : "border-slate-200"}`}>
-          <span className="flex items-center gap-2">
-            <input type="radio" name="plan" checked={plan === p.id} onChange={() => setPlan(p.id)} />
-            <span>
-              <b>{p.name}</b>
-              <span className="block text-xs text-slate-500">{p.note}</span>
-            </span>
-          </span>
-          <b>₹{p.price.toLocaleString("en-IN")}</b>
-        </label>
-      ))}
+      <p className="text-sm text-slate-600">The property is verified. Pay the listing fee and it stays listed for 30 days.</p>
       <button onClick={pay} disabled={busy} className="w-full rounded-2xl bg-brand-600 py-3 font-bold text-white hover:bg-brand-700 disabled:opacity-60">
-        {busy ? "Please wait…" : `Pay ₹${chosen.price.toLocaleString("en-IN")}`}
+        {busy ? "Please wait…" : `Pay ₹${price.toLocaleString("en-IN")}`}
       </button>
       {msg && <p className="text-sm text-rose-600">{msg}</p>}
     </div>

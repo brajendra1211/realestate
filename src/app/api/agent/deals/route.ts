@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { createB2BDeal, getDealsForAgent, DealServiceError } from "@/lib/deal";
+import { dealReason } from "@/lib/statusReason";
 import type { PaymentMode } from "@/generated/prisma";
 
 export async function GET() {
@@ -15,7 +16,7 @@ export async function GET() {
 
   try {
     const deals = await getDealsForAgent(agent.id);
-    return NextResponse.json(deals);
+    return NextResponse.json(deals.map((d) => ({ ...d, statusReason: dealReason(d) })));
   } catch (error) {
     console.error("Failed to fetch deals", error);
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });

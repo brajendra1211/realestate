@@ -15,6 +15,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/area_units.dart';
+import '../../../core/utils/city_rates.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_bottom_sheet.dart';
@@ -22,13 +23,18 @@ import '../../../core/widgets/area_converter.dart';
 import '../calculators/property_calculators_card.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/gaj_converter.dart';
+import '../../../core/widgets/place_field.dart';
 import '../../../core/widgets/property_type_field.dart';
 import '../../../core/widgets/property_type_sections.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_chip.dart';
+import '../../../core/widgets/brand_logo.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/skeleton.dart';
+import '../../../core/widgets/slide_toggle.dart';
 import '../../../models/public_listing.dart';
 import '../../../services/public_listings_service.dart';
 import '../search/widgets/listing_card.dart';
@@ -60,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? _ownerPropertyType;
   final _ownerCity = TextEditingController();
   final _ownerLocality = TextEditingController(); // sector
+  final _ownerPlace = PlacePick();
   final _ownerPrice = TextEditingController();
   final _ownerArea = TextEditingController(); // size in sq ft (homes, plots, office, shop, warehouse)
   final _ownerBusiness = TextEditingController(); // Business Setups: Hotel, Hospital, School ...
@@ -94,20 +101,24 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Rent and Rent Out show rental homes; Buy and Sell show homes for sale.
   String get _listingType => _heroTab == 0 || _heroTab == 3 ? 'RENT' : 'SALE';
 
-  // The server filters by listingType; "Verified", "New this week" and "Hot Deals" are narrowed here.
-  Future<List<PublicListingSummary>> _load() async {
-    final type = _listingType;
-    if (_activeChip == 3) {
-      final hot = await _service.getHotDeals();
-      return hot.where((l) => l.listingType == type).toList();
-    }
-    final all = await _service.getListings(listingType: type);
-    if (_activeChip == 1) return all.where((l) => l.agentVerified).toList();
-    if (_activeChip == 2) {
-      final cutoff = DateTime.now().subtract(const Duration(days: 7));
-      return all.where((l) => l.createdAt.isAfter(cutoff)).toList();
-    }
-    return all;
+  Future<List<PublicListingSummary>> _load() async =>
+      _narrow(await (_activeChip == 3 ? _service.getHotDeals() : _service.getListings(listingType: _listingType)));
+
+  /// What the same tab and chip showed last time, to have something on screen while the fresh list loads.
+  List<PublicListingSummary>? get _lastSeen {
+    final last = _activeChip == 3 ? PublicListingsService.lastSeen(hot: true) : PublicListingsService.lastSeen(listingType: _listingType);
+    return last == null ? null : _narrow(last);
+  }
+
+  // The server filters by listingType; "Verified" and "New this week" are narrowed here.
+  List<PublicListingSummary> _narrow(List<PublicListingSummary> all) {
+    final weekAgo = DateTime.now().subtract(const Duration(days: 7));
+    return switch (_activeChip) {
+      1 => all.where((l) => l.agentVerified).toList(),
+      2 => all.where((l) => l.createdAt.isAfter(weekAgo)).toList(),
+      3 => all.where((l) => l.listingType == _listingType).toList(),
+      _ => all,
+    };
   }
 
   void _goSearch({
@@ -124,8 +135,8 @@ class _HomeScreenState extends State<HomeScreen> {
       if (listingType != null && listingType.isNotEmpty) 'listingType': listingType,
       if (propertyType != null && propertyType.isNotEmpty) 'propertyType': propertyType,
       if (bedrooms != null) 'bedrooms': bedrooms.toString(),
-      if (minPrice != null) 'minPrice': minPrice.toString(),
-      if (maxPrice != null) 'maxPrice': maxPrice.toString(),
+      if (minPrice != null) 'minPrice': '${minPrice.round()}',
+      if (maxPrice != null) 'maxPrice': '${maxPrice.round()}',
       if (propertyStatus != null) 'propertyStatus': propertyStatus,
     };
     context.push(
@@ -302,220 +313,216 @@ class _HomeScreenState extends State<HomeScreen> {
       backgroundColor: AppColors.background,
       body: RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: () async => setState(() { _future = _load(); }),
+        edgeOffset: MediaQuery.paddingOf(context).top + BrandBar.height,
+        onRefresh: () async {
+          setState(() { _future = _load(); });
+          try {
+            await _future;
+          } catch (_) {} // shown by the list itself
+        },
         child: CustomScrollView(
           slivers: [
-            SliverToBoxAdapter(child: _heroWithSearch(context)),
+            BrandBar(
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.emoji_events_outlined),
+                  tooltip: 'Partner ranking',
+                  onPressed: () => context.push(RoutePaths.leaderboard),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.qr_code_scanner_rounded),
+                  tooltip: 'Scan a partner QR',
+                  onPressed: () => context.push(RoutePaths.qrScanner),
+                ),
+              ],
+            ),
+            SliverToBoxAdapter(child: _hero(context)),
             // Sell / Rent Out are for owners: no property list there, only how it works.
             if (_heroTab >= 2)
               SliverToBoxAdapter(child: _ownerSteps(context))
             else ...[
-              SliverToBoxAdapter(child: _sectionHead(context)),
-              SliverToBoxAdapter(child: _chips(context)),
-              SliverPadding(
-                padding: _pad(context, top: AppSpacing.md),
-                sliver: SliverToBoxAdapter(child: _listings()),
-              ),
-              SliverToBoxAdapter(child: _scanQrPromoCard(context)),
-              SliverToBoxAdapter(child: _ownerCalloutBanner(context)),
+              SliverToBoxAdapter(child: _listings(context)),
+              SliverToBoxAdapter(child: _shortcuts(context)),
               SliverToBoxAdapter(child: _categoryGrid(context)),
+              SliverToBoxAdapter(child: _ownerCalloutBanner(context)),
+              SliverToBoxAdapter(child: FutureBuilder(future: _future, builder: (context, _) => _cityRates(context))),
               SliverToBoxAdapter(
-                child: Padding(padding: _pad(context, top: AppSpacing.s12, bottom: AppSpacing.s20), child: const PropertyCalculatorsCard()),
+                child: Padding(padding: _pad(context, bottom: AppSpacing.lg), child: const PropertyCalculatorsCard()),
               ),
-              SliverToBoxAdapter(child: _priceTrendsWidget(context)),
-              SliverToBoxAdapter(child: _topCitiesWidget(context)),
-              SliverToBoxAdapter(child: _trustBadgesWidget(context)),
+              SliverToBoxAdapter(child: _cities(context)),
+              SliverToBoxAdapter(child: _why(context)),
             ],
-            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xl)),
+            const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
           ],
         ),
       ),
     );
   }
 
-  /// How selling / renting out works, step by step.
-  Widget _ownerSteps(BuildContext context) {
-    final sell = _heroTab == 2;
-    final steps = <(IconData, String, String)>[
-      (Icons.place, 'Tell us about your property', 'Choose the property type, enter where it is above, then tap Start.'),
-      (Icons.lock_outline, 'Verify your number', 'Give your name and mobile number and confirm the OTP.'),
-      (Icons.notifications_active_outlined, 'A nearby partner is called', 'Verified partners within 5, 10, 15 km and then all partners are alerted until one accepts.'),
-      (Icons.apartment_rounded, 'The partner visits', 'They add all the details and photos. You do not fill any long form.'),
-      (Icons.verified, 'You confirm with an OTP', 'Check the details and share the OTP with the partner to verify them.'),
-      (
-        Icons.payments_outlined,
-        sell ? 'Pay and we list it' : 'Pay and go live',
-        sell ? 'Pay after verification. Our team checks everything and lists your property.' : 'Pay after verification. Your property goes live for tenants.',
-      ),
-    ];
-
-    return Padding(
-      padding: _pad(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(sell ? 'How selling works' : 'How renting out works', style: AppTextStyles.h2),
-          const SizedBox(height: AppSpacing.md),
-          for (var i = 0; i < steps.length; i++)
-            _RiseIn(
-              key: ValueKey('step-$_heroTab-$i'),
-              delay: Duration(milliseconds: 60 + i * 90),
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Number bubble with a line running down to the next step.
-                    Column(
-                      children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: const BoxDecoration(gradient: AppColors.gradientPrimary, shape: BoxShape.circle),
-                          child: Text('${i + 1}', style: AppTextStyles.bodyBold.copyWith(color: AppColors.textOnPrimary)),
-                        ),
-                        if (i < steps.length - 1) Expanded(child: Container(width: 2, color: AppColors.border)),
-                      ],
-                    ),
-                    const SizedBox(width: AppSpacing.s12),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.s12),
-                        child: AppCard(
-                          padding: const EdgeInsets.all(AppSpacing.s12),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(steps[i].$1, size: 24, color: AppColors.primary),
-                              const SizedBox(width: AppSpacing.s12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(steps[i].$2, style: AppTextStyles.bodyBold),
-                                    const SizedBox(height: 2),
-                                    Text(steps[i].$3, style: AppTextStyles.caption),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionTitle(String text, {String? subtitle}) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(text, style: AppTextStyles.h2),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(subtitle, style: AppTextStyles.caption),
-          ],
-        ],
-      );
-
-  Widget _scanQrPromoCard(BuildContext context) {
-    return Padding(
-      padding: _pad(context, bottom: AppSpacing.s12),
-      child: AppCard(
-        onTap: () => context.push(RoutePaths.qrScanner),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
-              child: const Icon(Icons.qr_code_scanner_rounded, color: AppColors.primary, size: 24),
-            ),
-            const SizedBox(width: AppSpacing.s12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Scan Channel Partner QR', style: AppTextStyles.bodyBold),
-                  const SizedBox(height: 2),
-                  Text('See their profile and verified listings', style: AppTextStyles.caption),
-                ],
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            const Icon(Icons.arrow_forward_rounded, color: AppColors.primary, size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _heroWithSearch(BuildContext context) {
-    final topInset = MediaQuery.paddingOf(context).top;
+  /// The night band runs on from the top bar and ends behind the search card.
+  Widget _hero(BuildContext context) {
+    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
     final textScale = MediaQuery.textScalerOf(context).scale(1);
-    // The blue band sits behind the top of the search card, so the card overlaps it without leaving a gap below.
     return Stack(
       children: [
         Positioned(
           top: 0,
           left: 0,
           right: 0,
-          height: topInset + 170 * textScale,
-          child: const DecoratedBox(decoration: BoxDecoration(gradient: AppColors.gradientPrimary)),
+          height: 220 * textScale,
+          child: const ClipRRect(
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
+            child: BlueprintBackground(flat: true, child: SizedBox.expand()),
+          ),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _heroStack(context, topInset),
-            Padding(
-              padding: _pad(context),
-              child: _RiseIn(
-                delay: const Duration(milliseconds: 340),
-                offset: 16,
-                child: _heroSearchBar(),
+        Padding(
+          padding: EdgeInsets.fromLTRB(h, AppSpacing.md, h, AppSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Entrance(
+                child: Text.rich(
+                  const TextSpan(children: [
+                    TextSpan(text: 'Find your '),
+                    TextSpan(text: 'Property', style: TextStyle(color: AppColors.primaryNeon)),
+                  ]),
+                  style: AppTextStyles.display.copyWith(color: AppColors.onNight),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
-          ],
+              const SizedBox(height: AppSpacing.xs),
+              Entrance(
+                child: Text(
+                  'Your Dream? Already Listed.',
+                  style: AppTextStyles.h3.copyWith(color: AppColors.primaryNeon),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Entrance(
+                child: Text(
+                  'Rent, buy, sell or rent out with a verified partner near you.',
+                  style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s20),
+              Entrance(child: _heroCard()),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  Widget _heroStack(BuildContext context, double topInset) {
-    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(h, topInset + AppSpacing.md, h, AppSpacing.lg),
+  void _selectTab(int i) {
+    if (i == _heroTab) return;
+    setState(() {
+      // Rent is per month, Buy is Lac/Cr, so a budget picked on one makes no sense on the other.
+      if ((_heroTab == 0) != (i == 0)) {
+        _selectedBudgetLabel = null;
+        _selectedMinPrice = null;
+        _selectedMaxPrice = null;
+      }
+      final before = _listingType;
+      _heroTab = i;
+      if (before != _listingType) _future = _load();
+    });
+  }
+
+  Widget _heroCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: const [BoxShadow(color: Color(0x240B2A45), blurRadius: 30, offset: Offset(0, 14))],
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          _RiseIn(
-            delay: const Duration(milliseconds: 100),
-            child: Text.rich(
-              TextSpan(
-                style: AppTextStyles.display.copyWith(color: AppColors.textOnPrimary),
-                children: [
-                  TextSpan(text: AppBrand.wordmarkPrefix),
-                  TextSpan(text: AppBrand.wordmarkSuffix, style: const TextStyle(color: AppColors.primaryLight)),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.s12),
+            child: SlideToggle(labels: const ['Rent', 'Buy', 'Sell', 'Rent Out'], index: _heroTab, onChanged: _selectTab),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            alignment: Alignment.topCenter,
+            child: _heroTab >= 2 ? _ownerTabCard() : _searchForm(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Rent / Buy: place, type, budget, BHK, then Search.
+  Widget _searchForm() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppSpacing.s12, 0, AppSpacing.s12, AppSpacing.xs),
+      child: Column(
+        children: [
+          TextField(
+            controller: _heroSearchController,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() {}), // shows or hides the clear button
+            onSubmitted: (_) => _executeHeroSearch(),
+            style: AppTextStyles.bodyBold,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.location_on_outlined, color: AppColors.primary),
+              hintText: propertyTypeHasProject(_heroPropertyType) ? 'Project, city or locality' : 'City or locality',
+              suffixIcon: _heroSearchController.text.isEmpty
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      tooltip: 'Clear',
+                      onPressed: () => setState(_heroSearchController.clear),
+                    ),
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          _RiseIn(
-            delay: const Duration(milliseconds: 220),
-            child: SizedBox(
-              width: 260,
-              child: Text(
-                'Curated, verified listings from channel partners who show up.',
-                style: AppTextStyles.body.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.92)),
+          Row(
+            children: [
+              _filterBox(
+                icon: Icons.apartment_rounded,
+                label: _heroPropertyType == null ? 'Type' : kPropertyTypeOptions.firstWhere((t) => t.$2 == _heroPropertyType).$1,
+                active: _heroPropertyType != null,
+                onTap: _pickHeroPropertyType,
               ),
+              const SizedBox(width: AppSpacing.sm),
+              _filterBox(
+                icon: Icons.currency_rupee_rounded,
+                label: _selectedBudgetLabel ?? 'Budget',
+                active: _selectedBudgetLabel != null,
+                onTap: _pickHeroBudget,
+              ),
+              if (propertyTypeHasBhk(_heroPropertyType)) ...[
+                const SizedBox(width: AppSpacing.sm),
+                _filterBox(
+                  icon: Icons.bed_rounded,
+                  label: _selectedBhk != null ? '$_selectedBhk BHK' : 'BHK',
+                  active: _selectedBhk != null,
+                  onTap: _pickHeroBhk,
+                ),
+              ],
+            ],
+          ),
+          if (_heroTab == 1 && propertyTypeHasStatus(_heroPropertyType)) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Row(
+              children: [
+                _filterBox(
+                  icon: Icons.event_available_outlined,
+                  label: propertyStatusLabel(_heroStatus) ?? 'Property status',
+                  active: _heroStatus != null,
+                  onTap: _pickHeroStatus,
+                ),
+              ],
             ),
+          ],
+          const SizedBox(height: AppSpacing.s12),
+          AppButton(label: 'Search', icon: Icons.search_rounded, expand: true, onPressed: _executeHeroSearch),
+          TextButton(
+            onPressed: () => context.push(
+              '${RoutePaths.buyerDispatch}?purpose=${_heroTab == 0 ? 'RENT' : 'BUY'}${_heroPropertyType != null ? '&propertyType=$_heroPropertyType' : ''}${_selectedMinPrice != null ? '&min=${_selectedMinPrice!.round()}' : ''}${_selectedMaxPrice != null ? '&max=${_selectedMaxPrice!.round()}' : ''}',
+            ),
+            child: Text(_heroTab == 0 ? 'Post my rent requirement' : 'Post my buy requirement'),
           ),
         ],
       ),
@@ -524,212 +531,34 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _filterBox({required IconData icon, required String label, required bool active, required VoidCallback onTap}) {
     return Expanded(
-      child: InkWell(
+      child: Material(
+        color: active ? AppColors.primaryLight : AppColors.background,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.s12 - 2),
-          decoration: BoxDecoration(
-            color: active ? AppColors.primaryLight : AppColors.background,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: active ? AppColors.primary : AppColors.border),
-          ),
-          child: Row(
-            children: [
-              Icon(icon, size: 16, color: active ? AppColors.primary : AppColors.textMuted),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.caption.copyWith(
-                    color: active ? AppColors.textPrimary : AppColors.textSecondary,
-                    fontWeight: active ? FontWeight.w600 : FontWeight.w400,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: AppSpacing.s12),
+            child: Row(
+              children: [
+                Icon(icon, size: 16, color: active ? AppColors.primaryDark : AppColors.textMuted),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(
+                      color: active ? AppColors.primaryDark : AppColors.textSecondary,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              const Icon(Icons.arrow_drop_down, size: 20, color: AppColors.textMuted),
-            ],
+                const Icon(Icons.expand_more, size: 18, color: AppColors.textMuted),
+              ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _heroSearchBar() {
-    final tabs = ['Rent', 'Buy', 'Sell', 'Rent Out'];
-    final ownerTab = _heroTab >= 2;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.s12, AppSpacing.s12, AppSpacing.xs),
-            child: Container(
-              height: 44,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: AppColors.background, borderRadius: BorderRadius.circular(AppRadius.pill)),
-              child: Stack(
-                children: [
-                  // The highlight slides to the chosen tab.
-                  AnimatedAlign(
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment(-1 + _heroTab * 2 / (tabs.length - 1), 0),
-                    child: FractionallySizedBox(
-                      widthFactor: 1 / tabs.length,
-                      heightFactor: 1,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: AppColors.gradientPrimary,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                        ),
-                      ),
-                    ),
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: List.generate(tabs.length, (i) {
-                      final active = _heroTab == i;
-                      return Expanded(
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onTap: () {
-                            if (i == _heroTab) return;
-                            setState(() {
-                              // Rent is per month, Buy is Lac/Cr, so a budget picked on one makes no sense on the other.
-                              if ((_heroTab == 0) != (i == 0)) {
-                                _selectedBudgetLabel = null;
-                                _selectedMinPrice = null;
-                                _selectedMaxPrice = null;
-                              }
-                              final before = _listingType;
-                              _heroTab = i;
-                              if (before != _listingType) _future = _load();
-                            });
-                          },
-                          child: Center(
-                            child: Text(
-                              tabs[i],
-                              maxLines: 1,
-                              style: AppTextStyles.caption.copyWith(
-                                color: active ? AppColors.textOnPrimary : AppColors.textSecondary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          if (ownerTab)
-            _ownerTabCard()
-          else ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12 + 2, vertical: AppSpacing.xs),
-            child: Row(
-              children: [
-                const Icon(Icons.location_on_outlined, size: 24, color: AppColors.primary),
-                const SizedBox(width: AppSpacing.s12 - 2),
-                Expanded(
-                  child: TextField(
-                    controller: _heroSearchController,
-                    textInputAction: TextInputAction.search,
-                    style: AppTextStyles.body.copyWith(color: AppColors.textPrimary),
-                    decoration: InputDecoration(
-                      isDense: true,
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.s12),
-                      hintText: propertyTypeHasProject(_heroPropertyType) ? 'Search project, city, locality…' : 'Search city, locality…',
-                      hintStyle: AppTextStyles.body.copyWith(color: AppColors.textMuted),
-                    ),
-                    onSubmitted: (_) => _executeHeroSearch(),
-                  ),
-                ),
-                if (_heroSearchController.text.isNotEmpty)
-                  InkWell(
-                    onTap: () {
-                      _heroSearchController.clear();
-                      setState(() {});
-                    },
-                    child: const Icon(Icons.close_rounded, size: 20, color: AppColors.textMuted),
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.s12, AppSpacing.xs, AppSpacing.s12, AppSpacing.s12),
-            child: Row(
-              children: [
-                _filterBox(
-                  icon: Icons.apartment_rounded,
-                  label: _heroPropertyType == null
-                      ? 'Type'
-                      : kPropertyTypeOptions.firstWhere((t) => t.$2 == _heroPropertyType).$1,
-                  active: _heroPropertyType != null,
-                  onTap: _pickHeroPropertyType,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                _filterBox(
-                  icon: Icons.currency_rupee_rounded,
-                  label: _selectedBudgetLabel ?? 'Budget',
-                  active: _selectedBudgetLabel != null,
-                  onTap: _pickHeroBudget,
-                ),
-                if (propertyTypeHasBhk(_heroPropertyType)) ...[
-                  const SizedBox(width: AppSpacing.sm),
-                  _filterBox(
-                    icon: Icons.bed_rounded,
-                    label: _selectedBhk != null ? '$_selectedBhk BHK' : 'BHK',
-                    active: _selectedBhk != null,
-                    onTap: _pickHeroBhk,
-                  ),
-                ],
-              ],
-            ),
-          ),
-          if (_heroTab == 1 && propertyTypeHasStatus(_heroPropertyType))
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.s12, 0, AppSpacing.s12, AppSpacing.s12),
-              child: Row(
-                children: [
-                  _filterBox(
-                    icon: Icons.event_available_outlined,
-                    label: propertyStatusLabel(_heroStatus) ?? 'Property status',
-                    active: _heroStatus != null,
-                    onTap: _pickHeroStatus,
-                  ),
-                ],
-              ),
-            ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12),
-            child: AppButton(label: 'Search', icon: Icons.search_rounded, expand: true, onPressed: _executeHeroSearch),
-          ),
-          TextButton(
-            onPressed: () => context.push(
-              '${RoutePaths.buyerDispatch}?purpose=${_heroTab == 0 ? 'RENT' : 'BUY'}${_heroPropertyType != null ? '&propertyType=$_heroPropertyType' : ''}${_selectedMinPrice != null ? '&min=${_selectedMinPrice!.round()}' : ''}${_selectedMaxPrice != null ? '&max=${_selectedMaxPrice!.round()}' : ''}',
-            ),
-            child: Text(_heroTab == 0 ? 'Post my Rent requirement' : 'Post my Buy requirement'),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          ],
-        ],
       ),
     );
   }
@@ -743,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(sell ? 'Want to sell your property?' : 'Want to rent out your property?', style: AppTextStyles.bodyBold),
+          Text(sell ? 'Want to sell your property?' : 'Want to rent out your property?', style: AppTextStyles.h3),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Tell us where it is and what it is. A verified partner near you visits, adds all the details and lists it for you. You pay only after your property is verified.',
@@ -760,13 +589,15 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             const SizedBox(height: AppSpacing.sm),
           ],
-          TextField(
+          PlaceField(
             controller: _ownerLocality,
+            pick: _ownerPlace,
+            city: _ownerCity,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(labelText: 'Sector / Area / Village', hintText: 'e.g. Sector 62'),
           ),
           const SizedBox(height: AppSpacing.sm),
-          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Search city, locality', prefixIcon: Icon(Icons.place))),
+          TextField(controller: _ownerCity, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'City', prefixIcon: Icon(Icons.place))),
           const SizedBox(height: AppSpacing.sm),
           if (propertyTypeUsesAreaConverter(_ownerPropertyType)) ...[
             // Any Indian unit; it fills the sq ft (or bigha for land) the next screen already reads.
@@ -852,7 +683,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onChanged: (_) => setState(() {}), // keeps the lakh / crore line below up to date
                   keyboardType: TextInputType.number,
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
-                  decoration: InputDecoration(labelText: sell ? 'Budget (price)' : 'Budget (rent/month)', prefixText: '₹ '),
+                  decoration: InputDecoration(labelText: sell ? 'Expected price' : 'Expected rent / month', prefixText: '₹ '),
                 ),
               ),
             ],
@@ -879,6 +710,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 'purpose': sell ? 'SELL' : 'RENT',
                 'city': _ownerCity.text.trim(),
                 if (_ownerLocality.text.trim().isNotEmpty) 'locality': _ownerLocality.text.trim(),
+                'point': ?_ownerPlace.point,
                 'propertyType': _ownerPropertyType!,
                 if (_ownerPropertyType == 'BUSINESS_SETUP' && _ownerBusiness.text.trim().isNotEmpty) 'business': _ownerBusiness.text.trim(),
                 if (propertyTypeHasBhk(_ownerPropertyType) && _ownerBhk != null) 'bhk': '$_ownerBhk',
@@ -895,443 +727,411 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _ownerCalloutBanner(BuildContext context) {
-    return Padding(
-      padding: _pad(context, bottom: AppSpacing.md),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          gradient: AppColors.gradientPrimary,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          boxShadow: AppColors.neonGlow,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.textOnPrimary.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Text('ZERO BROKERAGE', style: AppTextStyles.small.copyWith(color: AppColors.textOnPrimary, fontWeight: FontWeight.w800)),
-                ),
-                const Spacer(),
-                const Icon(Icons.verified, size: 20, color: AppColors.textOnPrimary),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.s12 - 2),
-            Text('Are you a Property Owner?', style: AppTextStyles.h2.copyWith(color: AppColors.textOnPrimary)),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              'List your property from ₹299. A verified partner checks it on site and your listing goes live with a Verified badge.',
-              style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary.withValues(alpha: 0.92)),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppButton(
-              label: 'List your property',
-              icon: Icons.add_home_work_rounded,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => context.push(RoutePaths.ownerStart),
-            ),
-          ],
-        ),
+  /// How selling / renting out works, step by step.
+  Widget _ownerSteps(BuildContext context) {
+    final sell = _heroTab == 2;
+    final steps = <(IconData, String, String)>[
+      (Icons.place, 'Tell us about your property', 'Choose the property type, enter where it is above, then tap Start.'),
+      (Icons.lock_outline, 'Verify your number', 'Give your name and mobile number and confirm the OTP.'),
+      (Icons.notifications_active_outlined, 'A nearby partner is called', 'Verified partners within 5, 10, 15 km and then all partners are alerted until one accepts.'),
+      (Icons.apartment_rounded, 'The partner visits', 'They add all the details and photos. You do not fill any long form.'),
+      (Icons.verified, 'You confirm with an OTP', 'Check the details and share the OTP with the partner to verify them.'),
+      (
+        Icons.payments_outlined,
+        sell ? 'Pay and we list it' : 'Pay and go live',
+        sell ? 'Pay after verification. Our team checks everything and lists your property.' : 'Pay after verification. Your property goes live for tenants.',
       ),
-    );
-  }
-
-  Widget _categoryGrid(BuildContext context) {
-    final categories = [
-      {'title': 'Apartments', 'subtitle': 'Flats & High-rise', 'type': 'APARTMENT', 'icon': Icons.apartment_rounded},
-      {'title': 'Villas', 'subtitle': 'Luxury & Independent', 'type': 'VILLA', 'icon': Icons.villa_rounded},
-      {'title': 'Shops', 'subtitle': 'Shops & Showrooms', 'type': 'SHOP', 'icon': Icons.storefront_rounded},
-      {'title': 'Plots & Land', 'subtitle': 'Gated & Open', 'type': 'PLOT', 'icon': Icons.landscape_rounded},
-      {'title': 'Builder Floors', 'subtitle': 'Independent Floors', 'type': 'BUILDER_FLOOR', 'icon': Icons.layers_rounded},
-      {'title': 'Office Space', 'subtitle': 'Workspaces & Co-work', 'type': 'OFFICE', 'icon': Icons.business_center_rounded},
     ];
 
     return Padding(
-      padding: _pad(context, bottom: AppSpacing.lg),
+      padding: _pad(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _sectionTitle('Explore Property Types'),
-              InkWell(
-                onTap: () => _goSearch(),
-                child: Text('All Types', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.s12),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: categories.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: AppSpacing.s12 - 2,
-              mainAxisSpacing: AppSpacing.s12 - 2,
-              childAspectRatio: 0.9,
-            ),
-            itemBuilder: (context, index) {
-              final cat = categories[index];
-              return AppCard(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.s12 - 2),
-                onTap: () => _goSearch(propertyType: cat['type'] as String),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+          Text(sell ? 'How selling works' : 'How renting out works', style: AppTextStyles.h2),
+          const SizedBox(height: AppSpacing.md),
+          for (var i = 0; i < steps.length; i++)
+            IntrinsicHeight(
+              key: ValueKey('step-$_heroTab-$i'),
+              child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: const BoxDecoration(color: AppColors.primaryLight, shape: BoxShape.circle),
-                      child: Icon(cat['icon'] as IconData, size: 24, color: AppColors.primary),
+                    // Number bubble with a line running down to the next step.
+                    Column(
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: AppColors.night, shape: BoxShape.circle),
+                          child: Text('${i + 1}', style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryNeon)),
+                        ),
+                        if (i < steps.length - 1) Expanded(child: Container(width: 2, color: AppColors.border)),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.sm),
-                    Text(
-                      cat['title'] as String,
-                      style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      cat['subtitle'] as String,
-                      style: AppTextStyles.small.copyWith(color: AppColors.textSecondary),
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    const SizedBox(width: AppSpacing.s12),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.s12),
+                        child: AppCard(
+                          padding: const EdgeInsets.all(AppSpacing.s12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(steps[i].$1, size: 24, color: AppColors.primary),
+                              const SizedBox(width: AppSpacing.s12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(steps[i].$2, style: AppTextStyles.bodyBold),
+                                    const SizedBox(height: 2),
+                                    Text(steps[i].$3, style: AppTextStyles.caption),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-              );
-            },
-          ),
+              ),
         ],
       ),
     );
   }
 
-  Widget _chips(BuildContext context) {
-    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: h),
-        itemCount: _chipLabels.length,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
-        itemBuilder: (context, i) => AppChip(
-          label: _chipLabels[i],
-          selected: i == _activeChip,
-          onTap: () => setState(() {
-            _activeChip = i;
-            _future = _load();
-          }),
-        ),
-      ),
-    );
-  }
-
-  Widget _sectionHead(BuildContext context) {
-    return Padding(
-      padding: _pad(context, bottom: AppSpacing.s12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: Text(
-              _listingType == 'RENT' ? 'Homes for rent' : 'Homes for sale',
-              key: ValueKey(_listingType),
-              style: AppTextStyles.h2,
-            ),
-          ),
-          InkWell(
-            onTap: () => _goSearch(listingType: _listingType),
-            child: Text('View all', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _listings() {
-    return FutureBuilder<List<PublicListingSummary>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Column(
-            children: [
-              ListingCardSkeleton(),
-              SizedBox(height: AppSpacing.md),
-              ListingCardSkeleton(),
-            ],
-          );
-        }
-        if (snapshot.hasError) {
-          final message = snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.';
-          return ErrorView(message: message, onRetry: () => setState(() { _future = _load(); }));
-        }
-        final listings = snapshot.data ?? [];
-        if (listings.isEmpty) {
-          return const EmptyState(message: 'Nothing here yet. Try another filter.');
-        }
-        // Homes with a photo first: an empty picture box makes a poor first card.
-        final ordered = [
-          ...listings.where((l) => l.images.isNotEmpty),
-          ...listings.where((l) => l.images.isEmpty),
-        ];
-        final shown = ordered.length > 6 ? ordered.sublist(0, 6) : ordered;
-        return Column(
+  /// Section title with an optional link at its end.
+  Widget _head(BuildContext context, String title, {String? note, String? link, VoidCallback? onLink}) => Padding(
+        padding: _pad(context, bottom: AppSpacing.s12),
+        child: Row(
           children: [
-            for (var i = 0; i < shown.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                child: _RiseIn(
-                  // A new key per tab/chip replays the entrance animation.
-                  key: ValueKey('${shown[i].id}-$_activeChip'),
-                  delay: Duration(milliseconds: 60 + i * 90),
-                  child: ListingCard(
-                    listing: shown[i],
-                    showPricePerSqft: true,
-                    showVerified: true,
-                    isFavorite: _favorites.contains(shown[i].id),
-                    onFavorite: () => setState(() {
-                      _favorites.contains(shown[i].id) ? _favorites.remove(shown[i].id) : _favorites.add(shown[i].id);
-                    }),
-                    onTap: () => context.push(RoutePaths.listingDetailPath(shown[i].slug)),
-                  ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: AppTextStyles.h2),
+                  if (note != null) Text(note, style: AppTextStyles.caption),
+                ],
+              ),
+            ),
+            if (link != null)
+              InkWell(
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                onTap: onLink,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs, vertical: AppSpacing.sm),
+                  child: Text(link, style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
                 ),
               ),
           ],
+        ),
+      );
+
+  Widget _listings(BuildContext context) {
+    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _head(
+          context,
+          _listingType == 'RENT' ? 'Homes for rent' : 'Homes for sale',
+          link: 'View all',
+          onLink: () => _goSearch(listingType: _listingType),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: h),
+          child: Row(
+            children: [
+              for (var i = 0; i < _chipLabels.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.sm),
+                  child: AppChip(
+                    label: _chipLabels[i],
+                    selected: i == _activeChip,
+                    onTap: () => setState(() {
+                      _activeChip = i;
+                      _future = _load();
+                    }),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        _rail(context),
+      ],
+    );
+  }
+
+  /// The homes side by side; the next one peeks in from the edge.
+  Widget _rail(BuildContext context) {
+    final screen = MediaQuery.sizeOf(context).width;
+    final h = AppSpacing.screenPadding(screen);
+    final width = (screen * 0.8).clamp(240.0, 340.0);
+    // Room for the card's shadow, which a scrolling row would cut off.
+    const above = AppSpacing.md, below = AppSpacing.lg;
+    final height = listingCardExtent(context, width) + above + below;
+
+    Widget row(int count, Widget Function(int i) item) => SizedBox(
+          height: height,
+          child: ListView.separated(
+            key: ValueKey('$_listingType-$_activeChip'),
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.fromLTRB(h, above, h, below),
+            itemCount: count,
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s12),
+            itemBuilder: (_, i) => SizedBox(width: width, child: item(i)),
+          ),
         );
+
+    return FutureBuilder<List<PublicListingSummary>>(
+      future: _future,
+      builder: (context, snapshot) {
+        final done = snapshot.connectionState == ConnectionState.done;
+        final listings = done ? snapshot.data ?? _lastSeen : _lastSeen;
+        if (listings == null) {
+          if (!done) return row(2, (_) => const ListingCardSkeleton());
+          final message = snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.';
+          return ErrorView(message: message, onRetry: () => setState(() { _future = _load(); }));
+        }
+        if (listings.isEmpty) return const EmptyState(message: 'Nothing here yet. Try another filter.');
+        // Homes with a photo first: an empty picture box makes a poor first card.
+        final shown = [
+          ...listings.where((l) => l.images.isNotEmpty),
+          ...listings.where((l) => l.images.isEmpty),
+        ].take(8).toList();
+        return row(shown.length, (i) {
+          final l = shown[i];
+          final tag = 'home-${l.id}';
+          return ListingCard(
+            listing: l,
+            photoTag: tag,
+            isFavorite: _favorites.contains(l.id),
+            onFavorite: () => setState(() => _favorites.contains(l.id) ? _favorites.remove(l.id) : _favorites.add(l.id)),
+            onTap: () => context.push(RoutePaths.listingDetailPath(l.slug), extra: (tag: tag, url: l.coverImageUrl)),
+          );
+        });
       },
     );
   }
 
-  Widget _priceTrendsWidget(BuildContext context) {
-    final trends = [
-      {'city': 'Delhi NCR', 'rate': '₹8,450', 'change': '+12.4%'},
-      {'city': 'Mumbai', 'rate': '₹21,800', 'change': '+8.2%'},
-      {'city': 'Bengaluru', 'rate': '₹9,650', 'change': '+14.1%'},
-      {'city': 'Gurugram', 'rate': '₹11,200', 'change': '+18.5%'},
-      {'city': 'Pune', 'rate': '₹7,900', 'change': '+9.7%'},
-    ];
-    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
-
-    return Padding(
-      padding: EdgeInsets.only(top: AppSpacing.s12, bottom: AppSpacing.s20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: h),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _sectionTitle('Market Price Trends', subtitle: 'Average residential rates / sq.ft'),
-                const Icon(Icons.trending_up_rounded, color: AppColors.primary, size: 24),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.s12),
-          SizedBox(
-            height: 108,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.symmetric(horizontal: h),
-              itemCount: trends.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s12 - 2),
-              itemBuilder: (context, i) {
-                final t = trends[i];
-                return SizedBox(
-                  width: 150,
-                  child: AppCard(
-                    padding: const EdgeInsets.all(AppSpacing.s12),
-                    onTap: () => _goSearch(city: t['city']),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                t['city']!,
-                                style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: AppColors.success.withValues(alpha: 0.14),
-                                borderRadius: BorderRadius.circular(AppRadius.sm),
-                              ),
-                              child: Text(t['change']!, style: AppTextStyles.small.copyWith(color: AppColors.successDark, fontWeight: FontWeight.w700)),
-                            ),
-                          ],
-                        ),
-                        Text(t['rate']!, style: AppTextStyles.price),
-                        Text('per sq.ft • Explore', style: AppTextStyles.small.copyWith(color: AppColors.primaryDark)),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _topCitiesWidget(BuildContext context) {
-    final cities = [
-      {'name': 'Delhi NCR', 'icon': Icons.location_city_rounded},
-      {'name': 'Mumbai', 'icon': Icons.apartment_rounded},
-      {'name': 'Bengaluru', 'icon': Icons.domain_rounded},
-      {'name': 'Gurugram', 'icon': Icons.business_rounded},
-      {'name': 'Pune', 'icon': Icons.holiday_village_rounded},
-      {'name': 'Hyderabad', 'icon': Icons.corporate_fare_rounded},
-      {'name': 'Noida', 'icon': Icons.location_city_outlined},
-    ];
-
-    return Padding(
-      padding: _pad(context, bottom: AppSpacing.s20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionTitle('Top Real Estate Hubs'),
-          const SizedBox(height: AppSpacing.s12),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
+  Widget _shortcuts(BuildContext context) => Padding(
+        padding: _pad(context, bottom: AppSpacing.lg),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final c in cities)
-                AppChip(
-                  label: c['name'] as String,
-                  icon: c['icon'] as IconData,
-                  onTap: () => _goSearch(city: c['name'] as String),
-                ),
+              Expanded(
+                child: _shortcut(Icons.qr_code_scanner_rounded, 'Scan partner QR', 'See their shop and homes', () => context.push(RoutePaths.qrScanner)),
+              ),
+              const SizedBox(width: AppSpacing.s12),
+              Expanded(
+                child: _shortcut(Icons.emoji_events_outlined, 'Partner ranking', 'Top partners this week', () => context.push(RoutePaths.leaderboard)),
+              ),
             ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      );
 
-  Widget _trustBadgesWidget(BuildContext context) {
-    final badges = [
-      {'title': '100% Verified Partners', 'desc': 'All channel partners RERA registered & verified', 'icon': Icons.verified_user_rounded},
-      {'title': 'Zero Hidden Charges', 'desc': 'Transparent listings with direct pricing', 'icon': Icons.price_check_rounded},
-      {'title': 'Direct Partner Connect', 'desc': 'Direct contact with verified referral partners', 'icon': Icons.support_agent_rounded},
-      {'title': 'Curated Video Tours', 'desc': 'Real YouTube & drone walkthrough videos', 'icon': Icons.play_circle_filled_rounded},
-    ];
-
-    return Padding(
-      padding: _pad(context, bottom: AppSpacing.md),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(gradient: AppColors.gradientSoft, borderRadius: BorderRadius.circular(AppRadius.lg), border: Border.all(color: AppColors.border)),
+  Widget _shortcut(IconData icon, String title, String note, VoidCallback onTap) => AppCard(
+        onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Why ${AppBrand.name}?', style: AppTextStyles.h2),
-            const SizedBox(height: AppSpacing.s12),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: badges.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: AppSpacing.s12 - 2,
-                mainAxisSpacing: AppSpacing.s12 - 2,
-                childAspectRatio: 1.15,
+            Icon(icon, color: AppColors.primary, size: 26),
+            const SizedBox(height: AppSpacing.sm),
+            Text(title, style: AppTextStyles.bodyBold),
+            Text(note, style: AppTextStyles.small),
+          ],
+        ),
+      );
+
+  Widget _categoryGrid(BuildContext context) {
+    const categories = <(String, String, IconData)>[
+      ('Apartments', 'APARTMENT', Icons.apartment_rounded),
+      ('Villas', 'VILLA', Icons.villa_rounded),
+      ('Shops', 'SHOP', Icons.storefront_rounded),
+      ('Plots & land', 'PLOT', Icons.landscape_rounded),
+      ('Builder floors', 'BUILDER_FLOOR', Icons.layers_rounded),
+      ('Offices', 'OFFICE', Icons.business_center_rounded),
+    ];
+    return Column(
+      children: [
+        _head(context, 'Property types', link: 'All types', onLink: () => _goSearch()),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: _pad(context, bottom: AppSpacing.lg),
+          itemCount: categories.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 3,
+            crossAxisSpacing: AppSpacing.s12,
+            mainAxisSpacing: AppSpacing.s12,
+            mainAxisExtent: 80 + 20 * MediaQuery.textScalerOf(context).scale(1),
+          ),
+          itemBuilder: (context, i) {
+            final (title, type, icon) = categories[i];
+            return AppCard(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+              onTap: () => _goSearch(propertyType: type),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
+                    child: Icon(icon, size: 24, color: AppColors.primaryDark),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
-              itemBuilder: (context, i) {
-                final b = badges[i];
-                return Container(
-                  padding: const EdgeInsets.all(AppSpacing.s12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(b['icon'] as IconData, size: 24, color: AppColors.primary),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        b['title'] as String,
-                        style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(b['desc'] as String, style: AppTextStyles.small.copyWith(color: AppColors.textSecondary), maxLines: 3, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-                );
-              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _ownerCalloutBanner(BuildContext context) {
+    return Padding(
+      padding: _pad(context, bottom: AppSpacing.lg),
+      child: NightPanel(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Own a property?', style: AppTextStyles.h1.copyWith(color: AppColors.onNight)),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'List it for ₹249 for 30 days, with zero brokerage. A verified partner checks it on site and it goes live with a Verified badge.',
+              style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted),
             ),
+            const SizedBox(height: AppSpacing.md),
+            AppButton(label: 'List your property', icon: Icons.add_home_work_rounded, onPressed: () => context.push(RoutePaths.ownerStart)),
           ],
         ),
       ),
     );
   }
-}
 
-/// Fades and rises a child into place after [delay].
-class _RiseIn extends StatefulWidget {
-  const _RiseIn({super.key, required this.delay, required this.child, this.offset = 10});
-
-  final Duration delay;
-  final Widget child;
-  final double offset;
-
-  @override
-  State<_RiseIn> createState() => _RiseInState();
-}
-
-class _RiseInState extends State<_RiseIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 700));
-  late final Animation<double> _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic);
-
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(widget.delay, () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _curve,
-      builder: (context, child) => Opacity(
-        opacity: _curve.value,
-        child: Transform.translate(offset: Offset(0, (1 - _curve.value) * widget.offset), child: child),
+  /// Average asking prices, worked out from the homes on sale here. Hidden while there are too few.
+  Widget _cityRates(BuildContext context) {
+    final rates = cityRates(PublicListingsService.lastSeen(listingType: 'SALE') ?? const []);
+    if (rates.isEmpty) return const SizedBox.shrink();
+    final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _head(context, 'Price per sq ft', note: 'Average asking price of homes on ${AppBrand.name}'),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.symmetric(horizontal: h),
+            clipBehavior: Clip.none,
+            child: Row(
+              children: [
+                for (final r in rates)
+                  Padding(
+                    padding: const EdgeInsets.only(right: AppSpacing.s12),
+                    child: SizedBox(
+                      width: 156,
+                      child: AppCard(
+                        onTap: () => _goSearch(city: r.city, listingType: 'SALE'),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(r.city, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodyBold),
+                            const SizedBox(height: AppSpacing.xs),
+                            FittedBox(fit: BoxFit.scaleDown, child: Text(Formatters.price(r.rate), style: AppTextStyles.price)),
+                            Text('from ${r.homes} homes', style: AppTextStyles.small),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
-      child: widget.child,
+    );
+  }
+
+  Widget _cities(BuildContext context) {
+    const cities = <(String, IconData)>[
+      ('Delhi NCR', Icons.location_city_rounded),
+      ('Mumbai', Icons.apartment_rounded),
+      ('Bengaluru', Icons.domain_rounded),
+      ('Gurugram', Icons.business_rounded),
+      ('Pune', Icons.holiday_village_rounded),
+      ('Hyderabad', Icons.corporate_fare_rounded),
+      ('Noida', Icons.location_city_outlined),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _head(context, 'Search by city'),
+        Padding(
+          padding: _pad(context, bottom: AppSpacing.lg),
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              for (final (name, icon) in cities) AppChip(label: name, icon: icon, onTap: () => _goSearch(city: name)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _why(BuildContext context) {
+    const points = <(IconData, String, String)>[
+      (Icons.verified_user_rounded, 'Partners we check', 'The Verified badge means our team approved that partner.'),
+      (Icons.price_check_rounded, 'Prices up front', 'One small, fixed fee. You see it before you pay.'),
+      (Icons.support_agent_rounded, 'A real person near you', 'Press the buzzer: the listing partner is rung first, then others nearby.'),
+      (Icons.play_circle_filled_rounded, 'Video tours', 'Walk through the home first, where the partner has added a video.'),
+    ];
+    return Padding(
+      padding: _pad(context),
+      child: AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Why ${AppBrand.name}', style: AppTextStyles.h2),
+            for (final (icon, title, note) in points)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(icon, size: 24, color: AppColors.primary),
+                    const SizedBox(width: AppSpacing.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: AppTextStyles.bodyBold),
+                          Text(note, style: AppTextStyles.caption),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -22,7 +22,7 @@ export function BrochureScaler({ children }: { children: React.ReactNode }) {
 
   return (
     <div>
-      <style>{`@media print{.no-print{display:none!important}body{background:#fff}.pn-outer{width:794px!important;height:1123px!important}.pn-inner{transform:none!important}@page{size:A4;margin:0}}`}</style>
+      <style>{`@media print{.no-print{display:none!important}body{background:#fff}.pn-outer{width:794px!important;height:1122px!important}.pn-inner{transform:none!important}@page{size:A4;margin:0}}`}</style>
       <div className="no-print mb-4 flex justify-center gap-2">
         <button
           type="button"

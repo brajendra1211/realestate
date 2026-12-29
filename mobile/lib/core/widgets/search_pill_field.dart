@@ -14,6 +14,7 @@ class SearchPillField extends StatelessWidget {
     this.onSubmitted,
     this.readOnly = false,
     this.onFilterTap,
+    this.filterCount = 0,
   });
 
   final TextEditingController? controller;
@@ -25,13 +26,15 @@ class SearchPillField extends StatelessWidget {
   /// When set, a round filter button is shown at the end of the bar.
   final VoidCallback? onFilterTap;
 
+  /// How many filters are on; shown on the filter button.
+  final int filterCount;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(AppRadius.md + 2),
         boxShadow: AppColors.cardShadow,
       ),
       child: TextField(
@@ -45,16 +48,14 @@ class SearchPillField extends StatelessWidget {
           prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary),
           suffixIcon: onFilterTap == null
               ? null
-              : Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Material(
-                    color: AppColors.primary,
-                    shape: const CircleBorder(),
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: onFilterTap,
-                      child: const Icon(Icons.tune, color: AppColors.textOnPrimary, size: 20),
-                    ),
+              : IconButton(
+                  onPressed: onFilterTap,
+                  tooltip: 'Filters',
+                  icon: Badge(
+                    isLabelVisible: filterCount > 0,
+                    label: Text('$filterCount'),
+                    backgroundColor: AppColors.primaryDark,
+                    child: const Icon(Icons.tune, color: AppColors.primaryDark),
                   ),
                 ),
           border: InputBorder.none,

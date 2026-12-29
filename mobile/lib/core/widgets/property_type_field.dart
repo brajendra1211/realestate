@@ -80,7 +80,7 @@ class PropertyTypeField extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: InputDecorator(
         decoration: const InputDecoration(labelText: 'Property type', suffixIcon: Icon(Icons.arrow_drop_down)),
-        child: Text(selected?.$1 ?? 'Select type', style: AppTextStyles.bodyBold, overflow: TextOverflow.ellipsis),
+        child: Text(selected?.$1 ?? 'Select type', style: AppTextStyles.h3, overflow: TextOverflow.ellipsis),
       ),
     );
   }

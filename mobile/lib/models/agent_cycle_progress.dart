@@ -52,6 +52,7 @@ class AgentCycleProgress {
     required this.daysRemaining,
     required this.planTier,
     required this.trafficLight,
+    this.statusReason,
     required this.targets,
     required this.achieved,
     required this.isTargetMet,
@@ -65,6 +66,9 @@ class AgentCycleProgress {
   final int daysRemaining;
   final String planTier; // BASIC | PRIME
   final String trafficLight; // GREEN | YELLOW | RED
+
+  /// What is still missing to meet the target, written by the server.
+  final String? statusReason;
   final CycleCounts targets;
   final CycleCounts achieved;
   final bool isTargetMet;
@@ -80,6 +84,7 @@ class AgentCycleProgress {
       daysRemaining: (json['daysRemaining'] as num?)?.toInt() ?? 0,
       planTier: json['planTier'] as String? ?? 'BASIC',
       trafficLight: json['trafficLight'] as String? ?? 'YELLOW',
+      statusReason: json['statusReason'] as String?,
       targets: CycleCounts.fromJson(json['targets'] as Map<String, dynamic>? ?? const {}),
       achieved: CycleCounts.fromJson(json['achieved'] as Map<String, dynamic>? ?? const {}),
       isTargetMet: json['isTargetMet'] as bool? ?? false,

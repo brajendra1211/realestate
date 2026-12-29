@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
@@ -7,11 +8,13 @@ import '../../../core/network/endpoints.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/error_view.dart';
 
 /// Two notification switches for the partner:
 ///  - Buzzer alerts: ring when a buyer / owner / dispatch lead comes in.
 ///  - New property alerts: alert when a property is listed near the shop.
-/// Leads stay visible inside the app either way; only the alert is skipped.
+/// With the buzzer off, buyers stay visible in Buyer Leads; owner requests and customers nearby come only by buzzer.
 class AgentSettingsScreen extends StatefulWidget {
   const AgentSettingsScreen({super.key});
 
@@ -88,32 +91,25 @@ class _AgentSettingsScreenState extends State<AgentSettingsScreen> {
     return Scaffold(
       appBar: BackAppBar(title: const Text('Settings')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const BrandLoader()
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_error!),
-                      TextButton(onPressed: _load, child: const Text('Retry')),
-                    ],
-                  ),
-                )
+              ? ErrorView(message: _error!, onRetry: _load)
               : ListView(
                   padding: const EdgeInsets.all(AppSpacing.screenH),
                   children: [
-                    SwitchListTile(
+                    AppCard(padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm), child: SwitchListTile(
                       secondary: const Icon(Icons.notifications_active_outlined),
                       title: const Text('Buzzer alerts'),
                       subtitle: const Text(
                         'Ring me when a new buyer, owner or dispatch lead comes in. '
-                        'Turn off and the buzzer will not ring on this account.',
+                        'Turn off and nothing rings on this account: buyers still wait in Buyer Leads, '
+                        'but new owner requests do not reach you.',
                       ),
                       value: _buzzer,
                       onChanged: _saving ? null : (v) => _save(buzzer: v),
-                    ),
-                    const Divider(),
-                    SwitchListTile(
+                    )),
+                    const SizedBox(height: AppSpacing.s12),
+                    AppCard(padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm), child: SwitchListTile(
                       secondary: const Icon(Icons.home_work_outlined),
                       title: const Text('New property alerts'),
                       subtitle: const Text(
@@ -122,7 +118,7 @@ class _AgentSettingsScreenState extends State<AgentSettingsScreen> {
                       ),
                       value: _listing,
                       onChanged: _saving ? null : (v) => _save(listing: v),
-                    ),
+                    )),
                   ],
                 ),
     );

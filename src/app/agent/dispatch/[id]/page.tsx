@@ -46,7 +46,7 @@ export default async function AgentDispatchLeadPage({ params }: { params: Promis
       <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
         <h2 className="font-semibold text-slate-900">Schedule a site visit</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Both of you get a reminder — §3.7. If they don&apos;t show, you&apos;ll be able to
+          Both of you get a reminder. If they don&apos;t show, you&apos;ll be able to
           escalate to a fresh nearby-agent broadcast.
         </p>
         <form action={scheduleAppointmentAction} className="mt-3 space-y-3">

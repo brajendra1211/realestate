@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/network/api_client.dart';
@@ -13,6 +14,9 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/brand_page.dart';
 
 /// Everything the buyer has paid for: which property, where, the price, who the partner is and when.
 /// One payment opens every listing, so this also tells the buyer they have full access.
@@ -54,7 +58,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: AppColors.primary));
+              return const BrandLoader();
             }
             if (snap.hasError) {
               final e = snap.error;
@@ -70,19 +74,17 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.lg),
-                  decoration: BoxDecoration(color: AppColors.textPrimary, borderRadius: BorderRadius.circular(AppRadius.lg)),
+                NightPanel(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Total paid', style: t.bodySmall?.copyWith(color: AppColors.surface)),
-                      Text(Formatters.price(total), style: t.headlineSmall?.copyWith(color: AppColors.surface, fontWeight: FontWeight.w800)),
+                      Text('Total paid', style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted)),
+                      Text(Formatters.price(total), style: AppTextStyles.display.copyWith(color: AppColors.onNight)),
                       if (total > 0) ...[
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           'You have full access: open any listing and see all its details, no extra payment.',
-                          style: AppTextStyles.caption.copyWith(color: AppColors.border),
+                          style: AppTextStyles.caption.copyWith(color: AppColors.onNightMuted),
                         ),
                       ],
                     ],
@@ -94,24 +96,21 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
                 if (props.isEmpty)
                   const EmptyState(icon: Icons.lock_open_rounded, message: 'No payments yet. Unlock a property to see its address and contact.')
                 else
-                  for (final p in props) _propertyCard(p, t),
+                  for (final p in props) _propertyCard(p),
                 if (shops.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
                   Text('Partner shop unlocks (${shops.length})', style: t.titleMedium),
                   const SizedBox(height: AppSpacing.sm),
                   for (final s in shops)
-                    Card(
-                      child: ListTile(
-                        leading: const Icon(Icons.storefront_outlined, color: AppColors.primary),
-                        title: Text('${s['partnerName'] ?? 'Channel partner'}'),
-                        isThreeLine: s['paymentId'] != null,
-                        subtitle: Text([
-                          if (s['partnerPhone'] != null) '${s['partnerPhone']}',
-                          _date(s['createdAt'] as String?),
-                          if (s['paymentId'] != null) 'Payment ID: ${s['paymentId']}',
-                        ].where((e) => e.isNotEmpty).join('\n')),
-                        trailing: Text(Formatters.price((s['amount'] as num?) ?? 0), style: const TextStyle(fontWeight: FontWeight.w800)),
-                      ),
+                    InfoCard(
+                      icon: Icons.storefront_outlined,
+                      title: '${s['partnerName'] ?? 'Channel partner'}',
+                      trailing: Text(Formatters.price((s['amount'] as num?) ?? 0), style: AppTextStyles.h3),
+                      facts: [
+                        (Icons.call_outlined, s['partnerPhone'] as String?),
+                        (Icons.event_outlined, _date(s['createdAt'] as String?)),
+                        if (s['paymentId'] != null) (Icons.receipt_long_outlined, 'Payment ID: ${s['paymentId']}'),
+                      ],
                     ),
                 ],
               ],
@@ -122,7 +121,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
     );
   }
 
-  Widget _propertyCard(Map<String, dynamic> p, TextTheme t) {
+  Widget _propertyCard(Map<String, dynamic> p) {
     final where = [p['locality'], p['city']].where((e) => e != null && '$e'.isNotEmpty).join(', ');
     final kind = [
       if (p['bedrooms'] != null) '${p['bedrooms']} BHK',
@@ -131,50 +130,28 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
       if (p['areaSqft'] != null) '${p['areaSqft']} sqft',
     ].join(' · ');
     final slug = p['listingSlug'] as String?;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        onTap: slug == null ? null : () => context.push(RoutePaths.listingDetailPath(slug)),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(child: Text('${p['listingTitle'] ?? 'Property'}', style: t.titleSmall?.copyWith(fontWeight: FontWeight.w800))),
-                  Text(Formatters.price((p['amount'] as num?) ?? 0), style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.success)),
-                ],
-              ),
-              if (kind.isNotEmpty) Text(kind, style: t.bodySmall),
-              if (where.isNotEmpty) Text(where, style: t.bodySmall),
-              if (p['price'] != null) Text('Price: ${Formatters.price(p['price'] as num)}', style: t.bodySmall),
-              const Divider(height: 18),
-              if (p['exactAddress'] != null) _line(Icons.place_outlined, '${p['exactAddress']}', t),
-              if (p['assignedAgentName'] != null)
-                _line(Icons.badge_outlined, 'Partner: ${p['assignedAgentName']}${p['assignedAgentPhone'] != null ? ' · ${p['assignedAgentPhone']}' : ''}', t),
-              _line(Icons.event_outlined, 'Paid on ${_date(p['createdAt'] as String?)}', t),
-              if (slug != null)
-                Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.sm),
-                  child: Text('Tap to open full details →', style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w700)),
-                ),
-            ],
+    return InfoCard(
+      icon: Icons.home_outlined,
+      title: '${p['listingTitle'] ?? 'Property'}',
+      trailing: Text(Formatters.price((p['amount'] as num?) ?? 0), style: AppTextStyles.h3.copyWith(color: AppColors.successDark)),
+      onTap: slug == null ? null : () => context.push(RoutePaths.listingDetailPath(slug)),
+      facts: [
+        (null, kind),
+        (null, where),
+        if (p['price'] != null) (Icons.payments_outlined, 'Price: ${Formatters.price(p['price'] as num)}'),
+        (Icons.place_outlined, p['exactAddress'] as String?),
+        if (p['assignedAgentName'] != null)
+          (Icons.badge_outlined, 'Partner: ${p['assignedAgentName']}${p['assignedAgentPhone'] != null ? ' · ${p['assignedAgentPhone']}' : ''}'),
+        (Icons.event_outlined, 'Paid on ${_date(p['createdAt'] as String?)}'),
+      ],
+      actions: [
+        if (slug != null)
+          AppButton(
+            label: 'Open full details',
+            variant: AppButtonVariant.secondary,
+            onPressed: () => context.push(RoutePaths.listingDetailPath(slug)),
           ),
-        ),
-      ),
+      ],
     );
   }
-
-  Widget _line(IconData icon, String text, TextTheme t) => Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, size: 16, color: AppColors.textMuted),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(child: Text(text, style: t.bodySmall)),
-          ],
-        ),
-      );
 }

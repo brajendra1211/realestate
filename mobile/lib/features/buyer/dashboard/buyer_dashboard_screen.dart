@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import '../../../core/widgets/brand_logo.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -13,7 +14,11 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/utils/media.dart';
+import '../../../core/widgets/app_bottom_sheet.dart';
 import '../../../core/widgets/app_button.dart';
+import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/menu_section.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../models/buyer_appointment.dart';
@@ -22,7 +27,6 @@ import '../../../models/property.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_service.dart';
 import '../../../core/utils/input_formats.dart';
-import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 const _switchReasons = ['Unresponsive', 'No-show', 'Unprofessional', 'Other'];
@@ -154,10 +158,9 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
   }
 
   Future<void> _openSwitchAgent(CurrentAgent agent) async {
-    final result = await showModalBottomSheet<({String reason, bool isComplaint})>(
+    final result = await showAppBottomSheet<({String reason, bool isComplaint})>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      title: 'Switch channel partner',
       builder: (context) => _SwitchAgentSheet(agent: agent),
     );
     if (result == null || !mounted) return;
@@ -184,127 +187,72 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: BackAppBar(
-        title: const Text('My Account'),
-        actions: [
-          IconButton(icon: const Icon(Icons.shopping_cart_outlined), onPressed: () => context.push(RoutePaths.buyerCart)),
-          IconButton(icon: const Icon(Icons.logout), onPressed: _logout),
+    final me = _me;
+    final name = me?.user.name ?? context.watch<CustomerAuthProvider>().name;
+    return BrandPage(
+      onRefresh: _load,
+      actions: [
+        IconButton(icon: const Icon(Icons.shopping_cart_outlined), tooltip: 'My cart', onPressed: () => context.push(RoutePaths.buyerCart)),
+        IconButton(icon: const Icon(Icons.logout), tooltip: 'Log out', onPressed: _logout),
+      ],
+      header: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name == null || name.trim().isEmpty ? 'Your home search' : 'Hello, ${name.trim().split(RegExp(r'\s+')).first}',
+            style: AppTextStyles.h1.copyWith(color: AppColors.onNight),
+          ),
+          if (me != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            NightStats([
+              (Icons.event_available_outlined, '${_appointments.length}', 'Visits'),
+              (Icons.favorite_border, '${me.savedProperties.length}', 'Saved'),
+              (Icons.forum_outlined, '${me.enquiries.length}', 'Enquiries'),
+            ]),
+          ],
         ],
       ),
-      body: RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: _load,
-        child: _buildBody(),
-      ),
+      children: me == null
+          ? [_loading ? const BrandLoader() : ErrorView(message: _loadError ?? 'Something went wrong.', onRetry: _load)]
+          : _sections(me),
     );
   }
 
-  Widget _buildBody() {
-    final me = _me;
-    if (me == null) {
-      if (_loading) {
-        return ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            SizedBox(
-              height: 400,
-              child: Center(child: CircularProgressIndicator(color: AppColors.primary)),
-            ),
-          ],
-        );
-      }
-      return ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          SizedBox(
-            height: 400,
-            child: ErrorView(
-              message: _loadError ?? 'Something went wrong.',
-              onRetry: _load,
-            ),
-          ),
-        ],
-      );
-    }
-
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(AppSpacing.screenH),
-      children: [
-        _WelcomeHero(
-          user: me.user,
-          savedCount: me.savedProperties.length,
-          enquiryCount: me.enquiries.length,
-        ),
-        const SizedBox(height: AppSpacing.xl),
+  List<Widget> _sections(BuyerMe me) => [
+        const MenuSection(title: 'Quick actions', items: [
+          (Icons.notifications_active_outlined, 'Post a need', RoutePaths.buyerDispatch),
+          (Icons.travel_explore_outlined, 'My requirements', RoutePaths.buyerMyRequirements),
+          (Icons.payments_outlined, 'My payments', RoutePaths.buyerPayments),
+          (Icons.home_work_outlined, 'My property', RoutePaths.ownerStatus),
+        ]),
         const MyPlanCards(),
-        const SizedBox(height: AppSpacing.lg),
-        _SectionLabel('My profile'),
-        const SizedBox(height: AppSpacing.sm),
-        _ProfileCard(user: me.user, onSave: _saveProfile),
         if (me.currentAgent != null) ...[
-          const SizedBox(height: AppSpacing.xl),
-          _SectionLabel('Your current channel partner'),
-          const SizedBox(height: AppSpacing.sm),
-          _CurrentAgentCard(
-            agent: me.currentAgent!,
-            switchGate: me.switchGate,
-            onSwitch: () => _openSwitchAgent(me.currentAgent!),
-          ),
+          const _SectionLabel('Your current channel partner'),
+          _CurrentAgentCard(agent: me.currentAgent!, switchGate: me.switchGate, onSwitch: () => _openSwitchAgent(me.currentAgent!)),
         ],
-        const SizedBox(height: AppSpacing.xl),
-        Card(
-          child: ListTile(
-            leading: const Icon(Icons.receipt_long_outlined, color: AppColors.primary),
-            title: const Text('My payments'),
-            subtitle: const Text('What you paid for, which property, and when'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(RoutePaths.buyerPayments),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _DispatchCard(
-          onTap: () => context.push(RoutePaths.buyerDispatch),
-        ),
-        const SizedBox(height: AppSpacing.xl),
-        _SectionLabel('Scheduled visits'),
-        const SizedBox(height: AppSpacing.sm),
+        const _SectionLabel('Scheduled visits'),
         if (_appointments.isEmpty)
-          const EmptyState(
-            message: 'No scheduled visits yet.',
-            icon: Icons.event_available_outlined,
-          )
+          const EmptyState(message: 'No visits yet. Unlock a home and set a meeting with its partner.', icon: Icons.event_available_outlined)
         else
-          Column(
-            children: _appointments
-                .map((a) => Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: _AppointmentCard(
-                        appointment: a,
-                        onNoShow: () => _markNoShow(a.id),
-                      ),
-                    ))
-                .toList(),
-          ),
-        const SizedBox(height: AppSpacing.xl),
+          for (final a in _appointments)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+              child: _AppointmentCard(appointment: a, onNoShow: () => _markNoShow(a.id)),
+            ),
         _SectionLabel('Saved properties (${me.savedProperties.length})'),
-        const SizedBox(height: AppSpacing.sm),
         if (me.savedProperties.isEmpty)
-          const EmptyState(
-            message: 'Nothing saved yet.',
-            icon: Icons.favorite_border,
-          )
+          const EmptyState(message: 'Homes you save appear here.', icon: Icons.favorite_border)
         else
           GridView.builder(
             shrinkWrap: true,
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: me.savedProperties.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: AppSpacing.sm,
-              crossAxisSpacing: AppSpacing.sm,
-              childAspectRatio: 0.66,
+              mainAxisSpacing: AppSpacing.s12,
+              crossAxisSpacing: AppSpacing.s12,
+              mainAxisExtent: (MediaQuery.sizeOf(context).width / 2 - 22) * 0.75 + 34 + 92 * MediaQuery.textScalerOf(context).scale(1),
             ),
             itemBuilder: (context, i) {
               final property = me.savedProperties[i];
@@ -315,29 +263,19 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
               );
             },
           ),
-        const SizedBox(height: AppSpacing.xl),
         _SectionLabel('My enquiries (${me.enquiries.length})'),
-        const SizedBox(height: AppSpacing.sm),
         if (me.enquiries.isEmpty)
-          const EmptyState(
-            message: 'No enquiries sent yet.',
-            icon: Icons.forum_outlined,
-          )
+          const EmptyState(message: 'Questions you send about a home appear here.', icon: Icons.forum_outlined)
         else
-          ...me.enquiries.map((e) => Container(
-                margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                padding: const EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: AppColors.border),
-                ),
+          ...me.enquiries.map((e) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                child: AppCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       e.propertyTitle ?? 'General enquiry',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: AppTextStyles.bodyBold,
                     ),
                     if ((e.message ?? '').isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xs),
@@ -345,171 +283,15 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
                     ],
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      '${e.createdAt.toLocal()}'.split(' ').first,
+                      Formatters.date(e.createdAt),
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
-              )),
-      ],
-    );
-  }
-}
-
-class _DispatchCard extends StatelessWidget {
-  const _DispatchCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.primaryLight,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-              child: const Icon(Icons.travel_explore, color: AppColors.primary, size: 20),
-            ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Post my Rent requirement',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    'Tell us what you want on rent. A verified partner calls you.',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
-            ),
-            const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _WelcomeHero extends StatelessWidget {
-  const _WelcomeHero({required this.user, required this.savedCount, required this.enquiryCount});
-
-  final BuyerUser user;
-  final int savedCount;
-  final int enquiryCount;
-
-  String get _initial => user.name.trim().isNotEmpty ? user.name.trim()[0].toUpperCase() : 'B';
-
-  String get _firstName => user.name.trim().split(RegExp(r'\s+')).first;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.primary, AppColors.primaryNeon],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(color: AppColors.primary, shape: BoxShape.circle),
-                child: Text(
-                  _initial,
-                  style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.textOnPrimary),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Welcome back,',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: AppColors.primaryLight),
-                    ),
-                    Text(
-                      _firstName,
-                      style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          Row(
-            children: [
-              Expanded(child: _HeroStat(label: 'Saved', value: '$savedCount')),
-              Container(width: 1, height: 28, color: AppColors.surface.withValues(alpha: 0.15)),
-              Expanded(child: _HeroStat(label: 'Enquiries', value: '$enquiryCount')),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.label, required this.value});
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          value,
-          style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.surface),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.primaryLight),
-        ),
-      ],
-    );
-  }
+              ))),
+        const _SectionLabel('My details'),
+        _ProfileCard(user: me.user, onSave: _saveProfile),
+      ];
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -517,12 +299,10 @@ class _SectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.s20, bottom: AppSpacing.sm),
+        child: Text(text, style: AppTextStyles.h2),
+      );
 }
 
 class _ProfileCard extends StatefulWidget {
@@ -566,7 +346,7 @@ class _ProfileCardState extends State<_ProfileCard> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -621,7 +401,7 @@ class _CurrentAgentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -683,24 +463,13 @@ class _SwitchAgentSheetState extends State<_SwitchAgentSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg,
-          AppSpacing.lg + MediaQuery.viewInsetsOf(context).bottom,
-        ),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
-        ),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Switch channel partner', style: Theme.of(context).textTheme.headlineMedium),
-            const SizedBox(height: AppSpacing.md),
             DropdownButtonFormField<String>(
               initialValue: _reason,
               decoration: const InputDecoration(labelText: 'Reason (required)'),
@@ -749,7 +518,7 @@ class _AppointmentCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Row(
         children: [
@@ -764,7 +533,7 @@ class _AppointmentCard extends StatelessWidget {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 Text(
-                  '${appointment.scheduledAt.toLocal()}'.split('.').first,
+                  Formatters.dateTime(appointment.scheduledAt),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 Text(appointment.status, style: Theme.of(context).textTheme.bodySmall),
@@ -797,7 +566,7 @@ class _SavedPropertyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

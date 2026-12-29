@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bayaestate_app/core/network/api_client.dart';
+import 'package:bayaestate_app/core/router/tab_roots.dart';
 import 'package:bayaestate_app/core/theme/app_spacing.dart';
 import 'package:bayaestate_app/core/theme/app_theme.dart';
 import 'package:bayaestate_app/core/widgets/app_button.dart';
@@ -29,7 +30,7 @@ const _sizes = <String, Size>{
   'large phone 412x915': Size(412, 915),
   'tablet 800x1280': Size(800, 1280),
 };
-// Inter is ~7% wider than the Roboto stand-in used below, so 1.07 is the realistic "normal" size
+// Plus Jakarta Sans is ~7% wider than the Roboto stand-in used below, so 1.07 is the realistic "normal" size
 // and 1.4 is a user who has enlarged system text by 30%.
 const _textScales = [1.07, 1.4];
 
@@ -55,7 +56,7 @@ final _listing = PublicListingSummary(
 void main() {
   setUpAll(() async {
     // Widget tests have no real fonts (everything would render in the wide "Ahem" box font and
-    // overflow). Register Roboto from the Flutter SDK under the family names google_fonts uses for Inter.
+    // overflow). Register Roboto from the Flutter SDK under the family names google_fonts uses for Plus Jakarta Sans.
     final fonts =
         '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
     Future<ByteData> load(String f) async =>
@@ -64,12 +65,11 @@ void main() {
     final medium = await load('roboto-medium.ttf');
     final bold = await load('roboto-bold.ttf');
     for (final e in {
-      'Inter_regular': regular,
-      'Inter_500': medium,
-      'Inter_600': medium,
-      'Inter_700': bold,
-      'Inter_800': bold,
-      'Inter_900': bold,
+      'PlusJakartaSans_regular': regular,
+      'PlusJakartaSans_500': medium,
+      'PlusJakartaSans_600': medium,
+      'PlusJakartaSans_700': bold,
+      'PlusJakartaSans_800': bold,
     }.entries) {
       final loader = FontLoader(e.key)..addFont(Future.value(e.value));
       await loader.load();
@@ -141,55 +141,35 @@ void main() {
     (s) => pad(
       ListingCard(
         listing: _listing,
-        showPricePerSqft: true,
-        showVerified: true,
+        photoTag: 'a',
         onFavorite: () {},
       ),
     ),
   );
 
   layoutTest(
-    'ListingCard (2-column grid as on Search)',
+    'ListingCard (fixed height as on Home and Explore)',
     (s) => pad(
       Builder(
         builder: (context) => SizedBox(
-          height: listingGridExtent(context),
-          child: Row(
-            children: [
-              Expanded(child: ListingCard(listing: _listing)),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: ListingCard(listing: _listing)),
-            ],
-          ),
+          width: 260,
+          height: listingCardExtent(context, 260),
+          child: ListingCard(listing: _listing, photoTag: 'b', onFavorite: () {}),
         ),
       ),
     ),
   );
 
   layoutTest(
-    'NavDock (3 and 5 tabs)',
-    (s) => const Column(
+    'NavDock (both bars)',
+    (s) => Column(
       children: [
-        NavDock(
-          items: [
-            NavDockItem(icon: Icons.home_rounded, label: 'Home'),
-            NavDockItem(icon: Icons.search_rounded, label: 'Explore'),
-            NavDockItem(icon: Icons.bar_chart_rounded, label: 'Ranking'),
-          ],
-          currentIndex: 1,
-          onTap: _noop,
-        ),
-        NavDock(
-          items: [
-            NavDockItem(icon: Icons.home_rounded, label: 'Dashboard'),
-            NavDockItem(icon: Icons.list_alt_rounded, label: 'Listings'),
-            NavDockItem(icon: Icons.group_rounded, label: 'Buyer leads'),
-            NavDockItem(icon: Icons.payments_rounded, label: 'Payouts'),
-            NavDockItem(icon: Icons.menu_rounded, label: 'More'),
-          ],
-          currentIndex: 0,
-          onTap: _noop,
-        ),
+        for (final tabs in [PanelTabs.customer, PanelTabs.agent])
+          NavDock(
+            items: [for (final t in tabs) NavDockItem(icon: t.icon, activeIcon: t.activeIcon, label: t.label, raised: t.raised)],
+            currentIndex: 1,
+            onTap: _noop,
+          ),
       ],
     ),
   );

@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getAgentByCode } from "@/lib/agent";
-import { isAgentShopUnlocked, getAgentShopUnlockFee } from "@/lib/agentShopUnlock";
+import { isAgentShopUnlocked, getAgentShopUnlockFee, maskPhone, shopListing } from "@/lib/agentShopUnlock";
 import { getRazorpayKeyId } from "@/lib/razorpay";
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   context: { params: Promise<{ agentCode: string }> }
 ) {
   const { agentCode } = await context.params;
@@ -16,11 +16,8 @@ export async function GET(
   }
 
   const session = await auth();
-  const buyerId = session?.user?.id;
-  const { searchParams } = new URL(request.url);
-  const customerPhone = searchParams.get("phone");
-
-  const isUnlocked = await isAgentShopUnlocked(agent.id, buyerId, customerPhone);
+  // Never by a phone number in the address: anyone who knows a buyer's number could open the shop with it.
+  const isUnlocked = await isAgentShopUnlocked(agent.id, session?.user);
 
   const payload = {
     isUnlocked,
@@ -32,7 +29,7 @@ export async function GET(
       shopName: agent.shopName,
       shopAddress: agent.shopAddress,
       city: agent.city,
-      phone: isUnlocked ? (agent.user.phone || agent.alternatePhone || "") : (agent.user.phone ? `${agent.user.phone.slice(0, 3)}****${agent.user.phone.slice(-3)}` : ""),
+      phone: isUnlocked ? (agent.user.phone || agent.alternatePhone || "") : maskPhone(agent.user.phone),
       alternatePhone: isUnlocked ? agent.alternatePhone : null,
       whatsappNumber: isUnlocked ? (agent.user.identity?.whatsappNumber || agent.user.phone) : null,
       logoUrl: agent.user.identity?.logoUrl,
@@ -44,25 +41,7 @@ export async function GET(
       ratingCount: agent.ratings.length,
     },
     // When unlocked: return full listings with addresses; when locked: return preview listings with protected addresses
-    listings: agent.listings.map((l) => ({
-      id: l.id,
-      slug: l.slug,
-      title: l.title,
-      description: l.description,
-      listingType: l.listingType,
-      propertyType: l.propertyType,
-      price: l.price,
-      bedrooms: l.bedrooms,
-      bathrooms: l.bathrooms,
-      areaSqft: l.areaSqft,
-      exactAddress: isUnlocked ? l.exactAddress : `${l.masterProperty.locality || "Verified Location"}, ${l.masterProperty.city}`,
-      amenities: l.amenities,
-      images: l.images.map((img) => ({ id: img.id, url: img.url, order: img.order })),
-      masterProperty: {
-        city: l.masterProperty.city,
-        locality: l.masterProperty.locality,
-      },
-    })),
+    listings: agent.listings.map((l) => shopListing(l, isUnlocked)),
   };
 
   return NextResponse.json(payload);

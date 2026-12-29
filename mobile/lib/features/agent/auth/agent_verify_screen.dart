@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/route_paths.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -97,6 +98,7 @@ class _AgentVerifyScreenState extends State<AgentVerifyScreen> {
   Widget build(BuildContext context) {
     final via = widget.channel == 'EMAIL' ? 'email' : 'WhatsApp';
     return Scaffold(
+      appBar: const BackAppBar.logo(),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.screenH),
@@ -110,7 +112,7 @@ class _AgentVerifyScreenState extends State<AgentVerifyScreen> {
                   subtitle:
                       'We sent a 6-digit code via $via to ${widget.identifier}.',
                 ),
-                const SizedBox(height: AppSpacing.xl),
+                const SizedBox(height: AppSpacing.lg),
                 FormSection(
                   title: 'One-time code',
                   children: [

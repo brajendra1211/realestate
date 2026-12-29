@@ -65,7 +65,7 @@ export default async function AgentCommissionsPage() {
       howItWorks:
         `30 din poore hone par jab owner listing ko ${formatINR(listing.fee)} me renew karta hai, har baar ${formatINR(listing.agent)} aapke wallet me credit hote hain.`,
       limitations: [
-        "Jab tak property aapke Agent Code se mapped hai, har renewal par ye share milta rahega.",
+        "Jab tak property aapke Channel Partner Code se mapped hai, har renewal par ye share milta rahega.",
         "Apni khud ki listing renew karne par wallet credit nahi hota.",
         "Audit Ledger: Ye earnings aapke transaction ledger me 'REFERRAL_CUSTOMER_RENEWAL' head ke under add hoti hain.",
       ],
@@ -80,10 +80,10 @@ export default async function AgentCommissionsPage() {
       rate: `${settings.agentPlanSplitPercent}%`,
       rateDescription: `${formatINR(settings.agentPrimePlanPrice)} partner plan ki pehli payment ka ${settings.agentPlanSplitPercent}% (${formatINR(joining.agentSplit)})`,
       howItWorks:
-        `Partner plan ek hi hai: ${formatINR(settings.agentPrimePlanPrice)} per month. Jab aapke referral link ya Agent Code se naya Channel Partner judkar pehli payment karta hai, ${formatINR(joining.agentSplit)} aapke wallet me aur ${formatINR(joining.companySplit)} company ke paas jate hain.`,
+        `Partner plan ek hi hai: ${formatINR(settings.agentPrimePlanPrice)} per month. Jab aapke referral link ya Channel Partner Code se naya Channel Partner judkar pehli payment karta hai, ${formatINR(joining.agentSplit)} aapke wallet me aur ${formatINR(joining.companySplit)} company ke paas jate hain.`,
       limitations: [
         "Ye share sirf naye partner ki pehli payment par milta hai, uske monthly renewal par nahi.",
-        "Mapping Rule: Naye agent ke registration ke time aapka Agent Code (e.g. NP-1001) mapped hona anivarya hai.",
+        "Mapping Rule: Naye agent ke registration ke time aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
       ],
       status: "ACTIVE",
       badgeColor: "bg-teal-50 text-teal-700 border-teal-200",
@@ -114,7 +114,7 @@ export default async function AgentCommissionsPage() {
       howItWorks:
         `Jab aap kisi naye Referral Partner ko platform par onboard karte hain aur woh apna ₹${settings.investorRegistrationFee.toLocaleString("en-IN")}/year annual membership fee pay karta hai, toh 10% (₹2,000) instant aapke Channel Partner wallet me credit hota hai aur baaki ₹18,000 (90%) company treasury ke paas jata hai.`,
       limitations: [
-        "Agent Code Linkage: Referral Partner ke onboarding / registration form par aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
+        "Channel Partner Code Linkage: Referral Partner ke onboarding / registration form par aapka Channel Partner Code (e.g. NP-1001) mapped hona anivarya hai.",
         "Split Structure: Total ₹20,000 me se 10% (₹2,000) Referring Agent ko milta hai aur 90% (₹18,000) Company Treasury me jata hai.",
         "Verification Trigger: Referral Partner dwara kiye gaye payment (Online / Bank Transfer) ki Admin Console se verification complete hote hi wallet me ₹2,000 credit hota hai.",
         "Double Benefit Hook: Is ₹2,000 onboarding bonus ke alawa, aage chalkar yeh referral partner jab bhi kisi property flip deal me invest karega, toh us deal ke realized profit ka 10% bhi aapko alag se milega.",
@@ -161,14 +161,14 @@ export default async function AgentCommissionsPage() {
     {
       id: "DEAL_PROFIT_SHARE",
       number: 8,
-      title: "Joint Venture Deal Profit Share (10% via Agent Code)",
+      title: "Joint Venture Deal Profit Share (10% via Channel Partner Code)",
       category: "Referral Partner Network",
       rate: `${settings.profitAgentSharePercent}%`,
       rateDescription: `10% of Deal Net Profit (Formula: 35% Referral Partner / 10% Agent / 55% Company)`,
       howItWorks:
-        `Jab company kisi property ko buy/renovate karke flip karti hai, toh banne wale total net profit ka 35% Referral Partner ko milta hai, 10% unke referring Agent (Agent Code) ke wallet me jata hai, aur baaki poora 55% company ke paas rehta hai. Agar kisi deal me multiple investors shamil hain, toh har investor ke proportionate hisse par yehi 35/10/55 formula lagta hai.`,
+        `Jab company kisi property ko buy/renovate karke flip karti hai, toh banne wale total net profit ka 35% Referral Partner ko milta hai, 10% unke referring Agent (Channel Partner Code) ke wallet me jata hai, aur baaki poora 55% company ke paas rehta hai. Agar kisi deal me multiple investors shamil hain, toh har investor ke proportionate hisse par yehi 35/10/55 formula lagta hai.`,
       limitations: [
-        "Agent Code Linkage: Referral Partner aapke Channel Partner Code ke through registered hona zaroori hai.",
+        "Channel Partner Code Linkage: Referral Partner aapke Channel Partner Code ke through registered hona zaroori hai.",
         "Split Formula (35 / 10 / 55): Har deal profit me se 35% Referral Partner ko, 10% Referring Agent ko, aur baaki poora 55% Company ke paas ek hi jagah rehta hai.",
         "Multiple Referral Partners & Multiple Agents: Ek deal me multiple referral partners invest kar sakte hain. Har referral partner ke proportionate profit me se unke respective agent ko 10% credit hoga. Ek agent ke multiple referral partners hone par un sabhi ka 10% us akele agent ke wallet me consolidate hoga.",
         "Payout Event: Payout tabhi trigger hota hai jab property registry/deed complete hokar final profit realize ho jaye.",

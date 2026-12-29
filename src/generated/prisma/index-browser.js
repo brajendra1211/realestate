@@ -1118,6 +1118,10 @@ exports.Prisma.AgentOfficeVisitScalarFieldEnum = {
   agentId: 'agentId',
   visited: 'visited',
   visitedAt: 'visitedAt',
+  purpose: 'purpose',
+  propertyRef: 'propertyRef',
+  metWith: 'metWith',
+  employeeCode: 'employeeCode',
   notes: 'notes',
   markedById: 'markedById',
   markedByName: 'markedByName',
@@ -1916,6 +1920,10 @@ exports.Prisma.BrochureRechargeOrderByRelevanceFieldEnum = {
 exports.Prisma.AgentOfficeVisitOrderByRelevanceFieldEnum = {
   id: 'id',
   agentId: 'agentId',
+  purpose: 'purpose',
+  propertyRef: 'propertyRef',
+  metWith: 'metWith',
+  employeeCode: 'employeeCode',
   notes: 'notes',
   markedById: 'markedById',
   markedByName: 'markedByName'

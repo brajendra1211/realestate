@@ -14,10 +14,10 @@ export default async function ShopPortalPage() {
             Verified Agent Digital Storefronts
           </span>
           <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl text-white">
-            Scan or Enter Agent QR Code
+            Scan or Enter Channel Partner QR Code
           </h1>
           <p className="mt-3 text-sm text-slate-300 leading-relaxed">
-            Have you scanned an Agent&apos;s shop standee QR or been given an Agent Code?
+            Have you scanned a Channel Partner&apos;s shop standee QR or been given a Channel Partner Code?
             Enter it below to pay the ₹{fee} one-time access fee and unlock their verified properties & direct contact numbers.
           </p>
         </div>
@@ -27,7 +27,7 @@ export default async function ShopPortalPage() {
           <form action={lookupAgentShop} className="space-y-4">
             <div>
               <label htmlFor="agentCode" className="block text-xs font-bold uppercase tracking-wider text-slate-300">
-                Agent Code (from QR code)
+                Channel Partner Code (from QR code)
               </label>
               <div className="mt-1.5 relative">
                 <input

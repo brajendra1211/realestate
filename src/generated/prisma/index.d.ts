@@ -76347,6 +76347,10 @@ export namespace Prisma {
     agentId: string | null
     visited: boolean | null
     visitedAt: Date | null
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -76358,6 +76362,10 @@ export namespace Prisma {
     agentId: string | null
     visited: boolean | null
     visitedAt: Date | null
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -76369,6 +76377,10 @@ export namespace Prisma {
     agentId: number
     visited: number
     visitedAt: number
+    purpose: number
+    propertyRef: number
+    metWith: number
+    employeeCode: number
     notes: number
     markedById: number
     markedByName: number
@@ -76382,6 +76394,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -76393,6 +76409,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -76404,6 +76424,10 @@ export namespace Prisma {
     agentId?: true
     visited?: true
     visitedAt?: true
+    purpose?: true
+    propertyRef?: true
+    metWith?: true
+    employeeCode?: true
     notes?: true
     markedById?: true
     markedByName?: true
@@ -76488,6 +76512,10 @@ export namespace Prisma {
     agentId: string
     visited: boolean
     visitedAt: Date
+    purpose: string | null
+    propertyRef: string | null
+    metWith: string | null
+    employeeCode: string | null
     notes: string | null
     markedById: string | null
     markedByName: string | null
@@ -76516,6 +76544,10 @@ export namespace Prisma {
     agentId?: boolean
     visited?: boolean
     visitedAt?: boolean
+    purpose?: boolean
+    propertyRef?: boolean
+    metWith?: boolean
+    employeeCode?: boolean
     notes?: boolean
     markedById?: boolean
     markedByName?: boolean
@@ -76531,13 +76563,17 @@ export namespace Prisma {
     agentId?: boolean
     visited?: boolean
     visitedAt?: boolean
+    purpose?: boolean
+    propertyRef?: boolean
+    metWith?: boolean
+    employeeCode?: boolean
     notes?: boolean
     markedById?: boolean
     markedByName?: boolean
     createdAt?: boolean
   }
 
-  export type AgentOfficeVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "visited" | "visitedAt" | "notes" | "markedById" | "markedByName" | "createdAt", ExtArgs["result"]["agentOfficeVisit"]>
+  export type AgentOfficeVisitOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "visited" | "visitedAt" | "purpose" | "propertyRef" | "metWith" | "employeeCode" | "notes" | "markedById" | "markedByName" | "createdAt", ExtArgs["result"]["agentOfficeVisit"]>
   export type AgentOfficeVisitInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     visitors?: boolean | AgentOfficeVisit$visitorsArgs<ExtArgs>
     _count?: boolean | AgentOfficeVisitCountOutputTypeDefaultArgs<ExtArgs>
@@ -76553,6 +76589,10 @@ export namespace Prisma {
       agentId: string
       visited: boolean
       visitedAt: Date
+      purpose: string | null
+      propertyRef: string | null
+      metWith: string | null
+      employeeCode: string | null
       notes: string | null
       markedById: string | null
       markedByName: string | null
@@ -76931,6 +76971,10 @@ export namespace Prisma {
     readonly agentId: FieldRef<"AgentOfficeVisit", 'String'>
     readonly visited: FieldRef<"AgentOfficeVisit", 'Boolean'>
     readonly visitedAt: FieldRef<"AgentOfficeVisit", 'DateTime'>
+    readonly purpose: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly propertyRef: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly metWith: FieldRef<"AgentOfficeVisit", 'String'>
+    readonly employeeCode: FieldRef<"AgentOfficeVisit", 'String'>
     readonly notes: FieldRef<"AgentOfficeVisit", 'String'>
     readonly markedById: FieldRef<"AgentOfficeVisit", 'String'>
     readonly markedByName: FieldRef<"AgentOfficeVisit", 'String'>
@@ -87650,6 +87694,10 @@ export namespace Prisma {
     agentId: 'agentId',
     visited: 'visited',
     visitedAt: 'visitedAt',
+    purpose: 'purpose',
+    propertyRef: 'propertyRef',
+    metWith: 'metWith',
+    employeeCode: 'employeeCode',
     notes: 'notes',
     markedById: 'markedById',
     markedByName: 'markedByName',
@@ -88679,6 +88727,10 @@ export namespace Prisma {
   export const AgentOfficeVisitOrderByRelevanceFieldEnum: {
     id: 'id',
     agentId: 'agentId',
+    purpose: 'purpose',
+    propertyRef: 'propertyRef',
+    metWith: 'metWith',
+    employeeCode: 'employeeCode',
     notes: 'notes',
     markedById: 'markedById',
     markedByName: 'markedByName'
@@ -95486,6 +95538,10 @@ export namespace Prisma {
     agentId?: StringFilter<"AgentOfficeVisit"> | string
     visited?: BoolFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableFilter<"AgentOfficeVisit"> | string | null
@@ -95498,6 +95554,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrderInput | SortOrder
+    propertyRef?: SortOrderInput | SortOrder
+    metWith?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     markedById?: SortOrderInput | SortOrder
     markedByName?: SortOrderInput | SortOrder
@@ -95514,6 +95574,10 @@ export namespace Prisma {
     agentId?: StringFilter<"AgentOfficeVisit"> | string
     visited?: BoolFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableFilter<"AgentOfficeVisit"> | string | null
@@ -95526,6 +95590,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrderInput | SortOrder
+    propertyRef?: SortOrderInput | SortOrder
+    metWith?: SortOrderInput | SortOrder
+    employeeCode?: SortOrderInput | SortOrder
     notes?: SortOrderInput | SortOrder
     markedById?: SortOrderInput | SortOrder
     markedByName?: SortOrderInput | SortOrder
@@ -95543,6 +95611,10 @@ export namespace Prisma {
     agentId?: StringWithAggregatesFilter<"AgentOfficeVisit"> | string
     visited?: BoolWithAggregatesFilter<"AgentOfficeVisit"> | boolean
     visitedAt?: DateTimeWithAggregatesFilter<"AgentOfficeVisit"> | Date | string
+    purpose?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    propertyRef?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    metWith?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
+    employeeCode?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     notes?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     markedById?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
     markedByName?: StringNullableWithAggregatesFilter<"AgentOfficeVisit"> | string | null
@@ -103609,6 +103681,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -103621,6 +103697,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -103633,6 +103713,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103645,6 +103729,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103657,6 +103745,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -103668,6 +103760,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -103679,6 +103775,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -110114,6 +110214,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -110125,6 +110229,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -110136,6 +110244,10 @@ export namespace Prisma {
     agentId?: SortOrder
     visited?: SortOrder
     visitedAt?: SortOrder
+    purpose?: SortOrder
+    propertyRef?: SortOrder
+    metWith?: SortOrder
+    employeeCode?: SortOrder
     notes?: SortOrder
     markedById?: SortOrder
     markedByName?: SortOrder
@@ -145775,6 +145887,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -145786,6 +145902,10 @@ export namespace Prisma {
     agentId: string
     visited?: boolean
     visitedAt?: Date | string
+    purpose?: string | null
+    propertyRef?: string | null
+    metWith?: string | null
+    employeeCode?: string | null
     notes?: string | null
     markedById?: string | null
     markedByName?: string | null
@@ -145813,6 +145933,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -145824,6 +145948,10 @@ export namespace Prisma {
     agentId?: StringFieldUpdateOperationsInput | string
     visited?: BoolFieldUpdateOperationsInput | boolean
     visitedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyRef?: NullableStringFieldUpdateOperationsInput | string | null
+    metWith?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeCode?: NullableStringFieldUpdateOperationsInput | string | null
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     markedById?: NullableStringFieldUpdateOperationsInput | string | null
     markedByName?: NullableStringFieldUpdateOperationsInput | string | null

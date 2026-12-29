@@ -34,7 +34,7 @@ export function AgentQrHeroCard({
   }
 
   function handleShareWhatsApp() {
-    const text = `*REAL ESTATE CONSULTANT - ${shopName || name}*\nAgent Code: *${agentCode}*\n📍 Office: ${shopAddress || city || "Ghaziabad / NCR"}\n\nScan my QR code or open my verified property catalog:\n🔗 ${shopUrl}`;
+    const text = `*REAL ESTATE CONSULTANT - ${shopName || name}*\nChannel Partner Code: *${agentCode}*\n📍 Office: ${shopAddress || city || "Ghaziabad / NCR"}\n\nScan my QR code or open my verified property catalog:\n🔗 ${shopUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
   }
 

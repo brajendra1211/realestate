@@ -132,7 +132,7 @@ export default async function BuzzerControlPage({ searchParams }: { searchParams
                     <th className="p-3">Customer (last 5)</th>
                     <th className="p-3">Property code</th>
                     <th className="p-3">Area</th>
-                    <th className="p-3">Agent code</th>
+                    <th className="p-3">Channel Partner code</th>
                     <th className="p-3">Visited</th>
                     <th className="p-3">Conflict</th>
                   </tr>

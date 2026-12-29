@@ -74,7 +74,7 @@ export function PartnerTargetModal({
                   {partner.shopName ?? partner.userName}
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
-                  {partner.agentCode ? `Agent Code: ${partner.agentCode} • ` : ""}
+                  {partner.agentCode ? `Channel Partner Code: ${partner.agentCode} • ` : ""}
                   {partner.city ?? "General Location"}
                 </p>
               </div>

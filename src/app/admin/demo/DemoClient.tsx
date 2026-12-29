@@ -148,7 +148,7 @@ function BuzzerDemo({ buyerFee }: Fees) {
 function ListingDemo({ buyerFee, listing }: Fees) {
   const steps = [
     ["1", "Agent lists the property", "Agent adds photos, price and address. The system gives it a Master Property ID (property code)."],
-    ["2", `Owner pays ${inr(listing.fee)}`, "Listing goes live for 30 days on the website under the agent's code."],
+    ["2", `Owner pays ${inr(listing.fee)}`, "Listing goes live for 30 days on the website under the Channel Partner's code."],
     ["3", `Buyer pays ${inr(buyerFee)} once`, "Buyer sees the exact address and contact of every property."],
     ["4", "Buzzer rings", "The listing's own agent rings first, then nearby agents, so no lead is missed."],
     ["5", "Agent shows the property", "The visit is logged with the customer's OTP, so everyone knows who showed what."],

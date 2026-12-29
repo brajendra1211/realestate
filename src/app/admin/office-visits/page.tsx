@@ -3,6 +3,7 @@ import { Building2, UserCheck, Users } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminPage, StatCard, Pill, EmptyState, Notice, btnPrimary, inputCls } from "@/components/admin/ui";
+import { VISIT_PURPOSES } from "@/lib/officeVisit";
 import { logOfficeVisitAction } from "./actions";
 import { SmartInput } from "@/components/forms/FormKit";
 
@@ -47,7 +48,7 @@ export default async function OfficeVisitsPage({ searchParams }: { searchParams:
   return (
     <AdminPage
       title="Office visits & reception"
-      description="Enter the agent code, mark the office visit, and attach the people who came with the agent. Everything is saved here as a verified database."
+      description="Enter the Channel Partner code, mark the office visit, and attach the people who came with the agent. Everything is saved here as a verified database."
     >
       {error && <Notice tone="red">{error}</Notice>}
       {saved && <Notice tone="green">Visit saved.</Notice>}
@@ -60,13 +61,24 @@ export default async function OfficeVisitsPage({ searchParams }: { searchParams:
       <form action={logOfficeVisitAction} className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft">
         <h2 className="text-lg font-bold text-ink">New visit</h2>
         <div className="grid gap-3 md:grid-cols-4">
-          <input name="agentCode" required placeholder="Agent code" className={inputCls} />
+          <input name="agentCode" required placeholder="Channel Partner code" className={inputCls} />
           <select name="visited" defaultValue="yes" className={inputCls}>
             <option value="yes">Office visit: Yes</option>
             <option value="no">Office visit: No</option>
           </select>
           <input type="datetime-local" name="visitedAt" className={inputCls} title="Leave empty for now" />
           <input name="notes" placeholder="Notes" className={inputCls} />
+          <select name="purpose" defaultValue="" aria-label="Purpose of visit" className={inputCls}>
+            <option value="">Purpose of visit</option>
+            {Object.entries(VISIT_PURPOSES).map(([v, l]) => (
+              <option key={v} value={v}>
+                {l}
+              </option>
+            ))}
+          </select>
+          <input name="propertyRef" maxLength={191} placeholder="Project / sector or listing ID" className={inputCls} />
+          <input name="metWith" maxLength={191} placeholder="Assigned RM / desk executive" className={inputCls} />
+          <input name="employeeCode" maxLength={191} placeholder="Employee code of that person" className={inputCls} />
         </div>
         <p className="text-sm font-semibold text-slate-600">
           People who came with the agent (optional, up to 5). Date &amp; time is captured automatically.
@@ -116,11 +128,23 @@ export default async function OfficeVisitsPage({ searchParams }: { searchParams:
                     {a?.user.name ?? "Agent"} · {a?.agentCode}
                   </p>
                   <Pill tone={v.visited ? "green" : "slate"}>{v.visited ? "Visited" : "Not visited"}</Pill>
+                  {v.purpose && <Pill tone="violet">{VISIT_PURPOSES[v.purpose] ?? v.purpose}</Pill>}
                   <span className="text-xs text-slate-400">
                     {dt(v.visitedAt)}
                     {v.markedByName ? ` · by ${v.markedByName}` : ""}
                   </span>
                 </div>
+                {(v.propertyRef || v.metWith || v.employeeCode) && (
+                  <p className="mt-1 text-sm text-slate-600">
+                    {[
+                      v.propertyRef && `Property: ${v.propertyRef}`,
+                      v.metWith && `Meeting with: ${v.metWith}`,
+                      v.employeeCode && `Employee code: ${v.employeeCode}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
                 {v.notes && <p className="mt-1 text-sm text-slate-600">{v.notes}</p>}
                 {v.visitors.length > 0 && (
                   <ul className="mt-3 divide-y divide-slate-100 text-sm">

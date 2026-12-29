@@ -140,7 +140,7 @@ export default async function AdminPage() {
           <div className="flex items-center gap-3 shrink-0">
             <div className="flex items-center gap-2 bg-white/10 rounded-xl p-2.5 backdrop-blur-xs border border-white/10 text-center text-xs">
               <div>
-                <div className="text-[10px] text-slate-400 uppercase font-bold">Agent Code</div>
+                <div className="text-[10px] text-slate-400 uppercase font-bold">Channel Partner Code</div>
                 <div className="text-sm font-black text-emerald-400">10%</div>
               </div>
               <span className="text-slate-600">|</span>

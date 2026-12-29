@@ -1792,6 +1792,10 @@ model AgentOfficeVisit {
   agentId      String
   visited      Boolean  @default(true)
   visitedAt    DateTime @default(now())
+  purpose      String? // a key of VISIT_PURPOSES in src/lib/officeVisit.ts
+  propertyRef  String? // project, sector or listing ID, when they came for one property
+  metWith      String? // RM or desk executive
+  employeeCode String? // of the person they met
   notes        String?  @db.Text
   markedById   String?
   markedByName String?

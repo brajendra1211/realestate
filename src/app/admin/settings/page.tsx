@@ -285,7 +285,7 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             defaultValue={String(settings?.profitInvestorSharePercent ?? 35)}
           />
           <Field
-            label="Deal profit — Channel Partner (Agent Code) share (%)"
+            label="Deal profit — Channel Partner share (%)"
             name="profitAgentSharePercent"
             type="number"
             defaultValue={String(settings?.profitAgentSharePercent ?? 10)}

@@ -52,7 +52,7 @@ class _AgentMyQrScreenState extends State<AgentMyQrScreen> {
     final shopUrl = '${ApiClient.baseUrl}/shop/$code';
     final message = '''*REAL ESTATE CONSULTANT*
 *${profile.shopName ?? 'Authorized Agency'}*
-Agent Code: *$code*
+Channel Partner Code: *$code*
 📍 ${profile.shopAddress ?? profile.city ?? 'Ghaziabad / NCR'}
 📞 Contact: ${profile.alternatePhone ?? ''}
 

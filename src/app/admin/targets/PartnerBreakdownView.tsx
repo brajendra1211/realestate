@@ -583,7 +583,7 @@ export function PartnerBreakdownView({
                     <span className="font-bold text-slate-900">{partner.userName}</span>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">Agent Code:</span>
+                    <span className="text-slate-500">Channel Partner Code:</span>
                     <span className="font-mono font-bold text-blue-700">{partner.agentCode || "Not Assigned"}</span>
                   </div>
                   <div className="flex items-center justify-between">

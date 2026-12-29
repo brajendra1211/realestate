@@ -83,11 +83,11 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
     final code = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Send to agent'),
+        title: const Text('Send to Channel Partner'),
         content: TextField(
           controller: ctrl,
           textCapitalization: TextCapitalization.characters,
-          decoration: const InputDecoration(labelText: 'Agent code'),
+          decoration: const InputDecoration(labelText: 'Channel Partner code'),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
@@ -98,7 +98,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
     if (code == null || code.isEmpty) return;
     try {
       await _service.shareCart(agentCode: code);
-      _toast('Cart sent to the agent');
+      _toast('Cart sent to the Channel Partner');
     } catch (e) {
       _toast(_err(e));
     }
@@ -174,7 +174,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
                   child: FilledButton.icon(
                     onPressed: _sendToAgent,
                     icon: const Icon(Icons.send_outlined),
-                    label: const Text('Send to Agent'),
+                    label: const Text('Send to Partner'),
                   ),
                 ),
               ],

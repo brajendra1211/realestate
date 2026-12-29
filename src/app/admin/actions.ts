@@ -633,6 +633,7 @@ export async function updateSiteSettings(formData: FormData) {
       googleAnalyticsId: text(formData, "googleAnalyticsId"),
       googleSiteVerification: text(formData, "googleSiteVerification"),
       tdsPercent: tdsPercentFrom(formData),
+      chatbotQuickReplies: text(formData, "chatbotQuickReplies"),
       ...commissionSettings,
     },
     create: {
@@ -661,6 +662,7 @@ export async function updateSiteSettings(formData: FormData) {
       googleAnalyticsId: text(formData, "googleAnalyticsId"),
       googleSiteVerification: text(formData, "googleSiteVerification"),
       tdsPercent: tdsPercentFrom(formData),
+      chatbotQuickReplies: text(formData, "chatbotQuickReplies"),
       ...commissionSettings,
     },
   });

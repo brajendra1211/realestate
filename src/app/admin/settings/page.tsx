@@ -371,6 +371,19 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
           />
         </Section>
 
+        <Section
+          title="Guddy AI Chatbot"
+          description="Tappable quick-start chips shown as soon as the chat opens, before the visitor types anything — e.g. Sale, Purchase, Rent Out, I want a 3BHK property. One per line, in the order they should appear."
+        >
+          <TextAreaField
+            label="Quick-start chips"
+            name="chatbotQuickReplies"
+            defaultValue={settings?.chatbotQuickReplies}
+            placeholder={"Sale\nPurchase\nRent Out\nI want a 3BHK property"}
+            rows={5}
+          />
+        </Section>
+
         <Section title="Footer">
           <TextAreaField label="Footer text" name="footerText" defaultValue={settings?.footerText} />
         </Section>

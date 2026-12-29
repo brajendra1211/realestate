@@ -9,7 +9,7 @@ import { GuddyChatbot } from "@/components/GuddyChatbot";
 import { isChatbotConfigured } from "@/lib/chatbot";
 import { LocationDetector } from "@/components/LocationDetector";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
-import { getSiteSettings } from "@/lib/site-settings";
+import { getSiteSettings, parseChatbotQuickReplies } from "@/lib/site-settings";
 import { getLocationCookie } from "@/lib/location-context";
 import { SITE_URL } from "@/lib/seo";
 
@@ -142,7 +142,11 @@ export default async function RootLayout({
             />
           }
           whatsapp={<WhatsAppButton phoneNumber={settings.whatsappNumber} />}
-          chatbot={isChatbotConfigured() ? <GuddyChatbot siteName={settings.siteName} /> : null}
+          chatbot={
+            isChatbotConfigured() ? (
+              <GuddyChatbot siteName={settings.siteName} quickReplies={parseChatbotQuickReplies(settings.chatbotQuickReplies)} />
+            ) : null
+          }
           mobileNav={<MobileBottomNav />}
         >
           {children}

@@ -471,6 +471,7 @@ exports.Prisma.SiteSettingsScalarFieldEnum = {
   partnerTargetProperties: 'partnerTargetProperties',
   partnerTargetSubPartners: 'partnerTargetSubPartners',
   partnerTargetInvestors: 'partnerTargetInvestors',
+  chatbotQuickReplies: 'chatbotQuickReplies',
   updatedAt: 'updatedAt'
 };
 
@@ -1514,7 +1515,8 @@ exports.Prisma.SiteSettingsOrderByRelevanceFieldEnum = {
   ogImage: 'ogImage',
   googleAnalyticsId: 'googleAnalyticsId',
   googleSiteVerification: 'googleSiteVerification',
-  manualCommissionTypes: 'manualCommissionTypes'
+  manualCommissionTypes: 'manualCommissionTypes',
+  chatbotQuickReplies: 'chatbotQuickReplies'
 };
 
 exports.Prisma.AgentProfileOrderByRelevanceFieldEnum = {

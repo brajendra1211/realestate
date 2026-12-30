@@ -75,7 +75,7 @@ function PropertyResultCard({ property }: { property: ChatProperty }) {
   );
 }
 
-export function GuddyChatbot({ siteName }: { siteName: string }) {
+export function GuddyChatbot({ siteName, quickReplies = [] }: { siteName: string; quickReplies?: string[] }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState("");
@@ -98,9 +98,9 @@ export function GuddyChatbot({ siteName }: { siteName: string }) {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, open]);
 
-  async function sendMessage(e: React.FormEvent) {
-    e.preventDefault();
-    const text = input.trim();
+  async function sendMessage(e?: React.FormEvent, overrideText?: string) {
+    e?.preventDefault();
+    const text = (overrideText ?? input).trim();
     if (!text || sending) return;
 
     const next = [...messages, { role: "user" as const, content: text }];
@@ -219,6 +219,21 @@ export function GuddyChatbot({ siteName }: { siteName: string }) {
                 )}
               </div>
             ))}
+            {messages.length === 1 && quickReplies.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {quickReplies.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    disabled={sending}
+                    onClick={() => sendMessage(undefined, label)}
+                    className="rounded-full border border-brand-200 bg-white px-3 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-50 disabled:opacity-50"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
             {sending && (
               <div className="w-fit rounded-2xl bg-white px-3 py-2 text-sm text-slate-400 shadow-sm">
                 Guddy is typing…

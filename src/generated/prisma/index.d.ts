@@ -29271,6 +29271,7 @@ export namespace Prisma {
     partnerTargetProperties: number | null
     partnerTargetSubPartners: number | null
     partnerTargetInvestors: number | null
+    chatbotQuickReplies: string | null
     updatedAt: Date | null
   }
 
@@ -29323,6 +29324,7 @@ export namespace Prisma {
     partnerTargetProperties: number | null
     partnerTargetSubPartners: number | null
     partnerTargetInvestors: number | null
+    chatbotQuickReplies: string | null
     updatedAt: Date | null
   }
 
@@ -29375,6 +29377,7 @@ export namespace Prisma {
     partnerTargetProperties: number
     partnerTargetSubPartners: number
     partnerTargetInvestors: number
+    chatbotQuickReplies: number
     updatedAt: number
     _all: number
   }
@@ -29481,6 +29484,7 @@ export namespace Prisma {
     partnerTargetProperties?: true
     partnerTargetSubPartners?: true
     partnerTargetInvestors?: true
+    chatbotQuickReplies?: true
     updatedAt?: true
   }
 
@@ -29533,6 +29537,7 @@ export namespace Prisma {
     partnerTargetProperties?: true
     partnerTargetSubPartners?: true
     partnerTargetInvestors?: true
+    chatbotQuickReplies?: true
     updatedAt?: true
   }
 
@@ -29585,6 +29590,7 @@ export namespace Prisma {
     partnerTargetProperties?: true
     partnerTargetSubPartners?: true
     partnerTargetInvestors?: true
+    chatbotQuickReplies?: true
     updatedAt?: true
     _all?: true
   }
@@ -29724,6 +29730,7 @@ export namespace Prisma {
     partnerTargetProperties: number
     partnerTargetSubPartners: number
     partnerTargetInvestors: number
+    chatbotQuickReplies: string | null
     updatedAt: Date
     _count: SiteSettingsCountAggregateOutputType | null
     _avg: SiteSettingsAvgAggregateOutputType | null
@@ -29795,6 +29802,7 @@ export namespace Prisma {
     partnerTargetProperties?: boolean
     partnerTargetSubPartners?: boolean
     partnerTargetInvestors?: boolean
+    chatbotQuickReplies?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["siteSettings"]>
 
@@ -29849,10 +29857,11 @@ export namespace Prisma {
     partnerTargetProperties?: boolean
     partnerTargetSubPartners?: boolean
     partnerTargetInvestors?: boolean
+    chatbotQuickReplies?: boolean
     updatedAt?: boolean
   }
 
-  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "listingAgentShare" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "updatedAt", ExtArgs["result"]["siteSettings"]>
+  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "tagline" | "logoUrl" | "favicon" | "heroImage" | "heroTitle" | "heroSubtitle" | "ctaText" | "ctaLink" | "whatsappNumber" | "contactEmail" | "contactPhone" | "contactAddress" | "instagramUrl" | "facebookUrl" | "youtubeUrl" | "linkedinUrl" | "footerText" | "metaTitle" | "metaDescription" | "ogImage" | "googleAnalyticsId" | "googleSiteVerification" | "tdsPercent" | "brokeragePercent" | "profitAgentSharePercent" | "profitExpenseSharePercent" | "profitInvestorSharePercent" | "investorRegistrationFee" | "investorReferralPercent" | "agentReferralPercent" | "unlockPassAmount" | "unlockAgentSplitPercent" | "goldListingAmount" | "goldAgentSplitPercent" | "agentBasicPlanPrice" | "agentPrimePlanPrice" | "agentPlanSplitPercent" | "basicListingFee" | "listingAgentShare" | "goldListingFee" | "listingSplitPercent" | "manualCommissionTypes" | "partnerTargetDays" | "partnerTargetProperties" | "partnerTargetSubPartners" | "partnerTargetInvestors" | "chatbotQuickReplies" | "updatedAt", ExtArgs["result"]["siteSettings"]>
 
   export type $SiteSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SiteSettings"
@@ -29906,6 +29915,7 @@ export namespace Prisma {
       partnerTargetProperties: number
       partnerTargetSubPartners: number
       partnerTargetInvestors: number
+      chatbotQuickReplies: string | null
       updatedAt: Date
     }, ExtArgs["result"]["siteSettings"]>
     composites: {}
@@ -30324,6 +30334,7 @@ export namespace Prisma {
     readonly partnerTargetProperties: FieldRef<"SiteSettings", 'Int'>
     readonly partnerTargetSubPartners: FieldRef<"SiteSettings", 'Int'>
     readonly partnerTargetInvestors: FieldRef<"SiteSettings", 'Int'>
+    readonly chatbotQuickReplies: FieldRef<"SiteSettings", 'String'>
     readonly updatedAt: FieldRef<"SiteSettings", 'DateTime'>
   }
     
@@ -86930,6 +86941,7 @@ export namespace Prisma {
     partnerTargetProperties: 'partnerTargetProperties',
     partnerTargetSubPartners: 'partnerTargetSubPartners',
     partnerTargetInvestors: 'partnerTargetInvestors',
+    chatbotQuickReplies: 'chatbotQuickReplies',
     updatedAt: 'updatedAt'
   };
 
@@ -88223,7 +88235,8 @@ export namespace Prisma {
     ogImage: 'ogImage',
     googleAnalyticsId: 'googleAnalyticsId',
     googleSiteVerification: 'googleSiteVerification',
-    manualCommissionTypes: 'manualCommissionTypes'
+    manualCommissionTypes: 'manualCommissionTypes',
+    chatbotQuickReplies: 'chatbotQuickReplies'
   };
 
   export type SiteSettingsOrderByRelevanceFieldEnum = (typeof SiteSettingsOrderByRelevanceFieldEnum)[keyof typeof SiteSettingsOrderByRelevanceFieldEnum]
@@ -91143,6 +91156,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFilter<"SiteSettings"> | number
     partnerTargetSubPartners?: IntFilter<"SiteSettings"> | number
     partnerTargetInvestors?: IntFilter<"SiteSettings"> | number
+    chatbotQuickReplies?: StringNullableFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeFilter<"SiteSettings"> | Date | string
   }
 
@@ -91195,6 +91209,7 @@ export namespace Prisma {
     partnerTargetProperties?: SortOrder
     partnerTargetSubPartners?: SortOrder
     partnerTargetInvestors?: SortOrder
+    chatbotQuickReplies?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _relevance?: SiteSettingsOrderByRelevanceInput
   }
@@ -91251,6 +91266,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFilter<"SiteSettings"> | number
     partnerTargetSubPartners?: IntFilter<"SiteSettings"> | number
     partnerTargetInvestors?: IntFilter<"SiteSettings"> | number
+    chatbotQuickReplies?: StringNullableFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeFilter<"SiteSettings"> | Date | string
   }, "id">
 
@@ -91303,6 +91319,7 @@ export namespace Prisma {
     partnerTargetProperties?: SortOrder
     partnerTargetSubPartners?: SortOrder
     partnerTargetInvestors?: SortOrder
+    chatbotQuickReplies?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: SiteSettingsCountOrderByAggregateInput
     _avg?: SiteSettingsAvgOrderByAggregateInput
@@ -91363,6 +91380,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntWithAggregatesFilter<"SiteSettings"> | number
     partnerTargetSubPartners?: IntWithAggregatesFilter<"SiteSettings"> | number
     partnerTargetInvestors?: IntWithAggregatesFilter<"SiteSettings"> | number
+    chatbotQuickReplies?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"SiteSettings"> | Date | string
   }
 
@@ -98741,6 +98759,7 @@ export namespace Prisma {
     partnerTargetProperties?: number
     partnerTargetSubPartners?: number
     partnerTargetInvestors?: number
+    chatbotQuickReplies?: string | null
     updatedAt?: Date | string
   }
 
@@ -98793,6 +98812,7 @@ export namespace Prisma {
     partnerTargetProperties?: number
     partnerTargetSubPartners?: number
     partnerTargetInvestors?: number
+    chatbotQuickReplies?: string | null
     updatedAt?: Date | string
   }
 
@@ -98845,6 +98865,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFieldUpdateOperationsInput | number
     partnerTargetSubPartners?: IntFieldUpdateOperationsInput | number
     partnerTargetInvestors?: IntFieldUpdateOperationsInput | number
+    chatbotQuickReplies?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -98897,6 +98918,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFieldUpdateOperationsInput | number
     partnerTargetSubPartners?: IntFieldUpdateOperationsInput | number
     partnerTargetInvestors?: IntFieldUpdateOperationsInput | number
+    chatbotQuickReplies?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -98949,6 +98971,7 @@ export namespace Prisma {
     partnerTargetProperties?: number
     partnerTargetSubPartners?: number
     partnerTargetInvestors?: number
+    chatbotQuickReplies?: string | null
     updatedAt?: Date | string
   }
 
@@ -99001,6 +99024,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFieldUpdateOperationsInput | number
     partnerTargetSubPartners?: IntFieldUpdateOperationsInput | number
     partnerTargetInvestors?: IntFieldUpdateOperationsInput | number
+    chatbotQuickReplies?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -99053,6 +99077,7 @@ export namespace Prisma {
     partnerTargetProperties?: IntFieldUpdateOperationsInput | number
     partnerTargetSubPartners?: IntFieldUpdateOperationsInput | number
     partnerTargetInvestors?: IntFieldUpdateOperationsInput | number
+    chatbotQuickReplies?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -106729,6 +106754,7 @@ export namespace Prisma {
     partnerTargetProperties?: SortOrder
     partnerTargetSubPartners?: SortOrder
     partnerTargetInvestors?: SortOrder
+    chatbotQuickReplies?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -106807,6 +106833,7 @@ export namespace Prisma {
     partnerTargetProperties?: SortOrder
     partnerTargetSubPartners?: SortOrder
     partnerTargetInvestors?: SortOrder
+    chatbotQuickReplies?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -106859,6 +106886,7 @@ export namespace Prisma {
     partnerTargetProperties?: SortOrder
     partnerTargetSubPartners?: SortOrder
     partnerTargetInvestors?: SortOrder
+    chatbotQuickReplies?: SortOrder
     updatedAt?: SortOrder
   }
 

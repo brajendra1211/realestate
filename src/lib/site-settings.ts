@@ -44,7 +44,17 @@ const DEFAULT_SETTINGS = {
   partnerTargetProperties: 20,
   partnerTargetSubPartners: 10,
   partnerTargetInvestors: 3,
+  chatbotQuickReplies: "Sale\nPurchase\nRent Out\nI want a 3BHK property" as string | null,
 };
+
+// One label per line, as edited in the admin textarea.
+export function parseChatbotQuickReplies(raw: string | null | undefined): string[] {
+  return (raw ?? "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 8);
+}
 
 export async function getSiteSettings() {
   const settings = await prisma.siteSettings.findUnique({

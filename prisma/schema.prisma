@@ -574,6 +574,10 @@ model SiteSettings {
   partnerTargetSubPartners Int @default(10)
   partnerTargetInvestors   Int @default(3)
 
+  // Guddy AI chat — tappable quick-start chips shown before the visitor types
+  // anything, one label per line (admin-editable from /admin/settings).
+  chatbotQuickReplies String? @db.Text
+
   updatedAt DateTime @updatedAt
 }
 

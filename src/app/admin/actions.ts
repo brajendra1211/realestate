@@ -676,6 +676,19 @@ export async function updateSiteSettings(formData: FormData) {
   redirect("/admin/settings?saved=1");
 }
 
+export async function updateChatbotSettings(formData: FormData) {
+  await requireAdmin();
+
+  await prisma.siteSettings.upsert({
+    where: { id: "singleton" },
+    update: { chatbotQuickReplies: text(formData, "chatbotQuickReplies") },
+    create: { id: "singleton", chatbotQuickReplies: text(formData, "chatbotQuickReplies") },
+  });
+
+  revalidatePath("/admin/settings");
+  redirect("/admin/settings?tab=chatbot&saved=1");
+}
+
 export async function createPlan(formData: FormData) {
   await requireAdmin();
 

@@ -3,14 +3,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { BroadcastSocietyField } from "@/components/agent/BroadcastSocietyField";
+import { broadcastErrorText } from "@/lib/broadcast";
+import { FLAT_SIZES, TXN } from "@/lib/b2b";
 import { createBroadcastAction } from "../actions";
 
 type SearchParams = Promise<{ error?: string }>;
-
-const ERROR_MESSAGES: Record<string, string> = {
-  validation: "Fill in flat size and a valid budget range.",
-  noLocation: "Your shop location isn't set yet — contact admin to fix your address.",
-};
 
 const inputClass =
   "mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none";
@@ -28,13 +25,13 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
     <div className="mx-auto max-w-lg px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold text-slate-900">Post a requirement</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Need a flat from another agent&apos;s inventory? Broadcast it to every Prime agent in
-        radius — no typing, pure dropdowns.
+        Need a property, a buyer or a tenant from another partner? Every partner in the radius sees it and gets a
+        notification.
       </p>
 
       {error && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          {ERROR_MESSAGES[error] ?? "Something went wrong. Try again."}
+          {broadcastErrorText(error)}
         </p>
       )}
 
@@ -47,7 +44,7 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
             <option value="" disabled>
               Select
             </option>
-            {["1BHK", "2BHK", "3BHK", "4BHK", "Villa", "Plot"].map((size) => (
+            {FLAT_SIZES.map((size) => (
               <option key={size} value={size}>
                 {size}
               </option>
@@ -56,12 +53,13 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
         </div>
 
         <div>
-          <label className="text-sm font-medium text-slate-700">Transaction type</label>
+          <label className="text-sm font-medium text-slate-700">What do you need?</label>
           <select name="txnType" required defaultValue="BUY" className={inputClass}>
-            <option value="BUY">Buy</option>
-            <option value="RENT">Rent</option>
-            <option value="SELL">Sell</option>
-            <option value="LETOUT">Letout</option>
+            {Object.entries(TXN).map(([value, { label }]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -80,7 +78,7 @@ export default async function NewBroadcastPage({ searchParams }: { searchParams:
           type="submit"
           className="w-full rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
         >
-          Broadcast to nearby agents
+          Send to partners
         </button>
       </form>
     </div>

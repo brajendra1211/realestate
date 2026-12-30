@@ -1,60 +1,33 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { getAgentByUserId } from "@/lib/agent";
-import { createB2BDeal, getDealsForAgent, DealServiceError } from "@/lib/deal";
-import { dealReason } from "@/lib/statusReason";
-import type { PaymentMode } from "@/generated/prisma";
+import { requireAgentApi } from "@/lib/agentApi";
+import { createB2BDeal, getDealsForAgent, dealErrorText, DealServiceError } from "@/lib/deal";
 
 export async function GET() {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) return NextResponse.json({ error: "Channel Partner not found" }, { status: 404 });
-
-  try {
-    const deals = await getDealsForAgent(agent.id);
-    return NextResponse.json(deals.map((d) => ({ ...d, statusReason: dealReason(d) })));
-  } catch (error) {
-    console.error("Failed to fetch deals", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
-  }
+  const g = await requireAgentApi();
+  if ("error" in g) return g.error;
+  return NextResponse.json(await getDealsForAgent(g.agent.id));
 }
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const g = await requireAgentApi();
+  if ("error" in g) return g.error;
 
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) return NextResponse.json({ error: "Channel Partner not found" }, { status: 404 });
-
-  const body = await request.json().catch(() => ({}));
-  const dealValue = Number(body.dealValue);
-  if (!dealValue || dealValue <= 0) {
-    return NextResponse.json({ error: "dealValue must be a positive number" }, { status: 400 });
-  }
+  const body = (await request.json().catch(() => null)) ?? {};
+  // App versions from before name the other partner as the seller (or buyer) side.
+  const other = [body.otherAgentId, body.sellerAgentId, body.buyerAgentId].find((id) => id && id !== g.agent.id);
 
   try {
     const deal = await createB2BDeal({
-      dealValue,
-      totalCommission: body.totalCommission ? Number(body.totalCommission) : undefined,
-      buyerAgentId: body.buyerAgentId || agent.id, // defaults current agent as buyer agent if not specified
-      sellerAgentId: body.sellerAgentId || null,
-      broadcastId: body.broadcastId || null,
+      broadcastId: String(body.broadcastId ?? ""),
+      agentId: g.agent.id,
+      otherAgentId: String(other ?? ""),
+      dealValue: Number(body.dealValue),
       propertyTitle: body.propertyTitle ? String(body.propertyTitle) : null,
       note: body.note ? String(body.note) : null,
-      paymentMode: (body.paymentMode as PaymentMode) || "BANK_TRANSFER",
     });
-
     return NextResponse.json(deal, { status: 201 });
   } catch (error) {
-    if (error instanceof DealServiceError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+    if (error instanceof DealServiceError) return NextResponse.json({ error: dealErrorText(error.message) }, { status: 400 });
     console.error("Failed to create deal", error);
     return NextResponse.json({ error: "Failed to create deal" }, { status: 500 });
   }

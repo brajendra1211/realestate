@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAgentApi } from "@/lib/agentApi";
 import { recentPartnerChanges } from "@/lib/partnerChange";
 
-// Requests a customer took away from this partner (with the reason), last two weeks.
+// Requests a customer took away from this partner (with the reason), last 24 hours.
 export async function GET() {
   const g = await requireAgentApi();
   if ("error" in g) return g.error;

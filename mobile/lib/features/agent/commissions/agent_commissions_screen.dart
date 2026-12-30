@@ -7,13 +7,14 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/earning_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../models/agent_payment_history.dart';
 import '../../../models/commission_entry.dart';
 import '../../../services/agent_commissions_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/brand_page.dart';
-import '../../../core/widgets/info_card.dart';
 import '../../../core/theme/app_text_styles.dart';
 
 class AgentCommissionsScreen extends StatefulWidget {
@@ -33,11 +34,6 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
     _service = AgentCommissionsService(ApiClient.instance.dio);
     _future = _service.getCommissions();
   }
-
-  String _typeLabel(String type) => type
-      .split('_')
-      .map((w) => w.isEmpty ? w : '${w[0]}${w.substring(1).toLowerCase()}')
-      .join(' ');
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +90,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                             boxShadow: AppColors.cardShadow,
                           ),
                           child: Text(
-                            '${_typeLabel(e.key)}: ${Formatters.price(e.value)}',
+                            '${CommissionEntry.titleOf(e.key)}: ${Formatters.price(e.value)}',
                             style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.textSecondary),
                           ),
                         ))
@@ -109,13 +105,7 @@ class _AgentCommissionsScreenState extends State<AgentCommissionsScreen> {
                   icon: Icons.account_balance_wallet_outlined,
                 )
               else
-                ...data.entries.map((entry) => InfoCard(
-                      icon: Icons.payments_outlined,
-                      color: AppColors.successDark,
-                      title: _typeLabel(entry.type),
-                      trailing: Text(Formatters.price(entry.amount), style: AppTextStyles.h3.copyWith(color: AppColors.successDark)),
-                      facts: [(null, entry.note)],
-                    )),
+                ...data.entries.map(EarningCard.new),
             ],
           );
         },

@@ -547,7 +547,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             ),
                             if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
-                                padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+                                padding: const EdgeInsets.only(top: AppSpacing.sm),
                                 child: AppButton(
                                   label: 'Schedule meeting',
                                   icon: Icons.event_outlined,
@@ -558,21 +558,23 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               ),
                             if (listing.latitude != null && listing.longitude != null || (listing.exactAddress ?? '').isNotEmpty)
                               Padding(
-                                padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
-                                child: OutlinedButton.icon(
+                                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                                child: AppButton(
+                                  label: 'Get directions',
+                                  icon: Icons.place_outlined,
+                                  variant: AppButtonVariant.secondary,
+                                  expand: true,
                                   onPressed: () => launchUrl(
                                     Uri.parse(listing.latitude != null && listing.longitude != null
                                         ? 'https://www.google.com/maps/search/?api=1&query=${listing.latitude},${listing.longitude}'
                                         : 'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(listing.exactAddress!)}'),
                                     mode: LaunchMode.externalApplication,
                                   ),
-                                  icon: const Icon(Icons.place_outlined, size: 18),
-                                  label: const Text('Get directions'),
                                 ),
                               ),
                             if (!partner && !listing.isBooked && (listing.agentCode != null || listing.partners.isNotEmpty))
                               Padding(
-                                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                                padding: const EdgeInsets.only(top: AppSpacing.sm),
                                 child: AppButton(label: 'Book now', expand: true, onPressed: () => _handleBook(listing)),
                               ),
                             if (listing.partners.isNotEmpty)

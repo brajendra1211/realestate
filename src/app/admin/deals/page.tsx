@@ -3,9 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { getDealHistory } from "@/lib/deal";
+import { getB2BDeals, getDealHistory } from "@/lib/deal";
+import { TXN, canMoveDeal } from "@/lib/b2b";
 import { formatINR, PAYMENT_MODES, PAYMENT_MODE_LABELS } from "@/lib/format";
-import { recordDealAction, distributeProfitAction } from "./actions";
+import { recordDealAction, distributeProfitAction, moveB2BDealAction } from "./actions";
+import { ConfirmForm } from "../properties/ConfirmForm";
 
 type SearchParams = Promise<{
   tab?: string;
@@ -23,6 +25,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   noAgents: "Pick at least one channel partner for the deal.",
   buyerAgentNotFound: "Buyer channel partner not found.",
   sellerAgentNotFound: "Seller channel partner not found.",
+  notAllowed: "This deal cannot move to that stage now.",
+  changed: "This deal was just changed. Look at it again.",
   notFound: "Referral Partner or record not found.",
   propertyNotFound: "Selected property could not be found.",
   agentNotFound: "Selected Channel Partner could not be found.",
@@ -54,6 +58,7 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
     profitDistributions,
     saleProperties,
     commissionSummary,
+    b2bDeals,
   ] = await Promise.all([
     prisma.agentProfile.findMany({
       where: { agentCode: { not: null } },
@@ -74,11 +79,13 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
           },
         },
         dealsAsSellerAgent: {
+          where: { commissionDistributed: true },
           select: { id: true, dealValue: true, sellerCommission: true, propertyTitle: true, dealDate: true },
           orderBy: { dealDate: "desc" },
           take: 3,
         },
         dealsAsBuyerAgent: {
+          where: { commissionDistributed: true },
           select: { id: true, dealValue: true, buyerCommission: true, propertyTitle: true, dealDate: true },
           orderBy: { dealDate: "desc" },
           take: 3,
@@ -119,7 +126,9 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
     prisma.commissionLedgerEntry.aggregate({
       _sum: { amount: true },
     }),
+    getB2BDeals(),
   ]);
+  const waitingDeals = b2bDeals.filter((d) => d.status === "AGREEMENT_DONE").length;
 
   const totalDealVolume = deals.reduce((sum, d) => sum + d.dealValue, 0);
   const totalCommissionDistributed = commissionSummary._sum.amount ?? 0;
@@ -255,6 +264,17 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
           }`}
         >
           <span>One-Click Deal Execution Hub</span>
+        </Link>
+
+        <Link
+          href="/admin/deals?tab=b2b"
+          className={`flex items-center gap-2 px-4 py-3 text-xs sm:text-sm font-bold border-b-2 transition ${
+            tab === "b2b"
+              ? "border-blue-600 text-blue-700 bg-white rounded-t-xl"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <span>B2B Deals{waitingDeals > 0 && ` (${waitingDeals} to confirm)`}</span>
         </Link>
 
         <Link
@@ -1001,6 +1021,67 @@ export default async function AdminDealsPage({ searchParams }: { searchParams: S
       {/* =========================================================================
           TAB 3: CLOSED DEAL HISTORY & AUDIT TABLES
           ========================================================================= */}
+      {tab === "b2b" && (
+        <div className="space-y-3">
+          <div>
+            <h2 className="text-lg font-black text-slate-900 tracking-tight">Deals between two partners</h2>
+            <p className="text-xs text-slate-500">
+              Partners move a deal up to the agreement. Confirm the registry only after seeing the papers and the money: it credits both wallets.
+            </p>
+          </div>
+          {b2bDeals.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-400">No partner deals yet.</p>
+          )}
+          {b2bDeals.map((deal) => (
+            <div key={deal.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 text-xs">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-sm font-bold text-slate-900">
+                  {deal.propertyTitle || "Property deal"} · {formatINR(deal.dealValue)}
+                </p>
+                <p className="text-slate-600">
+                  Buyer side: {deal.buyerAgent ? `${deal.buyerAgent.agentCode} (${deal.buyerAgent.user.name}, ${deal.buyerAgent.user.phone ?? "no number"}) gets ${formatINR(deal.buyerCommission ?? 0)}` : "—"}
+                </p>
+                <p className="text-slate-600">
+                  Seller side: {deal.sellerAgent ? `${deal.sellerAgent.agentCode} (${deal.sellerAgent.user.name}, ${deal.sellerAgent.user.phone ?? "no number"}) gets ${formatINR(deal.sellerCommission ?? 0)}` : "—"}
+                </p>
+                <p className="text-slate-500">
+                  {[
+                    deal.broadcast && `${TXN[deal.broadcast.txnType].label}: ${deal.broadcast.flatSize}`,
+                    `Company share ${formatINR(deal.platformCommission)}`,
+                    deal.tokenAmount && `Token ${formatINR(deal.tokenAmount)}`,
+                    deal.createdAt.toLocaleDateString("en-IN"),
+                  ].filter(Boolean).join(" · ")}
+                </p>
+                <p className="font-semibold text-slate-800">{deal.statusReason}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  ["REGISTRY_COMPLETED", "Registry done, pay commission", "bg-emerald-600 text-white hover:bg-emerald-700"],
+                  ["CLOSED", "Close deal", "bg-blue-600 text-white hover:bg-blue-700"],
+                  ["CANCELLED", "Cancel", "border border-slate-200 text-rose-600 hover:bg-rose-50"],
+                ] as const).map(([to, label, look]) =>
+                  canMoveDeal("ADMIN", deal.status, to) ? (
+                    <ConfirmForm
+                      key={to}
+                      action={moveB2BDealAction}
+                      message={
+                        to === "REGISTRY_COMPLETED"
+                          ? `Credit ${formatINR((deal.buyerCommission ?? 0) + (deal.sellerCommission ?? 0))} to the two wallets? This cannot be undone here.`
+                          : `${label}: "${deal.propertyTitle || "Property deal"}"?`
+                      }
+                    >
+                      <input type="hidden" name="id" value={deal.id} />
+                      <input type="hidden" name="to" value={to} />
+                      <button type="submit" className={`rounded-xl px-3 py-2 font-bold transition ${look}`}>{label}</button>
+                    </ConfirmForm>
+                  ) : null,
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {tab === "history" && (
         <div className="space-y-8">
           <div>

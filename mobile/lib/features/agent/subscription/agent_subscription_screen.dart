@@ -11,6 +11,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/form_section.dart';
+import '../../../core/widgets/my_plan_cards.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_plan.dart';
 import '../../../models/agent_subscription_status.dart';
@@ -29,8 +30,7 @@ class AgentSubscriptionScreen extends StatefulWidget {
 
 class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
   late final AgentSubscriptionService _service;
-  late Future<AgentSubscriptionStatus> _statusFuture;
-  late Future<List<AgentPlanDefinition>> _plansFuture;
+  late Future<(AgentSubscriptionStatus, List<AgentPlanDefinition>)> _future;
   final _vpaController = TextEditingController();
   bool _savingMandate = false;
   bool _buying = false;
@@ -45,6 +45,7 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
       final paid = await openRazorpayCheckout(keyId: order.keyId, orderId: order.orderId, amountPaise: order.amountPaise, description: plan.name);
       if (paid != null) {
         await work.planVerify(plan.id, upgrade: upgrade, orderId: paid.orderId, paymentId: paid.paymentId, signature: paid.signature);
+        planChanged.value++;
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Plan activated.')));
           setState(_reload);
@@ -64,9 +65,11 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
     _reload();
   }
 
+  Future<(AgentSubscriptionStatus, List<AgentPlanDefinition>)> _load() async =>
+      (await _service.getStatus(), await _service.getPlans());
+
   void _reload() {
-    _statusFuture = _service.getStatus();
-    _plansFuture = _service.getPlans();
+    _future = _load();
   }
 
   @override
@@ -109,13 +112,13 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.screenH),
           children: [
-            FutureBuilder<AgentSubscriptionStatus>(
-              future: _statusFuture,
+            FutureBuilder<(AgentSubscriptionStatus, List<AgentPlanDefinition>)>(
+              future: _future,
               builder: (context, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
                   return const Padding(
                     padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
-                    child: const BrandLoader(),
+                    child: BrandLoader(),
                   );
                 }
                 if (snapshot.hasError) {
@@ -124,30 +127,31 @@ class _AgentSubscriptionScreenState extends State<AgentSubscriptionScreen> {
                       : 'Something went wrong.';
                   return ErrorView(message: message, onRetry: () => setState(_reload));
                 }
-                return _StatusCard(status: snapshot.data!);
-              },
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            Text(
-              'Plan',
-              style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            FutureBuilder<List<AgentPlanDefinition>>(
-              future: _plansFuture,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState != ConnectionState.done) {
-                  return const BrandLoader();
-                }
-                if (snapshot.hasError) return const SizedBox.shrink();
-                final plans = snapshot.data ?? [];
+                final (status, plans) = snapshot.data!;
                 return Column(
-                  children: plans
-                      .map((p) => Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                            child: _PlanCard(plan: p, busy: _buying, onBuy: () => _buy(p)),
-                          ))
-                      .toList(),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _StatusCard(status: status),
+                    const SizedBox(height: AppSpacing.xl),
+                    Text(
+                      'Plan',
+                      style: AppTextStyles.h3.copyWith(fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    if (status.payDue)
+                      for (final p in plans)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                          child: _PlanCard(plan: p, daysKept: status.daysRemaining, busy: _buying, onBuy: () => _buy(p)),
+                        )
+                    else
+                      Text(
+                        status.openEnded
+                            ? 'Nothing to pay now.'
+                            : 'Nothing to pay now. You can renew when ${AgentSubscriptionStatus.renewWithinDays} days or less are left.',
+                        style: AppTextStyles.body,
+                      ),
+                  ],
                 );
               },
             ),
@@ -187,8 +191,7 @@ class _StatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Prime switched on by the company has no end date: active, the same as "My plan and payments" says.
-    final openEnded = status.primeStatus && status.currentSubscription == null;
+    final openEnded = status.openEnded;
     final active = openEnded || status.daysRemaining > 0;
     return NightPanel(
       child: Column(
@@ -290,9 +293,10 @@ class _StatTile extends StatelessWidget {
 }
 
 class _PlanCard extends StatelessWidget {
-  const _PlanCard({required this.plan, required this.onBuy, required this.busy});
+  const _PlanCard({required this.plan, required this.daysKept, required this.onBuy, required this.busy});
 
   final AgentPlanDefinition plan;
+  final int daysKept;
   final VoidCallback onBuy;
   final bool busy;
 
@@ -310,6 +314,11 @@ class _PlanCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text('${plan.durationDays} days · unlimited listings', style: AppTextStyles.caption),
+          if (daysKept > 0)
+            Text(
+              'The days you have left are added: $daysKept + ${plan.durationDays} = ${daysKept + plan.durationDays} days.',
+              style: AppTextStyles.caption,
+            ),
           Text('Bring a new partner and earn ₹${plan.referralAmount}', style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.md),
           AppButton(label: 'Pay ₹${plan.price}', onPressed: busy ? null : onBuy),

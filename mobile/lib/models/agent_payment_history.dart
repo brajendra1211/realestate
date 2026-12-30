@@ -6,7 +6,9 @@ class CommissionEntry {
     required this.type,
     required this.amount,
     this.note,
-    this.refId,
+    this.payer,
+    this.property,
+    this.propertyCode,
     required this.createdAt,
   });
 
@@ -14,7 +16,11 @@ class CommissionEntry {
   final String type;
   final int amount;
   final String? note;
-  final String? refId;
+
+  /// Who paid, and for which property. Null when the server does not know (or is not updated yet).
+  final String? payer;
+  final String? property;
+  final String? propertyCode;
   final DateTime createdAt;
 
   factory CommissionEntry.fromJson(Map<String, dynamic> json) {
@@ -23,12 +29,14 @@ class CommissionEntry {
       type: json['type'] as String,
       amount: (json['amount'] as num).toInt(),
       note: json['note'] as String?,
-      refId: json['refId'] as String?,
+      payer: json['payer'] as String?,
+      property: json['property'] as String?,
+      propertyCode: json['propertyCode'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
     );
   }
 
-  String get displayTitle => switch (type) {
+  static String titleOf(String type) => switch (type) {
         'UNLOCK_SPLIT' => 'Property unlock share',
         'GOLD_SPLIT' => 'Listing fee share',
         'BOOKING_SPLIT' => 'Property booking token share',

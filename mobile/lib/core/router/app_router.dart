@@ -12,6 +12,7 @@ import '../../features/agent/auth/agent_login_screen.dart';
 import '../../features/agent/auth/agent_register_screen.dart';
 import '../../features/agent/auth/agent_verify_screen.dart';
 import '../../features/agent/broadcast/agent_broadcast_list_screen.dart';
+import '../../features/agent/broadcast/broadcast_detail_chat_screen.dart';
 import '../../features/agent/requirements/requirement_board_screen.dart';
 import '../../features/buyer/dispatch/my_requirements_screen.dart';
 import '../../features/agent/commissions/agent_commissions_screen.dart';
@@ -346,7 +347,19 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
           ),
           GoRoute(
             path: RoutePaths.agentBroadcast,
-            builder: (context, state) => const AgentBroadcastListScreen(),
+            builder: (context, state) => AgentBroadcastListScreen(key: state.pageKey, nearby: state.uri.queryParameters['tab'] == 'nearby'),
+          ),
+          GoRoute(
+            path: '${RoutePaths.agentBroadcast}/chat/:id/:agentId',
+            builder: (context, state) {
+              final label = state.uri.queryParameters['label'] ?? '';
+              return BroadcastDetailChatScreen(
+                key: ValueKey(state.uri.path),
+                broadcastId: state.pathParameters['id']!,
+                otherAgentId: state.pathParameters['agentId']!,
+                otherAgentLabel: label.isEmpty ? 'Partner' : label,
+              );
+            },
           ),
           GoRoute(path: RoutePaths.agentVisits, builder: (context, state) => const AgentVisitsScreen()),
           GoRoute(path: RoutePaths.agentSettings, builder: (context, state) => const AgentSettingsScreen()),

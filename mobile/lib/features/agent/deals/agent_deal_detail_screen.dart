@@ -50,6 +50,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
           content: WithAmountWords(controller: controller, child: TextField(
             controller: controller,
             keyboardType: TextInputType.number,
+            autofocus: true,
             decoration: const InputDecoration(labelText: 'Amount (INR)'),
           )),
           actions: [
@@ -66,6 +67,24 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
       );
       if (entered == null || !mounted) return;
       tokenAmount = int.tryParse(entered);
+      if (tokenAmount == null || tokenAmount <= 0) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Enter the token amount in rupees.')));
+        return;
+      }
+    }
+    if (status == 'CANCELLED') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Cancel this deal?'),
+          content: const Text('The other partner will be told. A cancelled deal cannot be opened again.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep it')),
+            TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Cancel deal')),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
     }
 
     setState(() { _advancing = true; });
@@ -74,7 +93,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
       if (!mounted) return;
       setState(() { _deal = updated; });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Deal moved to ${status.replaceAll('_', ' ')}.')),
+        SnackBar(content: Text('Deal: ${Deal.stageName(status)}.')),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -88,9 +107,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final deal = _deal;
-    final nextStageIndex = _stageIndex + 1;
-    final nextStage =
-        nextStageIndex < Deal.stages.length ? Deal.stages[nextStageIndex] : null;
+    final nextStage = deal.nextForPartner;
 
     return Scaffold(
       appBar: BackAppBar(title: Text(deal.propertyTitle ?? 'Deal')),
@@ -147,23 +164,24 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
             ),
           ),
           const SizedBox(height: AppSpacing.lg),
+          if (deal.statusReason != null) Text(deal.statusReason!, style: AppTextStyles.body),
+          const SizedBox(height: AppSpacing.md),
           if (deal.status == 'CANCELLED')
-            const StatusBadge(label: 'CANCELLED', kind: BadgeKind.danger)
-          else if (nextStage != null)
+            const Align(alignment: Alignment.centerLeft, child: StatusBadge(label: 'Cancelled', kind: BadgeKind.danger))
+          else if (nextStage != null) ...[
             AppButton(
-              label: 'Move to ${_stageName(nextStage)}',
+              label: 'Mark: ${Deal.stageName(nextStage)}',
               expand: true,
               loading: _advancing,
               onPressed: () => _advanceTo(nextStage),
-            )
-          else
-            const StatusBadge(label: 'CLOSED', kind: BadgeKind.success),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(onPressed: _advancing ? null : () => _advanceTo('CANCELLED'), child: const Text('Cancel deal')),
+          ],
         ],
       ),
     );
   }
-
-  static String _stageName(String s) => s[0] + s.substring(1).toLowerCase().replaceAll('_', ' ');
 
   /// One step of the deal, joined to the next one by a line.
   Widget _stageRow(String stage, {required bool reached, required bool last}) => IntrinsicHeight(
@@ -179,7 +197,7 @@ class _AgentDealDetailScreenState extends State<AgentDealDetailScreen> {
             const SizedBox(width: AppSpacing.s12),
             Padding(
               padding: EdgeInsets.only(top: 2, bottom: last ? 0 : AppSpacing.md),
-              child: Text(_stageName(stage), style: reached ? AppTextStyles.bodyBold : AppTextStyles.body.copyWith(color: AppColors.textMuted)),
+              child: Text(Deal.stageName(stage), style: reached ? AppTextStyles.bodyBold : AppTextStyles.body.copyWith(color: AppColors.textMuted)),
             ),
           ],
         ),

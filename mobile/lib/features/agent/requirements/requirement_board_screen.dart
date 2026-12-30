@@ -14,6 +14,7 @@ import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/info_card.dart';
 import '../../../services/requirement_board_service.dart';
 import '../../../core/widgets/app_card.dart';
 
@@ -28,10 +29,10 @@ class RequirementBoardScreen extends StatefulWidget {
 
 class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
   late final RequirementBoardService _service = RequirementBoardService(ApiClient.instance.dio);
-  late Future<List<BoardItem>> _future = _service.items();
+  late var _future = _service.board();
   String? _busyId;
 
-  void _reload() => setState(() { _future = _service.items(); });
+  void _reload() => setState(() { _future = _service.board(); });
 
   Future<void> _fulfil(BoardItem item) async {
     final ok = await showDialog<bool>(
@@ -73,8 +74,10 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
     } finally {
-      if (mounted) setState(() { _busyId = null; });
-      _reload();
+      if (mounted) {
+        setState(() { _busyId = null; });
+        _reload();
+      }
     }
   }
 
@@ -84,13 +87,15 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
       appBar: const BackAppBar(title: Text('Requirement board')),
       body: RefreshIndicator(
         onRefresh: () async => _reload(),
-        child: FutureBuilder<List<BoardItem>>(
+        child: FutureBuilder(
           future: _future,
           builder: (context, snap) {
             if (snap.connectionState != ConnectionState.done) return const BrandLoader();
             if (snap.hasError) return ErrorView(message: snap.error is ApiException ? errorMessageFor(snap.error as ApiException) : "Could not load. Try again.", onRetry: _reload);
-            final items = snap.data ?? [];
+            final items = snap.data!.open;
+            final taken = snap.data!.taken;
             return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
                 Text('Buy requirements from clients and the company in your area. If you have the property, tap "I can fulfil this".', style: Theme.of(context).textTheme.bodyMedium),
@@ -105,6 +110,18 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
                   const EmptyState(message: 'No open requirements in your area right now.', icon: Icons.receipt_long_outlined)
                 else
                   for (final i in items) _card(i),
+                if (taken.isNotEmpty) ...[
+                  const SizedBox(height: AppSpacing.md),
+                  Text('Clients you took', style: AppTextStyles.h2),
+                  const SizedBox(height: AppSpacing.sm),
+                  for (final t in taken)
+                    InfoCard(
+                      icon: Icons.person_outline,
+                      title: t.name,
+                      facts: [(Icons.receipt_long_outlined, t.about), (Icons.call_outlined, t.phone ?? 'No number on file. Please contact the company.')],
+                      actions: [if (t.phone != null) AppButton(label: 'Call', icon: Icons.call_outlined, onPressed: () => launchUrl(Uri.parse('tel:${t.phone}')))],
+                    ),
+                ],
               ],
             );
           },
@@ -135,7 +152,7 @@ class _RequirementBoardScreenState extends State<RequirementBoardScreen> {
             ),
             const SizedBox(height: 2),
             Text(where.isEmpty ? 'Location not given' : where, style: Theme.of(context).textTheme.bodyMedium),
-            if (i.distanceKm != null) Text('${i.distanceKm!.toStringAsFixed(1)} km from your shop', style: Theme.of(context).textTheme.bodySmall),
+            if (i.distanceKm != null) Text('${i.distanceKm!.toStringAsFixed(1)} km away', style: Theme.of(context).textTheme.bodySmall),
             const SizedBox(height: AppSpacing.sm),
             for (final r in i.rows)
               Padding(

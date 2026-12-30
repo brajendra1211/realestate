@@ -100,9 +100,9 @@ export async function buyerPaidOnQr(buyerId: string, agentId: string, before: Aw
   else await closeBuyerBuzzes(buyerId, "Buyer paid on a partner's QR code");
 }
 
-/** What the partner sees on their home screen: recent changes with the reason. */
+/** What the partner sees on their home screen: changes with the reason. The next day they are gone by themselves. */
 export async function recentPartnerChanges(agentId: string) {
-  const since = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
   const rows = await prisma.partnerChange.findMany({ where: { agentId, createdAt: { gte: since } }, orderBy: { createdAt: "desc" }, take: 20 });
   return rows.map((r) => ({ id: r.id, kind: r.kind, customerName: r.customerName, summary: r.summary, reason: r.reason, createdAt: r.createdAt.toISOString() }));
 }

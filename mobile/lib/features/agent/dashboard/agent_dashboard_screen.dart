@@ -40,7 +40,16 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
     super.initState();
     _service = AgentService(ApiClient.instance.dio);
     _future = _service.me();
+    planChanged.addListener(_reload);
   }
+
+  @override
+  void dispose() {
+    planChanged.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => setState(() { _future = _service.me(); });
 
   BadgeKind _statusKind(String status) => switch (status) {
         'APPROVED' => BadgeKind.success,
@@ -58,7 +67,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
         final profile = snapshot.data;
         return BrandPage(
           onRefresh: () async {
-            setState(() { _future = _service.me(); });
+            planChanged.value++; // reloads this screen and the plan card on it
             try {
               await _future;
             } catch (_) {} // shown below
@@ -101,7 +110,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   ? const BrandLoader()
                   : ErrorView(
                       message: snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.',
-                      onRetry: () => setState(() { _future = _service.me(); }),
+                      onRetry: _reload,
                     )
             else ...[
               const MyPlanCards(),

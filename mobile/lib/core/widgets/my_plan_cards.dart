@@ -36,6 +36,9 @@ class PayStateTag extends StatelessWidget {
   }
 }
 
+/// Goes up when a partner has paid for a plan, so screens still open underneath stop asking for the money.
+final planChanged = ValueNotifier<int>(0);
+
 /// "My plan and payments" for whoever is signed in (buyer, owner or channel partner), as worded by the server.
 class MyPlanCards extends StatefulWidget {
   const MyPlanCards({super.key});
@@ -46,6 +49,18 @@ class MyPlanCards extends StatefulWidget {
 
 class _MyPlanCardsState extends State<MyPlanCards> {
   late Future<List<Map<String, dynamic>>> _future = _load();
+
+  @override
+  void initState() {
+    super.initState();
+    planChanged.addListener(_reload);
+  }
+
+  @override
+  void dispose() {
+    planChanged.removeListener(_reload);
+    super.dispose();
+  }
 
   Future<List<Map<String, dynamic>>> _load() async {
     final res = await ApiClient.instance.dio.get('/api/me/plan');

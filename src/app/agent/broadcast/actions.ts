@@ -10,6 +10,7 @@ import {
   respondToBroadcast,
   sendAgentChatMessage,
   closeBroadcast,
+  broadcastErrorText,
   BroadcastServiceError,
 } from "@/lib/broadcast";
 import type { BroadcastTxnType } from "@/generated/prisma";
@@ -26,7 +27,7 @@ async function requirePrimeAgent() {
 export async function createBroadcastAction(formData: FormData) {
   const agent = await requirePrimeAgent();
 
-  const radiusKm = Number(formData.get("radiusKm") ?? 1);
+  const radiusKm = Number(formData.get("radiusKm"));
   const society = String(formData.get("society") ?? "");
   const flatSize = String(formData.get("flatSize") ?? "");
   const txnType = String(formData.get("txnType") ?? "BUY") as BroadcastTxnType;
@@ -61,25 +62,24 @@ export async function respondToBroadcastAction(formData: FormData) {
   redirect(`/agent/broadcast/${broadcastId}/chat/${broadcast?.agentId}`);
 }
 
-export async function sendChatMessageAction(formData: FormData) {
+/** Null when sent, otherwise what to tell the partner. */
+export async function sendChatMessageAction(broadcastId: string, toAgentId: string, message: string): Promise<string | null> {
   const agent = await requirePrimeAgent();
-  const broadcastId = String(formData.get("broadcastId") ?? "");
-  const toAgentId = String(formData.get("toAgentId") ?? "");
-  const message = String(formData.get("message") ?? "");
-
   try {
     await sendAgentChatMessage(broadcastId, agent.id, toAgentId, message);
-  } catch {
-    // Swallow and just re-render the thread as-is (e.g. empty message) —
-    // no destructive state to roll back.
+  } catch (error) {
+    if (!(error instanceof BroadcastServiceError)) console.error("chat message failed", error);
+    return broadcastErrorText(error instanceof BroadcastServiceError ? error.message : "unknown");
   }
-
   revalidatePath(`/agent/broadcast/${broadcastId}/chat/${toAgentId}`);
+  return null;
 }
 
 export async function closeBroadcastAction(formData: FormData) {
   const agent = await requirePrimeAgent();
-  const broadcastId = String(formData.get("broadcastId") ?? "");
-  await closeBroadcast(broadcastId, agent.id);
+  // Already gone: the page below shows how it is now.
+  await closeBroadcast(String(formData.get("broadcastId") ?? ""), agent.id).catch((error) => {
+    if (!(error instanceof BroadcastServiceError)) throw error;
+  });
   revalidatePath("/agent/broadcast");
 }

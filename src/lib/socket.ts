@@ -16,18 +16,13 @@ export function getIO(): SocketIOServer | null {
 
 // Every dispatch/broadcast event an agent or buyer can receive. Rooms:
 // `agent:<agentProfileId>` (per-agent), `dispatch:<dispatchRequestId>` (the
-// buyer watching one dispatch's live status), `broadcast:<broadcastId>` (agents
-// watching one B2B requirement's responses).
+// buyer watching one dispatch's live status).
 export function emitToAgent(agentProfileId: string, event: string, payload: unknown) {
   getIO()?.to(`agent:${agentProfileId}`).emit(event, payload);
 }
 
 export function emitToDispatch(dispatchRequestId: string, event: string, payload: unknown) {
   getIO()?.to(`dispatch:${dispatchRequestId}`).emit(event, payload);
-}
-
-export function emitToBroadcast(broadcastId: string, event: string, payload: unknown) {
-  getIO()?.to(`broadcast:${broadcastId}`).emit(event, payload);
 }
 
 // A chat thread is scoped to one broadcast AND one agent pair — several

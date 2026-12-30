@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/earning_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/status_badge.dart';
@@ -222,9 +223,11 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Available Wallet Balance',
-                style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.onNightMuted, letterSpacing: 0.5),
+              Expanded(
+                child: Text(
+                  'Available Wallet Balance',
+                  style: AppTextStyles.caption.copyWith(fontWeight: FontWeight.w600, color: AppColors.onNightMuted, letterSpacing: 0.5),
+                ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 3),
@@ -299,19 +302,7 @@ class _AgentPayoutsScreenState extends State<AgentPayoutsScreen>
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 80),
       itemCount: earnings.length,
-      itemBuilder: (context, index) {
-        final item = earnings[index];
-        return InfoCard(
-          icon: Icons.currency_rupee,
-          color: AppColors.successDark,
-          title: item.displayTitle,
-          trailing: Text('+${Formatters.price(item.amount)}', style: AppTextStyles.h3.copyWith(color: AppColors.successDark)),
-          facts: [
-            (null, item.note),
-            (Icons.event_outlined, Formatters.date(item.createdAt)),
-          ],
-        );
-      },
+      itemBuilder: (context, index) => EarningCard(earnings[index]),
     );
   }
 

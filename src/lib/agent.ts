@@ -1,5 +1,6 @@
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
+import { withEarningSource } from "@/lib/earningSource";
 import { hashPassword } from "@/lib/password";
 import { slugify } from "@/lib/slug";
 import { notifyUser } from "@/lib/notify";
@@ -349,7 +350,7 @@ export async function getAgentCommissionSummary(agentProfileId: string) {
     totals[entry.type] = (totals[entry.type] ?? 0) + entry.amount;
   }
 
-  return { entries, totals };
+  return { entries: await withEarningSource(entries), totals };
 }
 
 export async function getAgentByCode(agentCode: string) {

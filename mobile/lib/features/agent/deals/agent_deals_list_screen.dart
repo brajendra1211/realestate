@@ -69,6 +69,7 @@ class _AgentDealsListScreenState extends State<AgentDealsListScreen> {
               );
             }
             return ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppSpacing.screenH),
               itemCount: deals.length,
               itemBuilder: (context, index) {
@@ -76,7 +77,7 @@ class _AgentDealsListScreenState extends State<AgentDealsListScreen> {
                 return InfoCard(
                   icon: Icons.handshake_outlined,
                   title: deal.propertyTitle ?? Formatters.price(deal.dealValue),
-                  trailing: StatusBadge(label: deal.status, kind: _statusKind(deal.status)),
+                  trailing: StatusBadge(label: Deal.stageName(deal.status), kind: _statusKind(deal.status)),
                   facts: [
                     (Icons.payments_outlined, Formatters.price(deal.dealValue)),
                     (Icons.groups_outlined, [deal.buyerAgent?.agentCode, deal.sellerAgent?.agentCode].where((s) => s != null).join(' ↔ ')),

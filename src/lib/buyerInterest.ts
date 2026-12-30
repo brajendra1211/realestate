@@ -126,7 +126,7 @@ export async function runPhase(interestId: string, phase: number, source = "API"
   if (!interest || interest.status === "CLOSED" || interest._count.acceptances > 0) return 0;
   // A booked property is not buzzed any more.
   const target = await prisma.agentListing.findUnique({ where: { id: interest.agentListingId }, select: { isBooked: true } });
-  if (target?.isBooked) return 0;
+  if (target?.isBooked || (await outOfDate([interest])).has(interest.id)) return 0;
 
   const base = { interestId, agentListingId: interest.agentListingId, city: interest.listingCity, locality: interest.listingLocality, phase, source };
   const logs: BuzzLogInput[] = [];
@@ -250,7 +250,9 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
   });
 
   const now = Date.now();
-  const visible = open.filter((i) => i._count.acceptances === 0 && canSee(i, agentProfileId, agent, now));
+  const inReach = open.filter((i) => i._count.acceptances === 0 && canSee(i, agentProfileId, agent, now));
+  const old = await outOfDate(inReach);
+  const visible = inReach.filter((i) => !old.has(i.id));
   return Promise.all(
     visible.map(async (i) => {
       const brief = await listingBriefFor(i.agentListingId, agentProfileId);
@@ -302,6 +304,30 @@ function canSee(
   return haversineDistanceKm(here, { latitude: i.latitude, longitude: i.longitude }) <= radius;
 }
 
+/**
+ * Of these buzzes, the ones from before their buyer got a partner: nobody can accept them any more, so nobody is shown
+ * or rung for them. One the admin rang afterwards is a change of partner and still counts.
+ */
+async function outOfDate(buzzes: Pick<BuyerInterest, "id" | "buyerId" | "requesterRole" | "agentListingId" | "cycleStartedAt">[]) {
+  const buyers = buzzes.filter((b) => b.requesterRole === "BUYER");
+  if (!buyers.length) return new Set<string>();
+  // Every partner's app asks this every few seconds, so only a buyer who got a partner meanwhile is looked at closely.
+  const buyerId = { in: buyers.map((b) => b.buyerId) };
+  const since = new Date(Math.min(...buyers.map((b) => b.cycleStartedAt.getTime())));
+  const [accepted, paid] = await Promise.all([
+    prisma.buyerInterest.findMany({ where: { buyerId, acceptances: { some: { acceptedAt: { gt: since } } } }, select: { buyerId: true } }),
+    prisma.agentShopUnlock.findMany({ where: { buyerId, createdAt: { gt: since } }, select: { buyerId: true } }),
+  ]);
+  const maybe = new Set([...accepted, ...paid].map((r) => r.buyerId));
+  const old = await Promise.all(
+    buyers.filter((b) => maybe.has(b.buyerId)).map(async (b) => {
+      const partner = (await partnerOfBuyer(b.buyerId, b.agentListingId))?.partner;
+      return partner && partner.since > b.cycleStartedAt ? [b.id] : [];
+    }),
+  );
+  return new Set(old.flat());
+}
+
 /** The first eligible partner to accept gets the buyer's number. */
 export async function acceptBuyerInterest(interestId: string, agentProfileId: string) {
   const interest = await prisma.buyerInterest.findUnique({ where: { id: interestId }, include: { _count: { select: { acceptances: true } } } });
@@ -316,9 +342,7 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
   }
   if (!canSee(interest, agentProfileId, agent)) throw new BuyerInterestError("This request is not available to you yet.");
   if (interest._count.acceptances > 0) throw new BuyerInterestError("Another partner has already accepted this buyer.");
-  // A buzz from before the buyer got their partner is out of date. One the admin rang afterwards is a change of partner.
-  const other = interest.requesterRole === "BUYER" ? await partnerOfBuyer(interest.buyerId, interest.agentListingId) : null;
-  if (other?.partner && other.partner.since > interest.cycleStartedAt) throw new BuyerInterestError("This buyer already has a partner.");
+  if ((await outOfDate([interest])).has(interest.id)) throw new BuyerInterestError("This buyer already has a partner.");
 
   // Claim first: of two partners pressing Accept together only one gets the buyer.
   const claim = await prisma.buyerInterest.updateMany({

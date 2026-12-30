@@ -1,12 +1,34 @@
 import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
-import { findNearbyAgents } from "@/lib/agentGeo";
-import { emitToAgent, emitToBroadcast, emitToChatThread } from "@/lib/socket";
-import type { BroadcastTxnType } from "@/generated/prisma";
+import { PLACE_SELECT, agentPlaces, findNearbyAgents, nearestKm } from "@/lib/agentGeo";
+import { emitToChatThread } from "@/lib/socket";
+import { haversineDistanceKm } from "@/lib/geo";
+import { formatINR } from "@/lib/format";
+import { TXN, UNLIMITED_KM, broadcastRadius } from "@/lib/b2b";
+import { tellPartner } from "@/lib/b2bNotice";
+import type { Broadcast, BroadcastTxnType } from "@/generated/prisma";
 
+/** `message` is a code; [broadcastErrorText] is what the partner reads. */
 export class BroadcastServiceError extends Error {}
 
-const NOTIFY_COUNT = 50; // "push card alert to every active agent in that radius" — no batching, one shot
+const ERROR_TEXT: Record<string, string> = {
+  validation: "Fill in the flat size and the budget.",
+  radius: "Choose a radius from the list.",
+  budget: "The lowest budget cannot be more than the highest one.",
+  budgetTooBig: "The budget can be at most ₹214 crore.",
+  noLocation: "Your shop has no location yet. Open the app once with location on, then try again.",
+  notFound: "This requirement was not found.",
+  closed: "This requirement is closed now.",
+  ownBroadcast: "This is your own requirement.",
+  notParticipant: "This chat opens after a partner answers the requirement.",
+  emptyMessage: "Type a message first.",
+  longMessage: "This message is too long.",
+};
+export const broadcastErrorText = (code: string) => ERROR_TEXT[code] ?? "Something went wrong. Please try again.";
+
+const MAX_NOTIFY = 500; // shortcut: the nearest 500 partners are told; use a queue once there are more than that
+const NOTIFY_AT_ONCE = 20;
+const MAX_INT = 2_147_483_647;
 
 export type CreateBroadcastInput = {
   radiusKm: number;
@@ -17,79 +39,52 @@ export type CreateBroadcastInput = {
   budgetMax: number;
 };
 
-// Pure-dropdown B2B requirement broadcast — §3.6. Radius/society/flat
-// size/transaction type/budget, no free text, pushed to every Prime agent
-// within radius of the *posting* agent's shop.
-export async function createBroadcast(agentProfileId: string, input: CreateBroadcastInput) {
-  if (!input.flatSize.trim()) throw new BroadcastServiceError("validation");
-  if (input.budgetMin > input.budgetMax) throw new BroadcastServiceError("validation");
+/** "Wants to buy: 2BHK in Sector 62" */
+const summary = (b: Pick<Broadcast, "txnType" | "flatSize" | "society">) => `${TXN[b.txnType].label}: ${b.flatSize}${b.society ? ` in ${b.society}` : ""}`;
 
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId } });
+// B2B requirement (§3.6): shown and notified to every paid partner within the radius of the posting partner's shop.
+export async function createBroadcast(agentProfileId: string, input: CreateBroadcastInput) {
+  const flatSize = input.flatSize.trim().slice(0, 60);
+  const radiusKm = broadcastRadius(input.radiusKm);
+  const budgetMin = Math.round(input.budgetMin);
+  const budgetMax = Math.round(input.budgetMax);
+  if (!flatSize || !Object.hasOwn(TXN, input.txnType) || !(budgetMin >= 0) || !(budgetMax > 0)) throw new BroadcastServiceError("validation");
+  if (radiusKm == null) throw new BroadcastServiceError("radius");
+  if (budgetMin > budgetMax) throw new BroadcastServiceError("budget");
+  if (budgetMax > MAX_INT) throw new BroadcastServiceError("budgetTooBig");
+
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, ...PLACE_SELECT } });
   if (!agent) throw new BroadcastServiceError("notFound");
-  if (agent.shopLatitude == null || agent.shopLongitude == null) {
-    throw new BroadcastServiceError("noLocation");
-  }
+  const [place] = agentPlaces(agent);
+  if (!place) throw new BroadcastServiceError("noLocation");
 
   const broadcast = await prisma.broadcast.create({
-    data: {
-      agentId: agentProfileId,
-      latitude: agent.shopLatitude,
-      longitude: agent.shopLongitude,
-      radiusKm: input.radiusKm,
-      society: input.society?.trim() || null,
-      flatSize: input.flatSize.trim(),
-      txnType: input.txnType,
-      budgetMin: input.budgetMin,
-      budgetMax: input.budgetMax,
-    },
+    data: { agentId: agentProfileId, ...place, radiusKm, society: input.society?.trim().slice(0, 120) || null, flatSize, txnType: input.txnType, budgetMin, budgetMax },
   });
-
-  const nearby = await findNearbyAgents(
-    agent.shopLatitude,
-    agent.shopLongitude,
-    input.radiusKm,
-    NOTIFY_COUNT,
-    [agentProfileId]
-  );
-
-  for (const nearbyAgent of nearby) {
-    emitToAgent(nearbyAgent.agentProfileId, "broadcast:new", {
-      broadcastId: broadcast.id,
-      agentCode: agent.agentCode,
-      society: broadcast.society,
-      flatSize: broadcast.flatSize,
-      txnType: broadcast.txnType,
-      budgetMin: broadcast.budgetMin,
-      budgetMax: broadcast.budgetMax,
-    });
-  }
-
+  // Not awaited: posting does not wait for up to 500 notifications.
+  void tellNearbyPartners(broadcast).catch((e) => console.error("broadcast alert failed", e));
   return broadcast;
 }
 
-// "Society (auto-populated for that radius)" — §3.6. Reuses MasterProperty's
-// locality field (this app's closest existing concept to "society") within
-// the chosen radius, so the dropdown is never manually typed.
-export async function getSocietiesNearAgent(agentProfileId: string, radiusKm: number) {
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId } });
-  if (!agent?.shopLatitude || !agent?.shopLongitude) return [];
-
-  const properties = await prisma.masterProperty.findMany({
-    where: { city: agent.city ?? undefined, locality: { not: null } },
-    select: { locality: true, latitude: true, longitude: true },
+export async function tellNearbyPartners(broadcast: Broadcast) {
+  const near = broadcast.radiusKm >= UNLIMITED_KM ? null : await findNearbyAgents(broadcast.latitude, broadcast.longitude, broadcast.radiusKm, MAX_NOTIFY, [broadcast.agentId]);
+  const partners = await prisma.agentProfile.findMany({
+    where: { id: near ? { in: near.map((n) => n.agentProfileId) } : { not: broadcast.agentId }, status: "APPROVED", primeStatus: true },
+    select: { id: true, userId: true },
+    take: MAX_NOTIFY,
   });
-
-  const { haversineDistanceKm } = await import("@/lib/geo");
-  const localities = new Set<string>();
-  for (const property of properties) {
-    if (!property.locality) continue;
-    const distanceKm = haversineDistanceKm(
-      { latitude: agent.shopLatitude, longitude: agent.shopLongitude },
-      { latitude: property.latitude, longitude: property.longitude }
-    );
-    if (distanceKm <= radiusKm) localities.add(property.locality);
+  const body = `${summary(broadcast)}, ${formatINR(broadcast.budgetMin)} to ${formatINR(broadcast.budgetMax)}. ${TXN[broadcast.txnType].reply}? Tap to answer.`;
+  for (let i = 0; i < partners.length; i += NOTIFY_AT_ONCE) {
+    await Promise.all(partners.slice(i, i + NOTIFY_AT_ONCE).map((p) => tellPartner(p, "Requirement from a partner", body, "/agent/broadcast", { type: "broadcast" })));
   }
-  return Array.from(localities).sort();
+  return partners.map((p) => p.id);
+}
+
+/** Areas to offer while posting a requirement. */
+export async function getSocietiesNearAgent(agentProfileId: string, radiusKm: number) {
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: PLACE_SELECT });
+  const place = agent && agentPlaces(agent)[0];
+  return place ? getSocietiesNearPoint(place.latitude, place.longitude, radiusKm) : [];
 }
 
 export async function getSocietiesNearPoint(latitude: number, longitude: number, radiusKm: number) {
@@ -97,7 +92,6 @@ export async function getSocietiesNearPoint(latitude: number, longitude: number,
     where: { locality: { not: null } },
     select: { locality: true, latitude: true, longitude: true },
   });
-  const { haversineDistanceKm } = await import("@/lib/geo");
   const localities = new Set<string>();
   for (const property of properties) {
     if (!property.locality) continue;
@@ -108,15 +102,17 @@ export async function getSocietiesNearPoint(latitude: number, longitude: number,
   return Array.from(localities).sort();
 }
 
-// "I Have This Property" — opens the Agent Code ↔ Agent Code chat.
-// Idempotent: clicking twice doesn't create two response rows.
+// The answer to a requirement: opens the chat between the two partners. Answering twice changes nothing.
 export async function respondToBroadcast(broadcastId: string, agentProfileId: string) {
-  const broadcast = await prisma.broadcast.findUnique({
-    where: { id: broadcastId },
-    include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
-  });
-  if (!broadcast) throw new BroadcastServiceError("notFound");
+  const [broadcast, me, before] = await Promise.all([
+    prisma.broadcast.findUnique({ where: { id: broadcastId }, include: { agent: { select: { id: true, userId: true, user: { select: { phone: true, email: true } } } } } }),
+    prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true } }),
+    prisma.broadcastResponse.findUnique({ where: { broadcastId_agentId: { broadcastId, agentId: agentProfileId } } }),
+  ]);
+  if (!broadcast || !me) throw new BroadcastServiceError("notFound");
   if (broadcast.agentId === agentProfileId) throw new BroadcastServiceError("ownBroadcast");
+  if (before) return before;
+  if (broadcast.status !== "OPEN") throw new BroadcastServiceError("closed");
 
   const response = await prisma.broadcastResponse.upsert({
     where: { broadcastId_agentId: { broadcastId, agentId: agentProfileId } },
@@ -124,88 +120,75 @@ export async function respondToBroadcast(broadcastId: string, agentProfileId: st
     create: { broadcastId, agentId: agentProfileId },
   });
 
-  emitToAgent(broadcast.agentId, "broadcast:response", { broadcastId, agentId: agentProfileId });
-  emitToBroadcast(broadcastId, "broadcast:response", { broadcastId, agentId: agentProfileId });
-
-  await notifyUser(
-    broadcast.agent.user,
-    `A channel partner responded "I Have This Property" to your ${broadcast.flatSize} ${broadcast.txnType.toLowerCase()} requirement. Open the chat to negotiate.`,
-    "Broadcast response — chat opened"
-  );
-
+  const label = me.agentCode ?? "Partner";
+  const text = `${label} answered "${TXN[broadcast.txnType].reply}" to your requirement (${summary(broadcast)}). Open the chat to talk.`;
+  await Promise.all([
+    tellPartner(broadcast.agent, "Answer to your requirement", text, `/agent/broadcast/${broadcastId}/chat/${agentProfileId}`, { type: "broadcast-chat", broadcastId, agentId: agentProfileId, label }),
+    notifyUser(broadcast.agent.user, text, "Answer to your requirement").catch(() => {}),
+  ]);
   return response;
 }
 
-export async function sendAgentChatMessage(
-  broadcastId: string,
-  fromAgentId: string,
-  toAgentId: string,
-  message: string
-) {
-  if (!message.trim()) throw new BroadcastServiceError("validation");
-
-  const broadcast = await prisma.broadcast.findUnique({ where: { id: broadcastId } });
+/** The requirement two partners talk about. Only its poster and a partner who answered it have a chat. */
+export async function chatPair(broadcastId: string, meId: string, otherId: string) {
+  const broadcast = await prisma.broadcast.findUnique({
+    where: { id: broadcastId },
+    include: { responses: { where: { agentId: { in: [meId, otherId] } }, select: { agentId: true } } },
+  });
   if (!broadcast) throw new BroadcastServiceError("notFound");
+  const answeredBy = broadcast.agentId === meId ? otherId : broadcast.agentId === otherId ? meId : null;
+  if (!broadcast.responses.some((r) => r.agentId === answeredBy)) throw new BroadcastServiceError("notParticipant");
+  return broadcast;
+}
 
-  // Only the posting agent and an agent who has responded may chat on this
-  // broadcast — keeps the thread scoped to a real negotiation, not open DM.
-  const participants = new Set([broadcast.agentId]);
-  const responses = await prisma.broadcastResponse.findMany({
-    where: { broadcastId },
-    select: { agentId: true },
-  });
-  responses.forEach((r) => participants.add(r.agentId));
-  if (!participants.has(fromAgentId) || !participants.has(toAgentId)) {
-    throw new BroadcastServiceError("notParticipant");
-  }
+export async function sendAgentChatMessage(broadcastId: string, fromAgentId: string, toAgentId: string, message: string) {
+  const text = message.trim();
+  if (!text) throw new BroadcastServiceError("emptyMessage");
+  if (text.length > 2000) throw new BroadcastServiceError("longMessage");
+  await chatPair(broadcastId, fromAgentId, toAgentId);
 
-  const chatMessage = await prisma.agentChatMessage.create({
-    data: { broadcastId, fromAgentId, toAgentId, message: message.trim() },
-  });
+  const [chatMessage, from, to] = await Promise.all([
+    prisma.agentChatMessage.create({ data: { broadcastId, fromAgentId, toAgentId, message: text } }),
+    prisma.agentProfile.findUniqueOrThrow({ where: { id: fromAgentId }, select: { agentCode: true } }),
+    prisma.agentProfile.findUniqueOrThrow({ where: { id: toAgentId }, select: { id: true, userId: true } }),
+  ]);
 
-  // Notification badge (any page) + the live thread itself (if open).
-  emitToAgent(toAgentId, "chat:notification", { broadcastId, fromAgentId });
   emitToChatThread(broadcastId, fromAgentId, toAgentId, "chat:message", chatMessage);
-
+  const label = from.agentCode ?? "Partner";
+  void tellPartner(to, `Message from ${label}`, text.slice(0, 140), `/agent/broadcast/${broadcastId}/chat/${fromAgentId}`, { type: "broadcast-chat", broadcastId, agentId: fromAgentId, label });
   return chatMessage;
 }
 
-export async function getChatThread(broadcastId: string, agentAId: string, agentBId: string) {
+export async function getChatThread(broadcastId: string, meId: string, otherId: string) {
+  await chatPair(broadcastId, meId, otherId);
   return prisma.agentChatMessage.findMany({
     where: {
       broadcastId,
       OR: [
-        { fromAgentId: agentAId, toAgentId: agentBId },
-        { fromAgentId: agentBId, toAgentId: agentAId },
+        { fromAgentId: meId, toAgentId: otherId },
+        { fromAgentId: otherId, toAgentId: meId },
       ],
     },
     orderBy: { createdAt: "asc" },
   });
 }
 
-// Live radius query, not a persisted notification list — a broadcast is a
-// one-shot push (no batch/cascade state to track), unlike dispatch.
+/** Open requirements this partner can see, newest first, and every one they answered (so its chat stays reachable). */
 export async function getBroadcastsForAgent(agentProfileId: string) {
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId } });
-  if (!agent?.shopLatitude || !agent?.shopLongitude) return [];
-
-  const { haversineDistanceKm } = await import("@/lib/geo");
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: PLACE_SELECT });
+  if (!agent) return [];
+  const mine = { agentId: agentProfileId };
   const broadcasts = await prisma.broadcast.findMany({
-    where: { status: "OPEN", agentId: { not: agentProfileId } },
-    include: { agent: { select: { agentCode: true } }, responses: { select: { agentId: true } } },
+    where: { agentId: { not: agentProfileId }, OR: [{ status: "OPEN" }, { responses: { some: mine } }] },
+    // Only this partner's own answer: who else answered is the poster's business.
+    include: { agent: { select: { agentCode: true } }, responses: { where: mine, select: { agentId: true } } },
     orderBy: { createdAt: "desc" },
   });
 
+  const places = agentPlaces(agent);
   return broadcasts
-    .map((b) => ({
-      ...b,
-      distanceKm: haversineDistanceKm(
-        { latitude: agent.shopLatitude!, longitude: agent.shopLongitude! },
-        { latitude: b.latitude, longitude: b.longitude }
-      ),
-    }))
-    .filter((b) => b.distanceKm <= b.radiusKm)
-    .sort((a, b) => a.distanceKm - b.distanceKm);
+    .map(({ responses, ...b }) => ({ ...b, responded: responses.length > 0, distanceKm: nearestKm(b, places) }))
+    .filter((b) => b.responded || b.radiusKm >= UNLIMITED_KM || (b.distanceKm != null && b.distanceKm <= b.radiusKm));
 }
 
 export async function getOwnBroadcasts(agentProfileId: string) {

@@ -44,6 +44,22 @@ class BoardItem {
   }
 }
 
+/// A client this partner took from the board.
+class TakenClient {
+  TakenClient(Map<String, dynamic> json)
+      : name = (json['clientName'] as String?) ?? 'Client',
+        phone = json['clientPhone'] as String?,
+        about = [
+          if (json['bhk'] != null) '${json['bhk']} BHK',
+          if (json['propertyType'] != null) '${json['propertyType']}'.replaceAll('_', ' '),
+          json['where'],
+          json['budget'],
+        ].where((e) => e != null && '$e'.isNotEmpty).join(' · ');
+  final String name;
+  final String? phone;
+  final String about;
+}
+
 class FulfilResult {
   FulfilResult({required this.clientName, this.clientPhone});
   final String clientName;
@@ -54,10 +70,15 @@ class RequirementBoardService {
   RequirementBoardService(this._dio);
   final Dio _dio;
 
-  Future<List<BoardItem>> items() async {
+  Future<({List<BoardItem> open, List<TakenClient> taken})> board() async {
     try {
       final res = await _dio.get('/api/agent/requirement-board');
-      return ((res.data as Map)['items'] as List).map((e) => BoardItem(Map<String, dynamic>.from(e as Map))).toList();
+      final data = res.data as Map;
+      return (
+        open: [for (final e in data['items'] as List) BoardItem(Map<String, dynamic>.from(e as Map))],
+        // Missing while the server is not updated yet.
+        taken: [for (final e in (data['taken'] as List?) ?? const []) TakenClient(Map<String, dynamic>.from(e as Map))],
+      );
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

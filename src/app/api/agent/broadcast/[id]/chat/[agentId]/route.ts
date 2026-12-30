@@ -1,47 +1,25 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { getAgentByUserId } from "@/lib/agent";
-import { getChatThread, sendAgentChatMessage, BroadcastServiceError } from "@/lib/broadcast";
+import { requireAgentApi } from "@/lib/agentApi";
+import { getChatThread, sendAgentChatMessage, broadcastErrorText, BroadcastServiceError } from "@/lib/broadcast";
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ id: string; agentId: string }> }
-) {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+type Context = { params: Promise<{ id: string; agentId: string }> };
 
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) return NextResponse.json({ error: "notFound" }, { status: 404 });
-
-  const { id, agentId } = await context.params;
-  const messages = await getChatThread(id, agent.id, agentId);
-  return NextResponse.json(messages);
+function refused(error: unknown) {
+  if (error instanceof BroadcastServiceError) return NextResponse.json({ error: broadcastErrorText(error.message) }, { status: 400 });
+  throw error;
 }
 
-export async function POST(
-  request: Request,
-  context: { params: Promise<{ id: string; agentId: string }> }
-) {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(_request: Request, context: Context) {
+  const g = await requireAgentApi();
+  if ("error" in g) return g.error;
+  const { id, agentId } = await context.params;
+  return getChatThread(id, g.agent.id, agentId).then((messages) => NextResponse.json(messages), refused);
+}
 
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) return NextResponse.json({ error: "notFound" }, { status: 404 });
-
+export async function POST(request: Request, context: Context) {
+  const g = await requireAgentApi();
+  if ("error" in g) return g.error;
   const { id, agentId } = await context.params;
   const body = await request.json().catch(() => ({}));
-
-  try {
-    const message = await sendAgentChatMessage(id, agent.id, agentId, String(body.message ?? ""));
-    return NextResponse.json(message, { status: 201 });
-  } catch (error) {
-    if (error instanceof BroadcastServiceError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    throw error;
-  }
+  return sendAgentChatMessage(id, g.agent.id, agentId, String(body?.message ?? "")).then((message) => NextResponse.json(message, { status: 201 }), refused);
 }

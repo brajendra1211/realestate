@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'package:bayaestate_app/core/network/api_client.dart';
 import 'package:bayaestate_app/core/theme/app_theme.dart';
+import 'package:bayaestate_app/core/widgets/app_button.dart';
 import 'package:bayaestate_app/features/consumer/listing_detail/listing_detail_screen.dart';
 import 'package:bayaestate_app/providers/agent_auth_provider.dart';
 import 'package:bayaestate_app/providers/customer_auth_provider.dart';
@@ -51,6 +52,17 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pump(const Duration(seconds: 1));
   }
+
+  testWidgets('meeting, directions and booking are full-width buttons of one size, close together', (tester) async {
+    await show(tester, _open, partner: false);
+    final at = [for (final label in ['Schedule meeting', 'Get directions', 'Book now']) tester.getRect(find.widgetWithText(AppButton, label))];
+    for (final r in at) {
+      expect(r.width, moreOrLessEquals(296));
+      expect(r.height, moreOrLessEquals(at.first.height));
+    }
+    expect(at[1].top - at[0].bottom, moreOrLessEquals(8));
+    expect(at[2].top - at[1].bottom, moreOrLessEquals(8));
+  });
 
   testWidgets('a buyer with a partner sees that partner instead of the Buzzer', (tester) async {
     await show(tester, {..._open, 'yourPartner': {'name': 'Partner A', 'code': 'PRO-1', 'phone': '9000000001', 'waitingFor': 'X'}}, partner: false);

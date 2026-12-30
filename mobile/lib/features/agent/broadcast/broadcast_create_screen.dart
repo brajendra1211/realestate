@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/widgets/with_amount_words.dart';
 import '../../../core/network/api_client.dart';
@@ -8,6 +9,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/form_section.dart';
+import '../../../models/broadcast.dart';
 import '../../../services/agent_broadcast_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 
@@ -21,12 +23,12 @@ class BroadcastCreateScreen extends StatefulWidget {
 class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
   final _formKey = GlobalKey<FormState>();
   final _societyController = TextEditingController();
-  final _flatSizeController = TextEditingController();
   final _budgetMinController = TextEditingController();
   final _budgetMaxController = TextEditingController();
   late final AgentBroadcastService _service;
 
-  int _radiusKm = 1;
+  int _radiusKm = Broadcast.radii.first;
+  String? _flatSize;
   String _txnType = 'BUY';
   bool _submitting = false;
 
@@ -39,7 +41,6 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
   @override
   void dispose() {
     _societyController.dispose();
-    _flatSizeController.dispose();
     _budgetMinController.dispose();
     _budgetMaxController.dispose();
     super.dispose();
@@ -52,7 +53,7 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
       await _service.create(
         radiusKm: _radiusKm,
         society: _societyController.text.trim().isEmpty ? null : _societyController.text.trim(),
-        flatSize: _flatSizeController.text.trim(),
+        flatSize: _flatSize!,
         txnType: _txnType,
         budgetMin: int.parse(_budgetMinController.text.trim()),
         budgetMax: int.parse(_budgetMaxController.text.trim()),
@@ -81,38 +82,38 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
               children: [
                 FormSection(
                   title: 'Requirement',
-                  subtitle: 'Broadcast this to verified channel partners nearby.',
+                  subtitle: 'Every channel partner in the radius sees it and gets a notification.',
                   children: [
                     DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: _radiusKm,
                       decoration: const InputDecoration(
                         labelText: 'Radius',
                         prefixIcon: Icon(Icons.radar_outlined),
                       ),
-                      items: const [
-                        DropdownMenuItem(value: 1, child: Text('1 km')),
-                        DropdownMenuItem(value: 3, child: Text('3 km')),
-                        DropdownMenuItem(value: 5, child: Text('5 km')),
+                      items: [
+                        for (final km in Broadcast.radii) DropdownMenuItem(value: km, child: Text(Broadcast.radiusLabel(km))),
                       ],
                       onChanged: (v) => setState(() { _radiusKm = v!; }),
                     ),
                     TextFormField(
                       controller: _societyController,
-                      decoration: const InputDecoration(labelText: 'Society (optional)'),
-                    ),
-                    TextFormField(
-                      controller: _flatSizeController,
-                      decoration: const InputDecoration(labelText: 'Flat size (e.g. 2BHK)'),
-                      validator: (v) => Validators.required(v, label: 'Flat size'),
+                      decoration: const InputDecoration(labelText: 'Society or sector (optional)'),
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      initialValue: _flatSize,
+                      decoration: const InputDecoration(labelText: 'Flat size'),
+                      items: [for (final size in Broadcast.flatSizes) DropdownMenuItem(value: size, child: Text(size))],
+                      validator: (v) => Validators.required(v, label: 'Flat size'),
+                      onChanged: (v) => setState(() { _flatSize = v; }),
+                    ),
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: _txnType,
-                      decoration: const InputDecoration(labelText: 'Transaction type'),
-                      items: const [
-                        DropdownMenuItem(value: 'BUY', child: Text('Buy')),
-                        DropdownMenuItem(value: 'SELL', child: Text('Sell')),
-                        DropdownMenuItem(value: 'RENT', child: Text('Rent')),
-                        DropdownMenuItem(value: 'LETOUT', child: Text('Let out')),
+                      decoration: const InputDecoration(labelText: 'What do you need?'),
+                      items: [
+                        for (final e in Broadcast.wants.entries) DropdownMenuItem(value: e.key, child: Text(e.value)),
                       ],
                       onChanged: (v) => setState(() { _txnType = v!; }),
                     ),
@@ -122,6 +123,7 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
                           child: WithAmountWords(controller: _budgetMinController, child: TextFormField(
                             controller: _budgetMinController,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
                             decoration: const InputDecoration(
                               labelText: 'Budget min',
                               prefixIcon: Icon(Icons.currency_rupee),
@@ -134,8 +136,11 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
                           child: WithAmountWords(controller: _budgetMaxController, child: TextFormField(
                             controller: _budgetMaxController,
                             keyboardType: TextInputType.number,
+                            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
                             decoration: const InputDecoration(labelText: 'Budget max'),
-                            validator: (v) => Validators.required(v, label: 'Budget max'),
+                            validator: (v) =>
+                                Validators.required(v, label: 'Budget max') ??
+                                ((int.tryParse(v!) ?? 0) < (int.tryParse(_budgetMinController.text) ?? 0) || int.tryParse(v) == 0 ? 'Must be more than the minimum' : null),
                           )),
                         ),
                       ],
@@ -144,7 +149,7 @@ class _BroadcastCreateScreenState extends State<BroadcastCreateScreen> {
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 AppButton(
-                  label: 'Broadcast to nearby channel partners',
+                  label: 'Send to channel partners',
                   expand: true,
                   loading: _submitting,
                   onPressed: _submit,

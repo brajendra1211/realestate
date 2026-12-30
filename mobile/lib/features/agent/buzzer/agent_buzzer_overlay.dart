@@ -40,7 +40,14 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   final Set<String> _skipped = {};
   final Map<String, DateTime> _shownAt = {};
   String? _busyId;
-  String? _message;
+  String? _text;
+  DateTime _textAt = DateTime.now();
+  String? get _message => _text;
+  set _message(String? text) {
+    _text = text;
+    _textAt = DateTime.now();
+  }
+
   bool _ringing = false;
   int _missed = 0; // leads that rang while the phone had no internet
   bool _foreground = true;
@@ -77,6 +84,13 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
   }
 
   Future<void> _poll() async {
+    // Not closed by hand: it goes away by itself the next day.
+    if (_message != null && DateTime.now().difference(_textAt) >= const Duration(days: 1)) {
+      setState(() {
+        _message = null;
+        _callPhone = null;
+      });
+    }
     try {
       final r = await _service.poll();
       if (!mounted) return;

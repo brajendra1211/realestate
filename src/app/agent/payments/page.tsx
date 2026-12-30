@@ -1,4 +1,5 @@
 import MoneyInput from "@/components/MoneyInput";
+import { PropertyCode } from "@/components/PropertyCode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
@@ -231,14 +232,12 @@ export default async function AgentPaymentsPage({
                             {entry.type}
                           </span>
                         </div>
+                        {entry.payer && <p className="mt-0.5 text-xs font-semibold text-slate-800">From: {entry.payer}</p>}
+                        {entry.property && <p className="mt-0.5 text-xs text-slate-700">Property: {entry.property}</p>}
                         <p className="text-xs text-slate-500 mt-0.5">
                           {entry.note || "Commission credit"}
                         </p>
-                        {entry.refId && (
-                          <p className="text-[10px] text-slate-400 font-mono mt-0.5">
-                            Ref: {entry.refId}
-                          </p>
-                        )}
+                        <PropertyCode code={entry.propertyCode} className="mt-1" />
                       </div>
                     </div>
 

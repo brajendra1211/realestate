@@ -35,18 +35,27 @@ Map<String, String>? _parseRingPayload(String? raw) {
   if (raw == null || raw.isEmpty) return null;
   try {
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
-    if (decoded['type'] != 'property-ring' && decoded['type'] != 'task') return null;
+    if (!const ['property-ring', 'task', 'broadcast', 'broadcast-chat', 'deal'].contains(decoded['type'])) return null;
     return decoded.map((key, value) => MapEntry(key, value.toString()));
   } catch (_) {
     return null;
   }
 }
 
-/// Builds the `/agent/incoming-ring` location for a parsed ring payload —
+/// Where a tapped notification goes: `/agent/incoming-ring` for a ring, its own screen for the rest —
 /// shared by the cold-start path (splash screen) and the live-tap path
 /// (app.dart), so both navigate identically.
 String incomingRingLocation(Map<String, String> data) {
-  if (data['type'] == 'task') return '/agent/tasks';
+  switch (data['type']) {
+    case 'task':
+      return '/agent/tasks';
+    case 'broadcast':
+      return '/agent/broadcast?tab=nearby';
+    case 'broadcast-chat':
+      return '/agent/broadcast/chat/${data['broadcastId']}/${data['agentId']}?label=${Uri.encodeComponent(data['label'] ?? '')}';
+    case 'deal':
+      return '/agent/deals';
+  }
   final params = <String, String>{
     'propertyId': data['propertyId'] ?? '',
     'propertyTitle': data['propertyTitle'] ?? '',
@@ -92,6 +101,8 @@ Future<void> _showLocalNotification(RemoteMessage message) async {
     await PushNotifications.stopRinging('${data['id']}');
     return;
   }
+  // That chat is on the screen: the message shows there. (With the app closed this runs in its own isolate, where it is null.)
+  if (data['type'] == 'broadcast-chat' && PushNotifications.openChat == '${data['broadcastId']}/${data['agentId']}') return;
   final title = data['title'];
   final body = data['body'];
   if (title == null || body == null) return;
@@ -160,6 +171,9 @@ class PushNotifications {
   PushNotifications._();
 
   static StreamSubscription<String>? _tokenRefresh;
+
+  /// "broadcastId/agentId" of the partner chat on the screen.
+  static String? openChat;
 
   static Future<void> init() async {
     await _localNotifications.initialize(

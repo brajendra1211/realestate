@@ -114,6 +114,13 @@ export function OwnerRequestBuzzer() {
     };
   }, [ring]);
 
+  // Not closed by hand: it goes away by itself the next day.
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), 24 * 60 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   async function accept(kind: "owner" | "buyer", id: string) {
     setBusyId(id);
     setMessage(null);

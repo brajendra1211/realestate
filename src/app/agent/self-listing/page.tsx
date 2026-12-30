@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { listSelfListings } from "@/lib/selfListing";
 import { PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -60,6 +61,7 @@ export default async function SelfListingPage() {
                   <p className="mt-1 text-sm text-slate-700">
                     <b>{l.statusInfo.label}:</b> {l.statusInfo.reason}
                   </p>
+                  <PropertyCode code={l.masterProperty.masterId} className="mt-2" />
                 </div>
                 {l.due ? (
                   <Link href={`/agent/self-listing/${l.id}/pay`} className="rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600">

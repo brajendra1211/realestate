@@ -118,7 +118,7 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                   Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
                 TextField(
                   controller: _property,
-                  decoration: const InputDecoration(labelText: 'Property link or code', hintText: 'Paste a listing link'),
+                  decoration: const InputDecoration(labelText: 'Property code or link', hintText: 'PROP-NOI-2026-1001'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(label: 'Make brochure (1 credit)', icon: Icons.picture_as_pdf_outlined, expand: true, loading: _busy, onPressed: _busy ? null : _create),

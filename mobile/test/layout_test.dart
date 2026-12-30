@@ -51,6 +51,7 @@ final _listing = PublicListingSummary(
   createdAt: DateTime(2026, 11, 1),
   agreementExpiryDate: DateTime.now().add(const Duration(days: 10)),
   agentVerified: true,
+  propertyCode: 'PROP-BEN-2026-1001',
 );
 
 void main() {

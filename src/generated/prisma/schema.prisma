@@ -1334,7 +1334,8 @@ model CustomerAgentBlock {
 // The partner sees the reason in their app.
 model PartnerChange {
   id           String   @id @default(cuid())
-  kind         String // OWNER or BUYER
+  // OWNER or BUYER (one request), or PROPERTY: a buyer changed the one partner who helps with every property (requestId = that buyer).
+  kind         String
   requestId    String
   agentId      String
   customerName String?
@@ -1343,6 +1344,7 @@ model PartnerChange {
   createdAt    DateTime @default(now())
 
   @@index([agentId, createdAt])
+  @@index([requestId])
 }
 
 model AgentSwitchLog {
@@ -1645,6 +1647,8 @@ model BuyerInterest {
   requesterRole     String                    @default("BUYER")
   agentListingId    String
   primaryAgentId    String?
+  // The partner this buyer just changed away from: not rung for this request. Set = "this buyer is changing partner".
+  leftAgentId       String?
   latitude          Float?
   longitude         Float?
   listingTitle      String

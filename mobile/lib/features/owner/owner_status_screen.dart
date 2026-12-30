@@ -16,6 +16,7 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/brand_page.dart';
 import '../../core/widgets/error_view.dart';
 import '../../core/widgets/change_partner_dialog.dart';
+import '../../core/widgets/property_code.dart';
 import '../../core/widgets/share_link_sheet.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/my_plan_cards.dart';
@@ -242,6 +243,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: AppSpacing.sm),
+          if (r.propertyCode case final code?) ...[PropertyCode(code), const SizedBox(height: AppSpacing.sm)],
           if (r.payState != null) ...[
             PayStateTag(r.payState!),
             for (final line in r.payLines)
@@ -261,7 +263,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           ] else if (r.status == 'ADMIN_DESK') ...[
             const Text('Our team will call you and take your property details and documents.'),
           ] else if (r.status == 'SEARCHING') ...[
-            _notice(Icons.notifications_active, r.note ?? 'Ringing ${r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
+            _notice(Icons.notifications_active, r.note ?? 'Ringing ${r.buzzRadiusKm == 1 ? 'the partner whose QR code you scanned' : r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
           ] else if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT') ...[
             _notice(
               Icons.verified,

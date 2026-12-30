@@ -5,6 +5,7 @@ import '../core/network/api_exception.dart';
 import '../core/network/endpoints.dart';
 import '../models/listing_detail.dart';
 import '../models/public_listing.dart';
+import 'agent_shop_service.dart';
 
 class PublicListingsService {
   PublicListingsService(this._dio);
@@ -133,9 +134,25 @@ class PublicListingsService {
   }
 
   /// A buyer pays once and every listing opens; a partner pays for this one property of another partner. The server
-  /// decides which from who is signed in. Already open: nothing is charged.
-  Future<void> unlockListing(String slug) async {
+  /// decides which from who is signed in. Already open: nothing is charged. With [shopCode] (the buyer came from that
+  /// partner's QR code) the same payment goes through that partner's shop, who is then the buyer's partner.
+  Future<void> unlockListing(String slug, {String? shopCode}) async {
     try {
+      if (shopCode != null) {
+        final shop = AgentShopService(_dio);
+        final res = await shop.createUnlockOrder(shopCode);
+        if (res['alreadyUnlocked'] == true) return;
+        final order = res['order'] as Map;
+        final paid = await openRazorpayCheckout(
+          keyId: res['keyId'] as String,
+          orderId: order['id'] as String,
+          amountPaise: (order['amount'] as num).toInt(),
+          description: 'Unlock property details',
+        );
+        if (paid == null) throw const ApiException('Payment cancelled.', null);
+        await shop.verifyUnlock(shopCode, orderId: paid.orderId, paymentId: paid.paymentId, signature: paid.signature);
+        return;
+      }
       final res = await _dio.post(
         Endpoints.listingUnlock(slug),
         data: <String, dynamic>{},
@@ -169,7 +186,16 @@ class PublicListingsService {
     }
   }
 
-  /// The Buzzer button under an unlocked property (buyer) or the owner's own property: rings the listing partner first,
+  /// The buyer wants another channel partner. Afterwards the Buzzer can be rung again on any property.
+  Future<void> changePartner(String reason) async {
+    try {
+      await _dio.post(Endpoints.buyerChangePartner, data: {'reason': reason});
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
+  /// The Buzzer button under a property (buyer) or the owner's own property: rings the listing partner first,
   /// then partners within 5 / 10 / 15 km and finally everyone, one step a minute. Throws a readable message on failure.
   Future<BuzzState> buzz(String slug) async {
     try {

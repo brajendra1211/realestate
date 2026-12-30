@@ -17,4 +17,6 @@ assert.equal(buyerPartner([buzz("X", -5000)], now)?.waitingFor, "X", "held until
 assert.equal(buyerPartner([buzz("X", 1, [took("A", 1)], true)], now), null, "booked: free to ring again");
 assert.equal(buyerPartner([buzz("X", 1, [took("A", 1, false)])], now), null, "that partner is not active any more");
 assert.equal(name([buzz("X", 9, [took("A", 9), took("C", 2)]), buzz("Y", 5, [took("B", 5)])]), "C", "the last one assigned is the partner");
+// A payment on a partner's QR code counts like a buzz that partner took (see partnerOfBuyer).
+assert.equal(name([buzz("X", 9, [took("B", 9)]), buzz("QR", 2, [took("A", 2)])]), "A", "paid on another partner's QR later");
 console.log("ok");

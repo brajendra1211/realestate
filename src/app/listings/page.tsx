@@ -1,4 +1,5 @@
 import { PageBanner } from "@/components/ui/PageBanner";
+import { PropertyCode } from "@/components/PropertyCode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPublicListings } from "@/lib/listing";
@@ -65,11 +66,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => (
-            <a
+            <div
               key={listing.id}
-              href={`/listings/${listing.slug}`}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/10"
             >
+              <a href={`/listings/${listing.slug}`} className="block">
               <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
                 {listing.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -103,7 +104,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   return null;
                 })()}
               </div>
-              <div className="p-4">
+              <div className="px-4 pt-4">
                 <p className="text-lg font-bold text-slate-900">{formatINR(listing.price)}</p>
                 <p className="mt-1 text-sm text-slate-600">
                   {listing.bedrooms ? `${listing.bedrooms} BHK · ` : ""}
@@ -116,9 +117,10 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   </svg>
                   {listing.masterProperty.locality ?? listing.masterProperty.city}
                 </p>
-                <p className="mt-1 font-mono text-xs text-slate-400">{listing.masterProperty.masterId}</p>
               </div>
-            </a>
+              </a>
+              <PropertyCode code={listing.masterProperty.masterId} className="mx-4 mb-4 mt-2" />
+            </div>
           ))}
         </div>
       )}

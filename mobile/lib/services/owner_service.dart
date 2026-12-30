@@ -47,6 +47,7 @@ class OwnerRequest {
         payLines = (((j['payment'] as Map?)?['lines'] as List?) ?? const []).map((e) => '$e').toList(),
         listingSlug = j['listingSlug'] as String?,
         listingTitle = j['listingTitle'] as String?,
+        propertyCode = j['propertyCode'] as String?,
         views = (j['views'] as num?)?.toInt() ?? 0,
         verifiedAt = j['verifiedAt'] == null ? null : DateTime.tryParse(j['verifiedAt'] as String);
 
@@ -71,6 +72,7 @@ class OwnerRequest {
   final List<String> payLines;
   final String? listingSlug;
   final String? listingTitle;
+  final String? propertyCode;
   final int views;
   final DateTime? verifiedAt;
 }

@@ -209,7 +209,7 @@ class _AgentQrScannerScreenState extends State<AgentQrScannerScreen>
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     Text(
-                      'Scan confirmed for ${shopName ?? agentName} ($agentCode). Pay ₹$fee once to open every partner shop and every property.',
+                      'Scan confirmed for ${shopName ?? agentName} ($agentCode). Pay ₹$fee once to open every partner shop and every property. $agentName is then your channel partner, gets your number and helps you with every property.',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, height: 1.45),
                     ),

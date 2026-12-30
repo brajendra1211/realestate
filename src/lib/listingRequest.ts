@@ -45,10 +45,12 @@ export const REQUEST_STATUS_LABEL: Record<ListingRequestStatus, string> = {
 
 const token = () => randomBytes(18).toString("base64url");
 
-// Buzzer widens 5 km -> 10 km -> 15 km -> every partner, one step every STAGE_GAP_MS while nobody accepts.
+// The buzzer rings the partner whose QR code the owner scanned (if they did), then widens 5 km -> 10 km -> 15 km -> every
+// partner, one step every STAGE_GAP_MS while nobody accepts.
+export const SCANNED_KM = 1; // not a distance: marks the step of the scanned partner
 export const EVERYONE_KM = 9999;
-export const BUZZ_STAGES_KM = [5, 10, 15, EVERYONE_KM] as const;
-export const radiusLabel = (km: number) => (km >= EVERYONE_KM ? "all partners" : `${km} km`);
+export const BUZZ_STAGES_KM = [SCANNED_KM, 5, 10, 15, EVERYONE_KM] as const;
+export const radiusLabel = (km: number) => (km >= EVERYONE_KM ? "all partners" : km === SCANNED_KM ? "the partner whose QR was scanned" : `${km} km`);
 export const STAGE_GAP_MS = 60 * 1000;
 // "Ring everyone" is only for a search that started recently, never for an old one left over at 15 km.
 const LADDER_WINDOW_MS = 30 * 60 * 1000;
@@ -248,10 +250,11 @@ async function notifyAdminsOfSellRequest(request: Pick<ListingRequest, "ownerNam
 }
 
 /**
- * Buzzer: every Prime partner within `radiusKm` of the property (partners who timed out earlier are skipped).
+ * Buzzer: every Prime partner within `radiusKm` of the property (partners who timed out earlier are skipped). The first
+ * step (SCANNED_KM) rings only the partner whose QR code the owner scanned; without one it goes straight to the next step.
  * The last step (EVERYONE_KM) rings every Prime partner, so a request never stays silent because nobody is nearby.
  */
-export async function alertAgents(requestId: string, opts: { radiusKm?: number } = {}) {
+export async function alertAgents(requestId: string, opts: { radiusKm?: number } = {}): Promise<number> {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   if (request.status !== "SEARCHING") return 0;
 
@@ -264,7 +267,16 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
   const radiusKm = opts.radiusKm ?? (request.buzzRadiusKm || BUZZ_STAGES_KM[0]);
   const skipped = idList(request.skippedAgentIds);
   let ids: string[] = [];
-  if (radiusKm >= EVERYONE_KM) {
+  if (radiusKm === SCANNED_KM) {
+    const scanned = request.referredByAgentCode
+      ? await prisma.agentProfile.findFirst({
+          where: { agentCode: request.referredByAgentCode, status: "APPROVED", primeStatus: true, buzzerAlerts: true, id: { notIn: skipped } },
+          select: { id: true },
+        })
+      : null;
+    if (!scanned) return alertAgents(requestId, { radiusKm: BUZZ_STAGES_KM[1] });
+    ids = [scanned.id];
+  } else if (radiusKm >= EVERYONE_KM) {
     const everyone = await prisma.agentProfile.findMany({
       where: { status: "APPROVED", primeStatus: true, buzzerAlerts: true, id: skipped.length ? { notIn: skipped } : undefined },
       select: { id: true },
@@ -296,7 +308,7 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
     include: { user: { select: { id: true, phone: true, email: true } } },
   });
   const where = [request.locality, request.city].filter(Boolean).join(", ");
-  const text = `New owner in ${where} needs their property verified. Open Owner Requests in your partner panel and accept it first.`;
+  const text = `${radiusKm === SCANNED_KM ? `An owner in ${where} scanned your QR code and` : `New owner in ${where}`} needs their property verified. Open Owner Requests in your partner panel and accept it first.`;
   // Partners already alerted at a smaller radius see the card already; on a manual re-buzz everyone in range is pushed again.
   const manual = opts.radiusKm == null;
   await Promise.all(
@@ -311,7 +323,7 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
   return agents.length;
 }
 
-/** (Re)start the 5 -> 10 -> 15 km cycle from scratch, optionally skipping the partner who did not verify in time. */
+/** (Re)start the cycle (scanned partner, then 5 -> 10 -> 15 km) from scratch, optionally skipping the partner who did not verify in time. */
 export async function restartSearch(requestId: string, skipAgentId?: string | null) {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   const skipped = [...new Set([...idList(request.skippedAgentIds), ...(skipAgentId ? [skipAgentId] : [])])];

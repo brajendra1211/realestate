@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { computeSplit } from "@/lib/commission";
 import { notifyUser } from "@/lib/notify";
+import { sendPushToUser } from "@/lib/push";
+import { partnerOfBuyer } from "@/lib/buyerInterest";
+import { buyerPaidOnQr } from "@/lib/partnerChange";
 import { buyerHasPaidAccess } from "@/lib/access";
 import type { getAgentByCode } from "@/lib/agent";
 import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
@@ -15,7 +18,7 @@ import {
 } from "@/lib/razorpay";
 
 // The QR "shop unlock" is the same one buyer plan as the listing unlock: paid once, on either, it opens every shop
-// and every listing. The partner whose QR was used gets the same share (admin setting).
+// and every listing. The partner whose QR was used gets the same share (admin setting) and is the buyer's partner from then on.
 export async function getAgentShopUnlockFee() {
   return (await getSiteSettings()).unlockPassAmount;
 }
@@ -40,7 +43,7 @@ export function shopListing(l: NonNullable<Awaited<ReturnType<typeof getAgentByC
     exactAddress: isUnlocked ? l.exactAddress : `${l.masterProperty.locality || "Verified Location"}, ${l.masterProperty.city}`,
     amenities: l.amenities,
     images: l.images.map((img) => ({ id: img.id, url: img.url, order: img.order })),
-    masterProperty: { city: l.masterProperty.city, locality: l.masterProperty.locality },
+    masterProperty: { masterId: l.masterProperty.masterId, city: l.masterProperty.city, locality: l.masterProperty.locality },
   };
 }
 
@@ -170,7 +173,7 @@ export async function verifyAndUnlockAgentShop(input: {
   const code = input.agentCode.trim().toUpperCase();
   const agent = await prisma.agentProfile.findFirst({
     where: { agentCode: code },
-    select: { id: true, agentCode: true, user: { select: { phone: true, email: true } } },
+    select: { id: true, agentCode: true, status: true, primeStatus: true, user: { select: { id: true, phone: true, email: true } } },
   });
 
   if (!agent) {
@@ -206,6 +209,9 @@ export async function verifyAndUnlockAgentShop(input: {
   const { agentSplit } = computeSplit(fee, settings.unlockAgentSplitPercent);
   const autoCredit = await canAutoCredit("UNLOCK_SPLIT", agent.id);
 
+  const attaches = agent.status === "APPROVED" && agent.primeStatus;
+  const buyer = input.buyerId && attaches ? await prisma.user.findFirst({ where: { id: input.buyerId, role: "BUYER" }, select: { id: true, name: true } }) : null;
+  const before = buyer ? await partnerOfBuyer(buyer.id).catch(() => null) : null;
   const unlock = await prisma.agentShopUnlock.create({
     data: {
       agentId: agent.id,
@@ -217,7 +223,8 @@ export async function verifyAndUnlockAgentShop(input: {
     },
   });
 
-  if (autoCredit && agentSplit > 0) {
+  const credited = autoCredit && agentSplit > 0;
+  if (credited) {
     await prisma.$transaction([
       prisma.commissionLedgerEntry.create({
         data: {
@@ -233,12 +240,14 @@ export async function verifyAndUnlockAgentShop(input: {
         data: { walletBalance: { increment: agentSplit } },
       }),
     ]);
-    await notifyUser(
-      agent.user,
-      `A customer unlocked your shop with your QR code. ₹${agentSplit} has been credited to your wallet.`,
-      "Shop unlocked — wallet credited"
-    );
   }
+
+  // The payment is saved by now: a failed message must not turn it into an error for the buyer.
+  if (buyer) await buyerPaidOnQr(buyer.id, agent.id, before, unlock.createdAt).catch((e) => console.error("partner change after a QR payment failed", e));
+  const title = buyer ? "New buyer from your QR code" : "Shop unlocked";
+  const text = `${buyer?.name ?? "A customer"} paid on your QR code.${buyer ? " You are their channel partner now. Open Buyer Leads and call them." : ""}${credited ? ` ₹${agentSplit} has been credited to your wallet.` : ""}`;
+  await sendPushToUser(agent.user.id, { title, body: text }, { type: "buyer-assigned" }).catch(() => {});
+  await notifyUser(agent.user, text, title).catch(() => {});
 
   return unlock;
 }

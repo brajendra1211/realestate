@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { formatINR } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 type DirectAgentItem = {
   id: string;
@@ -200,9 +201,8 @@ export function DirectRenewalsTracker({ agents, listings, siteName }: DirectRene
                     <tr key={item.id} className="hover:bg-slate-50/70 transition">
                       <td className="py-3 px-3">
                         <p className="font-bold text-slate-900">{item.title}</p>
-                        <p className="font-mono text-[11px] text-slate-500">
-                          {item.masterId} · {formatINR(item.price)}
-                        </p>
+                        <p className="font-mono text-[11px] text-slate-500">{formatINR(item.price)}</p>
+                        <PropertyCode code={item.masterId} className="mt-1" />
                       </td>
                       <td className="py-3 px-3">
                         <p className="font-semibold text-slate-900">

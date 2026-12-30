@@ -24,7 +24,7 @@ export async function GET() {
             bedrooms: true,
             bathrooms: true,
             areaSqft: true,
-            masterProperty: { select: { city: true, locality: true } },
+            masterProperty: { select: { masterId: true, city: true, locality: true } },
           },
         },
         assignedAgent: {
@@ -67,6 +67,7 @@ export async function GET() {
       bathrooms: u.agentListing.bathrooms,
       areaSqft: u.agentListing.areaSqft,
       price: u.agentListing.price,
+      propertyCode: u.agentListing.masterProperty?.masterId ?? null,
       city: u.agentListing.masterProperty?.city ?? null,
       locality: u.agentListing.masterProperty?.locality ?? null,
       assignedAgentName: u.assignedAgent?.user.name ?? null,

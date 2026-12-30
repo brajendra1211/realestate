@@ -239,6 +239,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             path: RoutePaths.listingDetail,
             builder: (context, state) => ListingDetailScreen(
               slug: state.pathParameters['slug']!,
+              shop: state.uri.queryParameters['shop'],
               photo: state.extra is ListingPhoto ? state.extra as ListingPhoto : null,
             ),
           ),

@@ -44,6 +44,7 @@ class PublicListingSummary {
     this.agentVerified = false,
     this.isBooked = false,
     this.propertyStatus,
+    this.propertyCode,
   });
 
   final String id;
@@ -71,6 +72,9 @@ class PublicListingSummary {
   final bool isBooked;
   // READY_TO_MOVE / UNDER_CONSTRUCTION / NEW_LAUNCH, or null when the listing does not say.
   final String? propertyStatus;
+
+  /// PROP-NOI-2026-1001; null for a website property or from a server that does not send it yet.
+  final String? propertyCode;
 
   String get coverImageUrl => images.isNotEmpty
       ? (images..sort((a, b) => a.order.compareTo(b.order))).first.url
@@ -109,6 +113,7 @@ class PublicListingSummary {
       agentVerified: agent?['verifiedAt'] != null,
       isBooked: json['isBooked'] as bool? ?? false,
       propertyStatus: json['propertyStatus'] as String?,
+      propertyCode: masterProperty?['masterId'] as String?,
     );
   }
 }

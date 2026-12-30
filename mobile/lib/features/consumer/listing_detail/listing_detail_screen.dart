@@ -17,7 +17,9 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/change_partner_dialog.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/property_code.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/listing_detail.dart';
@@ -32,9 +34,12 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/photo_tag_tile.dart';
 
 class ListingDetailScreen extends StatefulWidget {
-  const ListingDetailScreen({super.key, required this.slug, this.photo});
+  const ListingDetailScreen({super.key, required this.slug, this.photo, this.shop});
 
   final String slug;
+
+  /// Code of the partner whose QR led here, while the buyer has not paid yet.
+  final String? shop;
 
   /// The card's photo it was opened from; it is on screen (and flies in) before the listing has loaded.
   final ListingPhoto? photo;
@@ -50,6 +55,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   int _imageIndex = 0;
   bool _unlocking = false;
   bool _buzzing = false;
+  bool _changing = false;
   bool _booking = false; // the pay page is open in the browser
   Timer? _refresh;
   // The last loaded listing: kept on screen while a refresh (after Buzzer / unlock) is in flight, so the page never flashes a spinner.
@@ -93,10 +99,19 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
       initialDate: now.add(const Duration(days: 1)),
       firstDate: now,
       lastDate: now.add(const Duration(days: 59)),
+      // Flutter's own switch icons are not in the installed release's icon font (see test/icons_test.dart).
       helpText: 'Meeting date',
+      switchToInputEntryModeIcon: const Icon(Icons.edit_note),
+      switchToCalendarEntryModeIcon: const Icon(Icons.event_outlined),
     );
     if (date == null || !mounted) return;
-    final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 11, minute: 0), helpText: 'Meeting time');
+    final time = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 11, minute: 0),
+      helpText: 'Meeting time',
+      switchToInputEntryModeIcon: const Icon(Icons.edit_note),
+      switchToTimerEntryModeIcon: const Icon(Icons.hourglass_top),
+    );
     if (time == null || !mounted) return;
     final at = DateTime(date.year, date.month, date.day, time.hour, time.minute);
     final messenger = ScaffoldMessenger.of(context);
@@ -132,14 +147,14 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
   Future<void> _handleUnlock() async {
     if (!context.read<CustomerAuthProvider>().isBuyer && !context.read<AgentAuthProvider>().isLoggedIn) {
       context.push(
-        '${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug))}',
+        '${RoutePaths.buyerLogin}?from=${Uri.encodeComponent(RoutePaths.listingDetailPath(widget.slug, shop: widget.shop))}',
       );
       return;
     }
 
     setState(() { _unlocking = true; });
     try {
-      await _service.unlockListing(widget.slug);
+      await _service.unlockListing(widget.slug, shopCode: context.read<CustomerAuthProvider>().isBuyer ? widget.shop : null);
       if (!mounted) return;
       setState(() { _future = _service.getListingDetail(widget.slug); });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -188,6 +203,42 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
       if (mounted) setState(() { _buzzing = false; });
     }
   }
+
+  Future<void> _changePartner() async {
+    final reason = await askChangePartnerReason(context, only: kBuyerChangeReasons);
+    if (reason == null || !mounted) return;
+    setState(() { _changing = true; });
+    String message;
+    try {
+      await _service.changePartner(reason);
+      message = 'Done. Press the Buzzer to get a new channel partner.';
+    } on ApiException catch (e) {
+      message = e.code.contains(' ') ? e.code : errorMessageFor(e);
+    }
+    if (!mounted) return;
+    setState(() {
+      _changing = false;
+      _future = _service.getListingDetail(widget.slug);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// The Buzzer button and the line that says who is being rung. Nothing for a buyer who has a partner.
+  List<Widget> _buzzer(ListingDetail listing) => [
+        if (listing.canBuzz || (listing.yourPartner == null && (listing.buzz?.acceptedBy.isNotEmpty ?? false))) ...[
+          const SizedBox(height: AppSpacing.md),
+          _BuzzStatus(buzz: listing.buzz, changing: listing.changingPartner),
+        ],
+        if (listing.canBuzz) ...[
+          const SizedBox(height: AppSpacing.sm),
+          _BuzzButton(
+            firstTime: listing.buzz == null,
+            waitSeconds: listing.buzz?.rebuzzInSeconds ?? 0,
+            busy: _buzzing,
+            onPressed: _handleBuzz,
+          ),
+        ],
+      ];
 
   Future<void> _addToCart() async {
     final customerAuth = context.read<CustomerAuthProvider>();
@@ -303,6 +354,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               ),
                             ],
                           ),
+                          if (listing.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
                           const SizedBox(height: AppSpacing.md),
                           Wrap(
                             runSpacing: AppSpacing.xs,
@@ -471,6 +523,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               loading: _unlocking,
                               onPressed: _handleUnlock,
                             ),
+                            ..._buzzer(listing),
                           ],
                         ),
                       )
@@ -526,7 +579,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               for (final p in listing.partners) ...[
                                 _ContactRow(
                                   icon: Icons.badge_outlined,
-                                  label: p.attached ? 'Attached partner' : 'Listed by partner',
+                                  label: !p.attached ? 'Listed by partner' : p.phone != null ? 'Channel partner' : 'Also working on this property',
                                   value: p.code != null ? '${p.name} (${p.code})' : p.name,
                                 ),
                                 if (p.shopName != null && !p.attached)
@@ -547,26 +600,13 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               if (listing.agentPhone != null)
                                 _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: listing.agentPhone!),
                             ],
-                            // Once a partner has accepted there is only the "who accepted" line, no button.
-                            if (listing.canBuzz || (listing.buzz?.acceptedBy.isNotEmpty ?? false)) ...[
-                              const SizedBox(height: AppSpacing.md),
-                              _BuzzStatus(buzz: listing.buzz),
-                            ],
-                            if (listing.canBuzz) ...[
-                              const SizedBox(height: AppSpacing.sm),
-                              _BuzzButton(
-                                firstTime: listing.buzz == null,
-                                waitSeconds: listing.buzz?.rebuzzInSeconds ?? 0,
-                                busy: _buzzing,
-                                onPressed: _handleBuzz,
-                              ),
-                            ],
+                            ..._buzzer(listing),
                           ],
                         ),
                       ),
                     if (listing.yourPartner != null) ...[
                       const SizedBox(height: AppSpacing.md),
-                      _YourPartnerCard(listing.yourPartner!),
+                      _YourPartnerCard(listing.yourPartner!, changing: _changing, onChange: _changePartner),
                     ],
                     if (!partner && listing.agentCode != null) ...[
                       const SizedBox(height: AppSpacing.lg),
@@ -726,8 +766,9 @@ class _BuzzButtonState extends State<_BuzzButton> {
 
 /// One line under the Buzzer button: who is being rung right now, or who accepted.
 class _BuzzStatus extends StatelessWidget {
-  const _BuzzStatus({required this.buzz});
+  const _BuzzStatus({required this.buzz, required this.changing});
   final BuzzState? buzz;
+  final bool changing;
 
   @override
   Widget build(BuildContext context) {
@@ -736,7 +777,7 @@ class _BuzzStatus extends StatelessWidget {
     IconData icon = Icons.notifications_active_outlined;
     Color color = AppColors.textSecondary;
     if (b == null) {
-      text = 'Press Buzzer and the listing partner is rung first. If nobody picks up, partners within 5, 10 and 15 km are rung, one step every minute, and then all partners.';
+      text = '${changing ? 'You left your earlier channel partner. ' : ''}Press Buzzer and the listing partner is rung first. If nobody picks up, partners within 5, 10 and 15 km are rung, one step every minute, and then all partners.';
     } else if (b.acceptedBy.isNotEmpty) {
       text = 'Accepted by ${b.acceptedBy.join(', ')} – they will contact you.${b.ringing ? ' Still ringing more partners…' : ''}';
       icon = Icons.verified;
@@ -793,10 +834,12 @@ class _PartnerButtons extends StatelessWidget {
   }
 }
 
-/// Stands where the Buzzer would be: a buyer has one partner, who also helps with every other property.
+/// Stands where the Buzzer would be: a buyer has one partner, who helps with every property, until they change them.
 class _YourPartnerCard extends StatelessWidget {
-  const _YourPartnerCard(this.p);
+  const _YourPartnerCard(this.p, {required this.changing, required this.onChange});
   final YourPartner p;
+  final bool changing;
+  final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context) => _DetailCard(
@@ -821,6 +864,14 @@ class _YourPartnerCard extends StatelessWidget {
                       onPressed: () => launchUrl(Uri(scheme: 'tel', path: p.phone)),
                     ),
                   ],
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(
+                    label: 'Change channel partner',
+                    variant: AppButtonVariant.secondary,
+                    expand: true,
+                    loading: changing,
+                    onPressed: changing ? null : onChange,
+                  ),
                 ],
               ),
       );

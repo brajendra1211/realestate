@@ -69292,6 +69292,7 @@ export namespace Prisma {
     requesterRole: string | null
     agentListingId: string | null
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string | null
@@ -69321,6 +69322,7 @@ export namespace Prisma {
     requesterRole: string | null
     agentListingId: string | null
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string | null
@@ -69350,6 +69352,7 @@ export namespace Prisma {
     requesterRole: number
     agentListingId: number
     primaryAgentId: number
+    leftAgentId: number
     latitude: number
     longitude: number
     listingTitle: number
@@ -69401,6 +69404,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69430,6 +69434,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69459,6 +69464,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69575,6 +69581,7 @@ export namespace Prisma {
     requesterRole: string
     agentListingId: string
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string
@@ -69623,6 +69630,7 @@ export namespace Prisma {
     requesterRole?: boolean
     agentListingId?: boolean
     primaryAgentId?: boolean
+    leftAgentId?: boolean
     latitude?: boolean
     longitude?: boolean
     listingTitle?: boolean
@@ -69658,6 +69666,7 @@ export namespace Prisma {
     requesterRole?: boolean
     agentListingId?: boolean
     primaryAgentId?: boolean
+    leftAgentId?: boolean
     latitude?: boolean
     longitude?: boolean
     listingTitle?: boolean
@@ -69680,7 +69689,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BuyerInterestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "unlockId" | "buyerId" | "requesterRole" | "agentListingId" | "primaryAgentId" | "latitude" | "longitude" | "listingTitle" | "listingCity" | "listingLocality" | "listingType" | "propertyType" | "listingPrice" | "bedrooms" | "status" | "acceptedByAgentId" | "acceptedAt" | "notifiedAgentIds" | "buzzCount" | "cycleStartedAt" | "phaseRun" | "rebuzzCount" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["buyerInterest"]>
+  export type BuyerInterestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "unlockId" | "buyerId" | "requesterRole" | "agentListingId" | "primaryAgentId" | "leftAgentId" | "latitude" | "longitude" | "listingTitle" | "listingCity" | "listingLocality" | "listingType" | "propertyType" | "listingPrice" | "bedrooms" | "status" | "acceptedByAgentId" | "acceptedAt" | "notifiedAgentIds" | "buzzCount" | "cycleStartedAt" | "phaseRun" | "rebuzzCount" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["buyerInterest"]>
   export type BuyerInterestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     unlock?: boolean | BuyerInterest$unlockArgs<ExtArgs>
     acceptedAgent?: boolean | BuyerInterest$acceptedAgentArgs<ExtArgs>
@@ -69702,6 +69711,7 @@ export namespace Prisma {
       requesterRole: string
       agentListingId: string
       primaryAgentId: string | null
+      leftAgentId: string | null
       latitude: number | null
       longitude: number | null
       listingTitle: string
@@ -70100,6 +70110,7 @@ export namespace Prisma {
     readonly requesterRole: FieldRef<"BuyerInterest", 'String'>
     readonly agentListingId: FieldRef<"BuyerInterest", 'String'>
     readonly primaryAgentId: FieldRef<"BuyerInterest", 'String'>
+    readonly leftAgentId: FieldRef<"BuyerInterest", 'String'>
     readonly latitude: FieldRef<"BuyerInterest", 'Float'>
     readonly longitude: FieldRef<"BuyerInterest", 'Float'>
     readonly listingTitle: FieldRef<"BuyerInterest", 'String'>
@@ -87585,6 +87596,7 @@ export namespace Prisma {
     requesterRole: 'requesterRole',
     agentListingId: 'agentListingId',
     primaryAgentId: 'primaryAgentId',
+    leftAgentId: 'leftAgentId',
     latitude: 'latitude',
     longitude: 'longitude',
     listingTitle: 'listingTitle',
@@ -88645,6 +88657,7 @@ export namespace Prisma {
     requesterRole: 'requesterRole',
     agentListingId: 'agentListingId',
     primaryAgentId: 'primaryAgentId',
+    leftAgentId: 'leftAgentId',
     listingTitle: 'listingTitle',
     listingCity: 'listingCity',
     listingLocality: 'listingLocality',
@@ -94957,6 +94970,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -94989,6 +95003,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrderInput | SortOrder
+    leftAgentId?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     listingTitle?: SortOrder
@@ -95025,6 +95040,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -95057,6 +95073,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrderInput | SortOrder
+    leftAgentId?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     listingTitle?: SortOrder
@@ -95094,6 +95111,7 @@ export namespace Prisma {
     requesterRole?: StringWithAggregatesFilter<"BuyerInterest"> | string
     agentListingId?: StringWithAggregatesFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableWithAggregatesFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableWithAggregatesFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableWithAggregatesFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"BuyerInterest"> | number | null
     listingTitle?: StringWithAggregatesFilter<"BuyerInterest"> | string
@@ -103058,6 +103076,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103089,6 +103108,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103118,6 +103138,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103149,6 +103170,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103179,6 +103201,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103207,6 +103230,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103235,6 +103259,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -109792,6 +109817,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -109831,6 +109857,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -109860,6 +109887,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -124143,6 +124171,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -124173,6 +124202,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -125874,6 +125904,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -131721,6 +131752,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -131750,6 +131782,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -132254,6 +132287,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -132283,6 +132317,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -144640,6 +144675,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -144670,6 +144706,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -144887,6 +144924,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -144917,6 +144955,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -148934,6 +148973,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -150089,6 +150129,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -150119,6 +150160,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -150148,6 +150190,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string

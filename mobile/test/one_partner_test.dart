@@ -22,6 +22,9 @@ final _open = <String, Object?>{
 };
 
 void main() {
+  final posts = <RequestOptions>[];
+  setUp(posts.clear);
+
   Future<void> show(WidgetTester tester, Map<String, Object?> listing, {required bool partner}) async {
     tester.view.physicalSize = const Size(360, 3200);
     tester.view.devicePixelRatio = 1;
@@ -29,7 +32,10 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     ApiClient.instance.dio = Dio(BaseOptions(baseUrl: 'http://fake'))
-      ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) => h.resolve(Response(requestOptions: o, statusCode: 200, data: listing))));
+      ..interceptors.add(InterceptorsWrapper(onRequest: (o, h) {
+        if (o.method == 'POST') posts.add(o);
+        h.resolve(Response(requestOptions: o, statusCode: 200, data: listing));
+      }));
     final auth = AuthService(Dio());
     await tester.pumpWidget(MultiProvider(
       providers: [
@@ -55,6 +61,39 @@ void main() {
     for (final text in ['B-12, Sector 62', 'Partner B (PRO-2)', '9000000002', 'Book now', 'Schedule meeting']) {
       expect(find.text(text), findsOneWidget, reason: text);
     }
+  });
+
+  testWidgets('the buyer changes their partner with a reason', (tester) async {
+    await show(tester, {..._home, 'yourPartner': {'name': 'Partner A', 'code': 'PRO-1', 'phone': '9000000001', 'waitingFor': 'X'}}, partner: false);
+    await tester.tap(find.text('Change channel partner'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RadioListTile<String>), findsNWidgets(4));
+    // Nothing is sent before a reason is chosen.
+    await tester.tap(find.text('Change partner'));
+    expect(posts, isEmpty);
+    await tester.tap(find.text('Partner did not come to visit'));
+    await tester.pump();
+    await tester.tap(find.text('Change partner'));
+    await tester.pumpAndSettle();
+    expect(posts.single.path, '/api/buyer/change-partner');
+    expect(posts.single.data, {'reason': 'NOT_COMING'});
+  });
+
+  testWidgets('a signed-in buyer rings without paying, and after a change is told why the button is back', (tester) async {
+    await show(tester, {..._home, 'canBuzz': true, 'changing': true}, partner: false);
+    expect(find.text('Unlock for ₹9'), findsOneWidget);
+    expect(find.text('Buzzer – ring partners'), findsOneWidget);
+    expect(find.textContaining('You left your earlier channel partner.'), findsOneWidget);
+  });
+
+  testWidgets('partners after the first are shown by name and code only', (tester) async {
+    await show(tester, {
+      ..._open,
+      'partners': [..._open['partners']! as List, {'name': 'Partner C', 'code': 'PRO-3', 'shopName': 'Shop C', 'phone': null, 'role': 'ATTACHED'}],
+    }, partner: false);
+    expect(find.text('Partner C (PRO-3)'), findsOneWidget);
+    expect(find.text('Also working on this property'), findsOneWidget);
+    expect(find.text('Phone'), findsOneWidget);
   });
 
   testWidgets('a buyer whose buzzer is still open is told so', (tester) async {

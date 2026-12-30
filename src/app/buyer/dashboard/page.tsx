@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PropertyCard } from "@/components/PropertyCard";
+import { PropertyCode } from "@/components/PropertyCode";
 import { canSwitchAgent } from "@/lib/agentSwitch";
 import { getAppointmentsForBuyer } from "@/lib/appointment";
 import { getRingsRemainingToday } from "@/lib/propertyRing";
-import { buzzElsewhere, buzzerFor } from "@/lib/buyerInterest";
+import { buzzerFor, partnerOfBuyer } from "@/lib/buyerInterest";
 import { YourPartnerCard } from "@/components/YourPartnerCard";
 import {
   updateBuyerProfile,
@@ -90,7 +91,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
         agentListing: {
           include: {
             images: { orderBy: { order: "asc" }, take: 1 },
-            masterProperty: { select: { city: true, locality: true } },
+            masterProperty: { select: { masterId: true, city: true, locality: true } },
           },
         },
       },
@@ -114,7 +115,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
     prisma.propertyUnlock.findMany({
       where: { buyerId: session.user.id },
       include: {
-        agentListing: { select: { id: true, slug: true, title: true, exactAddress: true, price: true } },
+        agentListing: { select: { id: true, slug: true, title: true, exactAddress: true, price: true, masterProperty: { select: { masterId: true } } } },
         assignedAgent: { include: { user: { select: { name: true, phone: true } } } },
       },
       orderBy: { createdAt: "desc" },
@@ -122,7 +123,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
     prisma.directPropertyVisit.findMany({
       where: { buyerId: session.user.id },
       include: {
-        agentListing: { select: { id: true, slug: true, title: true } },
+        agentListing: { select: { id: true, slug: true, title: true, masterProperty: { select: { masterId: true } } } },
         antiBypassAgreements: true,
       },
       orderBy: { createdAt: "desc" },
@@ -137,7 +138,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
   ]);
 
   // The buyer's one partner (or the buzz still looking for one), whichever property it came from.
-  const myBuzz = await buzzElsewhere(session.user.id, "");
+  const myBuzz = await partnerOfBuyer(session.user.id);
 
   // Property (website self-listing) saves and AgentListing (channel-partner
   // marketplace) saves live in two separate tables (see /properties's merge
@@ -175,6 +176,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
           areaSqft: agentListing.areaSqft,
           images: agentListing.images,
           detailHref: `/listings/${agentListing.slug}`,
+          propertyCode: agentListing.masterProperty.masterId,
         },
         kind: "agentListing" as const,
         id: agentListing.id,
@@ -322,6 +324,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                         {u.assignedAgent.user.phone || "In App"}
                       </p>
                     )}
+                    <PropertyCode code={u.agentListing.masterProperty.masterId} className="mt-2" />
                   </div>
                     <div className="text-xs sm:text-right">
                       <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
@@ -405,6 +408,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
                     <p className="text-xs text-slate-500">
                       Visited: {v.createdAt.toLocaleDateString("en-IN")} · GPS: {v.latitude ?? "N/A"}, {v.longitude ?? "N/A"}
                     </p>
+                    <PropertyCode code={v.agentListing.masterProperty.masterId} className="mt-2" />
                   </div>
                   <div className="text-xs sm:text-right">
                     <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">

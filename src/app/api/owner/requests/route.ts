@@ -15,7 +15,7 @@ export async function GET() {
   const rows = await prisma.listingRequest.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },
-    include: { agentListing: { select: { slug: true, title: true, viewCount: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true, statusNote: true } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
+    include: { agentListing: { select: { slug: true, title: true, viewCount: true, approvalStatus: true, listingExpiresAt: true, isDelisted: true, statusNote: true, masterProperty: { select: { masterId: true } } } }, acceptedAgent: { select: { user: { select: { name: true, phone: true } } } } },
   });
   const { fee } = await getListingFee();
   return NextResponse.json({
@@ -51,6 +51,7 @@ export async function GET() {
       partnerPhone: ["ACCEPTED", "LINK_SENT", "AWAITING_PAYMENT", "SUBMITTED"].includes(r.status) ? r.acceptedAgent?.user.phone ?? null : null,
       listingSlug: r.agentListing?.approvalStatus === "APPROVED" ? r.agentListing.slug : null,
       listingTitle: r.agentListing?.title ?? null,
+      propertyCode: r.agentListing?.masterProperty.masterId ?? null,
       views: r.agentListing?.viewCount ?? 0,
     })),
   });

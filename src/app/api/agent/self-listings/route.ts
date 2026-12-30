@@ -24,6 +24,7 @@ export async function GET() {
       due: l.due,
       statusInfo: l.statusInfo,
       liveUntil: l.listingExpiresAt,
+      propertyCode: l.masterProperty.masterId,
       city: l.masterProperty.city,
       locality: l.masterProperty.locality,
       imageUrl: l.images[0]?.url ?? null,

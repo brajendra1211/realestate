@@ -15,6 +15,7 @@ import '../../../core/utils/media.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/property_code.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../models/agent_owned_listing.dart';
 import '../../../services/agent_listings_service.dart';
@@ -173,6 +174,7 @@ class _AgentListingsScreenState extends State<AgentListingsScreen> {
                               const SizedBox(height: AppSpacing.xs),
                               Text(listing.status!.reason, style: AppTextStyles.caption),
                             ],
+                            if (listing.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
                             if (listing.unpaid || listing.needsRenewal) ...[
                               const SizedBox(height: AppSpacing.sm),
                               Align(
@@ -242,6 +244,7 @@ void showListingDetails(BuildContext context, AgentOwnedListing l) {
         padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, AppSpacing.xl),
         children: [
           Text(l.title, style: Theme.of(ctx).textTheme.titleLarge),
+          if (l.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
           const SizedBox(height: AppSpacing.md),
           for (final row in rows)
             if (row.$2 != null && row.$2!.isNotEmpty)

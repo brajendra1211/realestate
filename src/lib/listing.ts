@@ -70,13 +70,13 @@ export type CreateAgentListingInput = {
  */
 export function publicListing<
   T extends { exactAddress: unknown; masterPropertyId: unknown; razorpayOrderId: unknown; razorpayPaymentId: unknown; paymentStatus: unknown; statusNote: unknown;
-    masterProperty: { city: string; locality: string | null }; agent: { agentCode: string | null; primeStatus: boolean; verifiedAt?: Date | null } | null },
+    masterProperty: { masterId: string; city: string; locality: string | null }; agent: { agentCode: string | null; primeStatus: boolean; verifiedAt?: Date | null } | null },
 >(l: T) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { exactAddress, masterPropertyId, razorpayOrderId, razorpayPaymentId, paymentStatus, statusNote, masterProperty, agent, ...rest } = l;
   return {
     ...rest,
-    masterProperty: { city: masterProperty.city, locality: masterProperty.locality },
+    masterProperty: { masterId: masterProperty.masterId, city: masterProperty.city, locality: masterProperty.locality },
     agent: agent && { agentCode: agent.agentCode, primeStatus: agent.primeStatus, verifiedAt: agent.verifiedAt ?? null },
   };
 }

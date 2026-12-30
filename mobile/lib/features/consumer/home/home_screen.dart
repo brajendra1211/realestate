@@ -31,13 +31,13 @@ import '../../../core/widgets/app_chip.dart';
 import '../../../core/widgets/brand_logo.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/entrance.dart';
-import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/skeleton.dart';
 import '../../../core/widgets/slide_toggle.dart';
 import '../../../models/public_listing.dart';
 import '../../../services/public_listings_service.dart';
 import '../search/widgets/listing_card.dart';
+import 'property_type_strip.dart';
 
 const _chipLabels = ['All', 'Verified', 'New this week', 'Hot Deals'];
 
@@ -98,25 +98,32 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  /// Rent and Rent Out show rental homes; Buy and Sell show homes for sale.
-  String get _listingType => _heroTab == 0 || _heroTab == 3 ? 'RENT' : 'SALE';
+  /// The rentals and the homes for sale together; the page splits them into two rows.
+  Future<List<PublicListingSummary>> _load() async => _narrow(
+        _activeChip == 3
+            ? await _service.getHotDeals()
+            : (await Future.wait([for (final t in const ['RENT', 'SALE']) _service.getListings(listingType: t)])).expand((l) => l).toList(),
+      );
 
-  Future<List<PublicListingSummary>> _load() async =>
-      _narrow(await (_activeChip == 3 ? _service.getHotDeals() : _service.getListings(listingType: _listingType)));
-
-  /// What the same tab and chip showed last time, to have something on screen while the fresh list loads.
-  List<PublicListingSummary>? get _lastSeen {
-    final last = _activeChip == 3 ? PublicListingsService.lastSeen(hot: true) : PublicListingsService.lastSeen(listingType: _listingType);
-    return last == null ? null : _narrow(last);
+  /// Every home of the last load, whatever the chip; null until both lists were here once.
+  List<PublicListingSummary>? get _allSeen {
+    final rent = PublicListingsService.lastSeen(listingType: 'RENT'), sale = PublicListingsService.lastSeen(listingType: 'SALE');
+    return rent == null || sale == null ? null : [...rent, ...sale];
   }
 
-  // The server filters by listingType; "Verified" and "New this week" are narrowed here.
+  /// What the same chip showed last time, to have something on screen while the fresh lists load.
+  List<PublicListingSummary>? get _lastSeen {
+    if (_activeChip == 3) return PublicListingsService.lastSeen(hot: true);
+    final all = _allSeen;
+    return all == null ? null : _narrow(all);
+  }
+
+  // "Verified" and "New this week" are narrowed here, not by the server.
   List<PublicListingSummary> _narrow(List<PublicListingSummary> all) {
     final weekAgo = DateTime.now().subtract(const Duration(days: 7));
     return switch (_activeChip) {
       1 => all.where((l) => l.agentVerified).toList(),
       2 => all.where((l) => l.createdAt.isAfter(weekAgo)).toList(),
-      3 => all.where((l) => l.listingType == _listingType).toList(),
       _ => all,
     };
   }
@@ -341,9 +348,18 @@ class _HomeScreenState extends State<HomeScreen> {
             if (_heroTab >= 2)
               SliverToBoxAdapter(child: _ownerSteps(context))
             else ...[
+              SliverToBoxAdapter(child: _head(context, 'Property types', link: 'All types', onLink: () => _goSearch())),
+              SliverToBoxAdapter(
+                child: FutureBuilder(
+                  future: _future,
+                  builder: (context, snapshot) => PropertyTypeStrip(
+                    homes: _allSeen ?? (snapshot.hasError ? const [] : null),
+                    onPick: (type) => _goSearch(propertyType: type),
+                  ),
+                ),
+              ),
               SliverToBoxAdapter(child: _listings(context)),
               SliverToBoxAdapter(child: _shortcuts(context)),
-              SliverToBoxAdapter(child: _categoryGrid(context)),
               SliverToBoxAdapter(child: _ownerCalloutBanner(context)),
               SliverToBoxAdapter(child: FutureBuilder(future: _future, builder: (context, _) => _cityRates(context))),
               SliverToBoxAdapter(
@@ -421,9 +437,7 @@ class _HomeScreenState extends State<HomeScreen> {
         _selectedMinPrice = null;
         _selectedMaxPrice = null;
       }
-      final before = _listingType;
       _heroTab = i;
-      if (before != _listingType) _future = _load();
     });
   }
 
@@ -830,91 +844,93 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       );
 
+  /// The filters, then the rentals, then the homes for sale.
   Widget _listings(BuildContext context) {
     final h = AppSpacing.screenPadding(MediaQuery.sizeOf(context).width);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _head(
-          context,
-          _listingType == 'RENT' ? 'Homes for rent' : 'Homes for sale',
-          link: 'View all',
-          onLink: () => _goSearch(listingType: _listingType),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: h),
-          child: Row(
-            children: [
-              for (var i = 0; i < _chipLabels.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.sm),
-                  child: AppChip(
-                    label: _chipLabels[i],
-                    selected: i == _activeChip,
-                    onTap: () => setState(() {
-                      _activeChip = i;
-                      _future = _load();
-                    }),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        _rail(context),
-      ],
-    );
-  }
-
-  /// The homes side by side; the next one peeks in from the edge.
-  Widget _rail(BuildContext context) {
-    final screen = MediaQuery.sizeOf(context).width;
-    final h = AppSpacing.screenPadding(screen);
-    final width = (screen * 0.8).clamp(240.0, 340.0);
-    // Room for the card's shadow, which a scrolling row would cut off.
-    const above = AppSpacing.md, below = AppSpacing.lg;
-    final height = listingCardExtent(context, width) + above + below;
-
-    Widget row(int count, Widget Function(int i) item) => SizedBox(
-          height: height,
-          child: ListView.separated(
-            key: ValueKey('$_listingType-$_activeChip'),
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.fromLTRB(h, above, h, below),
-            itemCount: count,
-            separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s12),
-            itemBuilder: (_, i) => SizedBox(width: width, child: item(i)),
-          ),
-        );
-
     return FutureBuilder<List<PublicListingSummary>>(
       future: _future,
       builder: (context, snapshot) {
         final done = snapshot.connectionState == ConnectionState.done;
         final listings = done ? snapshot.data ?? _lastSeen : _lastSeen;
-        if (listings == null) {
-          if (!done) return row(2, (_) => const ListingCardSkeleton());
-          final message = snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.';
-          return ErrorView(message: message, onRetry: () => setState(() { _future = _load(); }));
-        }
-        if (listings.isEmpty) return const EmptyState(message: 'Nothing here yet. Try another filter.');
-        // Homes with a photo first: an empty picture box makes a poor first card.
-        final shown = [
-          ...listings.where((l) => l.images.isNotEmpty),
-          ...listings.where((l) => l.images.isEmpty),
-        ].take(8).toList();
-        return row(shown.length, (i) {
-          final l = shown[i];
-          final tag = 'home-${l.id}';
-          return ListingCard(
-            listing: l,
-            photoTag: tag,
-            isFavorite: _favorites.contains(l.id),
-            onFavorite: () => setState(() => _favorites.contains(l.id) ? _favorites.remove(l.id) : _favorites.add(l.id)),
-            onTap: () => context.push(RoutePaths.listingDetailPath(l.slug), extra: (tag: tag, url: l.coverImageUrl)),
-          );
-        });
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.fromLTRB(h, 0, h, AppSpacing.lg),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _chipLabels.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(right: AppSpacing.sm),
+                      child: AppChip(
+                        label: _chipLabels[i],
+                        selected: i == _activeChip,
+                        onTap: () => setState(() {
+                          _activeChip = i;
+                          _future = _load();
+                        }),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            if (done && listings == null)
+              ErrorView(
+                message: snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.',
+                onRetry: () => setState(() { _future = _load(); }),
+              )
+            else
+              for (final (type, name) in const [('RENT', 'rent'), ('SALE', 'sale')]) ...[
+                _head(context, 'Properties for $name', link: 'View all', onLink: () => _goSearch(listingType: type)),
+                _rail(context, type, listings?.where((l) => l.listingType == type).toList()),
+              ],
+          ],
+        );
       },
+    );
+  }
+
+  /// One row of homes side by side (null = still loading); the next one peeks in from the edge.
+  Widget _rail(BuildContext context, String type, List<PublicListingSummary>? listings) {
+    if (listings != null && listings.isEmpty) {
+      return Padding(
+        padding: _pad(context, bottom: AppSpacing.lg),
+        child: Text(_activeChip == 0 ? 'Nothing here yet.' : 'Nothing here for this filter.', style: AppTextStyles.body),
+      );
+    }
+    final screen = MediaQuery.sizeOf(context).width;
+    final h = AppSpacing.screenPadding(screen);
+    final width = (screen * 0.8).clamp(240.0, 340.0);
+    // Room for the card's shadow, which a scrolling row would cut off.
+    const above = AppSpacing.xs, below = AppSpacing.lg;
+    // Homes with a photo first: an empty picture box makes a poor first card.
+    final shown = [
+      ...?listings?.where((l) => l.images.isNotEmpty),
+      ...?listings?.where((l) => l.images.isEmpty),
+    ].take(8).toList();
+
+    return SizedBox(
+      height: listingCardExtent(context, width) + above + below,
+      child: ListView.separated(
+        key: ValueKey('$type-$_activeChip'),
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.fromLTRB(h, above, h, below),
+        itemCount: listings == null ? 2 : shown.length,
+        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s12),
+        itemBuilder: (_, i) => SizedBox(width: width, child: listings == null ? const ListingCardSkeleton() : _homeCard(shown[i])),
+      ),
+    );
+  }
+
+  Widget _homeCard(PublicListingSummary l) {
+    final tag = 'home-${l.id}';
+    return ListingCard(
+      listing: l,
+      photoTag: tag,
+      isFavorite: _favorites.contains(l.id),
+      onFavorite: () => setState(() => _favorites.contains(l.id) ? _favorites.remove(l.id) : _favorites.add(l.id)),
+      onTap: () => context.push(RoutePaths.listingDetailPath(l.slug), extra: (tag: tag, url: l.coverImageUrl)),
     );
   }
 
@@ -948,59 +964,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
       );
-
-  Widget _categoryGrid(BuildContext context) {
-    const categories = <(String, String, IconData)>[
-      ('Apartments', 'APARTMENT', Icons.apartment_rounded),
-      ('Villas', 'VILLA', Icons.villa_rounded),
-      ('Shops', 'SHOP', Icons.storefront_rounded),
-      ('Plots & land', 'PLOT', Icons.landscape_rounded),
-      ('Builder floors', 'BUILDER_FLOOR', Icons.layers_rounded),
-      ('Offices', 'OFFICE', Icons.business_center_rounded),
-    ];
-    return Column(
-      children: [
-        _head(context, 'Property types', link: 'All types', onLink: () => _goSearch()),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          padding: _pad(context, bottom: AppSpacing.lg),
-          itemCount: categories.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: AppSpacing.s12,
-            mainAxisSpacing: AppSpacing.s12,
-            mainAxisExtent: 80 + 20 * MediaQuery.textScalerOf(context).scale(1),
-          ),
-          itemBuilder: (context, i) {
-            final (title, type, icon) = categories[i];
-            return AppCard(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-              onTap: () => _goSearch(propertyType: type),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.md)),
-                    child: Icon(icon, size: 24, color: AppColors.primaryDark),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
-                  ),
-                ],
-              ),
-            );
-          },
-        ),
-      ],
-    );
-  }
 
   Widget _ownerCalloutBanner(BuildContext context) {
     return Padding(

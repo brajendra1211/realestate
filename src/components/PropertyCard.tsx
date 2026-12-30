@@ -7,6 +7,7 @@ import {
   COMMERCIAL_SUBTYPE_LABELS,
   PG_SHARING_LABELS,
 } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 export type PropertyCardData = {
   slug: string;
@@ -38,6 +39,7 @@ export type PropertyCardData = {
   societyName?: string | null;
   images: { url: string }[];
   detailHref?: string;
+  propertyCode?: string;
 };
 
 export function PropertyCard({ property }: { property: PropertyCardData }) {
@@ -158,6 +160,11 @@ export function PropertyCard({ property }: { property: PropertyCardData }) {
           )}
         </div>
 
+        {property.propertyCode && (
+          <div className="mt-auto pt-4">
+            <PropertyCode code={property.propertyCode} />
+          </div>
+        )}
       </div>
     </article>
   );

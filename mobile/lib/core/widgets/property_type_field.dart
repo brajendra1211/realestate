@@ -8,7 +8,7 @@ import 'app_bottom_sheet.dart';
 import 'property_type_sections.dart';
 
 // Only icons that are already in the released app (see test/released_icons.txt).
-const _icons = <String, IconData>{
+const kPropertyTypeIcons = <String, IconData>{
   'APARTMENT': Icons.apartment_rounded,
   'BUILDER_FLOOR': Icons.layers_rounded,
   'INDEPENDENT_HOUSE': Icons.home_rounded,
@@ -58,7 +58,7 @@ class PropertyTypeField extends StatelessWidget {
                   ),
                   child: ListTile(
                     visualDensity: VisualDensity.compact,
-                    leading: Icon(_icons[option.$2], color: AppColors.primaryDark),
+                    leading: Icon(kPropertyTypeIcons[option.$2], color: AppColors.primaryDark),
                     title: Text(option.$1, style: AppTextStyles.bodyBold),
                     trailing: option.$2 == chosen ? const Icon(Icons.check_circle, color: AppColors.primary) : null,
                     onTap: () => Navigator.of(ctx).pop(option.$2),

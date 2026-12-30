@@ -7,18 +7,35 @@ import { briefWhere, listingBriefsFor } from "@/lib/listingBrief";
 import { requirementRows, type DetailRow } from "@/lib/requirementRows";
 
 /**
- * The buyers this partner accepted, with everything the partner may know: the contact, the property they asked about,
- * how the enquiry went, and the buyer's own requirement. Only the name, phone numbers and enquiry details are shared
+ * This partner's buyers (they accepted the buzzer, or the buyer paid on their QR code) with everything the partner may
+ * know: the contact, the property they asked about, how the enquiry went, and the buyer's own requirement. Only the name, phone numbers and enquiry details are shared
  * (that is what the privacy policy promises), so no email or home address.
  */
 export async function acceptedBuyersFor(agentProfileId: string) {
-  const mine = await prisma.buyerInterestAcceptance.findMany({
-    where: { agentId: agentProfileId },
-    orderBy: { acceptedAt: "desc" },
-    take: 50,
-    include: { interest: true },
+  const [accepted, scans, left] = await Promise.all([
+    prisma.buyerInterestAcceptance.findMany({ where: { agentId: agentProfileId }, orderBy: { acceptedAt: "desc" }, take: 50, include: { interest: true } }),
+    prisma.agentShopUnlock.findMany({
+      where: { agentId: agentProfileId, buyer: { role: "BUYER" } },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      select: { id: true, createdAt: true, buyerId: true },
+    }),
+    prisma.partnerChange.findMany({ where: { agentId: agentProfileId, kind: "PROPERTY" }, select: { requestId: true, createdAt: true } }),
+  ]);
+  // A buyer who changed to another partner is not this partner's any more.
+  const gone = (buyerId: string, since: Date) => left.some((c) => c.requestId === buyerId && c.createdAt >= since);
+  const mine = accepted.filter((m) => m.interest.status !== "CLOSED" || !gone(m.interest.buyerId, m.acceptedAt));
+  const scanIds = scans.flatMap((s) => s.buyerId ?? []);
+  const later = await prisma.buyerInterestAcceptance.findMany({
+    where: { interest: { buyerId: { in: scanIds }, requesterRole: "BUYER", status: { not: "CLOSED" } } },
+    select: { acceptedAt: true, interest: { select: { buyerId: true } } },
   });
-  const buyerIds = [...new Set(mine.map((m) => m.interest.buyerId))];
+  const byQr = scans.flatMap(({ id, buyerId, createdAt }) =>
+    buyerId && !gone(buyerId, createdAt) && !mine.some((m) => m.interest.buyerId === buyerId) && !later.some((l) => l.interest.buyerId === buyerId && l.acceptedAt > createdAt)
+      ? [{ id, buyerId, createdAt }]
+      : [],
+  );
+  const buyerIds = [...new Set([...mine.map((m) => m.interest.buyerId), ...byQr.map((s) => s.buyerId)])];
   const [buyers, briefs, paid, visits, requirements] = await Promise.all([
     prisma.user.findMany({ where: { id: { in: buyerIds } }, select: { id: true, name: true, phone: true, identity: { select: { whatsappNumber: true } } } }),
     listingBriefsFor(mine.map((m) => m.interest.agentListingId), agentProfileId),
@@ -41,32 +58,60 @@ export async function acceptedBuyersFor(agentProfileId: string) {
     }),
   ]);
 
-  return mine.map((m) => {
+  const contact = (buyerId: string) => {
+    const buyer = buyers.find((b) => b.id === buyerId);
+    return { buyerName: buyer?.name ?? "Buyer", buyerPhone: buyer?.phone ?? null, buyerWhatsapp: buyer?.identity?.whatsappNumber || buyer?.phone || null };
+  };
+  // Staff can post a requirement for a client from their own account; that one is not this buyer's.
+  const needsOf = (buyerId: string) => {
+    const need = requirements.find((r) => r.buyerId === buyerId && (r.requirementDetails as { source?: string }).source !== "COMPANY");
+    return need ? requirementRows(need) : [];
+  };
+  const visitRow = (v: (typeof visits)[number]): DetailRow => ["Visit", `${meetingTime(v.scheduledAt)} (${v.status.replace(/_/g, " ").toLowerCase()})`];
+  const PAID = "Paid. Can open every property in full";
+
+  const qrBuyers = byQr.map((s) => {
+    const visit = visits.find((v) => v.buyerId === s.buyerId);
+    return {
+      id: s.id,
+      interestId: null,
+      fromOwner: false,
+      ...contact(s.buyerId),
+      propertyTitle: "Came from your QR code",
+      propertyWhere: "",
+      propertyKind: "Ask them which property they want to see",
+      propertyPrice: null,
+      propertyRent: false,
+      propertyPhoto: null,
+      propertySlug: null,
+      listedByLabel: "",
+      acceptedAt: s.createdAt.toISOString(),
+      rows: [["Paid on your QR code", meetingTime(s.createdAt)], ...(visit ? [visitRow(visit)] : []), ["Buyer's payment", PAID]] as DetailRow[],
+      needs: needsOf(s.buyerId),
+    };
+  });
+
+  const askedBuyers = mine.map((m) => {
     const i = m.interest;
-    const buyer = buyers.find((b) => b.id === i.buyerId);
     const brief = briefs.get(i.agentListingId);
     const fromOwner = i.requesterRole === "OWNER";
     const type = brief?.propertyType ?? i.propertyType;
     const bedrooms = brief?.bedrooms ?? i.bedrooms;
     const rent = (brief?.listingType ?? i.listingType) === "RENT";
     const visit = visits.find((v) => v.buyerId === i.buyerId && (!v.masterPropertyId || v.masterPropertyId === brief?.masterPropertyId));
-    // Staff can post a requirement for a client from their own account; that one is not this buyer's.
-    const need = requirements.find((r) => r.buyerId === i.buyerId && (r.requirementDetails as { source?: string }).source !== "COMPANY");
 
     const rows: DetailRow[] = [["Asked on", meetingTime(i.createdAt)]];
     if (i.rebuzzCount > 0) rows.push(["Rang the buzzer", `${i.rebuzzCount + 1} times`]);
     rows.push(["You accepted on", meetingTime(m.acceptedAt)]);
-    if (visit) rows.push(["Visit", `${meetingTime(visit.scheduledAt)} (${visit.status.replace(/_/g, " ").toLowerCase()})`]);
-    if (!fromOwner) rows.push(["Buyer's payment", paid.has(i.buyerId) ? "Paid. Can open every property in full" : "Not paid yet"]);
+    if (visit) rows.push(visitRow(visit));
+    if (!fromOwner) rows.push(["Buyer's payment", paid.has(i.buyerId) ? PAID : "Not paid yet"]);
     if (!brief?.live) rows.push(["Listing status", brief?.statusLabel ?? "Removed"]);
 
     return {
       id: m.id,
       interestId: m.interestId,
       fromOwner,
-      buyerName: buyer?.name ?? "Buyer",
-      buyerPhone: buyer?.phone ?? null,
-      buyerWhatsapp: buyer?.identity?.whatsappNumber || buyer?.phone || null,
+      ...contact(i.buyerId),
       propertyTitle: brief?.title ?? i.listingTitle,
       propertyWhere: brief ? briefWhere(brief) : briefWhere({ locality: i.listingLocality, city: i.listingCity }),
       propertyKind: `${bedrooms ? `${bedrooms} BHK ` : ""}${PROPERTY_TYPE_LABELS[type] ?? type} for ${rent ? "rent" : "sale"}${brief?.areaSqft ? ` · ${brief.areaSqft.toLocaleString("en-IN")} sq ft` : ""}`,
@@ -78,9 +123,10 @@ export async function acceptedBuyersFor(agentProfileId: string) {
       listedByLabel: brief?.listedByLabel ?? "",
       acceptedAt: m.acceptedAt.toISOString(),
       rows,
-      needs: need ? requirementRows(need) : [],
+      needs: needsOf(i.buyerId),
     };
   });
+  return [...qrBuyers, ...askedBuyers].sort((a, b) => b.acceptedAt.localeCompare(a.acceptedAt));
 }
 
 export type AcceptedBuyer = Awaited<ReturnType<typeof acceptedBuyersFor>>[number];

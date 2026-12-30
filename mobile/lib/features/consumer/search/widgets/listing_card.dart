@@ -10,6 +10,7 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../core/utils/media.dart';
 import '../../../../core/widgets/entrance.dart';
 import '../../../../core/widgets/pressable.dart';
+import '../../../../core/widgets/property_code.dart';
 import '../../../../core/widgets/status_badge.dart';
 import '../../../../models/public_listing.dart';
 
@@ -21,9 +22,14 @@ const double _photoRatio = 16 / 10;
 /// Height of a card of this width, for side-scrolling rows and grids. The photo follows the width and the text
 /// block the user's system text size, so nothing clips on small phones, tablets or large text.
 double listingCardExtent(BuildContext context, double width) =>
-    (width - 2 * AppSpacing.sm) / _photoRatio + AppSpacing.sm + 42 + 86 * MediaQuery.textScalerOf(context).scale(1);
+    (width - 2 * AppSpacing.sm) / _photoRatio +
+    AppSpacing.sm +
+    42 +
+    86 * MediaQuery.textScalerOf(context).scale(1) +
+    AppSpacing.sm +
+    PropertyCode.heightOf(context);
 
-/// Property card: the photo with its badges, then price, title, place and a beds / baths / area line.
+/// Property card: the photo with its badges, then price, title, place, a beds / baths / area line and the code.
 class ListingCard extends StatelessWidget {
   const ListingCard({super.key, required this.listing, required this.photoTag, this.onTap, this.isFavorite = false, this.onFavorite});
 
@@ -94,6 +100,7 @@ class ListingCard extends StatelessWidget {
                           if (listing.areaSqft != null) _Spec(Icons.square_foot, '${listing.areaSqft} sqft'),
                           if (listing.bedrooms == null) _Spec(Icons.home_work_outlined, EnumLabels.propertyType(listing.propertyType)),
                         ]),
+                        if (listing.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
                       ],
                     ),
                   ),

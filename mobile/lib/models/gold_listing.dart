@@ -14,6 +14,7 @@ class GoldListing {
     required this.city,
     this.locality,
     required this.distanceKm,
+    this.propertyCode,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class GoldListing {
   final String city;
   final String? locality;
   final double distanceKm;
+  final String? propertyCode;
 
   String get coverImageUrl => images.isNotEmpty
       ? (images..sort((a, b) => a.order.compareTo(b.order))).first.url
@@ -46,6 +48,7 @@ class GoldListing {
       city: (masterProperty?['city'] as String?) ?? '',
       locality: masterProperty?['locality'] as String?,
       distanceKm: (json['distanceKm'] as num?)?.toDouble() ?? 0,
+      propertyCode: masterProperty?['masterId'] as String?,
     );
   }
 }

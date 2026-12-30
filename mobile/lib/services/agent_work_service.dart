@@ -50,6 +50,7 @@ class BuyerBuzz {
         summary = j['summary'] as String? ?? '',
         primary = j['primary'] as bool? ?? false,
         fromOwner = j['requesterRole'] == 'OWNER',
+        changing = j['changing'] == true,
         where = j['where'] as String? ?? '',
         kind = j['kind'] as String? ?? '',
         price = (j['price'] as num?)?.toInt(),
@@ -67,6 +68,8 @@ class BuyerBuzz {
   final bool primary;
   /// True when the owner of the listing is ringing (otherwise a buyer).
   final bool fromOwner;
+  /// This buyer had a partner and is looking for another one.
+  final bool changing;
   final String where;
   final String kind;
   final int? price;
@@ -157,7 +160,7 @@ class AcceptedOwnerRequest {
   bool get live => status == 'SUBMITTED';
 }
 
-/// A buyer this partner accepted: the contact, the property they asked about, and everything else as label / value rows
+/// A buyer of this partner (accepted, or they paid on the partner's QR code): the contact, the property they asked about, and everything else as label / value rows
 /// (the server writes the rows, so a new detail shows up without an app update).
 class BuyerLead {
   BuyerLead(Map<String, dynamic> j)
@@ -165,6 +168,7 @@ class BuyerLead {
         buyerPhone = j['buyerPhone'] as String?,
         buyerWhatsapp = j['buyerWhatsapp'] as String? ?? j['buyerPhone'] as String?,
         fromOwner = j['fromOwner'] == true,
+        byQr = j['interestId'] == null,
         propertyTitle = j['propertyTitle'] as String? ?? '',
         propertyWhere = j['propertyWhere'] as String? ?? '',
         propertyKind = j['propertyKind'] as String? ?? '',
@@ -181,6 +185,8 @@ class BuyerLead {
   final String? buyerWhatsapp;
   /// True when the owner of the property rang (otherwise a buyer).
   final bool fromOwner;
+  /// They paid on this partner's QR code, so there is no property they asked about yet.
+  final bool byQr;
   final String propertyTitle;
   final String propertyWhere;
   final String propertyKind;
@@ -207,11 +213,13 @@ class OpenedProperty {
         title = j['title'] as String? ?? '',
         where = j['where'] as String? ?? '',
         price = (j['price'] as num).toInt(),
+        propertyCode = j['propertyCode'] as String?,
         rent = j['rent'] == true;
   final String slug;
   final String title;
   final String where;
   final int price;
+  final String? propertyCode;
   final bool rent;
 }
 

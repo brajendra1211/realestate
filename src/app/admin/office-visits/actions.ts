@@ -20,7 +20,8 @@ export async function logOfficeVisitAction(formData: FormData) {
     await logOfficeVisit({
       agentCode: String(formData.get("agentCode") ?? ""),
       visited: String(formData.get("visited") ?? "yes") === "yes",
-      visitedAt: when ? new Date(when) : null,
+      // The time typed at the desk is Indian time, whatever clock the server runs on.
+      visitedAt: when ? new Date(`${when}+05:30`) : null,
       purpose: String(formData.get("purpose") ?? ""),
       propertyRef: String(formData.get("propertyRef") ?? ""),
       metWith: String(formData.get("metWith") ?? ""),

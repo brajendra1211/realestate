@@ -133,7 +133,7 @@ export async function runPhase(interestId: string, phase: number, source = "API"
 
   const already = new Set(ids(interest.notifiedAgentIds));
   const taken = new Set((await prisma.buyerInterestAcceptance.findMany({ where: { interestId }, select: { agentId: true } })).map((a) => a.agentId));
-  const raw = await audienceFor(interest, phase);
+  const raw = (await audienceFor(interest, phase)).filter((id) => id !== interest.leftAgentId);
   const fresh = raw.filter((id) => !already.has(id) && !taken.has(id));
   const audience = await filterAgentIdsByAlert(fresh, "buzzerAlerts");
   const alertsOff = fresh.filter((id) => !audience.includes(id));
@@ -171,13 +171,14 @@ export async function runPhase(interestId: string, phase: number, source = "API"
   await Promise.all(
     agents.map(async (a) => {
       const owner = interest.requesterRole === "OWNER";
+      const who = interest.leftAgentId ? "A buyer who is changing their channel partner" : "A buyer";
       const text = isPrimary(a.id)
         ? owner
           ? `The owner of your listing "${interest.listingTitle}" is ringing you. Open Buyer Leads, accept and call them now.`
-          : `A buyer is ringing about your listing "${interest.listingTitle}". Open Buyer Leads, accept and call them now.`
+          : `${who} is ringing about your listing "${interest.listingTitle}". Open Buyer Leads, accept and call them now.`
         : owner
           ? `An owner near you needs a partner for: ${describe(interest)}. Open Buyer Leads and accept first to get their number.`
-          : `A buyer wants a property like this: ${describe(interest)}. Open Buyer Leads and accept first to get their number and show your listings.`;
+          : `${who} wants a property like this: ${describe(interest)}. Open Buyer Leads and accept first to get their number and show your listings.`;
       const here = agentPoint(a);
       const distanceKm =
         here && interest.latitude != null && interest.longitude != null
@@ -219,6 +220,8 @@ export type VisibleInterest = {
   primary: boolean;
   /** "BUYER" or "OWNER": who is ringing. */
   requesterRole: string;
+  /** This buyer had a partner and is looking for another one. */
+  changing: boolean;
   buzzCount: number;
   createdAt: Date;
   cycleStartedAt: Date;
@@ -270,6 +273,7 @@ export async function visibleInterestsForAgent(agentProfileId: string): Promise<
         stage: phase.radiusKm === 0 ? "Listing partner" : phase.radiusKm === Infinity ? "All partners" : `Within ${phase.radiusKm} km`,
         primary: i.primaryAgentId === agentProfileId,
         requesterRole: i.requesterRole,
+        changing: i.leftAgentId != null,
         buzzCount: i.buzzCount,
         createdAt: i.createdAt,
         cycleStartedAt: i.cycleStartedAt,
@@ -287,6 +291,7 @@ function canSee(
   if (i.primaryAgentId === agentProfileId) return true;
   // Partners the admin buzzed on purpose (or an earlier phase already buzzed) can always see it.
   if (ids(i.notifiedAgentIds).includes(agentProfileId)) return true;
+  if (i.leftAgentId === agentProfileId) return false;
   const phase = phaseIndex(now - i.cycleStartedAt.getTime());
   if (phase === 0) return false;
   const radius = PHASES[phase].radiusKm;
@@ -312,7 +317,7 @@ export async function acceptBuyerInterest(interestId: string, agentProfileId: st
   if (!canSee(interest, agentProfileId, agent)) throw new BuyerInterestError("This request is not available to you yet.");
   if (interest._count.acceptances > 0) throw new BuyerInterestError("Another partner has already accepted this buyer.");
   // A buzz from before the buyer got their partner is out of date. One the admin rang afterwards is a change of partner.
-  const other = interest.requesterRole === "BUYER" ? await buzzElsewhere(interest.buyerId, interest.agentListingId) : null;
+  const other = interest.requesterRole === "BUYER" ? await partnerOfBuyer(interest.buyerId, interest.agentListingId) : null;
   if (other?.partner && other.partner.since > interest.cycleStartedAt) throw new BuyerInterestError("This buyer already has a partner.");
 
   // Claim first: of two partners pressing Accept together only one gets the buyer.
@@ -438,32 +443,63 @@ export async function closeInterest(interestId: string, note?: string) {
   await prisma.buyerInterest.update({ where: { id: interestId }, data: { status: "CLOSED", adminNote: note ?? null } });
 }
 
-/** What this buyer's buzzer on other properties than this one has led to (see buyerPartner). Null: they may ring here. */
-export async function buzzElsewhere(buyerId: string, agentListingId: string) {
-  const rows = await prisma.buyerInterest.findMany({
-    where: { buyerId, requesterRole: "BUYER", agentListingId: { not: agentListingId }, status: { not: "CLOSED" } },
-    select: {
-      agentListingId: true,
-      listingTitle: true,
-      cycleStartedAt: true,
-      acceptances: {
-        select: { acceptedAt: true, agent: { select: { agentCode: true, status: true, primeStatus: true, user: { select: { name: true, phone: true } } } } },
-      },
-    },
+/** Ends a buyer's buzzes: they changed partner, or paid on a partner's QR code. A booked property stays with its partner. */
+export async function closeBuyerBuzzes(buyerId: string, note: string) {
+  const open = await prisma.buyerInterest.findMany({
+    where: { buyerId, requesterRole: "BUYER", status: { not: "CLOSED" } },
+    select: { id: true, agentListingId: true, status: true, notifiedAgentIds: true },
   });
-  if (rows.length === 0) return null;
-  const booked = await prisma.agentListing.findMany({ where: { id: { in: rows.map((r) => r.agentListingId) }, isBooked: true }, select: { id: true } });
+  const booked = await bookedAmong(open.map((i) => i.agentListingId));
+  const ending = open.filter((i) => !booked.has(i.agentListingId));
+  await prisma.buyerInterest.updateMany({ where: { id: { in: ending.map((i) => i.id) } }, data: { status: "CLOSED", adminNote: note } });
+  for (const i of ending.filter((x) => x.status === "OPEN")) {
+    for (const agentId of ids(i.notifiedAgentIds)) emitToAgent(agentId, "buyer-interest:taken", { id: i.id });
+    void stopBuzzer(ids(i.notifiedAgentIds), i.id).catch(() => {});
+  }
+}
+
+const bookedAmong = async (listingIds: string[]) =>
+  new Set((await prisma.agentListing.findMany({ where: { id: { in: listingIds }, isBooked: true }, select: { id: true } })).map((l) => l.id));
+
+/** The buyer's last change of partner: what came before it no longer counts, and that partner is not rung for them. */
+const lastChange = (buyerId: string) =>
+  prisma.partnerChange.findFirst({ where: { kind: "PROPERTY", requestId: buyerId }, orderBy: { createdAt: "desc" }, select: { agentId: true, createdAt: true } });
+type Change = Awaited<ReturnType<typeof lastChange>>;
+
+const afterChange = (change: Change) => ({ createdAt: { gt: change?.createdAt ?? new Date(0) } });
+
+/**
+ * The buyer's one partner for every property (see buyerPartner): the one who accepted their buzzer, or whose QR code they
+ * paid on, whichever is later. Or the buzz on another property than this one that still waits. Null: they may ring here.
+ */
+export async function partnerOfBuyer(buyerId: string, agentListingId?: string) {
+  const since = afterChange(await lastChange(buyerId));
+  const agent = { select: { id: true, agentCode: true, status: true, primeStatus: true, user: { select: { name: true, phone: true } } } } as const;
+  const [rows, shops] = await Promise.all([
+    prisma.buyerInterest.findMany({
+      where: { buyerId, requesterRole: "BUYER", status: { not: "CLOSED" }, ...since },
+      select: { agentListingId: true, listingTitle: true, cycleStartedAt: true, acceptances: { select: { acceptedAt: true, agent } } },
+    }),
+    prisma.agentShopUnlock.findMany({ where: { buyerId, ...since }, select: { createdAt: true, agent } }),
+  ]);
+  const booked = await bookedAmong(rows.map((r) => r.agentListingId));
+  const took = (at: Date, a: (typeof shops)[number]["agent"]) => ({
+    at,
+    active: a.status === "APPROVED" && a.primeStatus,
+    partner: { agentId: a.id, name: a.user.name, code: a.agentCode, phone: a.user.phone },
+  });
   return buyerPartner(
-    rows.map((r) => ({
-      title: r.listingTitle,
-      booked: booked.some((b) => b.id === r.agentListingId),
-      startedAt: r.cycleStartedAt,
-      acceptances: r.acceptances.map(({ acceptedAt, agent }) => ({
-        at: acceptedAt,
-        active: agent.status === "APPROVED" && agent.primeStatus,
-        partner: { name: agent.user.name, code: agent.agentCode, phone: agent.user.phone },
-      })),
-    })),
+    [
+      ...rows
+        .filter((r) => r.agentListingId !== agentListingId || r.acceptances.length > 0)
+        .map((r) => ({
+          title: r.listingTitle,
+          booked: booked.has(r.agentListingId),
+          startedAt: r.cycleStartedAt,
+          acceptances: r.acceptances.map((a) => took(a.acceptedAt, a.agent)),
+        })),
+      ...shops.map((s) => ({ title: "their property search", booked: false, startedAt: s.createdAt, acceptances: [took(s.createdAt, s.agent)] })),
+    ],
     Date.now(),
   );
 }
@@ -472,14 +508,15 @@ export type BuzzRequester = { id: string; role: string };
 
 /** The buzzer under a property for the person looking at it: where it stands, whether they may press it, and their partner if they already have one. */
 export async function buzzerFor(user: BuzzRequester | undefined | null, listing: { id: string; agentId: string | null; isBooked: boolean }) {
-  if (!user || (user.role !== "BUYER" && user.role !== "OWNER")) return { buzz: null, canBuzz: false, elsewhere: null };
+  if (!user || (user.role !== "BUYER" && user.role !== "OWNER")) return { buzz: null, canBuzz: false, yourPartner: null, changing: false };
   const { ownerOwnsListing } = await import("@/lib/access");
-  const [buzz, owns] = await Promise.all([buzzStatusFor(user.id, listing.id), ownerOwnsListing(user.id, listing.id)]);
-  // Someone whose buzz on this property was taken already sees that partner here.
-  const elsewhere = user.role === "BUYER" && !owns && !buzz?.acceptedBy.length ? await buzzElsewhere(user.id, listing.id) : null;
+  const [buzz, owns, change] = await Promise.all([buzzStatusFor(user.id, listing.id), ownerOwnsListing(user.id, listing.id), lastChange(user.id)]);
+  const yourPartner = user.role === "BUYER" && !owns ? await partnerOfBuyer(user.id, listing.id) : null;
   // The button goes away once a partner has accepted, and for an owner whose property already has a partner.
-  const canBuzz = !listing.isBooked && !buzz?.acceptedBy.length && !(listing.agentId && owns) && !elsewhere;
-  return { buzz, canBuzz, elsewhere };
+  const canBuzz = !listing.isBooked && !buzz?.acceptedBy.length && !(listing.agentId && owns) && !yourPartner;
+  /** They left their partner and have not rung for a new one yet. */
+  const changing = canBuzz && !buzz && change != null;
+  return { buzz, canBuzz, yourPartner, changing };
 }
 
 /**
@@ -498,12 +535,13 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
   if (!l || l.isDelisted || l.approvalStatus !== "APPROVED") throw new BuyerInterestError("This listing is not live.");
   if (l.isBooked) throw new BuyerInterestError("This property is already booked.");
   if (isOwner && l.agentId) throw new BuyerInterestError("Your partner is already on this property. Please call your partner.");
-  const other = isOwner ? null : await buzzElsewhere(requester.id, l.id);
-  if (other?.partner) throw new BuyerInterestError(`Your partner is ${other.partner.name}. Please ask them about this property too.`);
+  const other = isOwner ? null : await partnerOfBuyer(requester.id, l.id);
+  if (other?.partner) throw new BuyerInterestError(`Your partner is ${other.partner.name}. Please ask them about this property too, or change your channel partner first.`);
   if (other) throw new BuyerInterestError(`Your buzzer for "${other.waitingFor}" is still open. You can ring here if nobody accepts it within 24 hours.`);
 
+  const change = await lastChange(requester.id);
   const existing = await prisma.buyerInterest.findFirst({
-    where: { buyerId: requester.id, agentListingId },
+    where: { buyerId: requester.id, agentListingId, ...afterChange(change) },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { acceptances: true } } },
   });
@@ -528,17 +566,25 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
     return existing.id;
   }
 
-  // A listing with no partner of its own rings the first partner attached to it.
+  const leftAgentId = isOwner ? null : (change?.agentId ?? null);
+  // A listing with no partner of its own (or only the one this buyer left) rings the first partner attached to it.
   const primaryAgentId =
-    l.agentId ??
-    (await prisma.agentListingAttachedAgent.findFirst({ where: { agentListingId: l.id, agent: { status: "APPROVED" } }, orderBy: { createdAt: "asc" }, select: { agentId: true } }))?.agentId ??
-    null;
+    l.agentId && l.agentId !== leftAgentId
+      ? l.agentId
+      : ((
+          await prisma.agentListingAttachedAgent.findFirst({
+            where: { agentListingId: l.id, agent: { status: "APPROVED" }, ...(leftAgentId && { agentId: { not: leftAgentId } }) },
+            orderBy: { createdAt: "asc" },
+            select: { agentId: true },
+          })
+        )?.agentId ?? null);
   const created = await prisma.buyerInterest.create({
     data: {
       buyerId: requester.id,
       requesterRole: isOwner ? "OWNER" : requester.role,
       agentListingId: l.id,
       primaryAgentId,
+      leftAgentId,
       latitude: l.masterProperty?.latitude ?? null,
       longitude: l.masterProperty?.longitude ?? null,
       listingTitle: l.title,
@@ -551,7 +597,7 @@ export async function ringListingBuzzer(requester: BuzzRequester, agentListingId
       ...freshLadder(),
     },
   });
-  void logBuzz({ event: "RING", source: "API", interestId: created.id, agentListingId: l.id, city: l.masterProperty?.city, locality: l.masterProperty?.locality, result: "OK", detail: `${requester.role} rang the buzzer${primaryAgentId ? "" : " (listing has no partner)"}.` });
+  void logBuzz({ event: "RING", source: "API", interestId: created.id, agentListingId: l.id, city: l.masterProperty?.city, locality: l.masterProperty?.locality, result: "OK", detail: `${requester.role} rang the buzzer${primaryAgentId ? "" : " (listing has no partner)"}${leftAgentId ? ", changing partner" : ""}.` });
   await startLadder(created.id);
   return created.id;
 }
@@ -564,7 +610,10 @@ async function startLadder(interestId: string) {
 
 export type ListingPartnerInfo = { userId: string; code: string | null; name: string; shopName: string | null; phone: string | null; role: "LISTING" | "ATTACHED" };
 
-/** The partner who listed the property plus the partners attached to it (shown only to people who may see contacts). */
+/**
+ * The partner who listed the property plus the partners attached to it (shown only to people who may see contacts).
+ * Only the first one has a number here: the others are shown by name and code.
+ */
 export async function partnersOfListing(agentListingId: string): Promise<ListingPartnerInfo[]> {
   const agent = { select: { agentCode: true, shopName: true, user: { select: { id: true, name: true, phone: true } } } } as const;
   const l = await prisma.agentListing.findUnique({
@@ -572,15 +621,14 @@ export async function partnersOfListing(agentListingId: string): Promise<Listing
     select: { agent, attachedAgents: { orderBy: { createdAt: "asc" }, select: { agent } } },
   });
   if (!l) return [];
-  const info = (a: NonNullable<typeof l.agent>, role: ListingPartnerInfo["role"]): ListingPartnerInfo => ({
+  return [...(l.agent ? [l.agent] : []), ...l.attachedAgents.map((a) => a.agent)].map((a, i) => ({
     userId: a.user.id,
     code: a.agentCode,
     name: a.user.name,
     shopName: a.shopName,
-    phone: a.user.phone,
-    role,
-  });
-  return [...(l.agent ? [info(l.agent, "LISTING")] : []), ...l.attachedAgents.map((a) => info(a.agent, "ATTACHED"))];
+    phone: i === 0 ? a.user.phone : null,
+    role: a === l.agent ? "LISTING" : "ATTACHED",
+  }));
 }
 
 export type BuzzStatus = {
@@ -591,12 +639,14 @@ export type BuzzStatus = {
   acceptedBy: string[];
   /** Shown instead of the usual line, for example when the buzzer waits for the morning. */
   note: string | null;
+  /** Ended by our team. */
+  closed: boolean;
 };
 
 /** Where this person's buzz on this property stands (for the Buzzer button's status line). */
 export async function buzzStatusFor(requesterId: string, agentListingId: string): Promise<BuzzStatus | null> {
   const i = await prisma.buyerInterest.findFirst({
-    where: { buyerId: requesterId, agentListingId },
+    where: { buyerId: requesterId, agentListingId, ...afterChange(await lastChange(requesterId)) },
     orderBy: { createdAt: "desc" },
     include: { acceptances: { select: { agent: { select: { agentCode: true, user: { select: { name: true } } } } } } },
   });
@@ -608,6 +658,7 @@ export async function buzzStatusFor(requesterId: string, agentListingId: string)
   const held = age < 0 && i.status !== "CLOSED" && i.acceptances.length === 0;
   return {
     note: held ? QUIET_HELD_TEXT : null,
+    closed: i.status === "CLOSED",
     ringing: !held && i.status !== "CLOSED" && i.acceptances.length === 0 && age < RINGING_MS,
     stage: phase.radiusKm === 0 ? "the listing partner" : phase.radiusKm === Infinity ? "all partners" : `partners within ${phase.radiusKm} km`,
     rebuzzInSeconds: held ? 0 : Math.max(0, Math.ceil((REBUZZ_COOLDOWN_MS - age) / 1000)),

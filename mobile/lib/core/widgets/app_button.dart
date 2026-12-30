@@ -104,7 +104,8 @@ class AppButton extends StatelessWidget {
   Widget _body(Widget content) => ConstrainedBox(
         constraints: BoxConstraints(minHeight: AppTheme.controlHeight, minWidth: variant == AppButtonVariant.text ? 0 : 64),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          // Two buttons side by side in a card on a 360 px phone must still show their full names.
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Center(widthFactor: 1, child: content),
         ),
       );

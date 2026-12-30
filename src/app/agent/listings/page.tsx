@@ -4,6 +4,7 @@ import { getAgentByUserId } from "@/lib/agent";
 import { getListingsForAgent } from "@/lib/listing";
 import { getAgreementUrgency } from "@/lib/listingDelist";
 import { formatINR } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 import { listingPaymentDue } from "@/lib/selfListing";
 import { listingStatus } from "@/lib/statusReason";
 
@@ -82,10 +83,10 @@ export default async function AgentListingsPage() {
                     <p className="mt-1 text-sm text-slate-700">{status.reason}</p>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      <span className="font-mono">{listing.masterProperty.masterId}</span> ·{" "}
                       {listing.masterProperty.locality ?? listing.masterProperty.city} ·{" "}
                       {formatINR(listing.price)}
                     </p>
+                    <PropertyCode code={listing.masterProperty.masterId} className="mt-2" />
 
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                       <span>{listing.images.length} photo(s)</span>

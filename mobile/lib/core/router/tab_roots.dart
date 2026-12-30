@@ -35,8 +35,8 @@ class PanelTabs {
   static const agent = [
     TabSpec(Icons.home_outlined, Icons.home_rounded, 'Home', RoutePaths.agentDashboard),
     TabSpec(Icons.apartment_outlined, Icons.apartment_rounded, 'Listings', RoutePaths.agentListings),
-    TabSpec(Icons.notifications_active_outlined, Icons.notifications_active_rounded, 'Requests', RoutePaths.agentOwnerRequests, raised: true),
-    TabSpec(Icons.person_search_outlined, Icons.person_search_rounded, 'Leads', RoutePaths.agentBuyerLeads),
+    TabSpec(Icons.notifications_active_outlined, Icons.notifications_active, 'Requests', RoutePaths.agentOwnerRequests, raised: true),
+    TabSpec(Icons.person_search_outlined, Icons.person_search, 'Leads', RoutePaths.agentBuyerLeads),
     TabSpec(Icons.person_outline, Icons.person, 'Profile', RoutePaths.account),
   ];
 

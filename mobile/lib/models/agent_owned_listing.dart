@@ -43,6 +43,8 @@ class AgentOwnedListing {
   /// The full server row (description, address, rooms, owner, verification...) for the details sheet.
   final Map<String, dynamic> raw;
 
+  String? get propertyCode => (raw['masterProperty'] as Map?)?['masterId'] as String?;
+
   /// Why it is live or not, and what to do; null from a server that does not send it yet.
   ListingStatus? get status => ListingStatus.fromJson(raw['statusInfo']);
 

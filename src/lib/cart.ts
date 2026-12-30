@@ -14,6 +14,8 @@ export type CartLine = {
   city: string | null;
   slug: string;
   image: string | null;
+  /** Missing on website properties and on carts shared before codes were kept in them. */
+  propertyCode?: string;
 };
 
 /** Toggle an item in the customer's cart. Returns the new state. */
@@ -50,7 +52,7 @@ export async function getCart(userId: string): Promise<CartLine[]> {
     listIds.length
       ? prisma.agentListing.findMany({
           where: { id: { in: listIds } },
-          include: { images: { take: 1, orderBy: { order: "asc" } }, masterProperty: { select: { city: true } } },
+          include: { images: { take: 1, orderBy: { order: "asc" } }, masterProperty: { select: { masterId: true, city: true } } },
         })
       : [],
   ]);
@@ -63,7 +65,7 @@ export async function getCart(userId: string): Promise<CartLine[]> {
       if (p) lines.push({ id: i.id, kind: "property", refId: p.id, title: p.title, price: p.price, city: p.city, slug: p.slug, image: p.images[0]?.url ?? null });
     } else if (i.agentListingId) {
       const l = lById.get(i.agentListingId);
-      if (l) lines.push({ id: i.id, kind: "listing", refId: l.id, title: l.title, price: l.price, city: l.masterProperty.city, slug: l.slug, image: l.images[0]?.url ?? null });
+      if (l) lines.push({ id: i.id, kind: "listing", refId: l.id, title: l.title, price: l.price, city: l.masterProperty.city, slug: l.slug, image: l.images[0]?.url ?? null, propertyCode: l.masterProperty.masterId });
     }
   }
   return lines;

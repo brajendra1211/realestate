@@ -32,15 +32,15 @@ import { YourPartnerCard } from "@/components/YourPartnerCard";
 import { buildSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 import { PropertyGallery } from "@/components/PropertyGallery";
 import { UnlockButton } from "@/components/UnlockButton";
-import { SwitchAgentButton } from "@/components/SwitchAgentButton";
 // import { DirectVisitVerification } from "@/components/DirectVisitVerification";
 import { toggleSavedAgentListing, ringAgentListingAction } from "@/app/buyer/actions";
 import { toggleCartAction } from "@/app/buyer/cart/actions";
 
 type Params = Promise<{ slug: string }>;
-type SearchParams = Promise<{ unlocked?: string }>;
+type SearchParams = Promise<{ unlocked?: string; shop?: string }>;
 
 export default async function ListingDetailPage({
   params,
@@ -50,7 +50,8 @@ export default async function ListingDetailPage({
   searchParams: SearchParams;
 }) {
   const { slug } = await params;
-  const { unlocked } = await searchParams;
+  // shop: the partner whose QR code led here. Paying then makes them this buyer's partner.
+  const { unlocked, shop } = await searchParams;
 
   const listing = await getListingBySlug(slug);
   if (!listing) notFound();
@@ -74,16 +75,8 @@ export default async function ListingDetailPage({
   if (!unlock) await recordListingView(listing.id, session?.user?.id);
   const hideBooked = await isBookedAwayFrom(listing, session?.user);
   const isUnlocked = !hideBooked && (Boolean(unlock) || (await canSeeFullListing(session?.user, listing.id)));
-  // This buyer's buzzer on the property: it starts when the number is verified, before any payment.
-  const interest = isBuyer
-    ? await prisma.buyerInterest.findFirst({
-        where: { buyerId: session!.user.id, agentListingId: listing.id },
-        orderBy: { createdAt: "desc" },
-        include: { acceptances: { include: { agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } }, orderBy: { acceptedAt: "asc" } } },
-      })
-    : null;
-  // For another partner: who to call about this property.
-  const contacts = isPartner && isUnlocked ? (await partnersOfListing(listing.id)).filter((p) => p.userId !== session!.user.id) : [];
+  // The buzz of the person looking, while nobody has taken it (their partner has a card of their own).
+  const openBuzz = buzzer.yourPartner?.partner ? null : buzzer.buzz;
   const isSaved = Boolean(savedEntry);
   const inCart = isBuyer
     ? Boolean(await prisma.cartItem.findFirst({ where: { userId: session!.user.id, agentListingId: listing.id } }))
@@ -109,6 +102,10 @@ export default async function ListingDetailPage({
   const videoEmbeds = videoUrls.map(getVideoEmbed);
 
   const agent = activeAgent;
+  // Another partner sees everyone on this property; a buyer sees its partner below, and here whoever else is on it.
+  const contacts = isUnlocked
+    ? (await partnersOfListing(listing.id)).filter((p) => p.userId !== session!.user.id && (isPartner || p.userId !== agent?.userId))
+    : [];
   const mapsUrl =
     agent?.shopLatitude != null && agent?.shopLongitude != null
       ? `https://www.google.com/maps/search/?api=1&query=${agent.shopLatitude},${agent.shopLongitude}`
@@ -162,7 +159,7 @@ export default async function ListingDetailPage({
                 <MapPin className="h-4 w-4 shrink-0 text-brand-600" />
                 {listing.masterProperty.locality ?? listing.masterProperty.city}, {listing.masterProperty.city}
               </p>
-              <p className="mt-1 font-mono text-xs text-slate-400">{listing.masterProperty.masterId}</p>
+              <PropertyCode code={listing.masterProperty.masterId} className="mt-2" />
             </div>
             <div className="flex shrink-0 gap-2">
               {isBuyer ? (
@@ -230,39 +227,21 @@ export default async function ListingDetailPage({
                   <p className="flex items-center gap-2 font-display text-lg text-emerald-700">
                     <LockOpen className="h-5 w-5" /> Unlocked
                   </p>
-                  {interest && (
+                  {openBuzz && (
                     <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-                      {interest.acceptances.length > 0 ? (
-                        <>
-                          <p className="font-semibold">
-                            {interest.acceptances.length === 1 ? "A channel partner has" : `${interest.acceptances.length} channel partners have`} taken your request and will call you.
-                          </p>
-                          <ul className="mt-2 space-y-1">
-                            {interest.acceptances.map((a) => (
-                              <li key={a.id}>
-                                <b>{a.agent.user.name}</b> ({a.agent.agentCode})
-                                {a.agent.user.phone ? ` · ${a.agent.user.phone}` : ""} ·{" "}
-                                <Link href={`/shop/${a.agent.agentCode}?for=all`} className="font-bold underline">
-                                  see all their listings
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      ) : interest.status === "CLOSED" ? (
+                      {openBuzz.acceptedBy.length > 0 ? (
+                        <>Partner {openBuzz.acceptedBy.join(", ")} has taken your request and will call you.</>
+                      ) : openBuzz.closed ? (
                         <>We could not reach a partner right now. Our team will contact you shortly.</>
                       ) : (
                         <>We have alerted the channel partner and partners near you. One of them will call you shortly. This page updates by itself.</>
                       )}
                     </div>
                   )}
-                  <AutoRefresh active={interest ? interest.status !== "CLOSED" && interest.acceptances.length < 5 : false} seconds={8} />
                   <p className="mt-2 text-sm text-slate-700">
                     <span className="font-medium">Exact address:</span> {listing.exactAddress}
                   </p>
-                  {contacts.length > 0 ? (
-                    <PartnerContacts partners={contacts} title={listing.title} />
-                  ) : agent ? (
+                  {isPartner && contacts.length > 0 ? null : agent ? (
                     <>
                       <p className="mt-1 text-sm text-slate-700">
                         <span className="font-medium">Channel Partner:</span> {agent.user.name} (
@@ -289,7 +268,7 @@ export default async function ListingDetailPage({
                         </a>
                       )}
                     </>
-                  ) : (
+                  ) : contacts.length > 0 ? null : (
                     <>
                       <p className="mt-1 text-sm text-slate-700">
                         <span className="font-medium">Listed by:</span> Customer (self-listing) — no
@@ -306,15 +285,7 @@ export default async function ListingDetailPage({
                       )}
                     </>
                   )}
-
-                  {agent && unlock && !buzzer.buzz && !buzzer.elsewhere && (
-                    <SwitchAgentButton
-                      listingId={listing.id}
-                      switchedAlready={Boolean(unlock.switchedAgent)}
-                      expiresAt={unlock.expiresAt?.toISOString() ?? null}
-                    />
-                  )}
-
+                  {contacts.length > 0 && <PartnerContacts partners={contacts} title={listing.title} forPartner={isPartner} />}
                 </>
               ) : hideBooked || (isPartner && listing.isBooked) ? (
                 <p className="text-sm font-semibold text-slate-600">This property has been booked.</p>
@@ -328,7 +299,7 @@ export default async function ListingDetailPage({
                       ? `Does your buyer like this property? Open it for ₹${PARTNER_UNLOCK_FEE} to see the full address, and the name and number of the partner who has it.`
                       : `Exact address, agent name, phone, and shop location are hidden. Unlock this listing for ₹${siteSettings.unlockPassAmount} to reveal them instantly.`}
                   </p>
-                  {interest && interest.status !== "CLOSED" && (
+                  {openBuzz && !openBuzz.closed && (
                     <p className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
                       Your number is verified and we have alerted the partner for this property. They will call you.
                     </p>
@@ -339,10 +310,11 @@ export default async function ListingDetailPage({
                         agentListingId={listing.id}
                         slug={listing.slug}
                         amount={isPartner ? PARTNER_UNLOCK_FEE : siteSettings.unlockPassAmount}
+                        shopCode={isBuyer ? shop : undefined}
                       />
                     ) : (
                       <Link
-                        href={`/buyer/login?next=${encodeURIComponent(`/listings/${listing.slug}`)}`}
+                        href={`/buyer/login?next=${encodeURIComponent(`/listings/${listing.slug}${shop ? `?shop=${encodeURIComponent(shop)}` : ""}`)}`}
                         className="flex h-12 items-center justify-center rounded-2xl bg-brand-600 px-5 text-[15px] font-bold text-white shadow-lg shadow-brand-600/25 transition hover:bg-brand-700 active:scale-[0.98]"
                       >
                         Verify your number
@@ -353,8 +325,9 @@ export default async function ListingDetailPage({
               )}
             </div>
 
-            {isBuyer && buzzer.elsewhere && !hideBooked && <YourPartnerCard buzz={buzzer.elsewhere} />}
-            {isBuyer && buzzer.canBuzz && (isSaved || isUnlocked) && (
+            <AutoRefresh active={Boolean(openBuzz && !openBuzz.closed && openBuzz.acceptedBy.length === 0)} seconds={8} />
+            {isBuyer && buzzer.yourPartner && !hideBooked && <YourPartnerCard buzz={buzzer.yourPartner} />}
+            {isBuyer && buzzer.canBuzz && (
               <form action={ringAgentListingAction}>
                 <input type="hidden" name="agentListingId" value={listing.id} />
                 <button
@@ -362,7 +335,7 @@ export default async function ListingDetailPage({
                   className="flex h-13 w-full cursor-pointer items-center justify-center gap-2.5 rounded-2xl bg-ink px-5 py-3.5 text-sm font-bold text-neon-300 shadow-lift transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <BellRing className="h-5 w-5" />
-                  {buzzer.buzz ? "Buzz again" : "Buzzer: ring partners"}
+                  {buzzer.buzz ? "Buzz again" : buzzer.changing ? "Buzzer: get a new channel partner" : "Buzzer: ring partners"}
                 </button>
               </form>
             )}

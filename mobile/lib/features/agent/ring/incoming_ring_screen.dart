@@ -228,7 +228,7 @@ class _RingingBellState extends State<_RingingBell> with SingleTickerProviderSta
             width: 84,
             height: 84,
             decoration: const BoxDecoration(shape: BoxShape.circle, gradient: AppColors.gradientPrimary),
-            child: const Icon(Icons.notifications_active_rounded, color: AppColors.onNight, size: 42),
+            child: const Icon(Icons.notifications_active, color: AppColors.onNight, size: 42),
           ),
         ),
       );

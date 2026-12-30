@@ -14,9 +14,12 @@ const kPartnerChangeReasons = <(String, String)>[
   ('OTHER', 'Other reason'),
 ];
 
-/// "Do you want another partner?" with the reasons to pick from. Returns the chosen reason code, or null if the
-/// customer cancels. The partner is told the reason.
-Future<String?> askChangePartnerReason(BuildContext context) {
+/// The ones offered to a buyer who changes the partner of every property (same as the server's BUYER_CHANGE_REASONS).
+const kBuyerChangeReasons = {'NOT_PICKING_CALLS', 'NOT_COMING', 'BAD_BEHAVIOUR', 'OTHER'};
+
+/// "Do you want another partner?" with the reasons to pick from ([only] these codes, or all). Returns the chosen reason
+/// code, or null if the customer cancels. The partner is told the reason.
+Future<String?> askChangePartnerReason(BuildContext context, {Set<String>? only}) {
   String? reason;
   return showDialog<String>(
     context: context,
@@ -30,14 +33,14 @@ Future<String?> askChangePartnerReason(BuildContext context) {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Do you want another partner for this request? Tell us why. Your current partner will be told the reason.', style: AppTextStyles.caption),
+                Text('Do you want another partner? Tell us why. Your current partner will be told the reason.', style: AppTextStyles.caption),
                 const SizedBox(height: 8),
                 RadioGroup<String>(
                   groupValue: reason,
                   onChanged: (v) => setDialog(() => reason = v),
                   child: Column(
                     children: [
-                      for (final r in kPartnerChangeReasons)
+                      for (final r in kPartnerChangeReasons.where((r) => only?.contains(r.$1) ?? true))
                         RadioListTile<String>(
                           dense: true,
                           contentPadding: EdgeInsets.zero,

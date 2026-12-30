@@ -17,6 +17,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/property_code.dart';
 
 /// Everything the buyer has paid for: which property, where, the price, who the partner is and when.
 /// One payment opens every listing, so this also tells the buyer they have full access.
@@ -144,6 +145,7 @@ class _BuyerPaymentsScreenState extends State<BuyerPaymentsScreen> {
           (Icons.badge_outlined, 'Partner: ${p['assignedAgentName']}${p['assignedAgentPhone'] != null ? ' · ${p['assignedAgentPhone']}' : ''}'),
         (Icons.event_outlined, 'Paid on ${_date(p['createdAt'] as String?)}'),
       ],
+      body: p['propertyCode'] == null ? null : PropertyCode('${p['propertyCode']}'),
       actions: [
         if (slug != null)
           AppButton(

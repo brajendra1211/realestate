@@ -2,13 +2,14 @@
 
 import { isValidMobile } from "@/lib/validators";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { switchAgent, AgentSwitchServiceError } from "@/lib/agentSwitch";
 import { markNoShow, AppointmentServiceError } from "@/lib/appointment";
 import { ringProperty, PropertyRingError } from "@/lib/propertyRing";
 import { ringListingBuzzer, BuyerInterestError } from "@/lib/buyerInterest";
+import { changePropertyPartner, PartnerChangeError } from "@/lib/partnerChange";
 
 async function requireBuyer() {
   const session = await auth();
@@ -131,6 +132,18 @@ export async function ringAgentListingAction(formData: FormData) {
     }
     throw error;
   }
+}
+
+// "Change channel partner" on the "Your partner" card. The Buzzer button takes the card's place after this.
+export async function changePartnerAction(formData: FormData) {
+  const session = await requireBuyer();
+  try {
+    await changePropertyPartner(session.user.id, formData.get("reason"));
+  } catch (error) {
+    // No partner any more (pressed twice): the page below shows where things stand.
+    if (!(error instanceof PartnerChangeError)) throw error;
+  }
+  refresh();
 }
 
 export async function updateBuyerProfile(formData: FormData) {

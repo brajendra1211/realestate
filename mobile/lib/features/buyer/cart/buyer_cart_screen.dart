@@ -12,6 +12,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/property_code.dart';
 
 /// Property cart (share / send to agent) and the saved-requirement watch-list.
 class BuyerCartScreen extends StatefulWidget {
@@ -153,6 +154,7 @@ class _BuyerCartScreenState extends State<BuyerCartScreen> {
                   (Icons.location_on_outlined, it['city'] as String?),
                   (Icons.payments_outlined, '₹${it['price']}'),
                 ],
+                body: it['propertyCode'] == null ? null : PropertyCode('${it['propertyCode']}'),
               );
             },
           ),

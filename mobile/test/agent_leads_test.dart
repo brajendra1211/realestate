@@ -117,7 +117,7 @@ void main() {
             for (final text in ['Properties you opened (1)', 'The owner is ringing: 3 BHK with park view', '9000000004', 'WhatsApp 9000000099', '₹28,000/mo', 'Rang the buzzer', 'What this buyer needs', '₹80 Lac to ₹1 Cr', 'Amit Gupta', 'Shop on main road']) {
               await see(text);
             }
-            expect(find.text('Liked another property'), findsWidgets);
+            expect(find.text('Liked another property'), findsNothing); // a buyer card has only Call and Message
             await tester.pump(const Duration(seconds: 1)); // the last cards finish lifting into place
             expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           } else {

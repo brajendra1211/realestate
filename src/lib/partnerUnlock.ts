@@ -77,7 +77,7 @@ export async function openedProperties(agentId: string) {
     where: { agentId },
     orderBy: { createdAt: "desc" },
     take: 50,
-    select: { agentListing: { select: { slug: true, title: true, price: true, listingType: true, masterProperty: { select: { city: true, locality: true } } } } },
+    select: { agentListing: { select: { slug: true, title: true, price: true, listingType: true, masterProperty: { select: { masterId: true, city: true, locality: true } } } } },
   });
   return rows.map(({ agentListing: l }) => ({
     slug: l.slug,
@@ -85,5 +85,6 @@ export async function openedProperties(agentId: string) {
     price: l.price,
     rent: l.listingType === "RENT",
     where: [l.masterProperty.locality, l.masterProperty.city].filter(Boolean).join(", "),
+    propertyCode: l.masterProperty.masterId,
   }));
 }

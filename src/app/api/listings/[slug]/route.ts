@@ -56,9 +56,9 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
 
   const settingsNow = await getSiteSettings();
   const unlockFee = session?.user?.role === "AGENT" ? PARTNER_UNLOCK_FEE : settingsNow.unlockPassAmount;
-  const { buzz, canBuzz, elsewhere } = await buzzerFor(session?.user, listing);
-  // A buyer has one partner: on every other property the app shows that partner instead of the Buzzer button.
-  const yourPartner = elsewhere && !listing.isBooked ? { ...elsewhere.partner, waitingFor: elsewhere.waitingFor } : null;
+  const { buzz, canBuzz, yourPartner: mine, changing } = await buzzerFor(session?.user, listing);
+  // A buyer has one partner: on every property the app shows that partner instead of the Buzzer button.
+  const yourPartner = mine && !listing.isBooked ? { name: mine.partner?.name, code: mine.partner?.code, phone: mine.partner?.phone, waitingFor: mine.waitingFor } : null;
 
   if (!isUnlocked) {
     // Not signed in: only the top card (photos, price, place, basics). Everything else shows after the visitor
@@ -75,13 +75,13 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
         unlockFee,
       });
     }
-    return NextResponse.json({ ...teaser, detailsLocked: false, unlockFee, yourPartner });
+    return NextResponse.json({ ...teaser, detailsLocked: false, unlockFee, buzz, canBuzz, yourPartner, changing });
   }
 
-  // Under the property: the partner who listed it plus partners attached to it (they accepted a buzzer), and the state
+  // Under the property: its first partner with a number, the other attached ones by name and code only, and the state
   // of this person's own buzzer (buyers and owners can ring from here).
   const partners = await partnersOfListing(listing.id);
-  const unlockedExtras = { partners, buzz, canBuzz, yourPartner, latitude: listing.masterProperty.latitude, longitude: listing.masterProperty.longitude };
+  const unlockedExtras = { partners, buzz, canBuzz, yourPartner, changing, latitude: listing.masterProperty.latitude, longitude: listing.masterProperty.longitude };
 
   // §3.4: a Gold self-listing with no referring agent shows the company's
   // contact and the society's location instead of any specific agent's.

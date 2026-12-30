@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPrice, PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 type ListingItem = {
   id: string;
@@ -19,6 +20,7 @@ type ListingItem = {
   amenities: string | null;
   images: { id: string; url: string; order: number }[];
   masterProperty: {
+    masterId: string;
     city: string;
     locality: string | null;
   };
@@ -292,7 +294,7 @@ export function ShopClientView({
                 Pay ₹{unlockFee} once to unlock {name}&apos;s properties
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                One ₹{unlockFee} payment opens the phone number, WhatsApp and exact address here, and in every other partner shop and property on {siteName}.
+                One ₹{unlockFee} payment opens the phone number, WhatsApp and exact address here, and in every other partner shop and property on {siteName}. {name} is then your channel partner, gets your number and helps you with every property.
               </p>
             </div>
 
@@ -641,12 +643,13 @@ export function ShopClientView({
                           </span>
                         ) : null}
                       </div>
+                      <PropertyCode code={item.masterProperty.masterId} className="mt-3" />
                     </div>
 
                     {/* Action Footer */}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                       <Link
-                        href={`/listings/${item.slug}`}
+                        href={`/listings/${item.slug}${!isUnlocked && partnerFee === null ? `?shop=${encodeURIComponent(agentCode)}` : ""}`}
                         className="flex-1 rounded-xl bg-slate-900 py-2.5 text-center text-xs font-bold text-white transition hover:bg-slate-800"
                       >
                         View Details

@@ -31,6 +31,7 @@ class SelfListing {
     required this.liveUntil,
     required this.where,
     required this.imageUrl,
+    this.propertyCode,
   });
 
   final String id;
@@ -50,6 +51,7 @@ class SelfListing {
   final DateTime? liveUntil;
   final String where;
   final String? imageUrl;
+  final String? propertyCode;
 
   factory SelfListing.fromJson(Map<String, dynamic> j) => SelfListing(
         id: j['id'] as String,
@@ -67,6 +69,7 @@ class SelfListing {
         liveUntil: j['liveUntil'] == null ? null : DateTime.parse(j['liveUntil'] as String).toLocal(),
         where: [j['locality'], j['city']].whereType<String>().where((s) => s.isNotEmpty).join(', '),
         imageUrl: j['imageUrl'] as String?,
+        propertyCode: j['propertyCode'] as String?,
       );
 }
 

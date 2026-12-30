@@ -28,6 +28,11 @@ const kPropertyTypeSections = <(String, List<(String, String)>)>[
   ('Commercial', kCommercialTypeOptions),
 ];
 
+/// The type in a word or two, for tiles and chips.
+String propertyTypeShortLabel(String type) =>
+    const {'APARTMENT': 'Apartment', 'PLOT': 'Plot', 'LAND': 'Land', 'BUSINESS_SETUP': 'Commercial'}[type] ??
+    kPropertyTypeOptions.firstWhere((t) => t.$2 == type, orElse: () => (type, type)).$1;
+
 /// Older listings and requests saved as COMMERCIAL_PLOT belong to the merged plot choice.
 String? propertyTypeChoice(String? type) => type == 'COMMERCIAL_PLOT' ? 'PLOT' : type;
 

@@ -54,7 +54,7 @@ export default async function AgentBrochuresPage({ searchParams }: { searchParam
             id="property"
             name="property"
             required
-            placeholder="e.g. MP-123456 ya https://…/listings/3bhk-gaur-city"
+            placeholder="e.g. PROP-NOI-2026-1001"
             className="min-w-[240px] flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
           <button

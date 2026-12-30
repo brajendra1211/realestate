@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { REQUEST_STATUS_LABEL, advanceListingRequests, isHeldForMorning } from "@/lib/listingRequest";
 import { QUIET_HELD_TEXT } from "@/lib/quietHours";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { PropertyCode } from "@/components/PropertyCode";
 import { RebuzzButton } from "./RebuzzButton";
 
 type Params = Promise<{ id: string }>;
@@ -20,7 +21,7 @@ export default async function RequestStatusPage({ params, searchParams }: { para
     where: { id },
     include: {
       acceptedAgent: { include: { user: { select: { name: true, phone: true } } } },
-      agentListing: { select: { slug: true, title: true } },
+      agentListing: { select: { slug: true, title: true, masterProperty: { select: { masterId: true } } } },
     },
   });
   if (!request || !k || request.statusToken !== k) notFound();
@@ -130,12 +131,15 @@ export default async function RequestStatusPage({ params, searchParams }: { para
         )}
 
         {request.agentListing && (
-          <Link
-            href={`/listings/${request.agentListing.slug}`}
-            className="mt-6 inline-flex rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700"
-          >
-            View your listing
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              href={`/listings/${request.agentListing.slug}`}
+              className="inline-flex rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700"
+            >
+              View your listing
+            </Link>
+            <PropertyCode code={request.agentListing.masterProperty.masterId} />
+          </div>
         )}
       </div>
     </div>

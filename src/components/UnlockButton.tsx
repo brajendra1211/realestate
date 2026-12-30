@@ -26,20 +26,34 @@ export function UnlockButton({
   agentListingId,
   slug,
   amount = 100,
+  shopCode,
 }: {
   agentListingId: string;
   slug: string;
   amount?: number;
+  /** The partner whose QR code led the buyer here: the same payment then goes through their shop. */
+  shopCode?: string;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function shopUnlock(step: "order" | "verify", body = {}) {
+    const res = await fetch(`/api/agent/shop/${encodeURIComponent(shopCode!)}/unlock/${step}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    return data;
+  }
 
   async function handleClick() {
     setLoading(true);
     setError(null);
 
     try {
-      const result = await createUnlockOrderAction(agentListingId, slug);
+      const result = shopCode ? await shopUnlock("order") : await createUnlockOrderAction(agentListingId, slug);
 
       if (result.alreadyUnlocked) {
         window.location.href = `/listings/${slug}?unlocked=1`;
@@ -66,13 +80,12 @@ export function UnlockButton({
           razorpay_signature: string;
         }) => {
           try {
-            await verifyUnlockPaymentAction({
-              agentListingId,
-              slug,
+            const paid = {
               razorpayOrderId: response.razorpay_order_id,
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
-            });
+            };
+            await (shopCode ? shopUnlock("verify", paid) : verifyUnlockPaymentAction({ agentListingId, slug, ...paid }));
             window.location.href = `/listings/${slug}?unlocked=1`;
           } catch {
             setError("Payment succeeded but unlock failed to confirm — contact support.");

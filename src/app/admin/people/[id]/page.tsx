@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { radiusLabel } from "@/lib/listingRequest";
 import { formatINR, PAYMENT_MODE_LABELS } from "@/lib/format";
 import { verifyUser, unverifyUser } from "../../actions";
 import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnSuccess, btnDanger } from "@/components/admin/ui";
@@ -564,7 +565,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                             <p className="text-xs text-slate-500">
                               {handler
                                 ? <>Verifying / assigned partner: <b>{handler.user.name}{"agentCode" in handler && handler.agentCode ? ` (${handler.agentCode})` : ""}</b>{handler.user.phone ? ` · ${handler.user.phone}` : ""}</>
-                                : r.purpose === "SELL" ? "Handled by the admin team." : `No partner yet · buzzed ${r.buzzCount}× (reached ${r.buzzRadiusKm >= 9999 ? "all partners" : `${r.buzzRadiusKm || 0} km`})`}
+                                : r.purpose === "SELL" ? "Handled by the admin team." : `No partner yet · buzzed ${r.buzzCount}× (reached ${radiusLabel(r.buzzRadiusKm)})`}
                             </p>
                             {l && (
                               <p className="text-xs text-slate-500">

@@ -379,6 +379,7 @@ class _AgentBuzzerOverlayState extends State<AgentBuzzerOverlay> with WidgetsBin
       title: b.title.isNotEmpty ? b.title : b.summary,
       subtitle: b.kind.isNotEmpty ? b.kind : null,
       rows: [
+        if (b.changing) const BuzzRow(Icons.info_outline, 'This buyer is changing their channel partner', bold: true),
         if (b.where.isNotEmpty) BuzzRow(Icons.place, b.where + (b.distanceKm != null ? ' · ${b.distanceKm} km from you' : ''), bold: true),
         if (b.listedByLabel.isNotEmpty) BuzzRow(Icons.badge_outlined, b.listedByLabel),
         if (b.stage.isNotEmpty) BuzzRow(Icons.radar, 'Buzz stage: ${b.stage}'),

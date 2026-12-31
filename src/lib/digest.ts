@@ -64,7 +64,7 @@ function formatDigestMessage(digest: AgentDigest) {
 export async function sendDailyDigests() {
   const agents = await prisma.agentProfile.findMany({
     where: { primeStatus: true, shopLatitude: { not: null }, shopLongitude: { not: null } },
-    include: { user: { select: { phone: true, email: true } } },
+    include: { user: { select: { id: true, phone: true, email: true } } },
   });
 
   let sent = 0;

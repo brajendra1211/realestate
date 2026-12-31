@@ -6,6 +6,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
+import { NotificationBell } from "@/components/NotificationBell";
 import { ADMIN_GROUPS, ADMIN_PINNED, type NavItem } from "./adminNav";
 
 export function AdminSidebar({
@@ -146,6 +147,7 @@ export function AdminSidebar({
           <BrandLogo tone="light" className="h-8" />
           <span className="pb-0.5 text-[10px] font-bold uppercase tracking-widest text-sky-600">Admin</span>
         </Link>
+        <NotificationBell href="/admin/notifications" className="ml-auto mr-2 text-blue-600 hover:bg-sky-50" />
         <button
           type="button"
           aria-label="Open menu"

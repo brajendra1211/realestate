@@ -105,8 +105,8 @@ export async function sendAppointmentReminder(appointmentId: string) {
   const appointment = await prisma.visitAppointment.findUnique({
     where: { id: appointmentId },
     include: {
-      buyer: { select: { phone: true, email: true } },
-      agent: { include: { user: { select: { phone: true, email: true } } } },
+      buyer: { select: { id: true, phone: true, email: true } },
+      agent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
   if (!appointment || appointment.status !== "SCHEDULED") return;

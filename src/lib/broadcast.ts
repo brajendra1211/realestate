@@ -105,7 +105,7 @@ export async function getSocietiesNearPoint(latitude: number, longitude: number,
 // The answer to a requirement: opens the chat between the two partners. Answering twice changes nothing.
 export async function respondToBroadcast(broadcastId: string, agentProfileId: string) {
   const [broadcast, me, before] = await Promise.all([
-    prisma.broadcast.findUnique({ where: { id: broadcastId }, include: { agent: { select: { id: true, userId: true, user: { select: { phone: true, email: true } } } } } }),
+    prisma.broadcast.findUnique({ where: { id: broadcastId }, include: { agent: { select: { id: true, userId: true, user: { select: { id: true, phone: true, email: true } } } } } }),
     prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true } }),
     prisma.broadcastResponse.findUnique({ where: { broadcastId_agentId: { broadcastId, agentId: agentProfileId } } }),
   ]);
@@ -161,6 +161,15 @@ export async function sendAgentChatMessage(broadcastId: string, fromAgentId: str
 
 export async function getChatThread(broadcastId: string, meId: string, otherId: string) {
   await chatPair(broadcastId, meId, otherId);
+  // Its messages are being read here, so they are not news in the bell any more.
+  await prisma.userNotification.updateMany({
+    where: {
+      user: { agentProfile: { id: meId } },
+      readAt: null,
+      AND: [{ data: { path: "$.broadcastId", equals: broadcastId } }, { data: { path: "$.agentId", equals: otherId } }],
+    },
+    data: { readAt: new Date() },
+  });
   return prisma.agentChatMessage.findMany({
     where: {
       broadcastId,

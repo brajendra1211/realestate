@@ -33,7 +33,7 @@ async function tellPartner(agentId: string, kind: string, customer: string, summ
   if (!agent) return;
   const text = `${customer} asked for another partner for ${summary || "their request"}. Reason: ${reason}. They are no longer assigned to you.`;
   emitToAgent(agentId, "partner:changed", { kind, summary, reason });
-  await sendPushToUser(agent.user.id, { title: `${customer} changed partner`, body: `${summary ? `${summary}: ` : ""}${reason}` }, { type: "partner-changed" }).catch(() => {});
+  await sendPushToUser(agent.user.id, { title: "Customer changed partner", body: text }, { type: "partner-changed" }).catch(() => {});
   await notifyUser(agent.user, text, "Customer changed partner").catch(() => {});
 }
 

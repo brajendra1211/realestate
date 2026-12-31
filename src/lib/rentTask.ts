@@ -156,7 +156,7 @@ export async function confirmRentRequirement(
     console.error("rent task alert failed", e),
   );
   await notifyUser(
-    { ...f.buyer, email: null },
+    { ...f.buyer, id: buyerId, email: null },
     "We have your Rent requirement. A verified partner near the area will call you.",
     "We have your Rent requirement",
   ).catch(() => {});
@@ -263,7 +263,7 @@ export async function acceptRentTask(taskId: string, agentProfileId: string) {
   });
   if (claim.count === 0) throw new DispatchServiceError("alreadyTaken");
 
-  const task = await prisma.dispatchRequest.findUniqueOrThrow({ where: { id: taskId }, include: { buyer: { select: { name: true, phone: true, email: true } } } });
+  const task = await prisma.dispatchRequest.findUniqueOrThrow({ where: { id: taskId }, include: { buyer: { select: { id: true, name: true, phone: true, email: true } } } });
   await notifyUser(
     task.buyer,
     `A verified partner (${agent.user.name ?? agent.agentCode}${agent.user.phone ? `, ${agent.user.phone}` : ""}) has taken up your Rent requirement and will call you shortly.`,

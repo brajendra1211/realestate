@@ -37,13 +37,16 @@ export function AgentListingImagesField({
   name = "imageUrls",
   endpoint = "/api/agent/listings/upload-image",
   extraFields,
+  initial = [],
 }: {
   name?: string;
   endpoint?: string;
   /** Extra form fields sent with every upload (e.g. the owner link token). */
   extraFields?: Record<string, string>;
+  /** Photos the listing already has. */
+  initial?: string[];
 }) {
-  const [images, setImages] = useState<string[]>([]);
+  const [images, setImages] = useState<string[]>(initial);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

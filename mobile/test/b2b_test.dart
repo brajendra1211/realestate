@@ -166,7 +166,7 @@ void main() {
     final replies = <String, Object?>{
       'GET /api/agent/property-search': {
         'credits': 3, 'packPrice': 100, 'packCredits': 10,
-        'items': [home('1'), home('2', partner: {'name': 'Suresh', 'code': 'PRO-7', 'phone': '9000000166', 'shop': 'Sector 62 Homes'})],
+        'items': [home('1'), home('2', partner: {'name': 'Suresh', 'code': 'PRO-7', 'phone': '9000000166', 'shop': 'Sector 62 Homes'}), {...home('3'), 'booked': true}],
       },
     };
     await show(tester, const AgentFindScreen(), replies);
@@ -174,6 +174,11 @@ void main() {
     expect(find.text('Suresh (PRO-7)'), findsOneWidget);
     expect(find.text('9000000166'), findsOneWidget);
     expect(find.text('Flat 12, Tower B'), findsOneWidget);
+    // A booked one is listed and marked, with nothing to spend a credit on.
+    await tester.scrollUntilVisible(find.text('This property is already booked.'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Booked'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Open with 1 credit'), -200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Open with 1 credit'), findsOneWidget);
 
     await tester.tap(find.text('Open with 1 credit'));
     await settle(tester);

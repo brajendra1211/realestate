@@ -115,6 +115,10 @@ class AccountScreen extends StatelessWidget {
               ],
             ),
       children: [
+        if (signedIn)
+          _Rows(title: 'Updates', rows: [
+            _Row(Icons.notifications_active_outlined, 'Notifications', 'Everything new, saved in one place', () => context.push(RoutePaths.notifications)),
+          ]),
         if (agentAuth.isLoggedIn)
           for (final (title, items) in _partnerMenu) MenuSection(title: title, items: items)
         else if (customerAuth.isOwner)

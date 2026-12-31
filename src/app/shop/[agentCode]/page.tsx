@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getAgentByCode } from "@/lib/agent";
+import { shareKey } from "@/lib/listing";
 import { generateQrDataUrl, getAgentShopUrl } from "@/lib/qr";
 import { getSiteSettings } from "@/lib/site-settings";
 import { ScanChoices } from "./ScanChoices";
@@ -9,8 +10,11 @@ import { ShopClientView } from "./ShopClientView";
 
 type Props = {
   params: Promise<{ agentCode: string }>;
-  /** What the visitor chose after the scan: buy or rent. Links inside the site say "all" to open the shop directly. */
-  searchParams: Promise<{ for?: string | string[] }>;
+  /**
+   * for: what the visitor chose after the scan, buy or rent. Links inside the site say "all" to open the shop directly.
+   * only: the listings a partner picked for a customer under My Listings (shareKey of each, with commas).
+   */
+  searchParams: Promise<{ for?: string | string[]; only?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -49,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function AgentShopPage({ params, searchParams }: Props) {
-  const [{ agentCode }, { for: choice }] = await Promise.all([params, searchParams]);
+  const [{ agentCode }, { for: choice, only }] = await Promise.all([params, searchParams]);
   const agent = await getAgentByCode(agentCode);
 
   if (!agent || !agent.agentCode) {
@@ -86,6 +90,8 @@ export default async function AgentShopPage({ params, searchParams }: Props) {
   if (!choice) return <ScanChoices agentCode={agent.agentCode} shop={agent.shopName || agent.user.name} signedIn={Boolean(session)} />;
 
   const originUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const keys = only ? String(only).split(",") : null;
+  const listings = keys ? agent.listings.filter((l) => keys.includes(shareKey(l.id))) : agent.listings;
   const shopUrl = getAgentShopUrl(agent.agentCode, originUrl);
   const qrDataUrl = await generateQrDataUrl(shopUrl, { width: 360, margin: 2 });
   const { siteName, unlockPassAmount } = await getSiteSettings();
@@ -123,6 +129,17 @@ export default async function AgentShopPage({ params, searchParams }: Props) {
           </div>
         )}
 
+        {keys && (
+          <p className="mb-4 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-slate-700">
+            {listings.length === 0
+              ? "The properties in this link are no longer available."
+              : `${agent.user.name} picked ${listings.length === 1 ? "this property" : `these ${listings.length} properties`} for you.`}{" "}
+            <Link href={`/shop/${agent.agentCode}?for=all`} className="font-bold text-brand-700 hover:underline">
+              See all properties of this partner
+            </Link>
+          </p>
+        )}
+
         <ShopClientView
           agentCode={agent.agentCode}
           name={agent.user.name}
@@ -141,7 +158,8 @@ export default async function AgentShopPage({ params, searchParams }: Props) {
           ratingCount={agent.ratings.length}
           qrDataUrl={qrDataUrl}
           shopUrl={shopUrl}
-          listings={agent.listings.map((l) => shopListing(l, isUnlocked))}
+          picked={Boolean(keys)}
+          listings={listings.map((l) => shopListing(l, isUnlocked))}
           isUnlocked={isUnlocked}
           forPartner={session?.user.role === "AGENT"}
           initialFilter={choice === "buy" ? "SALE" : choice === "rent" ? "RENT" : "ALL"}

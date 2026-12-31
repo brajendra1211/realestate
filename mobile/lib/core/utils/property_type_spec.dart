@@ -639,6 +639,21 @@ class TypeFieldsValues {
 
   TypeSpec get spec => specFor(_type, _values['commercialSubtype']);
 
+  /// Starts from what was saved before (the same JSON [toPayload] writes); call it after [setType].
+  void fill(Map<String, dynamic> saved) {
+    for (final f in [...numericStdFields, ...textStdFields]) {
+      if (saved[f] != null) set(f, '${saved[f]}');
+    }
+    if (saved['foodIncluded'] == true) set('foodIncluded', 'on');
+    if (saved['bachelorFriendly'] == false) set('bachelorFriendly', 'off');
+    final details = saved['typeDetails'];
+    if (details is Map) {
+      details.forEach((k, v) {
+        if (v != null && v != false) set('td_$k', v == true ? 'on' : '$v');
+      });
+    }
+  }
+
   /// The JSON fields (standard columns + `typeDetails`) for the chosen type only.
   Map<String, dynamic> toPayload() {
     final s = spec;

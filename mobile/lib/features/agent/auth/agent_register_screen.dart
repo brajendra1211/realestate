@@ -22,7 +22,10 @@ import '../../../core/widgets/blink_error.dart';
 import '../../../core/theme/app_colors.dart';
 
 class AgentRegisterScreen extends StatefulWidget {
-  const AgentRegisterScreen({super.key});
+  const AgentRegisterScreen({super.key, this.referredBy});
+
+  /// The code of the partner whose QR led here; it cannot be changed then.
+  final String? referredBy;
 
   @override
   State<AgentRegisterScreen> createState() => _AgentRegisterScreenState();
@@ -46,7 +49,7 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
   final _staffCount = TextEditingController();
   final _reraNumber = TextEditingController();
   final _gstNumber = TextEditingController();
-  final _referredByAgentCode = TextEditingController();
+  late final _referredByAgentCode = TextEditingController(text: widget.referredBy);
 
   bool _submitting = false;
   bool _obscurePassword = true;
@@ -503,8 +506,10 @@ class _AgentRegisterScreenState extends State<AgentRegisterScreen> {
                     ),
                     TextFormField(
                       controller: _referredByAgentCode,
-                      decoration: const InputDecoration(
-                        labelText: 'Referral channel partner code (optional)',
+                      readOnly: widget.referredBy != null,
+                      decoration: InputDecoration(
+                        labelText: widget.referredBy == null ? 'Referral channel partner code (optional)' : 'Referred by (channel partner code)',
+                        helperText: widget.referredBy == null ? null : 'Set from the QR code you scanned.',
                       ),
                     ),
                   ],

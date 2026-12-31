@@ -46,6 +46,8 @@ async function main() {
     assert.deepEqual([open.partner?.name, open.partner?.code, open.address], ["Seller", `${tag}-Seller`, "Flat 12, Tower B"]);
 
     await prisma.agentListing.update({ where: { id }, data: { isBooked: true } });
+    const [booked] = await find(poor, tag);
+    assert.deepEqual([locked.booked, booked.booked, booked.partner, booked.address], [false, true, null, null], "a booked one is found and marked");
     await assert.rejects(openWithCredit(poor.id, id), /already booked/);
 
     // --- Buy requirement ---
@@ -66,6 +68,7 @@ async function main() {
     console.log("partner credit ok");
   } finally {
     await prisma.dispatchRequest.deleteMany({ where: { buyerId: buyer.id } });
+    await prisma.userNotification.deleteMany({ where: { body: { contains: tag } } }); // the line in the admins' bell
     await prisma.masterProperty.delete({ where: { id: master.id } });
     await prisma.user.deleteMany({ where: { id: { in: [seller.id, finder.id, poor.id, buyer.id] } } });
     await prisma.$disconnect();

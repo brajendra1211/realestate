@@ -1,5 +1,6 @@
 import type { PartnerProspect, Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { notifyUser } from "@/lib/notify";
 import { sendPushToUser } from "@/lib/push";
 
@@ -97,7 +98,7 @@ export async function addProspect(agentId: string, input: { kind: unknown; name:
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: agentId },
-    select: { user: { select: { phone: true } } },
+    select: { agentCode: true, user: { select: { name: true, phone: true } } },
   });
   if (!agent) throw new ProspectError("Partner profile not found.");
   if (agent.user.phone && last10(agent.user.phone) === last10(phone)) throw new ProspectError("This is your own number.");
@@ -115,7 +116,9 @@ export async function addProspect(agentId: string, input: { kind: unknown; name:
     throw new ProspectError(dup.agentId === agentId ? "You have already added this number here." : "Another partner is already following up this number.");
   }
 
-  return prisma.partnerProspect.create({ data: { agentId, kind, name, phone } });
+  const added = await prisma.partnerProspect.create({ data: { agentId, kind, name, phone } });
+  await tellAdmins("New partner lead", `${agent.user.name} (${agent.agentCode ?? "no code yet"}) added ${name}, ${phone}, for ${PROSPECT_KIND_LABEL[kind]}.`, "/admin/prospects");
+  return added;
 }
 
 async function closeProspects(ids: string[], reason: "AUTO_MATCH" | "MANUAL", joinedUserId?: string | null) {

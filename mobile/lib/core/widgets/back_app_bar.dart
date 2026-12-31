@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../notifications/notification_bell.dart';
 import '../router/back_dispatcher.dart';
 import '../router/tab_roots.dart';
 import '../theme/app_spacing.dart';
@@ -91,6 +92,8 @@ class BackAppBar extends StatelessWidget implements PreferredSizeWidget {
           : title,
       actions: [
         ...?actions,
+        // On the screens that are a bottom tab, like on the other main tabs.
+        if (!_logo && lead == null) const NotificationBell(),
         if (!_logo)
           const Padding(
             padding: EdgeInsets.only(left: AppSpacing.xs, right: AppSpacing.md),

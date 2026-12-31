@@ -170,7 +170,7 @@ export async function createBookingOrder(token: string) {
 export async function confirmBooking(token: string, ids: { orderId?: string; paymentId?: string; signature?: string }) {
   const booking = await prisma.propertyBooking.findUnique({
     where: { token },
-    include: { agentListing: { select: { title: true } }, agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agentListing: { select: { title: true } }, agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
   if (!booking) throw new BookingError("Booking link not found.");
   if (booking.status === "PAID") return booking;
@@ -189,7 +189,7 @@ type BookingForPaid = NonNullable<Awaited<ReturnType<typeof loadBookingForPaid>>
 const loadBookingForPaid = (token: string) =>
   prisma.propertyBooking.findUnique({
     where: { token },
-    include: { agentListing: { select: { title: true } }, agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agentListing: { select: { title: true } }, agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
 
 /** After a verified payment: mark the booking paid and the property booked, credit the partner's share, tell the partner. */

@@ -19,6 +19,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/widgets/property_code.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../../../services/agent_work_service.dart';
 
 /// A partner searches other partners' properties for their buyer. One credit opens a property: its address, and the
@@ -152,6 +153,7 @@ class _AgentFindScreenState extends State<AgentFindScreen> {
         ),
       ),
       title: p.title,
+      trailing: p.booked ? const StatusBadge(label: 'Booked', kind: BadgeKind.danger, solid: true) : null,
       facts: [
         (Icons.home_outlined, '${p.kind} · ${p.rent ? 'For rent' : 'For sale'}'),
         (Icons.payments_outlined, Formatters.price(p.price, perMonth: p.rent)),
@@ -163,7 +165,9 @@ class _AgentFindScreenState extends State<AgentFindScreen> {
         children: [
           if (p.propertyCode != null) Align(alignment: Alignment.centerLeft, child: PropertyCode(p.propertyCode!)),
           const SizedBox(height: AppSpacing.sm),
-          if (partner == null)
+          if (partner == null && p.booked)
+            Text('This property is already booked.', style: AppTextStyles.bodyBold.copyWith(color: AppColors.errorDark))
+          else if (partner == null)
             AppButton(label: 'Open with 1 credit', icon: Icons.lock_outline, expand: true, loading: _busyId == p.id, onPressed: _busyId == null ? () => _open(p) : null)
           else ...[
             Text(partner.code == null ? partner.name : '${partner.name} (${partner.code})', style: AppTextStyles.h3),

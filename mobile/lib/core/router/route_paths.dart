@@ -10,6 +10,7 @@ class RoutePaths {
   static const rateAgent = '/rate/:agentCode';
   static const qrScanner = '/qr-scanner';
   static const agentShop = '/shop/:agentCode';
+  static const notifications = '/notifications';
   static const scanChoice = '/shop/:agentCode/start';
 
   static const account = '/account';

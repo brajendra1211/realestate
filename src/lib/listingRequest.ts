@@ -230,9 +230,9 @@ export async function publishPaidRequest(requestId: string) {
       ).catch(() => {});
     }
     if (review) {
-      const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { phone: true, email: true }, take: 5 });
+      const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, phone: true, email: true }, take: 5 });
       const text = `Property for sale from ${request.ownerName} (${request.ownerPhone}) is paid and waiting. Open Admin > Owner requests > Sell: to be listed.`;
-      await Promise.all(admins.map((a) => notifyUser(a, text, "Property waiting to be listed").catch(() => {})));
+      await Promise.all(admins.map((a) => notifyUser(a, text, "Property waiting to be listed", { href: "/admin/listing-requests" }).catch(() => {})));
     }
     return prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   } catch (error) {
@@ -243,10 +243,10 @@ export async function publishPaidRequest(requestId: string) {
 }
 
 async function notifyAdminsOfSellRequest(request: Pick<ListingRequest, "ownerName" | "ownerPhone" | "city" | "locality">) {
-  const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { phone: true, email: true }, take: 5 });
+  const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, phone: true, email: true }, take: 5 });
   const where = [request.locality, request.city].filter(Boolean).join(", ");
   const text = `New SELL request from ${request.ownerName} (${request.ownerPhone}) in ${where}. Open Admin > Owner requests > Sell desk.`;
-  await Promise.all(admins.map((a) => notifyUser(a, text, "New sell request").catch(() => {})));
+  await Promise.all(admins.map((a) => notifyUser(a, text, "New sell request", { href: "/admin/listing-requests" }).catch(() => {})));
 }
 
 /**
@@ -586,8 +586,9 @@ export async function verifyAndPublish(requestId: string, agentProfileId: string
   if (request.userId) {
     const owner = await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } });
     if (owner) {
-      await sendPushToUser(owner.id, { title: "Property verified", body: "Your partner verified the property. Pay the listing fee in the app to go live." }, { type: "listing-request", requestId: request.id }).catch(() => {});
-      await notifyUser(owner, "Your partner verified your property. Open the app and pay the listing fee to take it live.", "Property verified").catch(() => {});
+      const text = "Your partner verified your property. Open the app and pay the listing fee to take it live.";
+      await sendPushToUser(owner.id, { title: "Property verified", body: text }, { type: "listing-request", requestId: request.id }).catch(() => {});
+      await notifyUser(owner, text, "Property verified").catch(() => {});
     }
   }
   return prisma.listingRequest.findUniqueOrThrow({ where: { id: request.id } });
@@ -773,6 +774,6 @@ export async function onOwnerListingApproved(agentListingId: string) {
     data: { listingExpiresAt: new Date(now.getTime() + days * 86_400_000), isDelisted: false, delistedAt: null },
   });
   void matchListingToWatches(agentListingId).catch(() => {});
-  const owner = request.userId ? await prisma.user.findUnique({ where: { id: request.userId }, select: { phone: true, email: true } }) : null;
+  const owner = request.userId ? await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } }) : null;
   if (owner) await notifyUser(owner, `Good news: your property "${listing.title}" is now listed.`, "Your property is listed").catch(() => {});
 }

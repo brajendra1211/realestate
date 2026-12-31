@@ -10,6 +10,12 @@ import 'app_bottom_sheet.dart';
 /// The full address of a page on the site (the server sends the path of its payment page).
 String siteLink(String path) => '${ApiClient.baseUrl}$path';
 
+/// Copies a link to send in any other app.
+Future<void> copyLink(BuildContext context, String text) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied. Paste it anywhere to share.')));
+}
+
 /// Opens WhatsApp with [text] ready to send; copies it when WhatsApp cannot be opened.
 Future<void> shareOnWhatsApp(BuildContext context, String text) async {
   final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
@@ -47,10 +53,9 @@ Future<void> showShareLinkSheet(BuildContext context, {required String message, 
           ListTile(
             leading: const Icon(Icons.link_rounded, color: AppColors.primaryDark),
             title: const Text('Copy link'),
-            onTap: () async {
-              await Clipboard.setData(ClipboardData(text: text));
-              if (ctx.mounted) Navigator.of(ctx).pop();
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied. Paste it anywhere to share.')));
+            onTap: () {
+              Navigator.of(ctx).pop();
+              copyLink(context, text);
             },
           ),
         ],

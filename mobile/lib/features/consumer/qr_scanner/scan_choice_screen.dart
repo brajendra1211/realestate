@@ -15,7 +15,8 @@ import '../../../core/widgets/pressable.dart';
 import '../../../services/agent_shop_service.dart';
 
 /// The first screen after scanning a partner's QR: what the person came for decides which account they open.
-/// Buy and Rent lead to the buyer sign-in and the shop, Sell and Rent Out to the owner's form.
+/// Buy and Rent lead to the buyer sign-in and the shop, Sell and Rent Out to the owner's form,
+/// Channel Partner to the partner registration.
 class ScanChoiceScreen extends StatelessWidget {
   const ScanChoiceScreen({super.key, required this.agentCode, required this.shop});
 
@@ -46,6 +47,8 @@ class ScanChoiceScreen extends StatelessWidget {
       _ChoiceCard('Rent', 'I need a property on rent', Icons.apartment_rounded, AppColors.clayGreen, () => _buyer(context, 'rent')),
       _ChoiceCard('Sell', 'I want to sell my property', Icons.currency_rupee_rounded, AppColors.clayRed, () => _owner(context, 'SELL')),
       _ChoiceCard('Rent Out', 'I want to rent out my property', Icons.add_home_work_rounded, AppColors.clayPurple, () => _owner(context, 'RENT')),
+      // The scanned partner is the one who referred them.
+      _ChoiceCard('Channel Partner', 'I want to join as a Channel Partner', Icons.handshake_outlined, AppColors.clayYellow, () => context.push('${RoutePaths.agentRegister}?ref=${Uri.encodeQueryComponent(agentCode)}')),
     ];
     return Scaffold(
       backgroundColor: AppColors.surface,

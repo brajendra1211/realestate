@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { notifyUser } from "@/lib/notify";
 import { computeTds } from "@/lib/commission";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -43,13 +44,14 @@ export async function requestAgentPayout(agentProfileId: string, amount: number)
     }),
   ]);
 
+  await tellAdmins("New payout request", `Partner ${agent.agentCode ?? ""} asked for ₹${amount.toLocaleString("en-IN")} (₹${netAmount.toLocaleString("en-IN")} after TDS).`, "/admin/payouts");
   return payout;
 }
 
 export async function processAgentPayout(payoutRequestId: string, paymentMode: PaymentMode) {
   const payout = await prisma.payoutRequest.findUnique({
     where: { id: payoutRequestId },
-    include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
   if (!payout) throw new PayoutServiceError("notFound");
   if (payout.status !== "PENDING") return payout;
@@ -71,7 +73,7 @@ export async function processAgentPayout(payoutRequestId: string, paymentMode: P
 export async function rejectAgentPayout(payoutRequestId: string, reason?: string) {
   const payout = await prisma.payoutRequest.findUnique({
     where: { id: payoutRequestId },
-    include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
   if (!payout) throw new PayoutServiceError("notFound");
   if (payout.status !== "PENDING") return payout;

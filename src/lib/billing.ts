@@ -17,7 +17,7 @@ export async function renewOrDemoteAgent(agentProfileId: string, subscriptionId:
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: agentProfileId },
-    include: { user: { select: { phone: true, email: true } } },
+    include: { user: { select: { id: true, phone: true, email: true } } },
   });
   if (!agent) return null;
 
@@ -137,7 +137,7 @@ export async function checkUpcomingRenewalAlerts() {
   for (const sub of upcomingSubscriptions) {
     const agent = await prisma.agentProfile.findUnique({
       where: { userId: sub.userId },
-      include: { user: { select: { phone: true, email: true } } },
+      include: { user: { select: { id: true, phone: true, email: true } } },
     });
     if (!agent || !sub.endDate) continue;
 

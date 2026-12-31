@@ -7,14 +7,19 @@ import 'place_field.dart';
 
 /// A property's address in one form: the location searched on Google and the address typed by hand.
 class PropertyAddress {
-  /// [locality] and [city] are what is already known about the property.
-  PropertyAddress({String locality = '', String city = ''})
-      : location = TextEditingController(text: [locality, city].where((t) => t.isNotEmpty).join(', ')),
+  /// [locality] and [city] are what is already known about the property; [saved] is its address when it is edited.
+  PropertyAddress({String locality = '', String city = '', String saved = ''})
+      : typed = TextEditingController(text: saved),
+        _savedPlace = saved.isEmpty ? null : [locality, city].where((t) => t.isNotEmpty).join(', '),
+        location = TextEditingController(text: [locality, city].where((t) => t.isNotEmpty).join(', ')),
         _city = TextEditingController(text: city),
         _area = TextEditingController(text: locality);
 
   final TextEditingController location;
-  final typed = TextEditingController();
+  final TextEditingController typed;
+
+  /// The location a saved address started with: until another is chosen, the address already has it.
+  final String? _savedPlace;
   final TextEditingController _city;
   final TextEditingController _area;
   final _pick = PlacePick();
@@ -35,6 +40,7 @@ class PropertyAddress {
   String get full {
     final own = typed.text.trim().replaceFirst(RegExp(r'[\s,]+$'), '');
     final place = location.text.trim();
+    if (place == _savedPlace) return own;
     if (own.isEmpty || place.isEmpty) return own + place;
     return own.toLowerCase().contains(place.toLowerCase()) ? own : '$own, $place';
   }

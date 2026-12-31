@@ -1,5 +1,6 @@
 import {
   BedDouble,
+  Bell,
   BellRing,
   BookOpenText,
   Briefcase,
@@ -47,6 +48,7 @@ const PARTNER_MENU: MenuGroup[] = [
     title: "Work",
     items: [
       { href: "/agent/dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/notifications", label: "Notifications", icon: Bell },
       { href: "/agent/tasks", label: "Daily task", icon: CalendarClock },
       { href: "/agent/owner-requests", label: "Owner requests", icon: BellRing },
       { href: "/agent/buyer-leads", label: "Buyer leads", icon: UserSearch },
@@ -104,6 +106,7 @@ export function menuFor(role: string): MenuGroup[] {
             // Owners cannot add listings themselves: they request a channel partner.
             { href: "/list-property/request", label: "List a property", icon: Plus },
             { href: "/dashboard/enquiries", label: "Enquiries", icon: Mail },
+            { href: "/notifications", label: "Notifications", icon: Bell },
             { href: "/dashboard/billing", label: "Payment history", icon: CreditCard },
             { href: "/dashboard/profile", label: "Edit profile", icon: User },
           ],
@@ -116,6 +119,7 @@ export function menuFor(role: string): MenuGroup[] {
           items: [
             { href: "/dashboard", label: "My listings", icon: Building2 },
             { href: "/dashboard/properties/new", label: "Add property", icon: Plus },
+            { href: "/notifications", label: "Notifications", icon: Bell },
             { href: "/dashboard/enquiries", label: "Enquiries", icon: Mail },
             { href: "/dashboard/profile", label: "Edit profile", icon: User },
           ],
@@ -127,6 +131,7 @@ export function menuFor(role: string): MenuGroup[] {
           title: "My referrals",
           items: [
             { href: "/investor/dashboard", label: "My earnings", icon: TrendingUp },
+            { href: "/notifications", label: "Notifications", icon: Bell },
             { href: "/investor/documents", label: "Documents", icon: FileLock2 },
             { href: "/investor/profile", label: "Edit profile", icon: User },
           ],
@@ -138,6 +143,7 @@ export function menuFor(role: string): MenuGroup[] {
           title: "My home search",
           items: [
             { href: "/buyer/dashboard", label: "My activity", icon: LayoutDashboard },
+            { href: "/notifications", label: "Notifications", icon: Bell },
             { href: "/buyer/cart", label: "My cart", icon: ShoppingCart },
             { href: "/dispatch/new", label: "Post my requirement", icon: BellRing },
             { href: "/buyer/dashboard#profile", label: "Edit profile", icon: User },

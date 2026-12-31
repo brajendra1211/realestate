@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Building2, House, HousePlus, IndianRupee, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, Handshake, House, HousePlus, IndianRupee, type LucideIcon } from "lucide-react";
 
 /** The first screen after scanning a partner's QR: what the person came for decides which account they open. */
 export function ScanChoices({ agentCode, shop, signedIn }: { agentCode: string; shop: string; signedIn: boolean }) {
@@ -15,6 +15,8 @@ export function ScanChoices({ agentCode, shop, signedIn }: { agentCode: string; 
     { label: "Rent", text: "I need a property on rent", href: buyer("rent"), icon: Building2, side: "bg-[#4a9a14] text-[#4a9a14]", face: "bg-[#9be23c] shadow-[0_0_5px_2px_#9be23c]" },
     { label: "Sell", text: "I want to sell my property", href: owner("SELL"), icon: IndianRupee, side: "bg-[#d8341c] text-[#d8341c]", face: "bg-[#ff8a74] shadow-[0_0_5px_2px_#ff8a74]" },
     { label: "Rent Out", text: "I want to rent out my property", href: owner("RENT"), icon: HousePlus, side: "bg-[#6a3fdd] text-[#6a3fdd]", face: "bg-[#b99cff] shadow-[0_0_5px_2px_#b99cff]" },
+    // The scanned partner is the one who referred them.
+    { label: "Channel Partner", text: "I want to join as a Channel Partner", href: `/register/agent?ref=${code}`, icon: Handshake, side: "bg-[#b97a00] text-[#b97a00]", face: "bg-[#ffd24a] shadow-[0_0_5px_2px_#ffd24a]" },
   ];
 
   return (

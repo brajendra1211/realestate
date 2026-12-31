@@ -436,7 +436,7 @@ export async function attachAgentToListing(agentListingId: string, agentProfileI
 async function tellRequesterAccepted(interest: BuyerInterest, agentProfileId: string) {
   const [agent, user] = await Promise.all([
     prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, user: { select: { name: true } } } }),
-    prisma.user.findUnique({ where: { id: interest.buyerId }, select: { phone: true, email: true } }),
+    prisma.user.findUnique({ where: { id: interest.buyerId }, select: { id: true, phone: true, email: true } }),
   ]);
   if (!agent || !user) return;
   await notifyUser(user, `Partner ${agent.agentCode ?? agent.user.name} accepted your buzzer for "${interest.listingTitle}" and will contact you shortly.`, "A partner accepted your buzzer");

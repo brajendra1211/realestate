@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { ticketReason } from "@/lib/statusReason";
 
 const SLA_MS = 2 * 60 * 60 * 1000; // resolve within 2 hours
@@ -48,5 +49,6 @@ export async function POST(request: Request) {
       dueAt: new Date(Date.now() + SLA_MS),
     },
   });
+  await tellAdmins("New support ticket", `${session.user.name ?? "Someone"}: ${subject}`, "/admin/support");
   return NextResponse.json({ ok: true }, { status: 201 });
 }

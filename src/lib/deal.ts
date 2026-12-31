@@ -48,13 +48,13 @@ export async function recordDeal(input: RecordDealInput) {
     input.buyerAgentId
       ? prisma.agentProfile.findUnique({
           where: { id: input.buyerAgentId },
-          include: { user: { select: { phone: true, email: true } } },
+          include: { user: { select: { id: true, phone: true, email: true } } },
         })
       : null,
     input.sellerAgentId
       ? prisma.agentProfile.findUnique({
           where: { id: input.sellerAgentId },
-          include: { user: { select: { phone: true, email: true } } },
+          include: { user: { select: { id: true, phone: true, email: true } } },
         })
       : null,
   ]);

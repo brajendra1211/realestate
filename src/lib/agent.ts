@@ -1,5 +1,6 @@
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { withEarningSource } from "@/lib/earningSource";
 import { hashPassword } from "@/lib/password";
 import { slugify } from "@/lib/slug";
@@ -176,6 +177,7 @@ export async function submitAgentApplication(input: AgentApplicationInput) {
     include: { agentProfile: true },
   });
 
+  await tellAdmins("New channel partner", `${name} from ${input.city.trim()} registered and is waiting to be checked.`, "/admin/agents");
   return user;
 }
 
@@ -184,7 +186,7 @@ export async function approveAgent(agentProfileId: string) {
     prisma.agentProfile.update({
       where: { id: agentProfileId },
       data: { status: "APPROVED", rejectionReason: null, verifiedAt: new Date() },
-      include: { user: { select: { phone: true, email: true } } },
+      include: { user: { select: { id: true, phone: true, email: true } } },
     }),
     getSiteSettings(),
   ]);
@@ -218,7 +220,7 @@ export async function activateAgentPrime(
       where: { id: agentProfileId },
       include: {
         user: true,
-        referringAgent: { include: { user: { select: { phone: true, email: true } } } },
+        referringAgent: { include: { user: { select: { id: true, phone: true, email: true } } } },
       },
     }),
     prisma.plan.findUnique({ where: { id: planId } }),

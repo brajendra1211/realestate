@@ -63,6 +63,7 @@ import '../../features/agent/buyer_leads/agent_buyer_leads_screen.dart';
 import '../../features/agent/owner_requests/agent_owner_requests_screen.dart';
 import '../../features/owner/owner_details_screen.dart';
 import '../../features/support/support_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 import '../../features/owner/owner_login_screen.dart';
 import '../../features/owner/owner_start_screen.dart';
 import '../../features/owner/owner_status_screen.dart';
@@ -205,6 +206,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             ),
           ),
           GoRoute(path: RoutePaths.support, builder: (context, state) => const SupportScreen()),
+          GoRoute(path: RoutePaths.notifications, builder: (context, state) => const NotificationsScreen()),
           // Buy / Rent requirement: open to everyone, the number is verified on the form itself.
           GoRoute(
             path: RoutePaths.buyerDispatch,
@@ -237,7 +239,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
               from: state.uri.queryParameters['from'],
             ),
           ),
-          GoRoute(path: RoutePaths.agentRegister, builder: (context, state) => const AgentRegisterScreen()),
+          GoRoute(path: RoutePaths.agentRegister, builder: (context, state) => AgentRegisterScreen(referredBy: state.uri.queryParameters['ref'])),
           GoRoute(
             path: RoutePaths.listingDetail,
             builder: (context, state) => ListingDetailScreen(
@@ -316,6 +318,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
               purpose: state.uri.queryParameters['purpose'] ?? 'RENT',
               initialType: state.uri.queryParameters['type'],
               owner: state.uri.queryParameters,
+              saved: state.extra as Map<String, dynamic>?,
               asAgent: true,
             ),
           ),

@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../services/push_service.dart';
+import 'notification_bell.dart';
 
 const _channelId = 'shop_scan_alerts';
 
@@ -194,7 +195,10 @@ class PushNotifications {
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     // Foreground messages don't auto-show a system notification — show one
     // ourselves so the ring is consistent whether the app is open or not.
-    FirebaseMessaging.onMessage.listen(_showLocalNotification);
+    FirebaseMessaging.onMessage.listen((message) {
+      _showLocalNotification(message);
+      refreshUnreadNotifications();
+    });
   }
 
   /// Call once at startup (from the splash screen, after the router exists)

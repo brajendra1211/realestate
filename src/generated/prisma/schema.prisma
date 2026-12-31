@@ -148,6 +148,22 @@ model User {
   propertyRings        PropertyRingLog[]
   savedAgentListings   SavedAgentListing[]
   agentListingRings    AgentListingRingLog[]
+  notifications        UserNotification[]
+}
+
+/// Everything a person was told, for the bell in their panel. Written by src/lib/notifications.ts.
+model UserNotification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String    @db.Text
+  /// What went with the push (type and ids) or the page to open.
+  data      Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // Public-profile/branding + KYC + banking details for OWNER/AGENT/INVESTOR

@@ -107,8 +107,8 @@ export async function shareCart(userId: string, opts: { agentCode?: string | nul
   if (agentUser) {
     const buyer = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, phone: true } });
     const msg = `${buyer?.name ?? "A customer"}${buyer?.phone ? ` (${buyer.phone})` : ""} sent you ${lines.length} propert${lines.length === 1 ? "y" : "ies"} they want. Cart: ${shareUrl(token)}`;
-    await notifyUser(agentUser, msg, "Customer cart received");
     await sendPushToUser(agentUser.id, { title: "Customer cart received", body: msg }, { type: "cart_share", token }).catch(() => {});
+    await notifyUser(agentUser, msg, "Customer cart received");
   }
   return { ...share, url: shareUrl(token), count: lines.length };
 }

@@ -24,7 +24,7 @@ export async function resolveTicketAction(formData: FormData) {
     },
   });
   if (status === "RESOLVED") {
-    const user = await prisma.user.findUnique({ where: { id: ticket.userId }, select: { phone: true, email: true, name: true } });
+    const user = await prisma.user.findUnique({ where: { id: ticket.userId }, select: { id: true, phone: true, email: true, name: true } });
     if (user) {
       await notifyUser(user, `Your support request "${ticket.subject}" has been resolved. ${resolution ?? ""}`, "Support request resolved");
     }

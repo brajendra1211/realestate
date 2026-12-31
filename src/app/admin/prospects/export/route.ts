@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
       p.adminNote ?? "",
     ]),
   );
-  const name = ["partner-leads", f.from && `from-${f.from}`, f.to && `to-${f.to}`].filter(Boolean).join("-");
+  const name = ["partner-leads", f.kind && PROSPECT_KIND_LABEL[f.kind].toLowerCase().replace(/\W+/g, "-"), f.from && `from-${f.from}`, f.to && `to-${f.to}`].filter(Boolean).join("-");
   return new Response(file, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

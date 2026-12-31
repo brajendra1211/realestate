@@ -317,6 +317,7 @@ class PartnerProperty {
         title = json['title'] as String,
         price = json['price'] as num,
         rent = json['rent'] == true,
+        booked = json['booked'] == true,
         kind = (json['kind'] as String?) ?? '',
         where = (json['where'] as String?) ?? '',
         propertyCode = json['propertyCode'] as String?,
@@ -332,6 +333,7 @@ class PartnerProperty {
   final String title;
   final num price;
   final bool rent;
+  final bool booked;
   final String kind;
   final String where;
   final String? propertyCode;

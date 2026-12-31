@@ -3,6 +3,7 @@ import { dbBudget } from "@/lib/dbBudget";
 import { createWatchRequirement } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { notifyUser } from "@/lib/notify";
 import { PLACE_SELECT, agentPlaces, findNearbyAgents, findNearbyAgentsAround, mergeNearby, nearestKm } from "@/lib/agentGeo";
 import { geocodeLocation, geocodeWithFallback } from "@/lib/geocode";
@@ -178,7 +179,7 @@ async function createDispatchRecordAndCascade(
       ...(isBuy ? { agentSplit: 0, companySplit: amount } : {}),
       ...(overrides ? { notifications: { create: { agentId: overrides.excludeAgentId, batch: EXCLUDED_BATCH } } } : {}),
     },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
 
   if (isBuy) {
@@ -379,7 +380,7 @@ async function expireDispatch(dispatchRequestId: string) {
   const dispatch = await prisma.dispatchRequest.update({
     where: { id: dispatchRequestId },
     data: { status: "EXPIRED" },
-    include: { buyer: { select: { phone: true, email: true, name: true } } },
+    include: { buyer: { select: { id: true, phone: true, email: true, name: true } } },
   });
   emitToDispatch(dispatchRequestId, "dispatch:expired", {});
   await notifyUser(
@@ -425,8 +426,8 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
   const dispatch = await prisma.dispatchRequest.findUniqueOrThrow({
     where: { id: dispatchRequestId },
     include: {
-      buyer: { select: { phone: true, email: true, name: true } },
-      acceptedAgent: { include: { user: { select: { phone: true, email: true } } } },
+      buyer: { select: { id: true, phone: true, email: true, name: true } },
+      acceptedAgent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
 
@@ -569,7 +570,7 @@ export async function getActiveDispatchesForAgent(agentProfileId: string) {
 export async function getDispatchWithBuyerContact(dispatchRequestId: string, agentProfileId: string) {
   const dispatch = await prisma.dispatchRequest.findUnique({
     where: { id: dispatchRequestId },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
   if (!dispatch || dispatch.acceptedByAgentId !== agentProfileId) {
     throw new DispatchServiceError("notFound");
@@ -657,7 +658,7 @@ export async function createBuyRequirement(input: BuyRequirementInput, payment?:
       highPriority: (budgetMax ?? budgetMin ?? 0) >= HIGH_PRIORITY_BUDGET,
       requirementDetails: details,
     },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
 
   // Looked up after saving, so a slow map never holds back a paid requirement. The partners' board matches by distance with it.
@@ -670,6 +671,7 @@ export async function createBuyRequirement(input: BuyRequirementInput, payment?:
     .catch((e) => console.error("requirement alert failed", e));
 
   if (input.source === "COMPANY") return dispatch;
+  await tellAdmins("New Buy requirement", `${name || dispatch.buyer.name} wants to buy in ${[locality, city].filter(Boolean).join(", ")}.`, "/admin/buy-leads");
   await notifyUser(
     dispatch.buyer,
     "Thank you for sharing your Buy requirement. Our team will contact you within 24 to 48 hours with the best verified options.",
@@ -769,7 +771,7 @@ export async function fulfilRequirement(id: string, agentProfileId: string) {
   if (claimed.count === 0) throw new DispatchServiceError("alreadyTaken");
   const d = asDetails(dispatch.requirementDetails);
   const company = d.source === "COMPANY";
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true, email: true } } } });
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { id: true, name: true, phone: true, email: true } } } });
   if (!company && agent) {
     await notifyUser(
       dispatch.buyer,

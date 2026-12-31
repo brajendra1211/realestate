@@ -97,6 +97,7 @@ function Result({ p }: { p: PartnerProperty }) {
           )}
         </span>
         <span className="min-w-0 text-sm">
+          {p.booked && <span className="mb-1 inline-block rounded-full bg-red-600 px-2.5 py-0.5 text-xs font-bold text-white">Booked</span>}
           <span className="block font-bold text-ink">{p.title}</span>
           <span className="block text-slate-600">
             {p.kind} · {p.rent ? "For rent" : "For sale"}
@@ -132,6 +133,8 @@ function Result({ p }: { p: PartnerProperty }) {
               </div>
             )}
           </div>
+        ) : p.booked ? (
+          <p className="rounded-xl bg-red-50 p-3 text-center text-sm font-semibold text-red-700">This property is already booked.</p>
         ) : (
           <OpenWithCreditButton agentListingId={p.id} />
         )}

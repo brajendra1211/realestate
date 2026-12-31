@@ -58,6 +58,7 @@ const PARTNER = { select: { agentCode: true, shopName: true, user: { select: { n
 /**
  * Other partners' properties for the partner's own search: every word must be in the property code, title, society, area
  * or city. The address and the partner's name, code and number come only with a property this partner has opened.
+ * Booked ones are listed too, after the free ones, but cannot be opened any more.
  */
 export async function searchPartnerProperties(agentId: string, filters: { q?: string | null; listingType?: string | null }) {
   const words = (filters.q ?? "").trim().slice(0, 100).split(/[\s,]+/).filter(Boolean);
@@ -65,7 +66,6 @@ export async function searchPartnerProperties(agentId: string, filters: { q?: st
     where: {
       approvalStatus: "APPROVED",
       isDelisted: false,
-      isBooked: false,
       ...(filters.listingType === "RENT" || filters.listingType === "SALE" ? { listingType: filters.listingType } : {}),
       attachedAgents: { none: { agentId } },
       AND: [
@@ -80,10 +80,10 @@ export async function searchPartnerProperties(agentId: string, filters: { q?: st
         })),
       ],
     },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ isBooked: "asc" }, { createdAt: "desc" }],
     take: 60,
     select: {
-      id: true, slug: true, title: true, price: true, listingType: true, propertyType: true, bedrooms: true, exactAddress: true,
+      id: true, isBooked: true, slug: true, title: true, price: true, listingType: true, propertyType: true, bedrooms: true, exactAddress: true,
       images: { orderBy: { order: "asc" }, take: 1, select: { url: true } },
       masterProperty: { select: { masterId: true, city: true, locality: true } },
       agent: PARTNER,
@@ -99,6 +99,7 @@ export async function searchPartnerProperties(agentId: string, filters: { q?: st
       title: l.title,
       price: l.price,
       rent: l.listingType === "RENT",
+      booked: l.isBooked,
       kind: [l.bedrooms && `${l.bedrooms} BHK`, PROPERTY_TYPE_LABELS[l.propertyType] ?? l.propertyType].filter(Boolean).join(" "),
       where: [l.masterProperty.locality, l.masterProperty.city].filter(Boolean).join(", "),
       propertyCode: l.masterProperty.masterId,

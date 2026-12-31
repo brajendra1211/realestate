@@ -12,5 +12,5 @@ export async function tellPartner(
   data: { type: "requirement" } | { type: "broadcast" } | { type: "deal" } | { type: "broadcast-chat"; broadcastId: string; agentId: string; label: string },
 ) {
   emitToAgent(partner.id, "b2b:notice", { title, body, href });
-  await sendPushToUser(partner.userId, { title, body }, data).catch((e) => console.error("b2b push failed", e));
+  await sendPushToUser(partner.userId, { title, body }, { ...data, href }).catch((e) => console.error("b2b push failed", e));
 }

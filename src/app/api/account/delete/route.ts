@@ -27,6 +27,7 @@ export async function POST(request: Request) {
   const suffix = userId.slice(-8);
   await prisma.$transaction(async (tx) => {
     await tx.pushToken.deleteMany({ where: { userId } });
+    await tx.userNotification.deleteMany({ where: { userId } });
     await tx.user.update({
       where: { id: userId },
       data: {

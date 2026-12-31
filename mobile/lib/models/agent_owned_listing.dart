@@ -45,6 +45,9 @@ class AgentOwnedListing {
 
   String? get propertyCode => (raw['masterProperty'] as Map?)?['masterId'] as String?;
 
+  /// The server's words and link parts to send it to a customer (key, line, base); null while nobody can book it.
+  Map<String, dynamic>? get share => raw['share'] is Map ? Map<String, dynamic>.from(raw['share'] as Map) : null;
+
   /// Why it is live or not, and what to do; null from a server that does not send it yet.
   ListingStatus? get status => ListingStatus.fromJson(raw['statusInfo']);
 

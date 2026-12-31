@@ -8,7 +8,7 @@ import 'package:bayaestate_app/core/router/route_paths.dart';
 import 'package:bayaestate_app/core/theme/app_theme.dart';
 import 'package:bayaestate_app/features/consumer/qr_scanner/scan_choice_screen.dart';
 
-/// After a partner's QR is scanned: Buy, Rent, Sell, Rent Out, one below the other, each opening its own account.
+/// After a partner's QR is scanned: Buy, Rent, Sell, Rent Out, Channel Partner, one below the other, each opening its own account.
 void main() {
   setUpAll(() => ApiClient.instance.dio = Dio(BaseOptions(baseUrl: 'http://localhost:1')));
 
@@ -17,11 +17,12 @@ void main() {
     'Rent': '/qr-scanner?code=PRO-1&for=rent',
     'Sell': '/owner/start?purpose=SELL&partner=PRO-1',
     'Rent Out': '/owner/start?purpose=RENT&partner=PRO-1',
+    'Channel Partner': '/agent/register?ref=PRO-1',
   };
 
   for (final entry in opens.entries) {
     testWidgets('${entry.key} opens ${entry.value}', (tester) async {
-      tester.view.physicalSize = const Size(360, 1200);
+      tester.view.physicalSize = const Size(360, 1400);
       tester.view.devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = 1.4;
       addTearDown(tester.view.reset);
@@ -42,6 +43,7 @@ void main() {
           ),
           GoRoute(path: RoutePaths.qrScanner, builder: landed),
           GoRoute(path: RoutePaths.ownerStart, builder: landed),
+          GoRoute(path: RoutePaths.agentRegister, builder: landed),
         ],
       );
       addTearDown(router.dispose);

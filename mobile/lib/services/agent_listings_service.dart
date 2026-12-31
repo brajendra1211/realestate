@@ -95,6 +95,15 @@ class AgentListingsService {
     }
   }
 
+  /// Saves the whole details form of one of the partner's listings.
+  Future<void> updateListing(String id, Map<String, dynamic> form) async {
+    try {
+      await _dio.patch('${Endpoints.agentListings}/$id', data: form);
+    } on DioException catch (e) {
+      throw ApiException.fromDioError(e);
+    }
+  }
+
   /// Returns the new listing's id. It stays hidden until its listing fee is paid.
   Future<String?> createListing({
     String? masterPropertyId,

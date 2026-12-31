@@ -44,6 +44,8 @@ type ShopClientViewProps = {
   qrDataUrl: string;
   shopUrl: string;
   listings: ListingItem[];
+  /** The partner sent this customer a link with a few listings: nobody scanned a QR here. */
+  picked: boolean;
   isUnlocked: boolean;
   /** Another partner is looking: they open one property at a time with a credit instead of paying for the shop. */
   forPartner: boolean;
@@ -90,6 +92,7 @@ export function ShopClientView({
   qrDataUrl,
   shopUrl,
   listings,
+  picked,
   isUnlocked,
   forPartner,
   initialFilter,
@@ -108,7 +111,7 @@ export function ShopClientView({
   // the buyer a location-permission error — a QR opened straight in a
   // browser (rather than the app) should still ring nearby partners.
   useEffect(() => {
-    if (!navigator.geolocation) return;
+    if (picked || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (position) => {
         fetch(`/api/agent/shop/${agentCode}/nearby-alert`, {

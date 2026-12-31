@@ -79,24 +79,20 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {[null, ...PROSPECT_KINDS].map((k) => (
-          <Link
-            key={k ?? "ALL"}
-            href={link({ kind: k })}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              kind === k ? "bg-ink text-white shadow" : "border border-slate-200 bg-white text-slate-600 hover:border-brand-600"
-            }`}
-          >
-            {k ? PROSPECT_KIND_LABEL[k] : "All"} ({kindCount(k)})
-          </Link>
-        ))}
-      </div>
-
       {/* The key refills the boxes when a filter is cleared by a link. */}
-      <form key={`${q}|${from}|${to}`} className="flex flex-wrap items-end gap-3">
-        {kind && <input type="hidden" name="kind" value={kind} />}
+      <form key={`${kind}|${q}|${from}|${to}`} className="flex flex-wrap items-end gap-3">
         {state && <input type="hidden" name="s" value={state} />}
+        <label className="block text-xs font-semibold text-slate-500">
+          Lead for
+          <select name="kind" defaultValue={kind ?? ""} className={`${inputCls} mt-1 !block sm:!w-64`}>
+            <option value="">All ({kindCount(null)})</option>
+            {PROSPECT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {PROSPECT_KIND_LABEL[k]} ({kindCount(k)})
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="block text-xs font-semibold text-slate-500">
           From date
           <input type="date" name="from" defaultValue={from} className={`${inputCls} mt-1`} />
@@ -107,12 +103,12 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
         </label>
         <input name="q" type="search" defaultValue={q} aria-label="Search" placeholder="Name, number or partner" className={`${inputCls} sm:!w-64`} />
         <button className={btnGhost}>Apply</button>
-        {(q || from || to) && (
-          <Link href={link({ q: null, from: null, to: null })} className={btnGhost}>
+        {(kind || q || from || to) && (
+          <Link href={link({ kind: null, q: null, from: null, to: null })} className={btnGhost}>
             Clear
           </Link>
         )}
-        {/* Sends the dates in the boxes as they are, so nobody has to press Apply first. */}
+        {/* Sends the boxes as they are, so nobody has to press Apply first. */}
         <button formAction="/admin/prospects/export" className={btnSuccess}>
           <Download className="h-4 w-4" /> Download Excel
         </button>

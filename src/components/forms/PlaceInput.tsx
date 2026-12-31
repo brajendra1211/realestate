@@ -51,6 +51,7 @@ export function PlaceInput({
   ...rest
 }: {
   name: string;
+  id?: string;
   whole?: boolean;
   city?: string;
   area?: string;

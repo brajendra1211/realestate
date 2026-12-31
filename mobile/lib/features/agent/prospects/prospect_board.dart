@@ -8,6 +8,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../services/agent_work_service.dart' show workError;
 import '../../../services/prospect_service.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../core/widgets/call_whatsapp_row.dart';
 import '../../../core/widgets/slide_toggle.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/widgets/app_button.dart';
@@ -174,6 +175,11 @@ class _ProspectBoardState extends State<ProspectBoard> {
                     ),
                     Text(p.phone, style: t.bodySmall?.copyWith(color: AppColors.primary)),
                     if (p.statusInfo case final s?) Text(s.reason, style: t.bodySmall),
+                    if (p.invite case final text?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: AppSpacing.sm),
+                        child: CallWhatsAppRow(phone: p.phone, text: text),
+                      ),
                     Row(
                       children: [
                         Expanded(child: Text('Added ${Formatters.dateTime(p.createdAt)}', style: t.labelSmall)),

@@ -55,13 +55,16 @@ export function requestStatus(r: OwnerRequest): StatusInfo {
 }
 
 /** A person the partner added under Leads & invites: how far our team has got with them. */
-export function prospectStatus(p: Pick<PartnerProspect, "kind" | "status" | "stopReason" | "contactedAt" | "joinedAt" | "stoppedAt" | "adminNote">): StatusInfo {
+export function prospectStatus(p: Pick<PartnerProspect, "kind" | "status" | "stopReason" | "contactedAt" | "joinedAt" | "stoppedAt" | "adminNote" | "calledFrom">): StatusInfo {
   const note = p.adminNote?.trim() ? ` Note from our team: ${p.adminNote.trim()}` : "";
   if (p.status === "JOINED") {
     const how = p.stopReason !== "AUTO_MATCH" ? "Marked as joined" : p.kind === "CP_JOINING" ? "They became a Channel Partner with this number" : "They posted their property with this number";
     return { label: "Joined", tone: "ok", reason: `${how}${p.joinedAt ? ` on ${day(p.joinedAt)}` : ""}.${note}` };
   }
   if (p.status === "STOPPED") return { label: "Closed", tone: "bad", reason: `Our team closed this${p.stoppedAt ? ` on ${day(p.stoppedAt)}` : ""}.${note}` };
+  if (p.calledFrom) {
+    return { label: "Call them", tone: "wait", reason: `They called our office to join, from ${p.calledFrom}. Talk to them and register them with your link; you get the referral commission.${note}` };
+  }
   return p.contactedAt
     ? { label: "Contacted", tone: "wait", reason: `Our team contacted them on ${day(p.contactedAt)}.${note}` }
     : { label: "New", tone: "wait", reason: `Our team has this number and will contact them.${note}` };

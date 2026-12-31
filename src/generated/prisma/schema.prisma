@@ -1956,6 +1956,9 @@ model PartnerProspect {
   // Set by the team in the admin panel. The partner sees both.
   contactedAt  DateTime?
   adminNote    String?           @db.Text
+  // Where the person lives or works, when they called the office to join and the admin gave them to this partner.
+  // Null: the partner added the person.
+  calledFrom   String?
   joinedUserId String?
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt

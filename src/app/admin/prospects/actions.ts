@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { isProspectState, updateProspectByAdmin } from "@/lib/prospects";
+import { addProspect, isProspectState, ProspectError, updateProspectByAdmin } from "@/lib/prospects";
 
 export async function updateProspectAction(formData: FormData) {
   const session = await auth();
@@ -14,4 +14,18 @@ export async function updateProspectAction(formData: FormData) {
   const changed = state !== formData.get("was");
   await updateProspectByAdmin(String(formData.get("id") ?? ""), changed ? state : null, String(formData.get("note") ?? ""));
   revalidatePath("/admin/prospects");
+}
+
+/** Gives a person who called the office to a partner near them. */
+export async function givePartnerAction(input: { agentId: string; name: string; phone: string; place: string }): Promise<{ error?: string }> {
+  const session = await auth();
+  if (session?.user.role !== "ADMIN") return { error: "Please log in again." };
+  const place = String(input.place ?? "").trim().slice(0, 190);
+  if (!place) return { error: "Search the location first." };
+  try {
+    await addProspect(String(input.agentId), { kind: "CP_JOINING", name: input.name, phone: input.phone }, place);
+    return {};
+  } catch (e) {
+    return { error: e instanceof ProspectError ? e.message : "Could not save. Please try again." };
+  }
 }

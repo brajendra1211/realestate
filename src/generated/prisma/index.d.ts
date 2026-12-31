@@ -83540,6 +83540,7 @@ export namespace Prisma {
     stopReason: string | null
     contactedAt: Date | null
     adminNote: string | null
+    calledFrom: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -83557,6 +83558,7 @@ export namespace Prisma {
     stopReason: string | null
     contactedAt: Date | null
     adminNote: string | null
+    calledFrom: string | null
     joinedUserId: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -83574,6 +83576,7 @@ export namespace Prisma {
     stopReason: number
     contactedAt: number
     adminNote: number
+    calledFrom: number
     joinedUserId: number
     createdAt: number
     updatedAt: number
@@ -83593,6 +83596,7 @@ export namespace Prisma {
     stopReason?: true
     contactedAt?: true
     adminNote?: true
+    calledFrom?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -83610,6 +83614,7 @@ export namespace Prisma {
     stopReason?: true
     contactedAt?: true
     adminNote?: true
+    calledFrom?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -83627,6 +83632,7 @@ export namespace Prisma {
     stopReason?: true
     contactedAt?: true
     adminNote?: true
+    calledFrom?: true
     joinedUserId?: true
     createdAt?: true
     updatedAt?: true
@@ -83717,6 +83723,7 @@ export namespace Prisma {
     stopReason: string | null
     contactedAt: Date | null
     adminNote: string | null
+    calledFrom: string | null
     joinedUserId: string | null
     createdAt: Date
     updatedAt: Date
@@ -83751,6 +83758,7 @@ export namespace Prisma {
     stopReason?: boolean
     contactedAt?: boolean
     adminNote?: boolean
+    calledFrom?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -83773,12 +83781,13 @@ export namespace Prisma {
     stopReason?: boolean
     contactedAt?: boolean
     adminNote?: boolean
+    calledFrom?: boolean
     joinedUserId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "contactedAt" | "adminNote" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
+  export type PartnerProspectOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "agentId" | "kind" | "name" | "phone" | "status" | "joinedAt" | "stoppedAt" | "stopReason" | "contactedAt" | "adminNote" | "calledFrom" | "joinedUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerProspect"]>
   export type PartnerProspectInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     agent?: boolean | AgentProfileDefaultArgs<ExtArgs>
     messages?: boolean | PartnerProspect$messagesArgs<ExtArgs>
@@ -83803,6 +83812,7 @@ export namespace Prisma {
       stopReason: string | null
       contactedAt: Date | null
       adminNote: string | null
+      calledFrom: string | null
       joinedUserId: string | null
       createdAt: Date
       updatedAt: Date
@@ -84188,6 +84198,7 @@ export namespace Prisma {
     readonly stopReason: FieldRef<"PartnerProspect", 'String'>
     readonly contactedAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly adminNote: FieldRef<"PartnerProspect", 'String'>
+    readonly calledFrom: FieldRef<"PartnerProspect", 'String'>
     readonly joinedUserId: FieldRef<"PartnerProspect", 'String'>
     readonly createdAt: FieldRef<"PartnerProspect", 'DateTime'>
     readonly updatedAt: FieldRef<"PartnerProspect", 'DateTime'>
@@ -88923,6 +88934,7 @@ export namespace Prisma {
     stopReason: 'stopReason',
     contactedAt: 'contactedAt',
     adminNote: 'adminNote',
+    calledFrom: 'calledFrom',
     joinedUserId: 'joinedUserId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -89941,6 +89953,7 @@ export namespace Prisma {
     status: 'status',
     stopReason: 'stopReason',
     adminNote: 'adminNote',
+    calledFrom: 'calledFrom',
     joinedUserId: 'joinedUserId'
   };
 
@@ -97304,6 +97317,7 @@ export namespace Prisma {
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
     contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
+    calledFrom?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -97323,6 +97337,7 @@ export namespace Prisma {
     stopReason?: SortOrderInput | SortOrder
     contactedAt?: SortOrderInput | SortOrder
     adminNote?: SortOrderInput | SortOrder
+    calledFrom?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -97347,6 +97362,7 @@ export namespace Prisma {
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
     contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
+    calledFrom?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -97366,6 +97382,7 @@ export namespace Prisma {
     stopReason?: SortOrderInput | SortOrder
     contactedAt?: SortOrderInput | SortOrder
     adminNote?: SortOrderInput | SortOrder
+    calledFrom?: SortOrderInput | SortOrder
     joinedUserId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -97389,6 +97406,7 @@ export namespace Prisma {
     stopReason?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     contactedAt?: DateTimeNullableWithAggregatesFilter<"PartnerProspect"> | Date | string | null
     adminNote?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
+    calledFrom?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableWithAggregatesFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PartnerProspect"> | Date | string
@@ -105622,6 +105640,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105641,6 +105660,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105658,6 +105678,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105677,6 +105698,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105695,6 +105717,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -105711,6 +105734,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -105728,6 +105752,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -111942,6 +111967,7 @@ export namespace Prisma {
     stopReason?: SortOrder
     contactedAt?: SortOrder
     adminNote?: SortOrder
+    calledFrom?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -111959,6 +111985,7 @@ export namespace Prisma {
     stopReason?: SortOrder
     contactedAt?: SortOrder
     adminNote?: SortOrder
+    calledFrom?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -111976,6 +112003,7 @@ export namespace Prisma {
     stopReason?: SortOrder
     contactedAt?: SortOrder
     adminNote?: SortOrder
+    calledFrom?: SortOrder
     joinedUserId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -126835,6 +126863,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -126852,6 +126881,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -128262,6 +128292,7 @@ export namespace Prisma {
     stopReason?: StringNullableFilter<"PartnerProspect"> | string | null
     contactedAt?: DateTimeNullableFilter<"PartnerProspect"> | Date | string | null
     adminNote?: StringNullableFilter<"PartnerProspect"> | string | null
+    calledFrom?: StringNullableFilter<"PartnerProspect"> | string | null
     joinedUserId?: StringNullableFilter<"PartnerProspect"> | string | null
     createdAt?: DateTimeFilter<"PartnerProspect"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerProspect"> | Date | string
@@ -148831,6 +148862,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -148849,6 +148881,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -148881,6 +148914,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -148899,6 +148933,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -151114,6 +151149,7 @@ export namespace Prisma {
     stopReason?: string | null
     contactedAt?: Date | string | null
     adminNote?: string | null
+    calledFrom?: string | null
     joinedUserId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -152979,6 +153015,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -152996,6 +153033,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -153013,6 +153051,7 @@ export namespace Prisma {
     stopReason?: NullableStringFieldUpdateOperationsInput | string | null
     contactedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     adminNote?: NullableStringFieldUpdateOperationsInput | string | null
+    calledFrom?: NullableStringFieldUpdateOperationsInput | string | null
     joinedUserId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

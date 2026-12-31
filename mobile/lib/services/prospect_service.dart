@@ -13,6 +13,7 @@ class Prospect {
     required this.status,
     required this.createdAt,
     required this.statusInfo,
+    required this.invite,
   });
 
   final String id;
@@ -25,6 +26,9 @@ class Prospect {
   /// How far our team has got with this person; null from a server that is not updated yet.
   final ListingStatus? statusInfo;
 
+  /// The WhatsApp text for a person the office gave to this partner, who calls them. Null: our team contacts them.
+  final String? invite;
+
   bool get active => status == 'ACTIVE';
 
   factory Prospect.fromJson(Map<String, dynamic> j) => Prospect(
@@ -35,6 +39,7 @@ class Prospect {
         status: j['status'] as String,
         createdAt: DateTime.parse(j['createdAt'] as String),
         statusInfo: ListingStatus.fromJson(j['statusInfo']),
+        invite: j['invite'] as String?,
       );
 }
 

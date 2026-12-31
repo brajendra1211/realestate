@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { CheckCircle2, UserPlus } from "lucide-react";
+import { CheckCircle2, MessageCircle, PhoneCall, UserPlus } from "lucide-react";
 import { addProspectAction, markProspectJoinedAction, type ProspectActionState } from "@/app/agent/prospects/actions";
 import type { StatusInfo } from "@/lib/statusReason";
 
@@ -15,6 +15,8 @@ export type ProspectRow = {
   status: string; // ACTIVE | JOINED | STOPPED
   createdAt: string;
   statusInfo: StatusInfo;
+  /** The WhatsApp text for a person our office gave to this partner, who calls them. Null: our team contacts them. */
+  invite: string | null;
 };
 
 const TABS: { kind: ProspectKind; label: string; hint: string }[] = [
@@ -109,6 +111,21 @@ export function ProspectBoard({ rows, compact = false }: { rows: ProspectRow[]; 
                 </p>
                 <p className="mt-0.5 text-xs text-slate-400">Added {when(r.createdAt)}</p>
               </div>
+              {r.invite && (
+                <>
+                  <a href={`tel:${r.phone}`} className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700">
+                    <PhoneCall className="h-3.5 w-3.5" /> Call
+                  </a>
+                  <a
+                    href={`https://wa.me/${r.phone.replace(/\D/g, "")}?text=${encodeURIComponent(r.invite)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+                  </a>
+                </>
+              )}
               {r.status === "ACTIVE" && (
                 <button
                   type="button"

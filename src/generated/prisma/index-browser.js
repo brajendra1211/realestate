@@ -1229,6 +1229,7 @@ exports.Prisma.PartnerProspectScalarFieldEnum = {
   stopReason: 'stopReason',
   contactedAt: 'contactedAt',
   adminNote: 'adminNote',
+  calledFrom: 'calledFrom',
   joinedUserId: 'joinedUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2013,6 +2014,7 @@ exports.Prisma.PartnerProspectOrderByRelevanceFieldEnum = {
   status: 'status',
   stopReason: 'stopReason',
   adminNote: 'adminNote',
+  calledFrom: 'calledFrom',
   joinedUserId: 'joinedUserId'
 };
 

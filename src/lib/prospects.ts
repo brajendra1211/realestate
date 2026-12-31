@@ -1,4 +1,5 @@
 import type { PartnerProspect, Prisma } from "@/generated/prisma";
+import { findNearbyAgents } from "@/lib/agentGeo";
 import { prisma } from "@/lib/prisma";
 import { tellAdmins } from "@/lib/notifications";
 import { notifyUser } from "@/lib/notify";
@@ -75,11 +76,28 @@ export async function updateProspectByAdmin(id: string, state: ProspectState | n
 /** The text the team's WhatsApp opens with; a person reads it and presses send. */
 export function inviteText(p: { kind: string; name: string; agentCode: string | null; partner: string }, siteName: string) {
   if (p.kind === "CP_JOINING") {
-    const link = `${siteBase()}/register/agent${p.agentCode ? `?ref=${encodeURIComponent(p.agentCode)}` : ""}`;
-    return `Namaste ${p.name}, ${p.partner} ne aapko ${siteName} Channel Partner banne ke liye invite kiya hai. Judne ke liye: ${link}`;
+    return `Namaste ${p.name}, ${p.partner} ne aapko ${siteName} Channel Partner banne ke liye invite kiya hai. Judne ke liye: ${joinLink(p.agentCode)}`;
   }
   return `Namaste ${p.name}, ${p.partner} ne bataya ki aap apni property ${p.kind === "SALE" ? "bechna" : "rent par dena"} chahte hain. ${siteName} par yahan daaliye: ${siteBase()}/list-property`;
 }
+
+/** The registration page, with the partner's code as the referral when there is one. */
+export const joinLink = (agentCode: string | null) => `${siteBase()}/register/agent${agentCode ? `?ref=${encodeURIComponent(agentCode)}` : ""}`;
+
+/** The paid-up partners nearest to a place, for a person who called the office to join. */
+export async function partnersNear(point: { latitude: number; longitude: number }) {
+  const near = await findNearbyAgents(point.latitude, point.longitude, 100, 20);
+  const partners = await prisma.agentProfile.findMany({
+    where: { id: { in: near.map((n) => n.agentProfileId) }, agentCode: { not: null }, status: "APPROVED" },
+    select: { id: true, agentCode: true, shopName: true, shopAddress: true, city: true, user: { select: { name: true, phone: true } } },
+  });
+  return near.flatMap((n) => {
+    const p = partners.find((x) => x.id === n.agentProfileId);
+    if (!p) return [];
+    return [{ id: p.id, name: p.user.name ?? "Partner", phone: p.user.phone, code: p.agentCode, shop: p.shopName, address: p.shopAddress ?? p.city, joinLink: joinLink(p.agentCode), distanceKm: Math.round(n.distanceKm * 10) / 10 }];
+  });
+}
+export type NearPartner = Awaited<ReturnType<typeof partnersNear>>[number];
 
 function siteBase() {
   return (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || process.env.AUTH_URL || "https://pronesto.in").replace(/\/$/, "");
@@ -88,7 +106,8 @@ function siteBase() {
 // ---------------------------------------------------------------------------------------------------------------
 // Partner actions
 
-export async function addProspect(agentId: string, input: { kind: unknown; name: unknown; phone: unknown }) {
+/** `calledFrom`: the person called the office from there, and the admin gives them to this partner. */
+export async function addProspect(agentId: string, input: { kind: unknown; name: unknown; phone: unknown }, calledFrom?: string) {
   if (!isProspectKind(input.kind)) throw new ProspectError("Choose a column.");
   const kind = input.kind;
   const name = String(input.name ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
@@ -101,7 +120,7 @@ export async function addProspect(agentId: string, input: { kind: unknown; name:
     select: { agentCode: true, user: { select: { name: true, phone: true } } },
   });
   if (!agent) throw new ProspectError("Partner profile not found.");
-  if (agent.user.phone && last10(agent.user.phone) === last10(phone)) throw new ProspectError("This is your own number.");
+  if (!calledFrom && agent.user.phone && last10(agent.user.phone) === last10(phone)) throw new ProspectError("This is your own number.");
 
   if (kind === "CP_JOINING") {
     const already = await prisma.agentProfile.findFirst({
@@ -111,12 +130,24 @@ export async function addProspect(agentId: string, input: { kind: unknown; name:
     if (already) throw new ProspectError("This number already belongs to a Channel Partner.");
   }
 
-  const dup = await prisma.partnerProspect.findFirst({ where: { kind, phone, OR: [{ agentId }, { status: "ACTIVE" }] } });
+  const dup = await prisma.partnerProspect.findFirst({ where: { kind, phone, OR: [{ agentId }, { status: "ACTIVE" }] }, include: { agent: { select: { agentCode: true, user: { select: { name: true } } } } } });
+  if (dup && calledFrom) {
+    const holder = `${dup.agent.user.name} (${dup.agent.agentCode ?? "no code yet"})`;
+    throw new ProspectError(
+      dup.status === "ACTIVE"
+        ? `${holder} already has this number. To give it to another partner, first set it to Closed in All leads.`
+        : `${holder} had this number before. Open it again in All leads, or choose another partner.`,
+    );
+  }
   if (dup) {
     throw new ProspectError(dup.agentId === agentId ? "You have already added this number here." : "Another partner is already following up this number.");
   }
 
-  const added = await prisma.partnerProspect.create({ data: { agentId, kind, name, phone } });
+  const added = await prisma.partnerProspect.create({ data: { agentId, kind, name, phone, calledFrom } });
+  if (calledFrom) {
+    await alertPartner(agentId, "New partner for you", `${name} (${phone}) ne ${calledFrom} se Channel Partner banne ke liye office mein call kiya hai. Inse baat karein aur apne link se register karwayein: ${joinLink(agent.agentCode)}`);
+    return added;
+  }
   await tellAdmins("New partner lead", `${agent.user.name} (${agent.agentCode ?? "no code yet"}) added ${name}, ${phone}, for ${PROSPECT_KIND_LABEL[kind]}.`, "/admin/prospects");
   return added;
 }

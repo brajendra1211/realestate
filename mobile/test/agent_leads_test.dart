@@ -44,6 +44,7 @@ final _fake = <String, Object>{
     'prospects': [
       {'id': 'p1', 'kind': 'CP_JOINING', 'name': 'Rohit Sharma', 'phone': '+916000000011', 'status': 'ACTIVE', 'createdAt': _now.toIso8601String(), 'statusInfo': {'label': 'Contacted', 'tone': 'wait', 'reason': 'Our team contacted them on 28 Dec 2026. Note from our team: Will send documents on Monday.'}},
       {'id': 'p2', 'kind': 'CP_JOINING', 'name': 'Priya Verma with a much longer full name', 'phone': '+916000000012', 'status': 'JOINED', 'createdAt': _now.toIso8601String(), 'statusInfo': {'label': 'Joined', 'tone': 'ok', 'reason': 'They became a Channel Partner with this number on 28 Dec 2026.'}},
+      {'id': 'p4', 'kind': 'CP_JOINING', 'name': 'Suresh Kumar', 'phone': '+916000000014', 'status': 'ACTIVE', 'createdAt': _now.toIso8601String(), 'invite': 'Namaste', 'statusInfo': {'label': 'Call them', 'tone': 'wait', 'reason': 'They called our office to join, from Sector 62, Noida. Talk to them and register them with your link; you get the referral commission.'}},
       // What a server that is not updated yet sends.
       {'id': 'p3', 'kind': 'CP_JOINING', 'name': 'Amit Gupta', 'phone': '+916000000013', 'status': 'JOINED', 'stopReason': 'MANUAL', 'createdAt': _now.toIso8601String(), 'sent': 1, 'total': 4, 'nextAt': null},
     ],
@@ -122,7 +123,8 @@ void main() {
           expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           if (s.key == 'prospects') {
             expect(find.text('Rohit Sharma'), findsOneWidget);
-            expect(find.text('Mark joined'), findsOneWidget); // only the open one
+            expect(find.text('Mark joined'), findsNWidgets(2)); // only the open ones
+            expect(find.text('WhatsApp'), findsOneWidget); // only the one the office gave to this partner
             expect(find.text('Contacted'), findsOneWidget);
             expect(find.textContaining('Will send documents on Monday'), findsOneWidget);
           } else if (s.key == 'buyer_leads') {

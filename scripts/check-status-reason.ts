@@ -27,9 +27,10 @@ is({ ...live, listingExpiresAt: inDays(-0.1) }, "Ended", /Renew it/);
 // A reason left over from before the listing went live again is not shown.
 is({ ...live, statusNote: "Old reason" }, "Live", /^(?!.*Old reason)/);
 
-const lead = { kind: "CP_JOINING", status: "ACTIVE", stopReason: null, contactedAt: null, joinedAt: null, stoppedAt: null, adminNote: null };
+const lead = { kind: "CP_JOINING", status: "ACTIVE", stopReason: null, contactedAt: null, joinedAt: null, stoppedAt: null, adminNote: null, calledFrom: null };
 assert.deepEqual(prospectStatus(lead), { label: "New", tone: "wait", reason: "Our team has this number and will contact them." });
 assert.match(prospectStatus({ ...lead, contactedAt: new Date(), adminNote: "Call on Monday" }).reason, /contacted them on .*Note from our team: Call on Monday$/);
+assert.match(prospectStatus({ ...lead, calledFrom: "Sector 62" }).reason, /called our office to join, from Sector 62\./);
 assert.match(prospectStatus({ ...lead, status: "JOINED", stopReason: "AUTO_MATCH", joinedAt: new Date() }).reason, /became a Channel Partner/);
 assert.match(prospectStatus({ ...lead, kind: "SALE", status: "JOINED", stopReason: "AUTO_MATCH" }).reason, /posted their property/);
 assert.equal(prospectStatus({ ...lead, status: "STOPPED" }).label, "Closed");

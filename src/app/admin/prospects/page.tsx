@@ -68,6 +68,11 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
     <AdminPage
       title="Partner leads & invites"
       description="Every name and number a partner adds under Leads & invites comes here. Nothing is sent to them automatically: call or message them yourself, then save the status."
+      actions={
+        <Link href="/admin/prospects/new" className={btnPrimary}>
+          <UserPlus className="h-4 w-4" /> New partner called
+        </Link>
+      }
     >
       <AutoRefresh seconds={20} />
 
@@ -135,7 +140,7 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
                     </p>
                     <p className="font-semibold text-slate-700">{p.phone}</p>
                     <p className="mt-1 text-sm text-slate-500">
-                      Added by{" "}
+                      {p.calledFrom ? `Called the office from ${p.calledFrom} · Given to` : "Added by"}{" "}
                       <Link href={`/admin/people/${p.agent.userId}`} className="font-semibold text-brand-700 hover:underline">
                         {partner}
                       </Link>

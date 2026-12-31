@@ -34,12 +34,12 @@ export default async function AgentBrochuresPage({ searchParams }: { searchParam
       <h1 className="text-2xl font-bold text-slate-900">Property Brochure Maker</h1>
       <p className="mt-1 text-sm text-slate-500">
         Kisi bhi property ka apne naam aur partner code ke saath brochure banaiye. ₹{BROCHURE_PACK_PRICE} mein{" "}
-        {BROCHURE_PACK_CREDITS} brochure; credits khatam hone par dobara ₹{BROCHURE_PACK_PRICE} recharge.
+        {BROCHURE_PACK_CREDITS} credits: 1 credit mein ek brochure, ya doosre partner ki ek property ka number. Khatam hone par dobara ₹{BROCHURE_PACK_PRICE} recharge.
       </p>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Brochure credits left</p>
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Credits left</p>
           <p className={`mt-1 text-4xl font-black ${credits > 0 ? "text-emerald-600" : "text-red-600"}`}>{credits}</p>
         </div>
         <BrochureRechargeButton price={BROCHURE_PACK_PRICE} credits={BROCHURE_PACK_CREDITS} />
@@ -54,7 +54,7 @@ export default async function AgentBrochuresPage({ searchParams }: { searchParam
             id="property"
             name="property"
             required
-            placeholder="e.g. MP-123456 ya https://…/listings/3bhk-gaur-city"
+            placeholder="e.g. PROP-NOI-2026-1001"
             className="min-w-[240px] flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
           <button
@@ -72,7 +72,7 @@ export default async function AgentBrochuresPage({ searchParams }: { searchParam
       </form>
 
       <h2 className="mt-8 text-lg font-bold text-slate-900">Meri brochures</h2>
-      <p className="text-xs text-slate-500">Purani brochure dobara kholna free hai.</p>
+      <p className="text-xs text-slate-500">Purani brochure dobara kholna free hai. Wahi brochure dobara banane par bhi credit nahi kat-ta.</p>
       {brochures.length === 0 ? (
         <p className="mt-3 text-sm text-slate-400">Abhi koi brochure nahi bani.</p>
       ) : (

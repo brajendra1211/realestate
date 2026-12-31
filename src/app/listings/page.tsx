@@ -1,4 +1,5 @@
 import { PageBanner } from "@/components/ui/PageBanner";
+import { PropertyCode } from "@/components/PropertyCode";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getPublicListings } from "@/lib/listing";
@@ -7,7 +8,6 @@ import { formatINR } from "@/lib/format";
 import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
 import { auth } from "@/auth";
-import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 
 type SearchParams = Promise<{ city?: string; listingType?: string; agentCode?: string }>;
 
@@ -31,7 +31,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
         title="Channel Partner Listings"
         subtitle={
           isPartner
-            ? `Pick the property your buyer likes. ₹${PARTNER_UNLOCK_FEE} opens its full address and the number of the partner who has it.`
+            ? "Pick the property your buyer likes. 1 credit opens its full address and the number of the partner who has it."
             : `Free to browse. Pay ₹${unlockPassAmount} once to open the exact address and agent contact of every listing.`
         }
       >
@@ -65,11 +65,11 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => (
-            <a
+            <div
               key={listing.id}
-              href={`/listings/${listing.slug}`}
               className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/10"
             >
+              <a href={`/listings/${listing.slug}`} className="block">
               <div className="relative aspect-video w-full overflow-hidden bg-slate-100">
                 {listing.images[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -82,7 +82,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   <div className="flex h-full items-center justify-center text-sm text-slate-400">No photo</div>
                 )}
                 <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
-                  🔒 Unlock for ₹{isPartner ? PARTNER_UNLOCK_FEE : unlockPassAmount}
+                  🔒 {isPartner ? "Open with 1 credit" : `Unlock for ₹${unlockPassAmount}`}
                 </span>
                 {(() => {
                   const urgency = getAgreementUrgency(listing.agreementExpiryDate, listing.agreementStartDate);
@@ -103,7 +103,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   return null;
                 })()}
               </div>
-              <div className="p-4">
+              <div className="px-4 pt-4">
                 <p className="text-lg font-bold text-slate-900">{formatINR(listing.price)}</p>
                 <p className="mt-1 text-sm text-slate-600">
                   {listing.bedrooms ? `${listing.bedrooms} BHK · ` : ""}
@@ -116,9 +116,10 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   </svg>
                   {listing.masterProperty.locality ?? listing.masterProperty.city}
                 </p>
-                <p className="mt-1 font-mono text-xs text-slate-400">{listing.masterProperty.masterId}</p>
               </div>
-            </a>
+              </a>
+              <PropertyCode code={listing.masterProperty.masterId} className="mx-4 mb-4 mt-2" />
+            </div>
           ))}
         </div>
       )}

@@ -135,7 +135,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                                   style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                                 ),
                                 Text(
-                                  'Opens phone numbers and exact addresses here, in every partner shop and on every property.',
+                                  'Opens phone numbers and exact addresses here, in every partner shop and on every property. ${agent.name} is then your channel partner.',
                                   style: AppTextStyles.caption,
                                 ),
                               ],
@@ -211,7 +211,7 @@ class _AgentShopScreenState extends State<AgentShopScreen> {
                         child: ListingCard(
                           listing: l,
                           photoTag: tag,
-                          onTap: () => context.push(RoutePaths.listingDetailPath(l.slug), extra: (tag: tag, url: l.coverImageUrl)),
+                          onTap: () => context.push(RoutePaths.listingDetailPath(l.slug, shop: data.isUnlocked || partner ? null : widget.agentCode), extra: (tag: tag, url: l.coverImageUrl)),
                         ),
                       );
                     },

@@ -52,16 +52,8 @@ export async function EditPropertyView({
 
   const matchedCity = await prisma.city.findFirst({
     where: { name: property.city },
-    select: { id: true, stateId: true, state: { select: { countryId: true } } },
+    select: { id: true },
   });
-  const matchedLocality =
-    matchedCity && property.locality
-      ? await prisma.locality.findFirst({
-          where: { cityId: matchedCity.id, name: property.locality },
-          select: { id: true },
-        })
-      : null;
-
   const amenityOptions = await prisma.amenity.findMany({ orderBy: { order: "asc" } });
 
   return (
@@ -87,7 +79,7 @@ export async function EditPropertyView({
       )}
       {error === "location" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Please select a country, state, and city before submitting.
+          Please choose the property location before submitting.
         </p>
       )}
 
@@ -96,7 +88,6 @@ export async function EditPropertyView({
           action={updateProperty}
           submitLabel="Save changes"
           amenityOptions={amenityOptions}
-          allowManualCoordinates={isAdminLike}
           defaultValues={{
             id: property.id,
             title: property.title,
@@ -120,10 +111,7 @@ export async function EditPropertyView({
             images: property.images.map((image) => ({ url: image.url, category: image.category })),
             brochureUrl: property.brochureUrl,
             youtubeUrl: property.youtubeUrl,
-            countryId: matchedCity?.state.countryId ?? null,
-            stateId: matchedCity?.stateId ?? null,
             cityId: matchedCity?.id ?? null,
-            localityId: matchedLocality?.id ?? null,
             projectId: property.projectId,
             commercialSubtype: property.commercialSubtype,
             pgGender: property.pgGender,
@@ -246,7 +234,7 @@ export async function NewPropertyView({
       )}
       {error === "location" && (
         <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Please select a country, state, and city before submitting.
+          Please choose the property location before submitting.
         </p>
       )}
 
@@ -256,7 +244,6 @@ export async function NewPropertyView({
           submitLabel={isAdminLister ? "Publish property" : "Submit for review"}
           amenityOptions={amenityOptions}
           listAsOptions={listAsOptions}
-          allowManualCoordinates={isAdminLister}
           isAdmin={isAdminLister}
         />
       </div>

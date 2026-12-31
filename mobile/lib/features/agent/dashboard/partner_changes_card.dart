@@ -13,7 +13,10 @@ Future<List<PartnerChangeRow>> fetchPartnerChanges() async {
   return [
     for (final c in (res.data['changes'] as List<dynamic>? ?? []))
       (
-        summary: (c['summary'] as String?)?.trim().isNotEmpty == true ? c['summary'] as String : (c['kind'] == 'BUYER' ? 'Buyer request' : 'Owner request'),
+        summary: [
+          if (c['customerName'] case final String name when name.isNotEmpty) name,
+          if (c['summary'] case final String s when s.trim().isNotEmpty) s else c['kind'] == 'OWNER' ? 'Owner request' : 'Buyer request',
+        ].join(' · '),
         reason: c['reason'] as String? ?? '',
         at: DateTime.tryParse(c['createdAt'] as String? ?? '')?.toLocal() ?? DateTime.now(),
       ),
@@ -68,7 +71,7 @@ class _PartnerChangesCardState extends State<PartnerChangesCard> {
                 ],
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text('These requests were taken away from you. Answer calls quickly and visit on time to keep them.', style: AppTextStyles.caption),
+              Text('They are not your customers any more. Answer calls quickly and visit on time to keep them.', style: AppTextStyles.caption),
               for (final r in rows.take(5)) ...[
                 const SizedBox(height: AppSpacing.s12),
                 Text(r.summary, style: AppTextStyles.bodyBold),

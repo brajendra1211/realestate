@@ -10,6 +10,7 @@ import { readAmenitiesFromForm } from "@/lib/amenities";
 import { getListingUsage, getActiveSubscription } from "@/lib/listing-quota";
 import { getLeadUsage } from "@/lib/lead-quota";
 import { findOrCreateLocality } from "@/lib/locality";
+import { joinAddress } from "@/lib/joinAddress";
 import { addListingDuration } from "@/lib/propertyVisibility";
 import { createPlanPurchaseOrder, confirmPlanPurchase, PlanPurchaseError } from "@/lib/planPurchase";
 import { geocodeWithFallback } from "@/lib/geocode";
@@ -53,31 +54,25 @@ function readPropertyCondition(formData: FormData): "NEW_BOOKING" | "RESALE" | n
   return raw === "NEW_BOOKING" || raw === "RESALE" ? raw : null;
 }
 
-function readManualCoords(formData: FormData) {
-  const latitude = Number(formData.get("newLocalityLatitude"));
-  const longitude = Number(formData.get("newLocalityLongitude"));
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
-  if (latitude === 0 && longitude === 0) return null;
-  return { latitude, longitude };
-}
-
 async function resolveLocalityName(formData: FormData) {
   const cityId = String(formData.get("cityId") ?? "").trim();
-  const newLocalityName = String(formData.get("newLocalityName") ?? "").trim();
+  const name = String(formData.get("locality") ?? "").trim();
 
-  if (newLocalityName && cityId) {
-    const locality = await findOrCreateLocality(newLocalityName, cityId, readManualCoords(formData));
+  // Only an area chosen from the map becomes one of our localities, never typed words.
+  if (name && cityId && chosenPoint(formData.get("placePoint"))) {
+    const locality = await findOrCreateLocality(name, cityId);
     if (locality) return locality.name;
   }
 
-  return String(formData.get("locality") ?? "").trim() || null;
+  return name || null;
 }
 
 async function readPropertyFields(formData: FormData) {
   const listingType = String(formData.get("listingType") ?? "SALE") as "SALE" | "RENT";
   const locality = await resolveLocalityName(formData);
   const city = String(formData.get("city") ?? "").trim();
-  const address = String(formData.get("address") ?? "").trim() || null;
+  const typedAddress = String(formData.get("address") ?? "").trim();
+  const address = typedAddress ? joinAddress(typedAddress, formData.get("location")) : null;
 
   // Best-effort, same geocode-then-Overpass pipeline agent/Gold listings
   // already use (src/lib/listing.ts, src/lib/goldListing.ts) — a plain

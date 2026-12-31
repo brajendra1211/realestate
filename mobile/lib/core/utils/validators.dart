@@ -10,7 +10,8 @@ class Validators {
 
   static String? email(String? value) {
     if (value == null || value.trim().isEmpty) return 'Email is required';
-    final regex = RegExp(r'^[\w\.\-]+@[\w\-]+\.[a-zA-Z]{2,}$');
+    // The server's own rule, so name@firm.co.in and name+tag@mail.com pass here too.
+    final regex = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
     if (!regex.hasMatch(value.trim())) return 'Enter a valid email';
     return null;
   }

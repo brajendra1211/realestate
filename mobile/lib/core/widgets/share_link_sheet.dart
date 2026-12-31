@@ -10,6 +10,21 @@ import 'app_bottom_sheet.dart';
 /// The full address of a page on the site (the server sends the path of its payment page).
 String siteLink(String path) => '${ApiClient.baseUrl}$path';
 
+/// Copies a link to send in any other app.
+Future<void> copyLink(BuildContext context, String text) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied. Paste it anywhere to share.')));
+}
+
+/// Opens WhatsApp with [text] ready to send; copies it when WhatsApp cannot be opened.
+Future<void> shareOnWhatsApp(BuildContext context, String text) async {
+  final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
+  if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && context.mounted) {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp. The link is copied.')));
+  }
+}
+
 /// "Share payment link": send the link on WhatsApp or copy it, so someone else can pay for it too.
 Future<void> showShareLinkSheet(BuildContext context, {required String message, required String path}) {
   final link = siteLink(path);
@@ -30,22 +45,17 @@ Future<void> showShareLinkSheet(BuildContext context, {required String message, 
           ListTile(
             leading: const Icon(Icons.send_outlined, color: AppColors.primaryDark),
             title: const Text('Share on WhatsApp'),
-            onTap: () async {
+            onTap: () {
               Navigator.of(ctx).pop();
-              final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent(text)}');
-              if (!await launchUrl(uri, mode: LaunchMode.externalApplication) && context.mounted) {
-                await Clipboard.setData(ClipboardData(text: text));
-                if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open WhatsApp. The link is copied.')));
-              }
+              shareOnWhatsApp(context, text);
             },
           ),
           ListTile(
             leading: const Icon(Icons.link_rounded, color: AppColors.primaryDark),
             title: const Text('Copy link'),
-            onTap: () async {
-              await Clipboard.setData(ClipboardData(text: text));
-              if (ctx.mounted) Navigator.of(ctx).pop();
-              if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied. Paste it anywhere to share.')));
+            onTap: () {
+              Navigator.of(ctx).pop();
+              copyLink(context, text);
             },
           ),
         ],

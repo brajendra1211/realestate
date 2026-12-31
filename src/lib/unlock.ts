@@ -69,7 +69,7 @@ export async function unlockAgentListing(buyerId: string, agentListingId: string
 
   const listing = await prisma.agentListing.findUnique({
     where: { id: agentListingId },
-    include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
   if (!listing) throw new UnlockServiceError("notFound");
 

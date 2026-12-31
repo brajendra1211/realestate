@@ -118,7 +118,7 @@ export async function registerInvestor(agentProfileId: string, input: InvestorRe
 export async function confirmInvestorPayment(investorProfileId: string, paymentMode: PaymentMode) {
   const investor = await prisma.investorProfile.findUnique({
     where: { id: investorProfileId },
-    include: { referringAgent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { referringAgent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
   if (!investor) throw new InvestorServiceError("notFound");
   if (investor.feeStatus === "PAID") return investor;
@@ -232,7 +232,7 @@ export async function distributeInvestorDealProfit(input: DistributeProfitInput)
 
   const investor = await prisma.investorProfile.findUnique({
     where: { id: input.investorProfileId },
-    include: { referringAgent: { include: { user: { select: { phone: true, email: true } } } }, user: true },
+    include: { referringAgent: { include: { user: { select: { id: true, phone: true, email: true } } } }, user: true },
   });
   if (!investor) throw new InvestorServiceError("notFound");
 

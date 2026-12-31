@@ -19,15 +19,11 @@ import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../../core/utils/property_type_options.dart';
 import '../../../core/widgets/form_section.dart';
-import '../../../core/widgets/location_picker_field.dart';
-import '../../../core/widgets/place_field.dart';
+import '../../../core/widgets/property_address_fields.dart';
 import '../../../models/agent_profile.dart';
-import '../../../models/geo_option.dart';
 import '../../../services/self_listing_service.dart';
 import '../../../services/agent_listings_service.dart';
 import '../../../services/agent_service.dart';
-import '../../../services/geo_service.dart';
-import '../../../services/places_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/nearby_places_card.dart';
@@ -46,17 +42,12 @@ class AgentListingFormScreen extends StatefulWidget {
 class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
   late final AgentService _agentService;
   late final AgentListingsService _listingsService;
-  late final GeoService _geoService;
   late Future<AgentProfile> _profileFuture;
 
   final _addressFormKey = GlobalKey<FormState>();
   final _detailsFormKey = GlobalKey<FormState>();
 
-  GeoOption? _selectedCity;
-  GeoOption? _selectedLocality;
-  final _addressController = TextEditingController();
-  final _place = PlacePick();
-  bool _cityPicked = false; // by hand: only then the address is searched in that city
+  final _address = PropertyAddress();
   String _pin = '';
 
   final _titleController = TextEditingController();
@@ -85,13 +76,12 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     super.initState();
     _agentService = AgentService(ApiClient.instance.dio);
     _listingsService = AgentListingsService(ApiClient.instance.dio);
-    _geoService = GeoService(ApiClient.instance.dio);
     _profileFuture = _agentService.me();
   }
 
   @override
   void dispose() {
-    _addressController.dispose();
+    _address.dispose();
     _titleController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
@@ -99,21 +89,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
       c.dispose();
     }
     super.dispose();
-  }
-
-  /// The city must be one of ours, so a city we do not have is still picked by hand.
-  void _useAddress(Place place) {
-    setState(() {
-      if (place.cityId != null) {
-        _selectedCity = GeoOption(id: place.cityId!, name: place.city);
-        _selectedLocality = place.area.isEmpty ? null : GeoOption(id: '', name: place.area);
-        _cityPicked = false;
-      }
-      if (place.pincode.isNotEmpty) {
-        _pin = place.pincode;
-        _typeValues.set('td_pinCode', _pin);
-      }
-    });
   }
 
   Future<void> _searchDuplicates() async {
@@ -124,10 +99,10 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
     });
     try {
       final result = await _listingsService.dedupSearch(
-        city: _selectedCity!.name,
-        locality: _selectedLocality?.name ?? '',
-        address: _addressController.text.trim(),
-        placePoint: _place.point,
+        city: _address.city,
+        locality: _address.locality,
+        address: _address.full,
+        placePoint: _address.point,
       );
       setState(() {
         _dedupResult = result;
@@ -178,8 +153,8 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
 
       final newId = await _listingsService.createListing(
         masterPropertyId: _selectedMasterId,
-        city: _selectedCity!.name,
-        locality: _selectedLocality?.name,
+        city: _address.city,
+        locality: _address.locality.isEmpty ? null : _address.locality,
         latitude: _dedupResult!.latitude,
         longitude: _dedupResult!.longitude,
         title: _titleController.text.trim(),
@@ -188,7 +163,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
         propertyType: _propertyType,
         typeFields: _payloadForListingType(),
         price: int.parse(_priceController.text.trim()),
-        exactAddress: _addressController.text.trim(),
+        exactAddress: _address.full,
         videoUrl: _videoControllers
             .map((c) => c.text.trim())
             .where((u) => u.isNotEmpty)
@@ -284,7 +259,6 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
             subtitle: 'We check this against nearby listings to avoid duplicates.',
             stepNumber: 1,
             children: [
-              // The type comes first so the location can ask for what that type needs (society / tower name, pin code).
               PropertyTypeField(
                 value: _propertyType,
                 onChanged: (v) => setState(() {
@@ -292,39 +266,12 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   _typeValues.setType(v);
                 }),
               ),
-              TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {'societyName'}),
-              PlaceField(
-                controller: _addressController,
-                pick: _place,
-                whole: true,
-                near: _cityPicked ? _selectedCity?.name : null,
-                onPlace: _useAddress,
-                decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
-                validator: (v) => Validators.required(v, label: 'Address'),
-              ),
-              CityPickerField(
-                key: ValueKey('city ${_selectedCity?.id}'),
-                geoService: _geoService,
-                initialValue: _selectedCity,
-                onChanged: (city) => setState(() {
-                  _selectedCity = city;
-                  _selectedLocality = null;
-                  _cityPicked = true;
-                  _place.clear();
-                }),
-                validator: (v) => v == null ? 'City is required' : null,
-              ),
-              LocalityPickerField(
-                key: ValueKey('${_selectedCity?.id} ${_selectedLocality?.name}'),
-                geoService: _geoService,
-                cityId: _selectedCity?.id,
-                initialValue: _selectedLocality,
-                onChanged: (locality) => setState(() { _selectedLocality = locality; }),
-              ),
-              // Keyed: a pin code filled in by the address has to show in its box.
-              KeyedSubtree(
-                key: ValueKey(_pin),
-                child: TypeSpecificFields(values: _typeValues, listingType: _listingType, onlyFields: const {}, onlyExtras: const {'pinCode'}),
+              PropertyAddressFields(
+                value: _address,
+                onPlace: (place) {
+                  _pin = place.pincode;
+                  _typeValues.set('td_pinCode', _pin);
+                },
               ),
             ],
           ),
@@ -420,7 +367,7 @@ class _AgentListingFormScreenState extends State<AgentListingFormScreen> {
                   ),
                 ],
               ),
-              TypeSpecificFields(values: _typeValues, price: _priceController, listingType: _listingType, hiddenFields: {..._chargeFields, 'societyName'}, hiddenExtras: const {'pinCode'}),
+              TypeSpecificFields(values: _typeValues, price: _priceController, listingType: _listingType, hiddenFields: _chargeFields, hiddenExtras: {if (_pin.isNotEmpty) 'pinCode'}),
               if (_dedupResult != null) NearbyPlacesCard(latitude: _dedupResult!.latitude, longitude: _dedupResult!.longitude),
               const SizedBox(height: AppSpacing.sm),
               Row(

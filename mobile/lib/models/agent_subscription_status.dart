@@ -24,6 +24,15 @@ class AgentSubscriptionStatus {
   final int daysRemaining;
   final bool renewalAlertActive;
 
+  /// Prime switched on by the company has no end date: active, the same as "My plan and payments" says.
+  bool get openEnded => primeStatus && currentSubscription == null;
+
+  /// Days before the end from which a running plan can be renewed. The website and "My plan and payments" use the same.
+  static const renewWithinDays = 5;
+
+  /// Money can be taken now: no plan, plan ended, or ending soon.
+  bool get payDue => !openEnded && (!primeStatus || daysRemaining <= renewWithinDays);
+
   factory AgentSubscriptionStatus.fromJson(Map<String, dynamic> json) {
     final current = json['currentSubscription'] as Map<String, dynamic>?;
     return AgentSubscriptionStatus(

@@ -404,7 +404,7 @@ export default async function AgentDashboardPage({ searchParams }: { searchParam
                 <div key={entry.id} className="flex items-center justify-between gap-4 px-4 py-3 text-sm">
                   <div className="min-w-0">
                     <p className="font-semibold text-ink">{COMMISSION_LABELS[entry.type] ?? entry.type}</p>
-                    <p className="truncate text-xs text-slate-500">{entry.note || "Commission credit"}</p>
+                    <p className="truncate text-xs text-slate-500">{[entry.payer, entry.propertyCode, entry.note || "Commission credit"].filter(Boolean).join(" · ")}</p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="font-display text-lg font-semibold text-emerald-700">+{formatINR(entry.amount)}</p>

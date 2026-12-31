@@ -36,7 +36,7 @@ export async function submitEnquiry(
       message: message || null,
     },
     include: {
-      property: { select: { title: true, owner: { select: { phone: true, email: true } } } },
+      property: { select: { title: true, owner: { select: { id: true, phone: true, email: true } } } },
     },
   });
 

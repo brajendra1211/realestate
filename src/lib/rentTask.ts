@@ -11,6 +11,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { buildSpecRows, isPropertyType, stdFieldsFromJson } from "@/lib/propertyTypeSpec";
 import { assertBuyRequirement, createBuyRequirement, DispatchServiceError, type BuyRequirementInput } from "@/lib/dispatch";
 import { chosenPoint } from "@/lib/places";
+import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 
 /**
  * "Post my Rent requirement": the customer fills the whole form and pays once (the fee is the company's).
@@ -155,7 +156,7 @@ export async function confirmRentRequirement(
     console.error("rent task alert failed", e),
   );
   await notifyUser(
-    { ...f.buyer, email: null },
+    { ...f.buyer, id: buyerId, email: null },
     "We have your Rent requirement. A verified partner near the area will call you.",
     "We have your Rent requirement",
   ).catch(() => {});
@@ -235,6 +236,7 @@ export async function rentTasksFor(agentProfileId: string) {
       createdAt: r.createdAt,
       accepted: mine,
       propertyType: r.propertyType,
+      title: `${r.propertyType ? (PROPERTY_TYPE_LABELS[r.propertyType] ?? r.propertyType) : "Any property"} on rent`,
       where: [d.society, d.locality, d.city].filter(Boolean).join(", "),
       rows: [...(d.rows ?? []), ...(d.notes ? [["Other needs", d.notes] as [string, string]] : [])],
       clientName: mine ? d.name || r.buyer.name : null,
@@ -261,7 +263,7 @@ export async function acceptRentTask(taskId: string, agentProfileId: string) {
   });
   if (claim.count === 0) throw new DispatchServiceError("alreadyTaken");
 
-  const task = await prisma.dispatchRequest.findUniqueOrThrow({ where: { id: taskId }, include: { buyer: { select: { name: true, phone: true, email: true } } } });
+  const task = await prisma.dispatchRequest.findUniqueOrThrow({ where: { id: taskId }, include: { buyer: { select: { id: true, name: true, phone: true, email: true } } } });
   await notifyUser(
     task.buyer,
     `A verified partner (${agent.user.name ?? agent.agentCode}${agent.user.phone ? `, ${agent.user.phone}` : ""}) has taken up your Rent requirement and will call you shortly.`,

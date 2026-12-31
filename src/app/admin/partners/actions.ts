@@ -83,7 +83,7 @@ export async function creditCommissionManuallyAction(formData: FormData) {
 
   const agent = await prisma.agentProfile.findUnique({
     where: { id: agentId },
-    include: { user: { select: { phone: true, email: true } } },
+    include: { user: { select: { id: true, phone: true, email: true } } },
   });
   if (!agent) redirect("/admin/partners?tab=commissions&error=manual");
 

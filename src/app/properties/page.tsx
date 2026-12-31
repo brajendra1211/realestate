@@ -146,7 +146,7 @@ export default async function PropertiesPage({
           where: agentListingWhere,
           include: {
             images: { orderBy: { order: "asc" } },
-            masterProperty: { select: { city: true, locality: true } },
+            masterProperty: { select: { masterId: true, city: true, locality: true } },
           },
           orderBy: { createdAt: "desc" },
           take: 80,
@@ -217,6 +217,7 @@ export default async function PropertiesPage({
       images: l.images,
       createdAt: l.createdAt,
       detailHref: `/listings/${l.slug}`,
+      propertyCode: l.masterProperty.masterId,
     })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 

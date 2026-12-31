@@ -16,5 +16,15 @@ export async function requireAgentApi() {
   return { agent } as const;
 }
 
+/** For what only an approved partner on a paid plan may use. */
+export async function requirePaidAgentApi() {
+  const g = await requireAgentApi();
+  if ("error" in g) return g;
+  if (g.agent.status !== "APPROVED" || !g.agent.primeStatus) {
+    return { error: NextResponse.json({ error: "This needs an approved partner account with an active plan." }, { status: 403 }) } as const;
+  }
+  return g;
+}
+
 export const fail = (error: unknown, fallback = "Something went wrong.", status = 400) =>
   NextResponse.json({ error: error instanceof Error && error.message ? error.message : fallback }, { status });

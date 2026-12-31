@@ -372,7 +372,7 @@ export default async function AgentCommissionsPage() {
                       {entry.type}
                     </td>
                     <td className="px-4 py-2.5 text-slate-600 truncate max-w-xs">
-                      {entry.note ?? "Commission Credit"}
+                      {[entry.payer, entry.propertyCode, entry.note ?? "Commission Credit"].filter(Boolean).join(" · ")}
                     </td>
                     <td className="px-4 py-2.5 text-right font-black text-emerald-700 whitespace-nowrap">
                       +{formatINR(entry.amount)}

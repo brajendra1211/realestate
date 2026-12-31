@@ -8,11 +8,13 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../../core/notifications/push_notifications.dart';
 import '../../../core/utils/error_messages.dart';
+import '../../../core/widgets/empty_state.dart';
+import '../../../core/widgets/error_view.dart';
 import '../../../models/broadcast.dart';
 import '../../../services/agent_broadcast_service.dart';
 import '../../../services/agent_deals_service.dart';
-import '../../../services/agent_service.dart';
 import '../deals/agent_deal_detail_screen.dart';
 import '../../../core/widgets/back_app_bar.dart';
 
@@ -39,23 +41,18 @@ class BroadcastDetailChatScreen extends StatefulWidget {
 class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
   late final AgentBroadcastService _service;
   final _messageController = TextEditingController();
-  final _scrollController = ScrollController();
   List<AgentChatMessage> _messages = [];
   Timer? _pollTimer;
   bool _loading = true;
+  String? _error;
+  late final String _thread = '${widget.broadcastId}/${widget.otherAgentId}';
   bool _sending = false;
-  // AgentChatMessage.fromAgentId is an AgentProfile.id, not the User.id that
-  // AgentAuthProvider carries from the session — fetched once here so
-  // "isMine" bubble alignment actually matches the right record.
-  String? _myAgentProfileId;
 
   @override
   void initState() {
     super.initState();
     _service = AgentBroadcastService(ApiClient.instance.dio);
-    AgentService(ApiClient.instance.dio).me().then((profile) {
-      if (mounted) setState(() { _myAgentProfileId = profile.id; });
-    });
+    PushNotifications.openChat = _thread;
     _loadMessages();
     _pollTimer = Timer.periodic(const Duration(seconds: 4), (_) => _loadMessages(silent: true));
   }
@@ -64,7 +61,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
   void dispose() {
     _pollTimer?.cancel();
     _messageController.dispose();
-    _scrollController.dispose();
+    if (PushNotifications.openChat == _thread) PushNotifications.openChat = null;
     super.dispose();
   }
 
@@ -75,11 +72,20 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
       setState(() {
         _messages = messages;
         _loading = false;
+        _error = null;
       });
-    } catch (_) {
-      if (!silent && mounted) setState(() { _loading = false; });
+    } catch (e) {
+      // While it is open, a lost connection just waits for the next round.
+      if (!silent && mounted) {
+        setState(() {
+          _loading = false;
+          _error = e is ApiException ? errorMessageFor(e) : 'Could not load the chat.';
+        });
+      }
     }
   }
+
+  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
   Future<void> _startDeal() async {
     final dealValueController = TextEditingController();
@@ -116,12 +122,13 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
       ),
     );
     final dealValue = int.tryParse(dealValueController.text.trim());
-    if (result != true || dealValue == null || dealValue <= 0 || !mounted) return;
+    if (result != true || !mounted) return;
+    if (dealValue == null || dealValue <= 0) return _say('Enter the deal value in rupees.');
 
     try {
       final deal = await AgentDealsService(ApiClient.instance.dio).createDeal(
         dealValue: dealValue,
-        sellerAgentId: widget.otherAgentId,
+        otherAgentId: widget.otherAgentId,
         broadcastId: widget.broadcastId,
         propertyTitle: propertyTitleController.text.trim().isEmpty
             ? null
@@ -134,22 +141,21 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
         ),
       );
     } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
+      if (mounted) _say(errorMessageFor(e));
     }
   }
 
   Future<void> _send() async {
     final text = _messageController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || _sending) return;
     setState(() { _sending = true; });
     try {
       await _service.sendChatMessage(widget.broadcastId, widget.otherAgentId, text);
       _messageController.clear();
       await _loadMessages(silent: true);
-    } catch (_) {
-      // Silently retried by the poll loop; the send box keeps the typed text.
+    } on ApiException catch (e) {
+      // The box keeps the typed text.
+      if (mounted) _say(errorMessageFor(e));
     } finally {
       if (mounted) setState(() { _sending = false; });
     }
@@ -164,7 +170,7 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
           IconButton(
             icon: const Icon(Icons.handshake_outlined),
             tooltip: 'Start deal',
-            onPressed: _startDeal,
+            onPressed: _error == null ? _startDeal : null,
           ),
         ],
       ),
@@ -173,13 +179,18 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
           Expanded(
             child: _loading
                 ? const BrandLoader()
+                : _error != null
+                ? ErrorView(message: _error!, onRetry: _loadMessages)
+                : _messages.isEmpty
+                ? const EmptyState(message: 'No messages yet. Say hello.', icon: Icons.forum_outlined)
                 : ListView.builder(
-                    controller: _scrollController,
+                    // Starts at the newest message and stays there.
+                    reverse: true,
                     padding: const EdgeInsets.all(AppSpacing.screenH),
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
-                      final message = _messages[index];
-                      final isMine = message.fromAgentId == _myAgentProfileId;
+                      final message = _messages[_messages.length - 1 - index];
+                      final isMine = message.fromAgentId != widget.otherAgentId;
                       return Align(
                         alignment: isMine ? Alignment.centerRight : Alignment.centerLeft,
                         child: Container(
@@ -222,6 +233,8 @@ class _BroadcastDetailChatScreenState extends State<BroadcastDetailChatScreen> {
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      maxLength: 2000,
+                      buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
                       decoration: const InputDecoration(
                         hintText: 'Message',
                         filled: true,

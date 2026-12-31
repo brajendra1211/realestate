@@ -1,4 +1,28 @@
+import '../core/widgets/journey.dart';
 import 'property.dart';
+
+/// A property this buyer asked about: what it is, the partner on it and the steps so far.
+class BuyerProperty {
+  BuyerProperty(Map<String, dynamic> j)
+      : slug = j['slug'] as String?,
+        title = j['title'] as String,
+        image = j['image'] as String?,
+        code = j['code'] as String?,
+        statusLabel = j['statusLabel'] as String? ?? '',
+        partner = j['partner'] == null ? null : JourneyPartner.fromJson(j['partner'] as Map<String, dynamic>),
+        details = journeyDetails(j['details']),
+        steps = JourneyStep.list(j['steps']);
+
+  /// Null when the listing is no longer open to visitors.
+  final String? slug;
+  final String title;
+  final String? image;
+  final String? code;
+  final String statusLabel;
+  final JourneyPartner? partner;
+  final List<(String, String)> details;
+  final List<JourneyStep> steps;
+}
 
 /// Matches `GET /api/buyer/me`'s response — a single mobile-friendly bundle
 /// of everything the website's `/buyer/dashboard` page fetches separately.
@@ -23,6 +47,8 @@ class CurrentAgent {
     required this.id,
     this.agentCode,
     this.shopName,
+    this.name,
+    this.phone,
     required this.latitude,
     required this.longitude,
   });
@@ -30,6 +56,8 @@ class CurrentAgent {
   final String id;
   final String? agentCode;
   final String? shopName;
+  final String? name;
+  final String? phone;
   final double latitude;
   final double longitude;
 
@@ -37,6 +65,8 @@ class CurrentAgent {
         id: json['id'] as String,
         agentCode: json['agentCode'] as String?,
         shopName: json['shopName'] as String?,
+        name: (json['user'] as Map?)?['name'] as String?,
+        phone: (json['user'] as Map?)?['phone'] as String?,
         latitude: (json['latitude'] as num).toDouble(),
         longitude: (json['longitude'] as num).toDouble(),
       );
@@ -92,7 +122,19 @@ class BuyerMe {
     required this.enquiries,
     this.currentAgent,
     this.switchGate,
+    this.partner,
+    this.waitingFor,
+    this.properties = const [],
+    this.hasJourney = false,
   });
+
+  /// The one partner who helps with every property, or the property whose buzzer still looks for one.
+  final JourneyPartner? partner;
+  final String? waitingFor;
+  final List<BuyerProperty> properties;
+
+  /// False from a server that does not send the four fields above yet.
+  final bool hasJourney;
 
   final BuyerUser user;
   final List<Property> savedProperties;
@@ -102,6 +144,10 @@ class BuyerMe {
 
   factory BuyerMe.fromJson(Map<String, dynamic> json) => BuyerMe(
         user: BuyerUser.fromJson(json['user'] as Map<String, dynamic>),
+        partner: (json['yourPartner'] as Map?)?['name'] == null ? null : JourneyPartner.fromJson(json['yourPartner'] as Map<String, dynamic>),
+        waitingFor: (json['yourPartner'] as Map?)?['waitingFor'] as String?,
+        properties: [for (final p in (json['properties'] as List?) ?? const []) BuyerProperty(p as Map<String, dynamic>)],
+        hasJourney: json.containsKey('properties'),
         savedProperties: (json['savedProperties'] as List<dynamic>? ?? [])
             .map((e) => Property.fromJson(e as Map<String, dynamic>))
             .toList(),

@@ -3,9 +3,10 @@ import { dbBudget } from "@/lib/dbBudget";
 import { createWatchRequirement } from "@/lib/watchlist";
 import { canAutoCredit } from "@/lib/commissionMode";
 import { prisma } from "@/lib/prisma";
+import { tellAdmins } from "@/lib/notifications";
 import { notifyUser } from "@/lib/notify";
-import { findNearbyAgents, mergeNearby } from "@/lib/agentGeo";
-import { geocodeLocation } from "@/lib/geocode";
+import { PLACE_SELECT, agentPlaces, findNearbyAgents, findNearbyAgentsAround, mergeNearby, nearestKm } from "@/lib/agentGeo";
+import { geocodeLocation, geocodeWithFallback } from "@/lib/geocode";
 import { findAssignedAgentsForLocation } from "@/lib/areaRouting";
 import { emitToAgent, emitToDispatch } from "@/lib/socket";
 import { filterAgentsByAlert } from "@/lib/agentAlerts";
@@ -15,6 +16,8 @@ import { createRazorpayOrder, isRazorpayConfigured, verifyPaidOrder } from "@/li
 import { computeSplit } from "@/lib/commission";
 import { haversineDistanceKm } from "@/lib/geo";
 import { getSiteSettings } from "@/lib/site-settings";
+import { tellPartner } from "@/lib/b2bNotice";
+import { requirementRows, type DetailRow } from "@/lib/requirementRows";
 
 export class DispatchServiceError extends Error {}
 
@@ -176,7 +179,7 @@ async function createDispatchRecordAndCascade(
       ...(isBuy ? { agentSplit: 0, companySplit: amount } : {}),
       ...(overrides ? { notifications: { create: { agentId: overrides.excludeAgentId, batch: EXCLUDED_BATCH } } } : {}),
     },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
 
   if (isBuy) {
@@ -377,7 +380,7 @@ async function expireDispatch(dispatchRequestId: string) {
   const dispatch = await prisma.dispatchRequest.update({
     where: { id: dispatchRequestId },
     data: { status: "EXPIRED" },
-    include: { buyer: { select: { phone: true, email: true, name: true } } },
+    include: { buyer: { select: { id: true, phone: true, email: true, name: true } } },
   });
   emitToDispatch(dispatchRequestId, "dispatch:expired", {});
   await notifyUser(
@@ -423,8 +426,8 @@ export async function acceptDispatch(dispatchRequestId: string, agentProfileId: 
   const dispatch = await prisma.dispatchRequest.findUniqueOrThrow({
     where: { id: dispatchRequestId },
     include: {
-      buyer: { select: { phone: true, email: true, name: true } },
-      acceptedAgent: { include: { user: { select: { phone: true, email: true } } } },
+      buyer: { select: { id: true, phone: true, email: true, name: true } },
+      acceptedAgent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
 
@@ -567,7 +570,7 @@ export async function getActiveDispatchesForAgent(agentProfileId: string) {
 export async function getDispatchWithBuyerContact(dispatchRequestId: string, agentProfileId: string) {
   const dispatch = await prisma.dispatchRequest.findUnique({
     where: { id: dispatchRequestId },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
   if (!dispatch || dispatch.acceptedByAgentId !== agentProfileId) {
     throw new DispatchServiceError("notFound");
@@ -655,10 +658,20 @@ export async function createBuyRequirement(input: BuyRequirementInput, payment?:
       highPriority: (budgetMax ?? budgetMin ?? 0) >= HIGH_PRIORITY_BUDGET,
       requirementDetails: details,
     },
-    include: { buyer: { select: { name: true, phone: true, email: true } } },
+    include: { buyer: { select: { id: true, name: true, phone: true, email: true } } },
   });
 
+  // Looked up after saving, so a slow map never holds back a paid requirement. The partners' board matches by distance with it.
+  void geocodeWithFallback([locality, city])
+    .catch(() => null)
+    .then(async (at) => {
+      if (at) await prisma.dispatchRequest.update({ where: { id: dispatch.id }, data: { areaLatitude: at.latitude, areaLongitude: at.longitude } });
+      await tellBoardPartners(city, at, requirementRows(dispatch));
+    })
+    .catch((e) => console.error("requirement alert failed", e));
+
   if (input.source === "COMPANY") return dispatch;
+  await tellAdmins("New Buy requirement", `${name || dispatch.buyer.name} wants to buy in ${[locality, city].filter(Boolean).join(", ")}.`, "/admin/buy-leads");
   await notifyUser(
     dispatch.buyer,
     "Thank you for sharing your Buy requirement. Our team will contact you within 24 to 48 hours with the best verified options.",
@@ -668,37 +681,50 @@ export async function createBuyRequirement(input: BuyRequirementInput, payment?:
 }
 
 
+/** The partners whose board shows this requirement get one ordinary notification. */
+async function tellBoardPartners(city: string, area: { latitude: number; longitude: number } | null, rows: DetailRow[]) {
+  const near = area ? await findNearbyAgentsAround([area], BOARD_KM, 50) : [];
+  const partners = await prisma.agentProfile.findMany({
+    where: { status: "APPROVED", primeStatus: true, OR: [{ id: { in: near.map((n) => n.agentProfileId) } }, { city: { contains: city } }] },
+    select: { id: true, userId: true },
+    take: 100,
+  });
+  const text = Object.fromEntries(rows);
+  const body = `${text["Looking for"]} in ${text["Where"]}${text["Budget"] ? `, ${text["Budget"]}` : ""}. The first partner to take the client gets the number.`;
+  await Promise.all(partners.map((p) => tellPartner(p, "New client requirement", body, "/agent/requirements", { type: "requirement" })));
+}
+
 // --- Requirement board: every open Buy requirement (client or company) is visible to partners nearby ---
 
 const same = (a?: string | null, b?: string | null) => !!a && !!b && a.trim().toLowerCase() === b.trim().toLowerCase();
 const mentions = (a?: string | null, b?: string | null) => !!a && !!b && (a.toLowerCase().includes(b.trim().toLowerCase()) || b.toLowerCase().includes(a.trim().toLowerCase()));
 
 type ReqDetails = Record<string, string | undefined>;
+const BOARD_KM = 25;
 const asDetails = (j: unknown): ReqDetails => (j && typeof j === "object" ? (j as ReqDetails) : {});
 
-/** Open requirements in the partner's city (or within 25 km of their shop), the same area first. */
+/** Open requirements in the partner's city (or within 25 km of them), the same area first. */
 export async function requirementBoardFor(agentProfileId: string) {
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { city: true, shopLatitude: true, shopLongitude: true } });
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { city: true, ...PLACE_SELECT } });
   if (!agent) return [];
+  const places = agentPlaces(agent);
   const rows = await prisma.dispatchRequest.findMany({
     where: { purpose: "BUY", status: "COMPANY", acceptedByAgentId: null, requirementDetails: { not: Prisma.DbNull } },
     orderBy: { createdAt: "desc" },
     take: 100,
-    select: { id: true, createdAt: true, propertyType: true, bhk: true, budgetLabel: true, highPriority: true, requirementDetails: true, areaLatitude: true, areaLongitude: true },
+    select: { id: true, createdAt: true, purpose: true, propertyType: true, bhk: true, budgetLabel: true, highPriority: true, requirementDetails: true, areaLatitude: true, areaLongitude: true },
   });
-  const { haversineDistanceKm } = await import("@/lib/geo");
   const out = rows
     .map((r) => {
       const d = asDetails(r.requirementDetails);
-      let distanceKm: number | null = null;
-      if (agent.shopLatitude != null && agent.shopLongitude != null && r.areaLatitude && r.areaLongitude) {
-        distanceKm = haversineDistanceKm({ latitude: agent.shopLatitude, longitude: agent.shopLongitude }, { latitude: r.areaLatitude, longitude: r.areaLongitude });
-      }
+      const distanceKm = r.areaLatitude != null && r.areaLongitude != null ? nearestKm({ latitude: r.areaLatitude, longitude: r.areaLongitude }, places) : null;
       const inCity = same(agent.city, d.city) || mentions(agent.city, d.city);
-      const near = distanceKm != null && distanceKm <= 25;
+      const near = distanceKm != null && distanceKm <= BOARD_KM;
       if (!inCity && !near) return null;
       const sameArea = distanceKm != null && distanceKm <= 5;
       return {
+        ...needOf(r),
+        // Each answer on its own too: app versions before 2027 build their card from these.
         id: r.id, createdAt: r.createdAt, source: d.source === "COMPANY" ? "COMPANY" : "CLIENT",
         city: d.city ?? "", locality: d.locality ?? "", society: d.society ?? "", propertyType: r.propertyType, bhk: r.bhk, budget: r.budgetLabel ?? "",
         size: d.size ?? "", buyingFor: d.buyingFor ?? "", timeline: d.timeline ?? "", loan: d.loan ?? "", furnishing: d.furnishing ?? "", parking: d.parking ?? "", notes: d.notes ?? "",
@@ -707,6 +733,28 @@ export async function requirementBoardFor(agentProfileId: string) {
     })
     .filter((x): x is NonNullable<typeof x> => x != null);
   return out.sort((a, b) => Number(b.sameArea) - Number(a.sameArea) || b.createdAt.getTime() - a.createdAt.getTime());
+}
+
+/** What a card shows: a heading, the place, and every answer the client gave. */
+function needOf(r: Parameters<typeof requirementRows>[0]) {
+  const [[, title], ...rest] = requirementRows(r);
+  return { title, where: rest.find(([k]) => k === "Where")?.[1] ?? "", rows: rest.filter(([k]) => k !== "Where") };
+}
+
+/** The person to call. Staff post for a client from their own account, so the client's number is in the details. */
+function clientOf(d: ReqDetails, buyer: { name: string; phone: string | null }) {
+  return { clientName: d.name || buyer.name || "Client", clientPhone: (d.source === "COMPANY" ? d.phone : buyer.phone || d.phone) || null };
+}
+
+/** The clients this partner took from the board, newest first: their number stays here after "I can fulfil this". */
+export async function takenRequirements(agentProfileId: string) {
+  const rows = await prisma.dispatchRequest.findMany({
+    where: { purpose: "BUY", status: "MATCHED", acceptedByAgentId: agentProfileId, requirementDetails: { not: Prisma.DbNull } },
+    orderBy: { acceptedAt: "desc" },
+    take: 50,
+    select: { id: true, acceptedAt: true, purpose: true, propertyType: true, bhk: true, budgetLabel: true, requirementDetails: true, buyer: { select: { name: true, phone: true } } },
+  });
+  return rows.map((r) => ({ id: r.id, propertyType: r.propertyType, bhk: r.bhk, budget: r.budgetLabel ?? "", takenAt: r.acceptedAt, ...needOf(r), ...clientOf(asDetails(r.requirementDetails), r.buyer) }));
 }
 
 /** "I can fulfil this": the first partner to tap gets the client's contact and the requirement closes for everyone else. */
@@ -723,9 +771,7 @@ export async function fulfilRequirement(id: string, agentProfileId: string) {
   if (claimed.count === 0) throw new DispatchServiceError("alreadyTaken");
   const d = asDetails(dispatch.requirementDetails);
   const company = d.source === "COMPANY";
-  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true, email: true } } } });
-  const clientName = d.name || dispatch.buyer.name || "Client";
-  const clientPhone = company ? d.phone || null : dispatch.buyer.phone || d.phone || null;
+  const agent = await prisma.agentProfile.findUnique({ where: { id: agentProfileId }, select: { agentCode: true, shopName: true, user: { select: { id: true, name: true, phone: true, email: true } } } });
   if (!company && agent) {
     await notifyUser(
       dispatch.buyer,
@@ -733,7 +779,7 @@ export async function fulfilRequirement(id: string, agentProfileId: string) {
       "Your Buy requirement is being fulfilled",
     ).catch(() => {});
   }
-  return { clientName, clientPhone, city: d.city ?? "", locality: d.locality ?? "" };
+  return { ...clientOf(d, dispatch.buyer), city: d.city ?? "", locality: d.locality ?? "" };
 }
 
 /** What the customer sees for each requirement they posted. */
@@ -747,6 +793,7 @@ export async function myRequirements(buyerId: string) {
   return rows.map((r) => {
     const d = asDetails(r.requirementDetails);
     return {
+      ...needOf(r),
       id: r.id, createdAt: r.createdAt, purpose: r.purpose, city: d.city ?? "", locality: d.locality ?? "", propertyType: r.propertyType, budget: r.budgetLabel ?? "",
       fulfilled: r.status === "MATCHED",
       partnerName: r.acceptedAgent?.user.name ?? r.acceptedAgent?.agentCode ?? null,

@@ -34,7 +34,7 @@ export function CarpetAreaCalculator() {
       >
         <option value="exact">Compare RERA Carpet vs Super Built-Up Area</option>
         <option value="loading">Estimate Carpet Area from Super Built-Up &amp; Loading %</option>
-        <option value="construction">Building Construction Cost</option>
+        <option value="construction">Land and Building Construction Cost</option>
       </select>
     </label>
   );

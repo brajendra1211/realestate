@@ -3,7 +3,7 @@ import { emitToAgent } from "@/lib/socket";
 import { sendPushToUser } from "@/lib/push";
 import { isQuietHours } from "@/lib/quietHours";
 import { sendWhatsAppText } from "@/lib/whatsapp";
-import { buzzElsewhere } from "@/lib/buyerInterest";
+import { partnerOfBuyer } from "@/lib/buyerInterest";
 
 export class PropertyRingError extends Error {}
 
@@ -64,7 +64,7 @@ export async function ringProperty(buyerId: string, propertyId: string) {
   const agent = await getListingAgent(propertyId);
   if (!agent) throw new PropertyRingError("noChannelPartner");
   if (isQuietHours()) throw new PropertyRingError("quietHours");
-  if (await buzzElsewhere(buyerId, "")) throw new PropertyRingError("hasPartner");
+  if (await partnerOfBuyer(buyerId)) throw new PropertyRingError("hasPartner");
 
   const usedToday = await getRingsUsedToday(buyerId, propertyId);
   if (usedToday >= MAX_RINGS_PER_DAY) throw new PropertyRingError("dailyLimitReached");

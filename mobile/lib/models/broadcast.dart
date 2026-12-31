@@ -15,7 +15,24 @@ class Broadcast {
     this.agentCode,
     this.distanceKm,
     required this.responses,
+    this.agentId = '',
+    this.responded = false,
   });
+
+  /// The radius choices when posting. The last one is every partner.
+  static const unlimitedKm = 99999;
+  static const radii = [5, 10, 15, unlimitedKm];
+  static String radiusLabel(int km) => km >= unlimitedKm ? 'Unlimited' : '$km km';
+
+  static const flatSizes = ['1BHK', '2BHK', '3BHK', '4BHK', 'Villa', 'Plot'];
+
+  /// What the partner who posted it wants.
+  static const wants = {'BUY': 'Wants to buy', 'RENT': 'Wants on rent', 'SELL': 'Wants to sell', 'LETOUT': 'Wants to rent out'};
+
+  String get title => '${wants[txnType] ?? txnType} · $flatSize';
+
+  /// What another partner answers.
+  String get reply => switch (txnType) { 'SELL' => 'I have a buyer', 'LETOUT' => 'I have a tenant', _ => 'I have this property' };
 
   final String id;
   final String? society;
@@ -26,6 +43,8 @@ class Broadcast {
   final int radiusKm;
   final String status; // OPEN | CLOSED
   final DateTime createdAt;
+  final String agentId; // the partner who posted it
+  final bool responded; // nearby shape: this partner already answered, the chat is open
   final String? agentCode; // present on the nearby-broadcast shape
   final double? distanceKm; // present on the nearby-broadcast shape
   final List<BroadcastResponse> responses; // present on the own-broadcast shape
@@ -43,6 +62,8 @@ class Broadcast {
       radiusKm: (json['radiusKm'] as num?)?.toInt() ?? 1,
       status: json['status'] as String? ?? 'OPEN',
       createdAt: DateTime.parse(json['createdAt'] as String),
+      agentId: json['agentId'] as String? ?? '',
+      responded: json['responded'] as bool? ?? false,
       agentCode: agent?['agentCode'] as String?,
       distanceKm: (json['distanceKm'] as num?)?.toDouble(),
       responses: (responsesJson ?? [])

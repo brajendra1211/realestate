@@ -16,6 +16,7 @@ import '../../../core/widgets/empty_state.dart';
 import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/property_code.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/brand_page.dart';
@@ -98,10 +99,10 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                   icon: Icons.search,
                   title: 'Your buyer likes another partner\'s property?',
                   body: Text(
-                    'Find that property and open it for ₹${d.openFee}. You get its full address, and the name and number of the partner who has it. Pay once per property.',
+                    'Search it and open it with 1 credit. You get its full address, and the name, code and number of the partner who has it.',
                     style: t.bodySmall,
                   ),
-                  actions: [AppButton(label: 'Find the property', icon: Icons.search, onPressed: () => context.push(RoutePaths.search))],
+                  actions: [AppButton(label: 'Find the property', icon: Icons.search, onPressed: () => context.push(RoutePaths.agentFind))],
                 ),
                 if (d.opened.isNotEmpty) ...[
                   Text('Properties you opened (${d.opened.length})', style: t.titleMedium),
@@ -114,6 +115,7 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                         (Icons.location_on_outlined, p.where),
                         (Icons.payments_outlined, Formatters.price(p.price, perMonth: p.rent)),
                       ],
+                      body: p.propertyCode == null ? null : PropertyCode(p.propertyCode!),
                       onTap: () => context.push(RoutePaths.listingDetailPath(p.slug)),
                     ),
                 ],
@@ -128,6 +130,7 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                       icon: Icons.person_search,
                       title: '${w.fromOwner ? 'The owner is ringing' : w.primary ? 'A buyer wants your listing' : 'A buyer near you wants a property'}: ${w.title}',
                       facts: [
+                        if (w.changing) (Icons.info_outline, 'This buyer is changing their channel partner'),
                         (Icons.home_outlined, w.kind.isNotEmpty ? w.kind : w.summary),
                         if (w.where.isNotEmpty) (Icons.location_on_outlined, w.where + (w.distanceKm != null ? ' · ${w.distanceKm} km away' : '')),
                         if (w.price != null) (Icons.payments_outlined, Formatters.price(w.price!)),
@@ -176,7 +179,7 @@ class _BuyerCard extends StatelessWidget {
 
   Future<void> _whatsApp() {
     final digits = buyer.buyerWhatsapp!.replaceAll(RegExp(r'\D'), '');
-    final text = 'Hello ${buyer.buyerName}, I am your property partner. You asked about "${buyer.propertyTitle}".'
+    final text = 'Hello ${buyer.buyerName}, I am your property partner.${buyer.byQr ? '' : ' You asked about "${buyer.propertyTitle}".'}'
         '${shopLink == null ? '' : ' See all my verified listings: $shopLink'}';
     return launchUrl(
       Uri.parse('https://wa.me/${digits.length == 10 ? '91$digits' : digits}?text=${Uri.encodeComponent(text)}'),
@@ -222,14 +225,7 @@ class _BuyerCard extends StatelessWidget {
         if (b.buyerPhone != null)
           AppButton(label: 'Call', icon: Icons.call, onPressed: () => launchUrl(Uri.parse('tel:${b.buyerPhone}'))),
         if (b.buyerWhatsapp != null)
-          AppButton(label: 'WhatsApp', icon: Icons.chat, variant: AppButtonVariant.secondary, onPressed: _whatsApp),
-        if (!b.fromOwner)
-          AppButton(
-            label: 'Liked another property',
-            icon: Icons.search,
-            variant: AppButtonVariant.secondary,
-            onPressed: () => context.push(RoutePaths.search),
-          ),
+          AppButton(label: 'Message', icon: Icons.chat, variant: AppButtonVariant.secondary, onPressed: _whatsApp),
       ],
     );
   }
@@ -264,7 +260,7 @@ class _BuyerCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(b.fromOwner ? 'Their property' : 'Asked about', style: AppTextStyles.small),
+                    if (!b.byQr) Text(b.fromOwner ? 'Their property' : 'Asked about', style: AppTextStyles.small),
                     Text(b.propertyTitle, style: AppTextStyles.bodyBold),
                     if (b.propertyKind.isNotEmpty) Text(b.propertyKind, style: AppTextStyles.caption),
                     if (b.propertyPrice != null)
@@ -272,7 +268,7 @@ class _BuyerCard extends StatelessWidget {
                         Formatters.price(b.propertyPrice!, perMonth: b.propertyRent),
                         style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark),
                       ),
-                    Text([b.propertyWhere, b.listedByLabel].where((t) => t.isNotEmpty).join(' · '), style: AppTextStyles.small),
+                    if (!b.byQr) Text([b.propertyWhere, b.listedByLabel].where((t) => t.isNotEmpty).join(' · '), style: AppTextStyles.small),
                   ],
                 ),
               ),

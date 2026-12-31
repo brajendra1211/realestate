@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
@@ -5,6 +6,8 @@ import { getAgentByUserId } from "@/lib/agent";
 import { claimWatchForAgent, listOpenWatchesForAgent } from "@/lib/watchlist";
 import { sharedCartsForAgent, type CartLine } from "@/lib/cart";
 import { getOfficeVisitSummary } from "@/lib/officeVisit";
+import { fulfilRequirement, requirementBoardFor, takenRequirements, DispatchServiceError } from "@/lib/dispatch";
+import { ClientNeedCard, takeButton } from "@/components/agent/ClientNeedCard";
 
 async function haveProperty(formData: FormData) {
   "use server";
@@ -16,13 +19,34 @@ async function haveProperty(formData: FormData) {
   revalidatePath("/agent/requirements");
 }
 
-export default async function AgentRequirementsPage() {
+async function fulfil(formData: FormData) {
+  "use server";
+  const session = await auth();
+  if (!session) redirect("/login");
+  const agent = await getAgentByUserId(session.user.id);
+  if (!agent) redirect("/register/agent");
+  if (agent.status !== "APPROVED" || !agent.primeStatus) redirect("/agent/dashboard");
+  try {
+    await fulfilRequirement(String(formData.get("id") ?? ""), agent.id);
+  } catch (e) {
+    if (!(e instanceof DispatchServiceError)) throw e;
+    redirect("/agent/requirements?error=taken");
+  }
+  redirect("/agent/requirements?saved=1");
+}
+
+export default async function AgentRequirementsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const session = await auth();
   if (!session) redirect("/login");
   const agent = await getAgentByUserId(session.user.id);
   if (!agent) redirect("/register/agent");
 
-  const [reqs, carts, visit] = await Promise.all([
+  const { saved, error } = await searchParams;
+  const active = agent.status === "APPROVED" && agent.primeStatus;
+
+  const [board, taken, reqs, carts, visit] = await Promise.all([
+    active ? requirementBoardFor(agent.id) : [],
+    takenRequirements(agent.id),
     listOpenWatchesForAgent(),
     sharedCartsForAgent(agent.id),
     getOfficeVisitSummary(agent.id),
@@ -33,7 +57,7 @@ export default async function AgentRequirementsPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Customer requirements</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Open requirements with no match yet. If you have a matching property, tap &quot;I have a property&quot; and the customer gets your details.
+          Read what the client needs, take the ones you can help, and call them.
         </p>
       </div>
 
@@ -42,7 +66,52 @@ export default async function AgentRequirementsPage() {
         {visit.last ? visit.last.visitedAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "No visit recorded yet"}
       </div>
 
+      {saved && <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">The client is yours. The number is below: please call now.</p>}
+      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">Another partner has just taken this requirement.</p>}
+
+      {taken.length > 0 && (
+        <details open={Boolean(saved) || board.length === 0}>
+          <summary className="cursor-pointer text-lg font-bold text-ink">Clients you took ({taken.length})</summary>
+          <div className="mt-3 space-y-3">
+            {taken.map((t) => (
+              <ClientNeedCard key={t.id} need={t} note={{ label: "Taken", at: t.takenAt }} client={{ name: t.clientName, phone: t.clientPhone }} />
+            ))}
+          </div>
+        </details>
+      )}
+
       <section className="space-y-3">
+        <h2 className="text-lg font-bold text-ink">Clients who want to buy ({board.length})</h2>
+        <p className="text-sm text-slate-500">In your city or within 25 km. The first partner to take a client gets the name and number.</p>
+        {board.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
+            {active ? "No open requirements in your area right now." : "The board opens with an approved account and an active plan."}
+          </p>
+        ) : (
+          board.map((r) => (
+            <ClientNeedCard
+              key={r.id}
+              need={r}
+              note={{ label: "Posted", at: r.createdAt, distanceKm: r.distanceKm }}
+              badge={r.highPriority ? "High value" : null}
+              action={
+                <form action={fulfil}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className={takeButton}>
+                    Take this client
+                  </button>
+                </form>
+              }
+            />
+          ))
+        )}
+        <Link href="/agent/tasks" className="inline-block text-sm font-bold text-brand-700 hover:underline">
+          Clients who want a home on rent are in Daily task
+        </Link>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-ink">Waiting for a match</h2>
         {reqs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
             No open requirements right now.

@@ -3,9 +3,27 @@ import { prisma } from "@/lib/prisma";
 import { notifyUser } from "@/lib/notify";
 import { computeBrokerage } from "@/lib/commission";
 import { getSiteSettings } from "@/lib/site-settings";
-import type { Deal, PaymentMode, Prisma } from "@/generated/prisma";
+import { chatPair, BroadcastServiceError } from "@/lib/broadcast";
+import { canMoveDeal } from "@/lib/b2b";
+import { tellPartner } from "@/lib/b2bNotice";
+import { dealReason } from "@/lib/statusReason";
+import type { Deal, DealStatus, PaymentMode, Prisma } from "@/generated/prisma";
 
+/** `message` is a code; [dealErrorText] is what a partner reads. */
 export class DealServiceError extends Error {}
+
+const ERROR_TEXT: Record<string, string> = {
+  validation: "Enter the deal value in rupees, up to ₹214 crore.",
+  noBroadcast: "Start the deal from the chat of a requirement.",
+  notParticipant: "This deal can start after the partner answers the requirement.",
+  dealExists: "You two already have an open deal for this requirement.",
+  tokenAmount: "Enter the token amount. It cannot be more than the deal value.",
+  notFound: "This deal was not found.",
+  ourTeam: "Our team confirms the registry. The commission then goes to both wallets.",
+  notAllowed: "This deal cannot move to that stage now.",
+  changed: "This deal was just changed. Open it again.",
+};
+export const dealErrorText = (code: string) => ERROR_TEXT[code] ?? "Something went wrong. Please try again.";
 
 export type RecordDealInput = {
   dealValue: number;
@@ -30,13 +48,13 @@ export async function recordDeal(input: RecordDealInput) {
     input.buyerAgentId
       ? prisma.agentProfile.findUnique({
           where: { id: input.buyerAgentId },
-          include: { user: { select: { phone: true, email: true } } },
+          include: { user: { select: { id: true, phone: true, email: true } } },
         })
       : null,
     input.sellerAgentId
       ? prisma.agentProfile.findUnique({
           where: { id: input.sellerAgentId },
-          include: { user: { select: { phone: true, email: true } } },
+          include: { user: { select: { id: true, phone: true, email: true } } },
         })
       : null,
   ]);
@@ -61,6 +79,7 @@ export async function recordDeal(input: RecordDealInput) {
         // Brokerage is credited right here, so the registry-stage payout in
         // advanceDealStage must never pay this deal a second time.
         commissionDistributed: true,
+        status: "CLOSED",
         paymentMode: input.paymentMode,
         note: input.note?.trim() || null,
       },
@@ -120,8 +139,10 @@ export async function recordDeal(input: RecordDealInput) {
   return deal;
 }
 
+/** Deals whose commission is settled. The partners' own deals join after our team confirms the registry. */
 export async function getDealHistory() {
   return prisma.deal.findMany({
+    where: { commissionDistributed: true },
     include: {
       buyerAgent: { select: { agentCode: true, user: { select: { name: true } } } },
       sellerAgent: { select: { agentCode: true, user: { select: { name: true } } } },
@@ -131,199 +152,156 @@ export async function getDealHistory() {
   });
 }
 
-export type CreateB2BDealInput = {
-  dealValue: number;
-  totalCommission?: number;
-  buyerAgentId?: string | null;
-  sellerAgentId?: string | null;
-  broadcastId?: string | null;
-  propertyTitle?: string | null;
-  note?: string | null;
-  paymentMode?: PaymentMode;
+const PARTNER = { select: { id: true, userId: true, agentCode: true, user: { select: { name: true, phone: true } } } } as const;
+const DEAL_INCLUDE = { buyerAgent: PARTNER, sellerAgent: PARTNER, broadcast: { select: { flatSize: true, txnType: true, society: true } } } as const;
+type B2BDeal = Prisma.DealGetPayload<{ include: typeof DEAL_INCLUDE }>;
+
+/** Deals recorded by the admin in the past were paid at once but kept the first stage. */
+const settledStatus = (d: Pick<Deal, "status" | "commissionDistributed">): DealStatus => (d.commissionDistributed && d.status === "ACTIVE" ? "CLOSED" : d.status);
+
+const withReason = (d: B2BDeal) => {
+  const status = settledStatus(d);
+  return { ...d, status, statusReason: dealReason({ status }) };
 };
 
-// PDF 1 Page 11 & PDF 2 Page 11:
-// Creates a B2B Deal with 10% platform deduction and 50-50 split between Buyer & Seller agent
+/** Tells both partners, except the one who did it. */
+async function tellDealPartners(deal: B2BDeal, title: string, body: string, exceptAgentId?: string) {
+  await Promise.all(
+    [deal.buyerAgent, deal.sellerAgent].map((p) => p && p.id !== exceptAgentId && tellPartner(p, title, body, "/agent/broadcast#deals", { type: "deal" })),
+  );
+}
+
+export type CreateB2BDealInput = {
+  broadcastId: string;
+  agentId: string;
+  otherAgentId: string;
+  dealValue: number;
+  propertyTitle?: string | null;
+  note?: string | null;
+};
+
+// PDF 1 Page 11 & PDF 2 Page 11: 10% platform deduction, the rest shared 50-50 by the two partners of a requirement.
 export async function createB2BDeal(input: CreateB2BDealInput) {
-  if (!Number.isFinite(input.dealValue) || input.dealValue <= 0) {
-    throw new DealServiceError("validation");
-  }
+  if (!Number.isInteger(input.dealValue) || input.dealValue <= 0 || input.dealValue > 2_147_483_647) throw new DealServiceError("validation");
+  if (!input.broadcastId) throw new DealServiceError("noBroadcast");
+  const { agentId, otherAgentId } = input;
+  const broadcast = await chatPair(input.broadcastId, agentId, otherAgentId).catch((e) => {
+    throw e instanceof BroadcastServiceError ? new DealServiceError(e.message) : e;
+  });
 
-  const [buyerAgent, sellerAgent, settings] = await Promise.all([
-    input.buyerAgentId ? prisma.agentProfile.findUnique({ where: { id: input.buyerAgentId } }) : null,
-    input.sellerAgentId ? prisma.agentProfile.findUnique({ where: { id: input.sellerAgentId } }) : null,
-    getSiteSettings(),
-  ]);
+  const open = await prisma.deal.findFirst({
+    where: { broadcastId: broadcast.id, status: { notIn: ["CLOSED", "CANCELLED"] }, OR: [{ buyerAgentId: agentId, sellerAgentId: otherAgentId }, { buyerAgentId: otherAgentId, sellerAgentId: agentId }] },
+    select: { id: true },
+  });
+  if (open) throw new DealServiceError("dealExists");
 
-  // Total brokerage: default to 2% (1% each side) or custom commission
-  const totalCommission =
-    input.totalCommission && input.totalCommission > 0
-      ? input.totalCommission
-      : Math.round(input.dealValue * ((settings.brokeragePercent * 2) / 100));
+  // The poster brings the buyer or tenant, unless they posted a property to sell or rent out.
+  const poster = broadcast.agentId;
+  const answered = poster === agentId ? otherAgentId : agentId;
+  const posterHasProperty = broadcast.txnType === "SELL" || broadcast.txnType === "LETOUT";
 
-  // 10% platform share automatically deducted for company
+  // The brokerage comes from our settings (both sides), never from the partner's request.
+  const settings = await getSiteSettings();
+  const totalCommission = Math.round(input.dealValue * ((settings.brokeragePercent * 2) / 100));
   const platformPercent = 10;
   const platformCommission = Math.round(totalCommission * (platformPercent / 100));
-  const agentPool = totalCommission - platformCommission; // 90%
-
-  // 50-50 split between Buyer Agent & Seller Agent (45% each)
-  const buyerCommission = buyerAgent ? Math.round(agentPool / 2) : 0;
-  const sellerCommission = sellerAgent ? agentPool - buyerCommission : 0;
+  const buyerCommission = Math.round((totalCommission - platformCommission) / 2);
 
   const deal = await prisma.deal.create({
     data: {
       dealValue: input.dealValue,
-      propertyTitle: input.propertyTitle?.trim() || null,
-      broadcastId: input.broadcastId || null,
-      buyerAgentId: input.buyerAgentId || null,
-      sellerAgentId: input.sellerAgentId || null,
-      status: "ACTIVE",
+      propertyTitle: input.propertyTitle?.trim().slice(0, 180) || [broadcast.flatSize, broadcast.society].filter(Boolean).join(", "),
+      broadcastId: broadcast.id,
+      buyerAgentId: posterHasProperty ? answered : poster,
+      sellerAgentId: posterHasProperty ? poster : answered,
       totalCommission,
       platformPercent,
       platformCommission,
       buyerCommission,
-      sellerCommission,
-      paymentMode: input.paymentMode ?? "BANK_TRANSFER",
-      commissionDistributed: false,
+      sellerCommission: totalCommission - platformCommission - buyerCommission,
       note: input.note?.trim() || null,
     },
-    include: {
-      buyerAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-      sellerAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-    },
+    include: DEAL_INCLUDE,
   });
-
-  return deal;
+  await tellDealPartners(deal, "New deal with you", `A partner started a deal for "${deal.propertyTitle}" at ₹${deal.dealValue.toLocaleString("en-IN")}.`, agentId);
+  return withReason(deal);
 }
 
-// Advances the deal through the 5-stage lifecycle:
-// ACTIVE -> TOKEN_RECEIVED -> AGREEMENT_DONE -> REGISTRY_COMPLETED -> CLOSED
-export async function advanceDealStage(
-  dealId: string,
-  targetStatus: import("@/generated/prisma").DealStatus,
-  metadata?: { tokenAmount?: number; note?: string }
-) {
-  const deal = await prisma.deal.findUnique({
-    where: { id: dealId },
-    include: {
-      buyerAgent: { include: { user: true } },
-      sellerAgent: { include: { user: true } },
-    },
-  });
-  if (!deal) throw new DealServiceError("notFound");
+/**
+ * Moves a deal: ACTIVE -> TOKEN_RECEIVED -> AGREEMENT_DONE -> REGISTRY_COMPLETED -> CLOSED, or CANCELLED.
+ * `agentId` is the partner who does it (only on their own deal); null is our team. The registry pays both wallets, once.
+ */
+export async function advanceDealStage(dealId: string, to: DealStatus, agentId: string | null, tokenAmount?: number) {
+  const deal = await prisma.deal.findUnique({ where: { id: dealId }, include: DEAL_INCLUDE });
+  if (!deal || (agentId && deal.buyerAgentId !== agentId && deal.sellerAgentId !== agentId)) throw new DealServiceError("notFound");
+  const from = settledStatus(deal);
+  if (agentId && (to === "REGISTRY_COMPLETED" || to === "CLOSED")) throw new DealServiceError("ourTeam");
+  if (!canMoveDeal(agentId ? "PARTNER" : "ADMIN", from, to)) throw new DealServiceError("notAllowed");
 
   const now = new Date();
-  const updateData: Prisma.DealUpdateInput = {
-    status: targetStatus,
-  };
-
-  if (targetStatus === "TOKEN_RECEIVED") {
-    updateData.tokenDate = now;
-    if (metadata?.tokenAmount) updateData.tokenAmount = metadata.tokenAmount;
-  } else if (targetStatus === "AGREEMENT_DONE") {
-    updateData.agreementDate = now;
-  } else if (targetStatus === "REGISTRY_COMPLETED" || targetStatus === "CLOSED") {
-    updateData.registryDate = now;
+  const pay = to === "REGISTRY_COMPLETED";
+  const data: Prisma.DealUpdateManyMutationInput = { status: to };
+  if (to === "TOKEN_RECEIVED") {
+    if (!Number.isInteger(tokenAmount) || tokenAmount! <= 0 || tokenAmount! > deal.dealValue) throw new DealServiceError("tokenAmount");
+    data.tokenAmount = tokenAmount;
+    data.tokenDate = now;
+  } else if (to === "AGREEMENT_DONE") data.agreementDate = now;
+  else if (pay) {
+    data.registryDate = now;
+    data.commissionDistributed = true;
   }
 
-  // Distribute commissions to agents' platform wallets on Registry Completed / Closed
-  if (
-    (targetStatus === "REGISTRY_COMPLETED" || targetStatus === "CLOSED") &&
-    !deal.commissionDistributed
-  ) {
-    updateData.commissionDistributed = true;
+  const sides = pay
+    ? await Promise.all(
+        ([[deal.buyerAgent, deal.buyerCommission], [deal.sellerAgent, deal.sellerCommission]] as const).map(async ([partner, amount]) =>
+          partner && amount && (await canAutoCredit("DEAL_PROFIT_SHARE", partner.id)) ? { partner, amount } : null,
+        ),
+      )
+    : [];
 
-    const ops: Prisma.PrismaPromise<unknown>[] = [
-      prisma.deal.update({
-        where: { id: dealId },
-        data: updateData,
-      }),
-    ];
-    const regBuyerAuto = !!deal.buyerAgent && (await canAutoCredit("DEAL_PROFIT_SHARE", deal.buyerAgent.id));
-    const regSellerAuto = !!deal.sellerAgent && (await canAutoCredit("DEAL_PROFIT_SHARE", deal.sellerAgent.id));
-
-    if (deal.buyerAgent && deal.buyerCommission && deal.buyerCommission > 0 && regBuyerAuto) {
-      ops.push(
-        prisma.commissionLedgerEntry.create({
-          data: {
-            agentId: deal.buyerAgent.id,
-            type: "DEAL_PROFIT_SHARE",
-            amount: deal.buyerCommission,
-            refId: dealId,
-            note: `45% B2B deal commission for registry on "${deal.propertyTitle || "Property Deal"}"`,
-          },
-        }),
-        prisma.agentProfile.update({
-          where: { id: deal.buyerAgent.id },
-          data: { walletBalance: { increment: deal.buyerCommission } },
-        })
-      );
+  await prisma.$transaction(async (tx) => {
+    // Two taps at once: only the first one finds the deal in the old stage.
+    const moved = await tx.deal.updateMany({ where: { id: dealId, status: deal.status, commissionDistributed: deal.commissionDistributed }, data });
+    if (moved.count === 0) throw new DealServiceError("changed");
+    for (const side of sides) {
+      if (!side) continue;
+      await tx.commissionLedgerEntry.create({
+        data: { agentId: side.partner.id, type: "DEAL_PROFIT_SHARE", amount: side.amount, refId: dealId, note: `45% B2B deal commission for registry on "${deal.propertyTitle || "Property Deal"}"` },
+      });
+      await tx.agentProfile.update({ where: { id: side.partner.id }, data: { walletBalance: { increment: side.amount } } });
     }
-
-    if (deal.sellerAgent && deal.sellerCommission && deal.sellerCommission > 0 && regSellerAuto) {
-      ops.push(
-        prisma.commissionLedgerEntry.create({
-          data: {
-            agentId: deal.sellerAgent.id,
-            type: "DEAL_PROFIT_SHARE",
-            amount: deal.sellerCommission,
-            refId: dealId,
-            note: `45% B2B deal commission for registry on "${deal.propertyTitle || "Property Deal"}"`,
-          },
-        }),
-        prisma.agentProfile.update({
-          where: { id: deal.sellerAgent.id },
-          data: { walletBalance: { increment: deal.sellerCommission } },
-        })
-      );
-    }
-
-    const [updatedDeal] = (await prisma.$transaction(ops)) as [Deal, ...unknown[]];
-
-    if (deal.buyerAgent && deal.buyerCommission && regBuyerAuto) {
-      await notifyUser(
-        deal.buyerAgent.user,
-        `Registry Completed! Your 45% deal commission of ₹${deal.buyerCommission.toLocaleString(
-          "en-IN"
-        )} on "${deal.propertyTitle || "Deal"}" has been credited to your wallet.`,
-        "Deal Commission Credited"
-      );
-    }
-    if (deal.sellerAgent && deal.sellerCommission && regSellerAuto) {
-      await notifyUser(
-        deal.sellerAgent.user,
-        `Registry Completed! Your 45% deal commission of ₹${deal.sellerCommission.toLocaleString(
-          "en-IN"
-        )} on "${deal.propertyTitle || "Deal"}" has been credited to your wallet.`,
-        "Deal Commission Credited"
-      );
-    }
-
-    return updatedDeal;
-  }
-
-  return prisma.deal.update({
-    where: { id: dealId },
-    data: updateData,
-    include: {
-      buyerAgent: { select: { agentCode: true, user: { select: { name: true } } } },
-      sellerAgent: { select: { agentCode: true, user: { select: { name: true } } } },
-    },
   });
+
+  const name = `"${deal.propertyTitle || "Property deal"}"`;
+  if (pay) {
+    await Promise.all(
+      sides.map((side) => side && tellPartner(side.partner, "Commission credited", `The registry of ${name} is confirmed. ₹${side.amount.toLocaleString("en-IN")} is in your wallet.`, "/agent/broadcast#deals", { type: "deal" })),
+    );
+  } else {
+    const what: Partial<Record<DealStatus, string>> = {
+      TOKEN_RECEIVED: `Token of ₹${(tokenAmount ?? 0).toLocaleString("en-IN")} received for ${name}.`,
+      AGREEMENT_DONE: `The agreement of ${name} is signed. Our team will confirm the registry.`,
+      CANCELLED: `The deal for ${name} was cancelled.`,
+      CLOSED: `The deal for ${name} is complete.`,
+    };
+    await tellDealPartners(deal, "Deal update", what[to] ?? `The deal for ${name} was updated.`, agentId ?? undefined);
+  }
+  return withReason(await prisma.deal.findUniqueOrThrow({ where: { id: dealId }, include: DEAL_INCLUDE }));
 }
 
 export async function getDealsForAgent(agentProfileId: string) {
-  return prisma.deal.findMany({
-    where: {
-      OR: [{ buyerAgentId: agentProfileId }, { sellerAgentId: agentProfileId }],
-    },
-    include: {
-      buyerAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-      sellerAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-      broadcast: { select: { flatSize: true, txnType: true, society: true } },
-    },
+  const deals = await prisma.deal.findMany({
+    where: { OR: [{ buyerAgentId: agentProfileId }, { sellerAgentId: agentProfileId }] },
+    include: DEAL_INCLUDE,
     orderBy: { createdAt: "desc" },
   });
+  return deals.map(withReason);
+}
+
+/** For our team: every deal made between two partners, the ones waiting for the registry first. */
+export async function getB2BDeals() {
+  const deals = await prisma.deal.findMany({ where: { broadcastId: { not: null } }, include: DEAL_INCLUDE, orderBy: { updatedAt: "desc" }, take: 200 });
+  return deals.map(withReason).sort((a, b) => Number(b.status === "AGREEMENT_DONE") - Number(a.status === "AGREEMENT_DONE"));
 }
 
 export type RecordRentalDealInput = {

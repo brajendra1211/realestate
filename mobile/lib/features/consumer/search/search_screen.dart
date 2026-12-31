@@ -241,6 +241,16 @@ class _SearchScreenState extends State<SearchScreen> {
                   _search();
                 },
               ),
+            if (_propertyType != null)
+              AppChip(
+                label: propertyTypeShortLabel(_propertyType!),
+                icon: Icons.close_rounded,
+                selected: true,
+                onTap: () {
+                  _propertyType = null;
+                  _search();
+                },
+              ),
             if (count != null && count > 0) Text(count == 1 ? '1 home' : '$count homes', style: AppTextStyles.caption),
           ],
         ),

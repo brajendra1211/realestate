@@ -1,30 +1,6 @@
+import 'agent_payment_history.dart';
+
 /// Matches `GET /api/agent/commissions`'s `{ entries[], totals }` response.
-class CommissionEntry {
-  const CommissionEntry({
-    required this.id,
-    required this.type,
-    required this.amount,
-    this.note,
-    required this.createdAt,
-  });
-
-  final String id;
-  final String type; // CommissionType enum
-  final int amount;
-  final String? note;
-  final DateTime createdAt;
-
-  factory CommissionEntry.fromJson(Map<String, dynamic> json) {
-    return CommissionEntry(
-      id: json['id'] as String,
-      type: json['type'] as String,
-      amount: (json['amount'] as num).toInt(),
-      note: json['note'] as String?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-    );
-  }
-}
-
 class CommissionsData {
   const CommissionsData({required this.entries, required this.totals});
 

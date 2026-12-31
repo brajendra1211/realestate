@@ -15,7 +15,9 @@ import '../../core/widgets/app_button.dart';
 import '../../core/widgets/app_card.dart';
 import '../../core/widgets/brand_page.dart';
 import '../../core/widgets/error_view.dart';
+import '../../core/widgets/journey.dart';
 import '../../core/widgets/change_partner_dialog.dart';
+import '../../core/widgets/property_code.dart';
 import '../../core/widgets/share_link_sheet.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/my_plan_cards.dart';
@@ -197,7 +199,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
         children: [
           Text('My property', style: AppTextStyles.h1.copyWith(color: AppColors.onNight)),
           const SizedBox(height: AppSpacing.xs),
-          Text('Every request, and where it stands.', style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted)),
+          Text('Every property you listed, who is on it and what is next.', style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted)),
           const SizedBox(height: AppSpacing.md),
           AppButton(label: 'List another', icon: Icons.add, onPressed: () => context.push(RoutePaths.ownerStart)),
         ],
@@ -225,10 +227,12 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (r.title != null) ...[JourneyPhoto(r.image), const SizedBox(width: AppSpacing.s12)],
               Expanded(
                 child: Text(
-                  r.listingTitle ?? [r.locality, r.city].where((e) => e != null && e.isNotEmpty).join(', '),
+                  r.title ?? r.listingTitle ?? [r.locality, r.city].where((e) => e != null && e.isNotEmpty).join(', '),
                   style: t.titleMedium,
                 ),
               ),
@@ -242,6 +246,15 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           const SizedBox(height: AppSpacing.sm),
           Text(r.statusLabel, style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w800, color: AppColors.primary)),
           const SizedBox(height: AppSpacing.sm),
+          if (r.propertyCode case final code?) ...[PropertyCode(code), const SizedBox(height: AppSpacing.sm)],
+          if (r.details.isNotEmpty) ...[
+            JourneyDetails(r.details),
+            const SizedBox(height: AppSpacing.s12),
+            JourneyPartnerBox(r.partner, none: r.status == 'SUBMITTED' || r.status == 'ADMIN_DESK' ? 'Our team is handling this one.' : 'Not assigned yet.'),
+            const SizedBox(height: AppSpacing.sm),
+            JourneySteps(r.steps),
+            const SizedBox(height: AppSpacing.s12),
+          ],
           if (r.payState != null) ...[
             PayStateTag(r.payState!),
             for (final line in r.payLines)
@@ -261,16 +274,16 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           ] else if (r.status == 'ADMIN_DESK') ...[
             const Text('Our team will call you and take your property details and documents.'),
           ] else if (r.status == 'SEARCHING') ...[
-            _notice(Icons.notifications_active, r.note ?? 'Ringing ${r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
+            if (r.steps.isEmpty) _notice(Icons.notifications_active, r.note ?? 'Ringing ${r.buzzRadiusKm == 1 ? 'the partner whose QR code you scanned' : r.buzzRadiusKm >= 9999 ? 'all partners' : 'partners${r.buzzRadiusKm > 0 ? ' within ${r.buzzRadiusKm} km' : ' near you'}'}. We widen the search every minute until one accepts.'),
           ] else if (r.status == 'ACCEPTED' || r.status == 'LINK_SENT') ...[
-            _notice(
+            if (r.steps.isEmpty) _notice(
               Icons.verified,
               r.partnerName != null
                   ? '${r.partnerName} accepted. They will call you, visit the property, add all the details and ask you for an OTP. Keep your phone nearby.'
                   : 'A partner accepted and will visit you soon. They add all the details and ask you for an OTP.',
             ),
           ] else if (r.status == 'AWAITING_PAYMENT') ...[
-            _notice(Icons.verified, r.purpose == 'SELL' ? 'Your property is verified. Pay the listing fee; our team then lists it.' : 'Your property is verified. Pay the listing fee to take it live for 30 days.'),
+            if (r.steps.isEmpty) _notice(Icons.verified, r.purpose == 'SELL' ? 'Your property is verified. Pay the listing fee; our team then lists it.' : 'Your property is verified. Pay the listing fee to take it live for 30 days.'),
             const SizedBox(height: AppSpacing.md),
             AppButton(
               label: 'Pay ₹${_plan.price}${r.purpose == 'SELL' ? '' : ' and go live'}',
@@ -295,7 +308,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
             Text(r.listingSlug != null ? 'Your property is verified and live.' : 'Payment received. Our team is checking your property and will list it.'),
             if (r.listingSlug != null) ...[
               const SizedBox(height: AppSpacing.sm),
-              Row(
+              if (r.details.isEmpty) Row(
                 children: [
                   const Icon(Icons.visibility_outlined, size: 20, color: AppColors.primary),
                   const SizedBox(width: AppSpacing.sm),
@@ -316,7 +329,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
           if (r.status == 'SEARCHING') ...[
             const SizedBox(height: AppSpacing.md),
             _ringButton(r, 'Ring buzzer'),
-            if (r.buzzCount > 0)
+            if (r.steps.isEmpty && r.buzzCount > 0)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.xs),
                 child: Text('Buzzed ${r.buzzCount} time${r.buzzCount == 1 ? '' : 's'} so far. Free until a partner accepts.', style: t.bodySmall),
@@ -345,7 +358,7 @@ class _OwnerStatusScreenState extends State<OwnerStatusScreen> {
               ),
             ],
           ],
-          if (r.status != 'CANCELLED' && r.status != 'PENDING_PAYMENT' && r.status != 'ADMIN_DESK' && r.status != 'DETAILS_PENDING') ...[
+          if (r.steps.isEmpty && r.status != 'CANCELLED' && r.status != 'PENDING_PAYMENT' && r.status != 'ADMIN_DESK' && r.status != 'DETAILS_PENDING') ...[
             const SizedBox(height: AppSpacing.md),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

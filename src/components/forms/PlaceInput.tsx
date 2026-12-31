@@ -46,6 +46,8 @@ export function PlaceInput({
   area = "locality",
   near,
   rows,
+  onPlace,
+  foundText = "Location found. Add the flat, house or shop number if it is missing.",
   ...rest
 }: {
   name: string;
@@ -55,6 +57,9 @@ export function PlaceInput({
   /** The city to search in, when the form has no city box. */
   near?: string;
   rows?: number;
+  /** The chosen place, after the boxes are filled, with the name it has in the list. */
+  onPlace?: (place: Place, name: string) => void;
+  foundText?: string;
   required?: boolean;
   placeholder?: string;
   defaultValue?: string;
@@ -137,6 +142,7 @@ export function PlaceInput({
     const point = boxNamed(el.form, POINT);
     if (point) point.value = `${place.latitude},${place.longitude}`;
     setDone(true);
+    onPlace?.(place, s.main);
   }
 
   function onKeyDown(event: React.KeyboardEvent) {
@@ -206,7 +212,7 @@ export function PlaceInput({
         )}
       </span>
       {whole && done && (
-        <span className="mt-1 block text-xs font-medium text-emerald-700">Location found. Add the flat, house or shop number if it is missing.</span>
+        <span className="mt-1 block text-xs font-medium text-emerald-700">{foundText}</span>
       )}
     </>
   );

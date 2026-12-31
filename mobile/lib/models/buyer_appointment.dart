@@ -9,6 +9,9 @@ class BuyerAppointment {
     this.agentCode,
     this.shopName,
     this.masterId,
+    this.propertyTitle,
+    this.partnerName,
+    this.partnerPhone,
     required this.scheduledAt,
     required this.status,
     required this.isDue,
@@ -19,12 +22,16 @@ class BuyerAppointment {
   final String? agentCode;
   final String? shopName;
   final String? masterId;
+  final String? propertyTitle;
+  final String? partnerName;
+  final String? partnerPhone;
   final DateTime scheduledAt;
   final String status; // SCHEDULED | COMPLETED | NO_SHOW | CANCELLED
   final bool isDue;
 
   factory BuyerAppointment.fromJson(Map<String, dynamic> json) {
     final agent = json['agent'] as Map<String, dynamic>?;
+    final partner = agent?['user'] as Map<String, dynamic>?;
     final masterProperty = json['masterProperty'] as Map<String, dynamic>?;
     return BuyerAppointment(
       id: json['id'] as String,
@@ -32,6 +39,9 @@ class BuyerAppointment {
       agentCode: agent?['agentCode'] as String?,
       shopName: agent?['shopName'] as String?,
       masterId: masterProperty?['masterId'] as String?,
+      propertyTitle: json['propertyTitle'] as String?,
+      partnerName: partner?['name'] as String?,
+      partnerPhone: partner?['phone'] as String?,
       scheduledAt: DateTime.parse(json['scheduledAt'] as String),
       status: json['status'] as String? ?? 'SCHEDULED',
       isDue: json['isDue'] as bool? ?? false,

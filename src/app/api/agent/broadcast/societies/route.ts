@@ -1,20 +1,11 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { getAgentByUserId } from "@/lib/agent";
+import { requireAgentApi } from "@/lib/agentApi";
 import { getSocietiesNearAgent } from "@/lib/broadcast";
+import { BROADCAST_RADII, broadcastRadius } from "@/lib/b2b";
 
 export async function GET(request: Request) {
-  const session = await auth();
-  if (!session || session.user.role !== "AGENT") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const agent = await getAgentByUserId(session.user.id);
-  if (!agent) return NextResponse.json({ error: "notFound" }, { status: 404 });
-
-  const url = new URL(request.url);
-  const radiusKm = Number(url.searchParams.get("radiusKm") ?? 1);
-
-  const societies = await getSocietiesNearAgent(agent.id, radiusKm);
-  return NextResponse.json(societies);
+  const g = await requireAgentApi();
+  if ("error" in g) return g.error;
+  const radiusKm = broadcastRadius(Number(new URL(request.url).searchParams.get("radiusKm"))) ?? BROADCAST_RADII[0];
+  return NextResponse.json(await getSocietiesNearAgent(g.agent.id, radiusKm));
 }

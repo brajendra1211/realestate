@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
-import { getListingsForAgent } from "@/lib/listing";
+import { Pencil, MessageCircle, Phone } from "lucide-react";
+import { canEditListing, getListingsForAgent, ownerMessage, shareInfo } from "@/lib/listing";
 import { getAgreementUrgency } from "@/lib/listingDelist";
 import { formatINR } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 import { listingPaymentDue } from "@/lib/selfListing";
 import { listingStatus } from "@/lib/statusReason";
+import { ShareSelected } from "./ShareSelected";
 
 const TONE = {
   ok: "bg-green-100 text-green-800",
@@ -42,11 +45,14 @@ export default async function AgentListingsPage() {
       {listings.length === 0 ? (
         <p className="mt-6 text-sm text-slate-500">You haven&apos;t listed any properties yet.</p>
       ) : (
-        <div className="mt-6 space-y-3">
+        <ShareSelected>
           {listings.map((listing) => {
             const urgency = getAgreementUrgency(listing.agreementExpiryDate, listing.agreementStartDate);
             const due = listingPaymentDue(listing);
             const status = listingStatus(listing);
+            const owner = listing.listingRequest;
+            const share = shareInfo(listing, agent.agentCode);
+            const button = "inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold";
 
             return (
               <div
@@ -82,10 +88,16 @@ export default async function AgentListingsPage() {
                     <p className="mt-1 text-sm text-slate-700">{status.reason}</p>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      <span className="font-mono">{listing.masterProperty.masterId}</span> ·{" "}
                       {listing.masterProperty.locality ?? listing.masterProperty.city} ·{" "}
                       {formatINR(listing.price)}
                     </p>
+                    <PropertyCode code={listing.masterProperty.masterId} className="mt-2" />
+                    {share && (
+                      <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+                        <input type="checkbox" name="share" value={share.key} data-line={share.line} data-base={share.base} className="h-5 w-5 accent-blue-600" />
+                        Select to share
+                      </label>
+                    )}
 
                     <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-500">
                       <span>{listing.images.length} photo(s)</span>
@@ -124,6 +136,28 @@ export default async function AgentListingsPage() {
                         ))}
                     </dl>
                     {listing.description && <p className="mt-3 whitespace-pre-line text-slate-600">{listing.description}</p>}
+                    <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-3">
+                      {canEditListing(listing) && (
+                        <a href={`/agent/listings/${listing.id}/edit`} className={`${button} border border-slate-300 bg-white text-slate-800 hover:bg-slate-100`}>
+                          <Pencil className="h-4 w-4" /> Edit details
+                        </a>
+                      )}
+                      {owner && (
+                        <>
+                          <a href={`tel:${owner.ownerPhone}`} className={`${button} bg-blue-600 text-white hover:bg-blue-700`}>
+                            <Phone className="h-4 w-4" /> Call owner
+                          </a>
+                          <a
+                            href={`https://wa.me/91${owner.ownerPhone.replace(/\D/g, "").slice(-10)}?text=${encodeURIComponent(ownerMessage(listing) ?? "")}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`${button} bg-emerald-600 text-white hover:bg-emerald-700`}
+                          >
+                            <MessageCircle className="h-4 w-4" /> WhatsApp owner
+                          </a>
+                        </>
+                      )}
+                    </div>
                   </details>
 
                   <div className="flex items-center gap-2">
@@ -147,7 +181,7 @@ export default async function AgentListingsPage() {
               </div>
             );
           })}
-        </div>
+        </ShareSelected>
       )}
     </div>
   );

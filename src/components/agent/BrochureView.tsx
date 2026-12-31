@@ -107,8 +107,8 @@ const words = (type: string) =>
       ? { top: ["Your Land", "Your Future"], side: ["Invest Today", "Grow", "Tomorrow"], end: "A Smart Place To Invest" }
       : { top: ["Better Place", "Better Business"], side: ["Right Space", "Right Place", "Right Price"], end: "A New Home For Your Business" };
 
-/** A4 (794x1123) poster, filled from the property's own details. Pure markup, print-friendly. */
-export function BrochureView({ d }: { d: BrochureData }) {
+/** Every word and photo the poster prints. The app draws the same poster from this (mobile brochure_poster.dart). */
+export function posterOf(d: BrochureData) {
   const isRent = d.listingType === "RENT";
   const typeName = (PROPERTY_TYPE_LABELS[d.propertyType] ?? d.propertyType.replace(/_/g, " ")).split(" / ")[0].replace(/ies$/, "y");
   const furnishing = d.furnishing ? (FURNISHING_LABELS[d.furnishing] ?? d.furnishing.replace(/_/g, " ")).replace("-", " ") : "";
@@ -122,6 +122,38 @@ export function BrochureView({ d }: { d: BrochureData }) {
   const say = words(d.propertyType);
   const locality = twoLines(d.locality ?? d.city, 20);
   const phone = d.agent.phone?.replace(/\D/g, "").slice(-10);
+
+  return {
+    top: say.top,
+    side: say.side,
+    end: say.end,
+    headline,
+    underline,
+    offer: isRent ? "On rent" : "For sale",
+    suitsFor: d.suitsFor ?? null,
+    near: near.length > 0 ? `Near ${near.join(" & ")}` : [d.society, d.city].filter(Boolean).join(", "),
+    locality,
+    boxes: [
+      { label: isRent ? "RENT / MONTH" : "PRICE", value: price },
+      ...(d.deposit
+        ? [{ label: "DEPOSIT", value: `₹${d.deposit.toLocaleString("en-IN")}` }]
+        : areaInBox
+          ? [{ label: showsGaj(d.propertyType) ? `AREA (${Math.round(d.areaSqft! / 9).toLocaleString("en-IN")} GAJ)` : "AREA", value: `${d.areaSqft!.toLocaleString("en-IN")} sq ft` }]
+          : []),
+    ],
+    tiles,
+    images: d.images,
+    exterior: d.exterior ?? null,
+    phone: phone || null,
+    partner: `${d.agent.name}${d.agent.code ? ` (${d.agent.code})` : ""}`,
+    footer: `${d.propertyCode ? `${d.propertyCode} · ` : ""}${d.city} · www.pronesto.in`,
+  };
+}
+
+/** A4 (794x1123) poster, filled from the property's own details. Pure markup, print-friendly. */
+export function BrochureView({ d }: { d: BrochureData }) {
+  const p = posterOf(d);
+  const { headline, underline, locality, tiles, phone } = p;
 
   return (
     <div
@@ -143,7 +175,7 @@ export function BrochureView({ d }: { d: BrochureData }) {
         <img src="/brand/logo-dark.svg" alt="Pronesto" style={{ position: "absolute", left: 32, top: 30, height: 80, width: "auto" }} />
         <div style={{ position: "absolute", left: 34, top: 124, color: "#fff", fontSize: 17, fontWeight: 600 }}>Your Dream Property, Our Priority</div>
         <div style={{ position: "absolute", right: 26, top: 22, color: "#fff", fontFamily: SCRIPT, fontSize: 27, lineHeight: 1.15, textAlign: "right", transform: "rotate(-4deg)", textShadow: "0 2px 6px rgba(0,0,0,.6)" }}>
-          {say.top[0]}<br />{say.top[1]}
+          {p.top[0]}<br />{p.top[1]}
           <div style={{ height: 3, borderRadius: 3, background: RED, marginTop: 3 }} />
         </div>
       </div>
@@ -175,7 +207,7 @@ export function BrochureView({ d }: { d: BrochureData }) {
           </Brush>
           {underline && <Brush color={NAVY} ink="#fff" size={fit(underline, 34)} style={{ marginTop: -2, marginLeft: 4 }}>{underline}</Brush>}
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 2 }}>
-            <Brush color={RED} ink="#fff" size={48}>{isRent ? "On rent" : "For sale"}</Brush>
+            <Brush color={RED} ink="#fff" size={48}>{p.offer}</Brush>
             {d.suitsFor && (
               <div style={{ display: "flex", alignItems: "center", gap: 7, background: NAVY, color: "#fff", borderRadius: 12, padding: "8px 12px", fontWeight: 800, fontSize: 13.5, lineHeight: 1.15, textTransform: "uppercase", minWidth: 0 }}>
                 <Users size={24} style={{ flexShrink: 0 }} />{d.suitsFor}
@@ -188,7 +220,7 @@ export function BrochureView({ d }: { d: BrochureData }) {
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <MapPin size={50} fill={RED} color="#fff" strokeWidth={1.6} style={{ flexShrink: 0 }} />
             <div style={{ fontWeight: 800, fontSize: 21, lineHeight: 1.2, textTransform: "uppercase" }}>
-              {near.length > 0 ? `Near ${near.join(" & ")}` : [d.society, d.city].filter(Boolean).join(", ")}
+              {p.near}
             </div>
           </div>
           <Brush color={YELLOW} ink={NAVY} size={fit(longest(locality), 48)} style={{ marginTop: 4, transform: "rotate(-1.5deg)" }}>
@@ -197,12 +229,7 @@ export function BrochureView({ d }: { d: BrochureData }) {
         </div>
 
         <div style={{ display: "flex", gap: 12 }}>
-          <MoneyBox color={RED} label={isRent ? "RENT / MONTH" : "PRICE"} value={price} />
-          {d.deposit ? (
-            <MoneyBox color={NAVY} label="DEPOSIT" value={`₹${d.deposit.toLocaleString("en-IN")}`} />
-          ) : areaInBox ? (
-            <MoneyBox color={NAVY} label={showsGaj(d.propertyType) ? `AREA (${Math.round(d.areaSqft! / 9).toLocaleString("en-IN")} GAJ)` : "AREA"} value={`${d.areaSqft!.toLocaleString("en-IN")} sq ft`} />
-          ) : null}
+          {p.boxes.map((b, i) => <MoneyBox key={b.label} color={i ? NAVY : RED} label={b.label} value={b.value} />)}
         </div>
       </div>
 
@@ -228,13 +255,13 @@ export function BrochureView({ d }: { d: BrochureData }) {
       {/* side words */}
       <div style={{ position: "absolute", right: 20, top: 806, width: 262, color: "#fff", textAlign: "center" }}>
         <div style={{ fontFamily: SCRIPT, fontSize: 34, lineHeight: 1.12, transform: "rotate(-4deg)" }}>
-          {say.side.map((w) => <div key={w}>{w}</div>)}
+          {p.side.map((w) => <div key={w}>{w}</div>)}
         </div>
         <div style={{ height: 3, width: 150, borderRadius: 3, background: RED, margin: "6px auto 0", transform: "rotate(-4deg)" }} />
       </div>
       <div style={{ position: "absolute", right: 20, top: 972, width: 210, color: "#fff", textAlign: "center" }}>
         <House size={52} strokeWidth={2} color={YELLOW} style={{ display: "block", margin: "0 auto 4px" }} />
-        <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.25 }}>{say.end}</div>
+        <div style={{ fontWeight: 700, fontSize: 15, lineHeight: 1.25 }}>{p.end}</div>
       </div>
 
       {/* call */}
@@ -249,8 +276,8 @@ export function BrochureView({ d }: { d: BrochureData }) {
         <div style={{ fontWeight: 900, fontSize: phone ? 53 : 34, lineHeight: 1, letterSpacing: 0.5 }}>{phone ?? "CALL TODAY"}</div>
       </div>
       <div style={{ position: "absolute", left: 24, right: 24, bottom: 10, color: "#fff", display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 16, fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>
-        <span style={{ overflow: "hidden", textOverflow: "ellipsis", color: YELLOW, fontSize: 18, fontWeight: 800 }}>{d.agent.name}{d.agent.code ? ` (${d.agent.code})` : ""}</span>
-        <span>{d.propertyCode ? `${d.propertyCode} · ` : ""}{d.city} · www.pronesto.in</span>
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", color: YELLOW, fontSize: 18, fontWeight: 800 }}>{p.partner}</span>
+        <span>{p.footer}</span>
       </div>
     </div>
   );

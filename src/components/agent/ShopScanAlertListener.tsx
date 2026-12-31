@@ -10,7 +10,8 @@ type NearbyAlert = {
   distanceKm: number | null;
 };
 type RingAlert = { kind: "ring"; propertyId: string; propertyTitle: string; buyerName: string };
-type Alert = NearbyAlert | RingAlert;
+type NoticeAlert = { kind: "notice"; title: string; body: string; href: string };
+type Alert = NearbyAlert | RingAlert | NoticeAlert;
 
 // Mounted once in src/app/agent/layout.tsx (every /agent/* page) — joins
 // this partner's socket room (same "join" handshake server.js already
@@ -110,10 +111,18 @@ export function ShopScanAlertListener({ agentProfileId }: { agentProfileId: stri
       }
     }
 
+    // Another partner's requirement, answer, message or deal: a quiet banner, no ringing.
+    function onNotice(payload: Omit<NoticeAlert, "kind">) {
+      if (window.location.pathname === payload.href) return; // that chat is already open
+      setAlert({ kind: "notice", ...payload });
+    }
+
+    socket.on("b2b:notice", onNotice);
     socket.on("shop-scan:nearby", onNearby);
     socket.on("property-ring", onPropertyRing);
     return () => {
       socket.off("connect", join);
+      socket.off("b2b:notice", onNotice);
       socket.off("shop-scan:nearby", onNearby);
       socket.off("property-ring", onPropertyRing);
     };
@@ -145,9 +154,11 @@ export function ShopScanAlertListener({ agentProfileId }: { agentProfileId: stri
 
   if (!alert) return null;
 
-  const title = alert.kind === "nearby" ? "Buyer nearby" : "Buyer is ringing you";
+  const title = alert.kind === "notice" ? alert.title : alert.kind === "nearby" ? "Buyer nearby" : "Buyer is ringing you";
   const body =
-    alert.kind === "nearby"
+    alert.kind === "notice"
+      ? alert.body
+      : alert.kind === "nearby"
       ? `A buyer just scanned ${alert.scannedAgentName}'s QR code${
           alert.distanceKm !== null ? ` (${Math.round(alert.distanceKm * 1000)}m away)` : ""
         }.`
@@ -160,6 +171,11 @@ export function ShopScanAlertListener({ agentProfileId }: { agentProfileId: stri
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-slate-900">{title}</p>
           <p className="mt-0.5 text-xs text-slate-600">{body}</p>
+          {alert.kind === "notice" && (
+            <a href={alert.href} className="mt-1 inline-block text-xs font-semibold text-blue-700 hover:underline">
+              Open
+            </a>
+          )}
         </div>
         <button
           onClick={() => setAlert(null)}

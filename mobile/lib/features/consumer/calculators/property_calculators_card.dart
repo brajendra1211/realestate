@@ -24,7 +24,7 @@ class PropertyCalculatorsCard extends StatefulWidget {
 
 class _PropertyCalculatorsCardState extends State<PropertyCalculatorsCard> {
   int _tab = 0;
-  static const _tabs = [(Icons.calculate_outlined, 'Loan'), (Icons.account_balance_outlined, 'Stamp'), (Icons.straighten, 'Land'), (Icons.square_foot, 'Carpet')];
+  static const _tabs = [(Icons.calculate_outlined, 'Loan'), (Icons.account_balance_outlined, 'Stamp'), (Icons.straighten, 'Value'), (Icons.square_foot, 'Carpet')];
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +35,7 @@ class _PropertyCalculatorsCardState extends State<PropertyCalculatorsCard> {
         children: [
           Text('Property calculators', style: AppTextStyles.h2),
           const SizedBox(height: 2),
-          Text('Loan payment, stamp duty, land units and carpet area', style: AppTextStyles.caption),
+          Text('Loan payment, stamp duty, property value and carpet area', style: AppTextStyles.caption),
           const SizedBox(height: AppSpacing.s12),
           SlideToggle(
             labels: [for (final t in _tabs) t.$2],
@@ -540,12 +540,15 @@ class _LandCalculatorState extends State<_LandCalculator> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text('Property Value Calculator', style: AppTextStyles.bodyBold),
+        const SizedBox(height: AppSpacing.sm),
         _Headline(label: 'Total land value', amount: total),
         const SizedBox(height: AppSpacing.md),
         AreaConverter(
           label: 'Land area',
           initialValue: _qty,
           initialUnit: _unit,
+          pricePerSqft: perSqft,
           onChanged: (value, unit, sqft) => setState(() {
             _qty = value;
             _unit = unit;
@@ -596,7 +599,8 @@ class _CarpetCalculator extends StatefulWidget {
 }
 
 class _CarpetCalculatorState extends State<_CarpetCalculator> {
-  int _mode = 0; // 0 compare carpet, 1 from loading %, 2 building construction cost
+  int _mode = 0; // 0 compare carpet, 1 from loading %, 2 land and building construction cost
+  double _land = 0;
   double _area = 1200, _floors = 1, _buildRate = 1850;
   double _sba = 1500, _carpet = 1050, _loading = 35, _rate = 8000, _extras = 600000, _tax = 11;
 
@@ -641,14 +645,18 @@ class _CarpetCalculatorState extends State<_CarpetCalculator> {
     final total = area * _buildRate;
     Widget share(String label, int percent, {bool strong = false}) => _line(label, inr((total * percent / 100).roundToDouble()), strong: strong);
     return [
+      _MoneyField(label: 'Land price (optional)', initial: _land > 0 ? areaPlain(_land) : '', onChanged: (v) => setState(() => _land = v)),
+      const SizedBox(height: AppSpacing.sm),
       _number('Built-Up Area per floor (sq.ft)', areaPlain(_area), (v) => _area = v),
       const SizedBox(height: AppSpacing.sm),
       _number('Construction cost per sq.ft (₹)', areaPlain(_buildRate), (v) => _buildRate = v),
       const SizedBox(height: AppSpacing.sm),
       _number('Total Floors (1 = Ground)', areaPlain(_floors), (v) => _floors = v),
       const SizedBox(height: AppSpacing.md),
-      _Headline(label: 'Total estimated construction cost', amount: total, sub: '${formatArea(area)} sq.ft @ ₹${areaPlain(_buildRate)}/sq.ft'),
+      _Headline(label: 'Total estimated land and construction cost', amount: _land + total, sub: 'Construction: ${formatArea(area)} sq.ft @ ₹${areaPlain(_buildRate)}/sq.ft'),
       const SizedBox(height: AppSpacing.s12),
+      _line('Land price', inr(_land)),
+      _line('Construction cost', inr(total), strong: true),
       share('Civil Work Structure (65%)', 65),
       share('Finishing Work (35%)', 35),
       const Divider(),
@@ -668,7 +676,7 @@ class _CarpetCalculatorState extends State<_CarpetCalculator> {
       items: const [
         DropdownMenuItem(value: 0, child: Text('Compare RERA Carpet vs Super Built-Up Area', overflow: TextOverflow.ellipsis)),
         DropdownMenuItem(value: 1, child: Text('Estimate Carpet from Super Built-Up & Loading %', overflow: TextOverflow.ellipsis)),
-        DropdownMenuItem(value: 2, child: Text('Building Construction Cost', overflow: TextOverflow.ellipsis)),
+        DropdownMenuItem(value: 2, child: Text('Land and Building Construction Cost', overflow: TextOverflow.ellipsis)),
       ],
       onChanged: (x) => setState(() => _mode = x ?? 0),
     );
@@ -701,7 +709,7 @@ class _CarpetCalculatorState extends State<_CarpetCalculator> {
         const SizedBox(height: AppSpacing.sm),
         _number('Quoted Rate (₹ / sq.ft on SBA)', areaPlain(_rate), (v) => _rate = v),
         const SizedBox(height: AppSpacing.sm),
-        _MoneyField(label: 'Parking / PLC / Club', initial: '600000', onChanged: (v) => setState(() => _extras = v)),
+        _MoneyField(label: 'Parking / PLC / Club', initial: areaPlain(_extras), onChanged: (v) => setState(() => _extras = v)),
         const SizedBox(height: AppSpacing.sm),
         _number('GST + Stamp Duty (%)', areaPlain(_tax), (v) => _tax = v),
         const SizedBox(height: AppSpacing.md),

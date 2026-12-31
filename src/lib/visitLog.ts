@@ -51,7 +51,7 @@ export async function logVisit(input: LogVisitInput) {
   const earliestVisit = await prisma.propertyVisitLog.findFirst({
     where: { customerPhone: input.customerPhone, masterPropertyId: input.masterPropertyId },
     orderBy: { visitedAt: "asc" },
-    include: { agent: { include: { user: { select: { phone: true, email: true } } } } },
+    include: { agent: { include: { user: { select: { id: true, phone: true, email: true } } } } },
   });
 
   const isConflict = Boolean(earliestVisit && earliestVisit.agentId !== input.agentId);

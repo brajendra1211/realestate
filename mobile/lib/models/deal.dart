@@ -90,6 +90,19 @@ class Deal {
   final DealAgentSummary? sellerAgent;
   final DealBroadcastSummary? broadcast;
 
+  static const _names = {
+    'ACTIVE': 'Discussion',
+    'TOKEN_RECEIVED': 'Token received',
+    'AGREEMENT_DONE': 'Agreement done',
+    'REGISTRY_COMPLETED': 'Registry done',
+    'CLOSED': 'Closed',
+    'CANCELLED': 'Cancelled',
+  };
+  static String stageName(String status) => _names[status] ?? status;
+
+  /// The stage a partner moves the deal to next. The registry is confirmed by our team, so there is none after the agreement.
+  String? get nextForPartner => switch (status) { 'ACTIVE' => 'TOKEN_RECEIVED', 'TOKEN_RECEIVED' => 'AGREEMENT_DONE', _ => null };
+
   static const stages = [
     'ACTIVE',
     'TOKEN_RECEIVED',

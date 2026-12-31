@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/account/account_screen.dart';
 import '../../features/account/activity_screen.dart';
+import '../../features/agent/find/agent_find_screen.dart';
 import '../../features/agent/tasks/daily_task_screen.dart';
 import '../../features/agent/prospects/agent_prospects_screen.dart';
 import '../../features/agent/self_listing/agent_self_listing_screen.dart';
@@ -12,6 +13,7 @@ import '../../features/agent/auth/agent_login_screen.dart';
 import '../../features/agent/auth/agent_register_screen.dart';
 import '../../features/agent/auth/agent_verify_screen.dart';
 import '../../features/agent/broadcast/agent_broadcast_list_screen.dart';
+import '../../features/agent/broadcast/broadcast_detail_chat_screen.dart';
 import '../../features/agent/requirements/requirement_board_screen.dart';
 import '../../features/buyer/dispatch/my_requirements_screen.dart';
 import '../../features/agent/commissions/agent_commissions_screen.dart';
@@ -61,6 +63,7 @@ import '../../features/agent/buyer_leads/agent_buyer_leads_screen.dart';
 import '../../features/agent/owner_requests/agent_owner_requests_screen.dart';
 import '../../features/owner/owner_details_screen.dart';
 import '../../features/support/support_screen.dart';
+import '../../features/notifications/notifications_screen.dart';
 import '../../features/owner/owner_login_screen.dart';
 import '../../features/owner/owner_start_screen.dart';
 import '../../features/owner/owner_status_screen.dart';
@@ -87,6 +90,7 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentBroadcast,
   RoutePaths.agentRequirementBoard,
   RoutePaths.agentTasks,
+  RoutePaths.agentFind,
   RoutePaths.agentVisits,
   RoutePaths.agentSettings,
   RoutePaths.agentPayouts,
@@ -202,6 +206,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             ),
           ),
           GoRoute(path: RoutePaths.support, builder: (context, state) => const SupportScreen()),
+          GoRoute(path: RoutePaths.notifications, builder: (context, state) => const NotificationsScreen()),
           // Buy / Rent requirement: open to everyone, the number is verified on the form itself.
           GoRoute(
             path: RoutePaths.buyerDispatch,
@@ -234,11 +239,12 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
               from: state.uri.queryParameters['from'],
             ),
           ),
-          GoRoute(path: RoutePaths.agentRegister, builder: (context, state) => const AgentRegisterScreen()),
+          GoRoute(path: RoutePaths.agentRegister, builder: (context, state) => AgentRegisterScreen(referredBy: state.uri.queryParameters['ref'])),
           GoRoute(
             path: RoutePaths.listingDetail,
             builder: (context, state) => ListingDetailScreen(
               slug: state.pathParameters['slug']!,
+              shop: state.uri.queryParameters['shop'],
               photo: state.extra is ListingPhoto ? state.extra as ListingPhoto : null,
             ),
           ),
@@ -312,6 +318,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
               purpose: state.uri.queryParameters['purpose'] ?? 'RENT',
               initialType: state.uri.queryParameters['type'],
               owner: state.uri.queryParameters,
+              saved: state.extra as Map<String, dynamic>?,
               asAgent: true,
             ),
           ),
@@ -339,13 +346,26 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             builder: (context, state) => const AgentAppointmentsScreen(),
           ),
           GoRoute(path: RoutePaths.agentTasks, builder: (context, state) => const DailyTaskScreen()),
+          GoRoute(path: RoutePaths.agentFind, builder: (context, state) => const AgentFindScreen()),
           GoRoute(
             path: RoutePaths.agentRequirementBoard,
             builder: (context, state) => const RequirementBoardScreen(),
           ),
           GoRoute(
             path: RoutePaths.agentBroadcast,
-            builder: (context, state) => const AgentBroadcastListScreen(),
+            builder: (context, state) => AgentBroadcastListScreen(key: state.pageKey, nearby: state.uri.queryParameters['tab'] == 'nearby'),
+          ),
+          GoRoute(
+            path: '${RoutePaths.agentBroadcast}/chat/:id/:agentId',
+            builder: (context, state) {
+              final label = state.uri.queryParameters['label'] ?? '';
+              return BroadcastDetailChatScreen(
+                key: ValueKey(state.uri.path),
+                broadcastId: state.pathParameters['id']!,
+                otherAgentId: state.pathParameters['agentId']!,
+                otherAgentLabel: label.isEmpty ? 'Partner' : label,
+              );
+            },
           ),
           GoRoute(path: RoutePaths.agentVisits, builder: (context, state) => const AgentVisitsScreen()),
           GoRoute(path: RoutePaths.agentSettings, builder: (context, state) => const AgentSettingsScreen()),

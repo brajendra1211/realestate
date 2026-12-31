@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { geocodeWithFallback } from "@/lib/geocode";
 import { chosenPoint } from "@/lib/places";
+import { joinAddress } from "@/lib/joinAddress";
 
 export type SearchMasterPropertyState = { error?: string; redirectTo?: string };
 
@@ -23,7 +24,7 @@ export async function searchMasterProperty(
 
   const city = String(formData.get("city") ?? "").trim();
   const locality = String(formData.get("locality") ?? "").trim();
-  const address = String(formData.get("address") ?? "").trim();
+  const address = joinAddress(formData.get("address"), formData.get("location"));
 
   if (!city || !address) {
     return { error: "validation" };

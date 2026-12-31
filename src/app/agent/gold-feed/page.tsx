@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import { getGoldListingsForAgent } from "@/lib/goldListing";
 import { formatINR } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 export default async function AgentGoldFeedPage() {
   const session = await auth();
@@ -30,12 +31,8 @@ export default async function AgentGoldFeedPage() {
           </p>
         ) : (
           listings.map((listing) => (
-            <a
-              key={listing.id}
-              href={`/listings/${listing.slug}`}
-              className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 hover:border-amber-300"
-            >
-              <div>
+            <div key={listing.id} className="rounded-xl border border-slate-200 bg-white p-4 hover:border-amber-300">
+              <a href={`/listings/${listing.slug}`} className="block">
                 <div className="flex items-center gap-2">
                   <p className="font-semibold text-slate-900">{listing.title}</p>
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
@@ -43,11 +40,11 @@ export default async function AgentGoldFeedPage() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">
-                  {listing.masterProperty.masterId} · {formatINR(listing.price)} ·{" "}
-                  {Math.round(listing.distanceKm * 10) / 10} km away
+                  {formatINR(listing.price)} · {Math.round(listing.distanceKm * 10) / 10} km away
                 </p>
-              </div>
-            </a>
+              </a>
+              <PropertyCode code={listing.masterProperty.masterId} className="mt-2" />
+            </div>
           ))
         )}
       </div>

@@ -20,12 +20,11 @@ interface DealData {
 interface DealLifecycleCardProps {
   deal: DealData | null;
   broadcastId: string;
-  myAgentId: string;
   otherAgentId: string;
 }
 
 const STAGES = [
-  { key: "ACTIVE", label: "Negotiation" },
+  { key: "ACTIVE", label: "Discussion" },
   { key: "TOKEN_RECEIVED", label: "Token Received" },
   { key: "AGREEMENT_DONE", label: "Agreement Done" },
   { key: "REGISTRY_COMPLETED", label: "Registry Done" },
@@ -33,13 +32,11 @@ const STAGES = [
 ];
 
 export function DealLifecycleCard({
-  deal: initialDeal,
+  deal,
   broadcastId,
-  myAgentId,
   otherAgentId,
 }: DealLifecycleCardProps) {
   const router = useRouter();
-  const [deal, setDeal] = useState<DealData | null>(initialDeal);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [dealValue, setDealValue] = useState("");
   const [tokenAmount, setTokenAmount] = useState("");
@@ -63,15 +60,12 @@ export function DealLifecycleCard({
         body: JSON.stringify({
           dealValue: val,
           broadcastId,
-          buyerAgentId: myAgentId,
-          sellerAgentId: otherAgentId,
-          propertyTitle: "B2B Broadcast Property",
+          otherAgentId,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to initiate deal");
 
-      setDeal(data);
       setShowCreateModal(false);
       router.refresh();
     } catch (err: any) {
@@ -89,8 +83,7 @@ export function DealLifecycleCard({
     try {
       const body: any = { status: nextStage };
       if (nextStage === "TOKEN_RECEIVED") {
-        const amt = Number(tokenAmount || (deal.dealValue * 0.1));
-        body.tokenAmount = amt;
+        body.tokenAmount = Number(tokenAmount);
       }
 
       const res = await fetch(`/api/agent/deals/${deal.id}/stage`, {
@@ -101,7 +94,6 @@ export function DealLifecycleCard({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to update stage");
 
-      setDeal(data);
       router.refresh();
     } catch (err: any) {
       setError(err.message);
@@ -113,14 +105,14 @@ export function DealLifecycleCard({
   if (!deal) {
     return (
       <div className="mb-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3 text-center">
-        <p className="text-xs text-slate-500">Negotiating this broadcast requirement?</p>
+        <p className="text-xs text-slate-500">Agreed on this requirement?</p>
         {!showCreateModal ? (
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
             className="mt-2 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
           >
-            + Initiate B2B Deal (50-50 Split)
+            + Start a deal (50-50 split)
           </button>
         ) : (
           <form onSubmit={handleCreateDeal} className="mt-3 flex flex-wrap items-center justify-center gap-2">
@@ -165,9 +157,9 @@ export function DealLifecycleCard({
           </p>
         </div>
         <div className="text-right text-xs">
-          <span className="font-semibold text-slate-700">Split:</span> 45% Buyer Agent · 45% Seller Agent · 10% Platform
+          <span className="font-semibold text-slate-700">Split:</span> 45% buyer partner · 45% seller partner · 10% platform
           {deal.commissionDistributed && (
-            <p className="font-bold text-green-700">✓ Commission Credited to Wallet</p>
+            <p className="font-bold text-green-700">✓ Commission shared</p>
           )}
         </div>
       </div>
@@ -201,9 +193,23 @@ export function DealLifecycleCard({
         </p>
 
         {deal.status === "ACTIVE" && (
+          <div>
+            <MoneyInput
+              type="number"
+              min={1}
+              max={deal.dealValue}
+              value={tokenAmount}
+              onChange={(e) => setTokenAmount(e.target.value)}
+              placeholder="Token amount (₹)"
+              aria-label="Token amount in rupees"
+              className="w-40 rounded-lg border border-slate-300 px-2.5 py-1 text-xs"
+            />
+          </div>
+        )}
+        {deal.status === "ACTIVE" && (
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || !tokenAmount}
             onClick={() => handleAdvanceStage("TOKEN_RECEIVED")}
             className="rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
           >
@@ -221,23 +227,16 @@ export function DealLifecycleCard({
           </button>
         )}
         {deal.status === "AGREEMENT_DONE" && (
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() => handleAdvanceStage("REGISTRY_COMPLETED")}
-            className="rounded-lg bg-green-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-green-700"
-          >
-            Complete Registry & Distribute Commissions (50-50) →
-          </button>
+          <p className="text-xs font-medium text-slate-700">Our team confirms the registry. The commission then goes to both wallets.</p>
         )}
-        {deal.status === "REGISTRY_COMPLETED" && (
+        {(deal.status === "ACTIVE" || deal.status === "TOKEN_RECEIVED") && (
           <button
             type="button"
             disabled={loading}
-            onClick={() => handleAdvanceStage("CLOSED")}
-            className="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-white hover:bg-slate-900"
+            onClick={() => confirm("Cancel this deal? The other partner will be told.") && handleAdvanceStage("CANCELLED")}
+            className="text-xs font-medium text-red-600 hover:underline"
           >
-            Close Deal (Archived)
+            Cancel deal
           </button>
         )}
       </div>

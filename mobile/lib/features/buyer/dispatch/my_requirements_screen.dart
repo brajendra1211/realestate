@@ -11,7 +11,9 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/detail_rows.dart';
 import '../../../services/requirement_board_service.dart';
+import '../../../models/client_need.dart';
 import '../../../core/widgets/app_card.dart';
 
 /// The customer's own Buy and Rent requirements and whether a partner has taken them up.
@@ -48,8 +50,10 @@ class _MyRequirementsScreenState extends State<MyRequirementsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text([r['purpose'] == 'RENT' ? 'On rent' : 'To buy', r['propertyType'] ?? 'Any type', r['locality'], r['city']].where((e) => e != null && '$e'.isNotEmpty).join(' · ').replaceAll('_', ' '), style: AppTextStyles.bodyBold),
-                        if ((r['budget'] as String?)?.isNotEmpty ?? false) Text('Budget ${r['budget']}', style: Theme.of(context).textTheme.bodyMedium),
+                        Text(ClientNeed(r).title, style: AppTextStyles.h3),
+                        Text(ClientNeed(r).where, style: AppTextStyles.body),
+                        const SizedBox(height: AppSpacing.sm),
+                        DetailRows(ClientNeed(r).rows),
                         const SizedBox(height: AppSpacing.sm),
                         if (r['fulfilled'] == true) ...[
                           const Row(children: [Icon(Icons.check_circle, color: AppColors.success, size: 18), SizedBox(width: 6), Text('Fulfilled', style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.success))]),

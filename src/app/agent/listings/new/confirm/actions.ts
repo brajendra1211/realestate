@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import {
   ListingServiceError,
+  updateAgentListing,
   type CreateAgentListingInput,
 } from "@/lib/listing";
 import { typeDetailsFromFormData } from "@/lib/propertyTypeSpec";
@@ -61,7 +62,7 @@ function listingInputFromForm(formData: FormData, listingType: "SALE" | "RENT"):
       .map((v) => v.trim())
       .filter(Boolean)
       .join(", "),
-    videoUrl: String(formData.get("videoUrl") ?? "").trim() || null,
+    videoUrl: String(formData.get("videoUrl") ?? "").replace(/\r/g, "").trim() || null,
     images,
   };
 }
@@ -89,4 +90,21 @@ export async function submitSelfListing(
   }
   revalidatePath("/agent/self-listing");
   return { redirectTo: `/agent/self-listing/${id}/pay` };
+}
+
+/** Saves the partner's changes to one of their listings. */
+export async function updateListingAction(id: string, formData: FormData): Promise<{ error?: string }> {
+  const session = await auth();
+  if (!session || session.user.role !== "AGENT") redirect("/login");
+  const agent = await getAgentByUserId(session.user.id);
+  if (!agent) redirect("/register/agent");
+  try {
+    // Its type and sale / rent are read from the saved listing, not from this form.
+    await updateAgentListing(agent.id, id, listingInputFromForm(formData, "RENT"));
+  } catch (error) {
+    if (error instanceof ListingServiceError) return { error: error.message };
+    throw error;
+  }
+  revalidatePath("/agent/listings");
+  return {};
 }

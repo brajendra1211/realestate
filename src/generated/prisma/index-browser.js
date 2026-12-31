@@ -161,6 +161,16 @@ exports.Prisma.UserScalarFieldEnum = {
   cancelledChequeUrl: 'cancelledChequeUrl'
 };
 
+exports.Prisma.UserNotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  body: 'body',
+  data: 'data',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.UserIdentityScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1031,6 +1041,7 @@ exports.Prisma.BuyerInterestScalarFieldEnum = {
   requesterRole: 'requesterRole',
   agentListingId: 'agentListingId',
   primaryAgentId: 'primaryAgentId',
+  leftAgentId: 'leftAgentId',
   latitude: 'latitude',
   longitude: 'longitude',
   listingTitle: 'listingTitle',
@@ -1312,6 +1323,24 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   cancelledChequeUrl: 'cancelledChequeUrl'
 };
 
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
+};
+
+exports.Prisma.QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+};
+
+exports.Prisma.UserNotificationOrderByRelevanceFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  body: 'body'
+};
+
 exports.Prisma.UserIdentityOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -1426,17 +1455,6 @@ exports.Prisma.LocalityOrderByRelevanceFieldEnum = {
   metaTitle: 'metaTitle',
   metaDescription: 'metaDescription',
   description: 'description'
-};
-
-exports.Prisma.JsonNullValueFilter = {
-  DbNull: Prisma.DbNull,
-  JsonNull: Prisma.JsonNull,
-  AnyNull: Prisma.AnyNull
-};
-
-exports.Prisma.QueryMode = {
-  default: 'default',
-  insensitive: 'insensitive'
 };
 
 exports.Prisma.PropertyOrderByRelevanceFieldEnum = {
@@ -1861,6 +1879,7 @@ exports.Prisma.BuyerInterestOrderByRelevanceFieldEnum = {
   requesterRole: 'requesterRole',
   agentListingId: 'agentListingId',
   primaryAgentId: 'primaryAgentId',
+  leftAgentId: 'leftAgentId',
   listingTitle: 'listingTitle',
   listingCity: 'listingCity',
   listingLocality: 'listingLocality',
@@ -2268,6 +2287,7 @@ exports.SupportStatus = exports.$Enums.SupportStatus = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  UserNotification: 'UserNotification',
   UserIdentity: 'UserIdentity',
   Plan: 'Plan',
   Subscription: 'Subscription',

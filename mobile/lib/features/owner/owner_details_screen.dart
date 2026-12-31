@@ -16,22 +16,28 @@ import '../../core/widgets/form_error_banner.dart';
 import '../../core/utils/property_type_spec.dart';
 import '../../core/widgets/form_section.dart';
 import '../../core/widgets/type_specific_fields.dart';
+import '../../services/agent_listings_service.dart';
 import '../../services/agent_work_service.dart';
 import '../../services/owner_service.dart';
 import '../../core/widgets/back_app_bar.dart';
 import '../../core/widgets/property_type_field.dart';
 import '../../core/widgets/nearby_places_card.dart';
 import '../../core/widgets/photo_tag_tile.dart';
-import '../../core/widgets/place_field.dart';
+import '../../core/widgets/property_address_fields.dart';
 
 /// The property details form. In the Sell / Rent Out flow the PARTNER fills it in at the property
 /// ([asAgent]); the old owner flow still opens it for the owner. At least one photo is required.
+/// With [saved] it opens filled in, to change it; with [listingId] too, it changes that listing of the partner.
 class OwnerDetailsScreen extends StatefulWidget {
-  const OwnerDetailsScreen({super.key, required this.token, this.requestId, this.purpose = 'RENT', this.asAgent = false, this.initialType, this.owner = const {}});
+  const OwnerDetailsScreen({super.key, required this.token, this.requestId, this.purpose = 'RENT', this.asAgent = false, this.initialType, this.owner = const {}, this.saved, this.listingId});
   final String? initialType;
 
   /// What the owner typed on Sell / Rent Out: bhk, area (sq ft), land ("2 Bigha"), price, locality.
   final Map<String, String> owner;
+
+  /// The details saved before, as this form sent them.
+  final Map<String, dynamic>? saved;
+  final String? listingId;
   final String token;
   final String? requestId;
   final String purpose;
@@ -43,11 +49,9 @@ class OwnerDetailsScreen extends StatefulWidget {
 
 class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _title = TextEditingController();
-  final _desc = TextEditingController();
-  final _address = TextEditingController();
-  final _locality = TextEditingController();
-  final _place = PlacePick();
+  late final _title = TextEditingController(text: widget.saved?['title'] as String?);
+  late final _desc = TextEditingController(text: widget.saved?['description'] as String?);
+  late final _address = PropertyAddress(locality: widget.owner['locality'] ?? '', city: widget.owner['city'] ?? '', saved: widget.saved?['exactAddress'] as String? ?? '');
   String _pin = '';
   final _rent = TextEditingController();
   final _token = TextEditingController();
@@ -55,8 +59,10 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
 
   late final OwnerService _service = OwnerService(ApiClient.instance.dio);
   late final AgentWorkService _agentService = AgentWorkService(ApiClient.instance.dio);
+  late final AgentListingsService _listings = AgentListingsService(ApiClient.instance.dio);
   bool get _sell => widget.purpose == 'SELL';
-  late String _type = kPropertyTypeOptions.any((t) => t.$2 == widget.initialType) ? widget.initialType! : 'APARTMENT';
+  bool get _editsListing => widget.listingId != null;
+  late String _type = [widget.saved?['propertyType'], widget.initialType, 'APARTMENT'].firstWhere((x) => kPropertyTypeOptions.any((t) => t.$2 == x)) as String;
   // Only the fields the chosen property type needs (bedrooms for a flat, sharing for a PG, dimensions for a plot, ...).
   final TypeFieldsValues _typeValues = TypeFieldsValues();
   final List<String> _photos = [];
@@ -71,13 +77,28 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   void initState() {
     super.initState();
     _typeValues.setType(_type);
-    _fillFromOwner();
-    _askLocation();
+    if (widget.saved case final saved?) {
+      _fillSaved(saved);
+    } else {
+      _fillFromOwner();
+    }
+    // A saved property keeps its place: the partner may be anywhere while changing it.
+    if (_lat == null && !_editsListing) _askLocation();
+  }
+
+  void _fillSaved(Map<String, dynamic> saved) {
+    _typeValues.fill(saved);
+    _rent.text = '${saved['price'] ?? ''}';
+    _syncToken();
+    _lat = (saved['latitude'] as num?)?.toDouble();
+    _lng = (saved['longitude'] as num?)?.toDouble();
+    _photos.addAll([for (final url in (saved['images'] as List?) ?? const []) '$url']);
+    final tags = saved['imageTags'];
+    if (tags is Map) tags.forEach((url, tag) => _photoTags['$url'] = '$tag');
   }
 
   void _fillFromOwner() {
     final o = widget.owner;
-    _locality.text = o['locality'] ?? '';
     _rent.text = o['price'] ?? '';
     _syncToken();
     _typeValues.set('bedrooms', o['bhk'] ?? '');
@@ -90,9 +111,10 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
 
   @override
   void dispose() {
-    for (final c in [_title, _desc, _address, _locality, _rent, _token]) {
+    for (final c in [_title, _desc, _rent, _token]) {
       c.dispose();
     }
+    _address.dispose();
     super.dispose();
   }
 
@@ -119,7 +141,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     try {
       for (final f in picked) {
         if (_photos.length >= 12) break;
-        _photos.add(await _service.uploadPhoto(widget.token, f.path));
+        _photos.add(_editsListing ? await _listings.uploadImage(f.path) : await _service.uploadPhoto(widget.token, f.path));
       }
     } catch (e) {
       _error = ownerErrorMessage(e);
@@ -138,19 +160,23 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
     _token.text = price > 0 ? (price / 10).round().clamp(1, 50000).toString() : '';
   }
 
-  bool get _showToken => _typeValues.spec.fields.contains('securityDeposit');
+  /// On the partner's own listing the deposit is theirs to type, among the property's fields.
+  bool get _ownDeposit => widget.saved?['selfListed'] == true;
+  bool get _showToken => !_ownDeposit && _typeValues.spec.fields.contains('securityDeposit');
 
   int? _int(TextEditingController c) => int.tryParse(c.text.trim().replaceAll(',', ''));
   String? _txt(String s) => s.trim().isEmpty ? null : s.trim();
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_photos.isEmpty) {
+    if (_photos.isEmpty && !_ownDeposit) {
       setState(() { _error = 'Please add at least one photo of the property.'; });
       return;
     }
-    // The phone's own position is the better map point: this form is filled in at the property.
-    final chosen = _place.point?.split(',').map(double.parse).toList();
+    // The phone's own position is the better map point: this form is filled in at the property. A saved one gives way
+    // to a location chosen now.
+    final chosen = _address.point?.split(',').map(double.parse).toList();
+    final useChosen = chosen != null && (_lat == null || widget.saved != null);
     if (_showToken) _typeValues.set('securityDeposit', _token.text.trim().replaceAll(',', ''));
     setState(() {
       _busy = true;
@@ -163,14 +189,24 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
         'propertyType': _type,
         ..._typeValues.toPayload(),
         'price': _int(_rent) ?? 0,
-        'locality': _txt(_locality.text),
-        'exactAddress': _address.text.trim(),
-        'latitude': _lat ?? chosen?[0],
-        'longitude': _lng ?? chosen?[1],
-        'videoUrl': null,
+        'locality': _txt(_address.locality),
+        'exactAddress': _address.full,
+        'latitude': useChosen ? chosen[0] : _lat,
+        'longitude': useChosen ? chosen[1] : _lng,
+        // This form has no box for these two: they stay as they were.
+        'videoUrl': widget.saved?['videoUrl'],
+        'amenities': widget.saved?['amenities'],
         'images': _photos,
         'imageTags': propertyTypeHasBhk(_typeValues.type) ? _photoTags : <String, String>{},
       };
+      if (_editsListing) {
+        await _listings.updateListing(widget.listingId!, payload);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Changes saved.')));
+          Navigator.of(context).pop(true);
+        }
+        return;
+      }
       if (widget.asAgent) {
         await _agentService.submitRequestDetails(widget.requestId!, payload);
         if (mounted) {
@@ -194,7 +230,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: BackAppBar(title: Text(widget.asAgent ? 'Add property details' : 'Property details')),
+      appBar: BackAppBar(title: Text(widget.saved != null ? 'Edit property details' : widget.asAgent ? 'Add property details' : 'Property details')),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -202,18 +238,18 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
             padding: const EdgeInsets.all(AppSpacing.md),
             children: [
               if (_error != null) ...[FormErrorBanner(message: _error!), const SizedBox(height: AppSpacing.md)],
-              _locationCard(),
-              const SizedBox(height: AppSpacing.md),
+              if (!_editsListing) ...[_locationCard(), const SizedBox(height: AppSpacing.md)],
               FormSection(
                 title: 'About the property',
                 children: [
-                  PropertyTypeField(
-                    value: _type,
-                    onChanged: (v) => setState(() {
-                      _type = v;
-                      _typeValues.setType(v);
-                    }),
-                  ),
+                  if (!_editsListing)
+                    PropertyTypeField(
+                      value: _type,
+                      onChanged: (v) => setState(() {
+                        _type = v;
+                        _typeValues.setType(v);
+                      }),
+                    ),
                   TextFormField(
                     controller: _title,
                     decoration: const InputDecoration(labelText: 'Title', hintText: 'e.g. 2 BHK in Sector 62'),
@@ -221,7 +257,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                   ),
                   // A warehouse asks for its total land area right under the title.
                   if (_type == 'WAREHOUSE') TypeSpecificFields(values: _typeValues, onlyFields: const {}, onlyExtras: const {'landAreaSqft'}),
-                  TypeSpecificFields(values: _typeValues, price: _rent, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: const {'securityDeposit', 'societyName'}, hiddenExtras: {'pinCode', if (_type == 'WAREHOUSE') 'landAreaSqft'}),
+                  TypeSpecificFields(values: _typeValues, price: _rent, listingType: _sell ? 'SALE' : 'RENT', hiddenFields: {if (!_ownDeposit) 'securityDeposit'}, hiddenExtras: {if (_pin.isNotEmpty) 'pinCode', if (_type == 'WAREHOUSE') 'landAreaSqft'}),
                   TextFormField(
                     controller: _desc,
                     maxLines: 4,
@@ -263,28 +299,23 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 title: 'Location',
                 subtitle: 'The full address is only shown to the partner who verifies the property.',
                 children: [
-                  // Society / tower name first (only for the types that have it), then area, address and pin code.
-                  TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {'societyName'}),
-                  PlaceField(controller: _locality, pick: _place, near: widget.owner['city'], decoration: const InputDecoration(labelText: 'Sector / Area / Village')),
-                  PlaceField(
-                    controller: _address,
-                    pick: _place,
-                    whole: true,
-                    near: widget.owner['city'],
-                    area: _locality,
-                    onPlace: (place) {
-                      if (place.pincode.isEmpty) return;
-                      _typeValues.set('td_pinCode', place.pincode);
-                      setState(() { _pin = place.pincode; });
-                    },
-                    decoration: const InputDecoration(labelText: 'Full address (house no., street, nearby landmark)'),
-                    validator: (v) => Validators.required(v, label: 'Address'),
-                  ),
-                  // Keyed: a pin code filled in by the address has to show in its box.
-                  KeyedSubtree(
-                    key: ValueKey(_pin),
-                    child: TypeSpecificFields(values: _typeValues, listingType: _sell ? 'SALE' : 'RENT', onlyFields: const {}, onlyExtras: const {'pinCode'}),
-                  ),
+                  if (_editsListing)
+                    TextFormField(
+                      controller: _address.typed,
+                      minLines: 2,
+                      maxLines: 4,
+                      decoration: const InputDecoration(labelText: 'Full address'),
+                      validator: (t) => Validators.required(t, label: 'Full address'),
+                    )
+                  else
+                    PropertyAddressFields(
+                      value: _address,
+                      near: widget.owner['city'] ?? '',
+                      onPlace: (place) {
+                        _typeValues.set('td_pinCode', place.pincode);
+                        setState(() { _pin = place.pincode; });
+                      },
+                    ),
                   if (widget.asAgent && _lat != null && _lng != null) NearbyPlacesCard(latitude: _lat!, longitude: _lng!),
                 ],
               ),
@@ -321,7 +352,7 @@ class _OwnerDetailsScreenState extends State<OwnerDetailsScreen> {
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
-              AppButton(label: widget.asAgent ? 'Save details' : 'Submit for verification', icon: Icons.send_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _submit),
+              AppButton(label: _editsListing ? 'Save changes' : widget.asAgent ? 'Save details' : 'Submit for verification', icon: Icons.send_outlined, loading: _busy, expand: true, onPressed: _busy ? null : _submit),
               const SizedBox(height: AppSpacing.lg),
             ],
           ),

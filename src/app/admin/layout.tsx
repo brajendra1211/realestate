@@ -4,6 +4,7 @@ import { ExternalLink, Plus } from "lucide-react";
 import { auth } from "@/auth";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { LogoutButton } from "@/components/LogoutButton";
+import { NotificationBell } from "@/components/NotificationBell";
 import "./neon.css";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -45,6 +46,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link href="/admin/properties/new" className="neon-btn">
               <Plus className="h-3.5 w-3.5" /> Add property
             </Link>
+            <NotificationBell href="/admin/notifications" className="border border-sky-400/40 bg-white text-blue-600 hover:border-sky-500" />
             <div className="h-5 w-px bg-cyan-400/20" />
             <div className="flex items-center gap-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-yellow-300 to-amber-400 text-sm font-bold text-[#04050d] shadow-[0_0_14px_rgba(255,225,77,0.45)]">

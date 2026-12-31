@@ -6,6 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 import { approveProperty, rejectProperty } from "@/app/admin/actions";
 import { deleteProperty } from "@/app/dashboard/actions";
 import { deleteAgentListingAction, setAgentListingStateAction } from "@/app/admin/listings/actions";
@@ -45,6 +46,8 @@ type Row = {
   kind: "property" | "agentListing";
   id: string;
   slug: string;
+  /** Website properties have none. */
+  propertyCode?: string;
   title: string;
   listingType: "SALE" | "RENT";
   propertyType: string;
@@ -244,6 +247,7 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
         kind: "agentListing",
         id: l.id,
         slug: l.slug,
+        propertyCode: l.masterProperty.masterId,
         title: l.title,
         listingType: l.listingType,
         propertyType: l.propertyType,
@@ -474,6 +478,7 @@ export default async function AdminPropertiesPage({ searchParams }: { searchPara
                 <h3 className="font-bold text-base text-slate-900 truncate" title={row.title}>
                   {row.title}
                 </h3>
+                <PropertyCode code={row.propertyCode} className="mt-1" />
 
                 <div className="mt-1 flex flex-wrap items-center gap-3">
                   <span className="text-base font-black text-blue-700">{formatPrice(row.price, row.listingType)}</span>

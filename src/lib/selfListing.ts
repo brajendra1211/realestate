@@ -145,7 +145,7 @@ export async function listSelfListings(agentId: string) {
       id: true, slug: true, title: true, listingType: true, propertyType: true, price: true, listingPlan: true, listingFee: true,
       paymentStatus: true, approvalStatus: true, paidAt: true, listingExpiresAt: true, isDelisted: true, statusNote: true, isBooked: true, createdAt: true,
       images: { select: { url: true }, orderBy: { order: "asc" }, take: 1 },
-      masterProperty: { select: { city: true, locality: true } },
+      masterProperty: { select: { masterId: true, city: true, locality: true } },
     },
   });
   return rows.map((l) => ({

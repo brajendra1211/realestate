@@ -4,9 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slug";
 import { getOrCreateMasterProperty } from "@/lib/masterProperty";
 import { fillNearbyForAgentListing } from "@/lib/amenityLookup";
-import { IMAGE_CATEGORY_LABELS } from "@/lib/format";
-import type { PropertyImageCategory } from "@/generated/prisma";
+import { formatINR, IMAGE_CATEGORY_LABELS } from "@/lib/format";
+import { Prisma, type PropertyImageCategory } from "@/generated/prisma";
 import { getSiteSettings } from "@/lib/site-settings";
+import { absoluteUrl } from "@/lib/seo";
 import { listingPlanDays, splitListingFee } from "@/lib/commission";
 import { normalizeForType } from "@/lib/propertyTypeSpec";
 
@@ -70,13 +71,13 @@ export type CreateAgentListingInput = {
  */
 export function publicListing<
   T extends { exactAddress: unknown; masterPropertyId: unknown; razorpayOrderId: unknown; razorpayPaymentId: unknown; paymentStatus: unknown; statusNote: unknown;
-    masterProperty: { city: string; locality: string | null }; agent: { agentCode: string | null; primeStatus: boolean; verifiedAt?: Date | null } | null },
+    masterProperty: { masterId: string; city: string; locality: string | null }; agent: { agentCode: string | null; primeStatus: boolean; verifiedAt?: Date | null } | null },
 >(l: T) {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { exactAddress, masterPropertyId, razorpayOrderId, razorpayPaymentId, paymentStatus, statusNote, masterProperty, agent, ...rest } = l;
   return {
     ...rest,
-    masterProperty: { city: masterProperty.city, locality: masterProperty.locality },
+    masterProperty: { masterId: masterProperty.masterId, city: masterProperty.city, locality: masterProperty.locality },
     agent: agent && { agentCode: agent.agentCode, primeStatus: agent.primeStatus, verifiedAt: agent.verifiedAt ?? null },
   };
 }
@@ -86,6 +87,94 @@ export const NOT_UNPAID = { NOT: { selfListed: true, approvalStatus: "PENDING" a
 
 function imageCategory(tag: unknown): PropertyImageCategory {
   return typeof tag === "string" && tag in IMAGE_CATEGORY_LABELS ? (tag as PropertyImageCategory) : "OTHER";
+}
+
+/** The property itself, as it is saved: no owner, plan, status or place. */
+function detailColumns(input: Omit<ListingEdit, "images" | "imageTags">) {
+  return {
+    title: input.title.trim(),
+    description: input.description.trim(),
+    exactAddress: input.exactAddress.trim(),
+    price: input.price,
+    bedrooms: input.bedrooms ?? null,
+    bathrooms: input.bathrooms ?? null,
+    areaSqft: input.areaSqft ?? null,
+    commercialSubtype: input.commercialSubtype ?? null,
+    pgGender: input.pgGender ?? null,
+    pgSharing: input.pgSharing ?? null,
+    foodIncluded: input.foodIncluded ?? false,
+    furnishing: input.furnishing ?? null,
+    floorNumber: input.floorNumber ?? null,
+    totalFloors: input.totalFloors ?? null,
+    carpetAreaSqft: input.carpetAreaSqft ?? null,
+    facingDirection: input.facingDirection ?? null,
+    maintenanceCharges: input.maintenanceCharges ?? null,
+    securityDeposit: input.securityDeposit ?? null,
+    bachelorFriendly: input.bachelorFriendly ?? true,
+    societyName: input.societyName ?? null,
+    typeDetails: input.typeDetails ?? Prisma.DbNull,
+  };
+}
+
+/** What a partner may change on a saved listing. Its place, type, sale / rent, plan and status stay as they are. */
+export type ListingEdit = Omit<
+  CreateAgentListingInput,
+  "masterPropertyId" | "city" | "locality" | "latitude" | "longitude" | "listingType" | "propertyType" | "superAreaSqft" | "listingPlan"
+>;
+
+/** The partner who has the listing may change it until a buyer has booked it. */
+export const canEditListing = (l: { source: string; isBooked: boolean }) => l.source === "AGENT" && !l.isBooked;
+
+/** Amenities or a video link left out (a form without that box) stay as they are. */
+export async function updateAgentListing(agentProfileId: string, listingId: string, rawInput: ListingEdit) {
+  const listing = await prisma.agentListing.findFirst({
+    where: { id: listingId, agentId: agentProfileId },
+    select: { source: true, isBooked: true, listingType: true, propertyType: true, images: { select: { url: true, category: true } } },
+  });
+  if (!listing) throw new ListingServiceError("This property is not in your listings.");
+  if (!canEditListing(listing)) throw new ListingServiceError("This property is booked, so its details cannot be changed.");
+  const input = normalizeForType(listing.propertyType, { ...rawInput, listingType: listing.listingType });
+  if (!input.title.trim() || !input.description.trim() || !input.exactAddress.trim() || !Number.isFinite(input.price) || input.price <= 0) {
+    throw new ListingServiceError("Please fill the title, description, address and price.");
+  }
+  const oldTags = Object.fromEntries(listing.images.map((i) => [i.url, i.category]));
+  await prisma.$transaction([
+    prisma.agentListingImage.deleteMany({ where: { agentListingId: listingId } }),
+    prisma.agentListing.update({
+      where: { id: listingId },
+      data: {
+        ...detailColumns(input),
+        amenities: input.amenities === undefined ? undefined : input.amenities?.trim() || null,
+        videoUrl: input.videoUrl === undefined ? undefined : input.videoUrl?.trim() || null,
+        images: { create: input.images.map((url, order) => ({ url, order, category: imageCategory(input.imageTags?.[url] ?? oldTags[url]) })) },
+      },
+    }),
+  ]);
+}
+
+/** The WhatsApp message a partner sends an owner about their listed property; the link only while buyers can open it. */
+export function ownerMessage(l: { title: string; slug: string; approvalStatus: string; isDelisted: boolean; masterProperty: { masterId: string }; listingRequest: { ownerName: string } | null }) {
+  if (!l.listingRequest) return null;
+  const live = l.approvalStatus === "APPROVED" && !l.isDelisted;
+  return `Hello ${l.listingRequest.ownerName}, I am your channel partner. This is about your property "${l.title}" (${l.masterProperty.masterId}).${live ? `\n${absoluteUrl(`/listings/${l.slug}`)}` : ""}`;
+}
+
+/** The end of a listing's id, enough to tell a partner's own listings apart in a link that carries several. */
+export const shareKey = (listingId: string) => listingId.slice(-8);
+
+/** One listing for a link the partner sends a customer (`base` + the keys, with commas); null while nobody can book it. */
+export function shareInfo(
+  l: { id: string; title: string; price: number; listingType: string; approvalStatus: string; isDelisted: boolean; isBooked: boolean; listingExpiresAt: Date | null; masterProperty: { locality: string | null; city: string } },
+  agentCode: string | null,
+) {
+  const open = l.approvalStatus === "APPROVED" && !l.isDelisted && !l.isBooked && !(l.listingExpiresAt && l.listingExpiresAt.getTime() <= Date.now());
+  if (!open || !agentCode) return null;
+  const where = [l.masterProperty.locality, l.masterProperty.city].filter(Boolean).join(", ");
+  return {
+    key: shareKey(l.id),
+    line: `${l.title} - ${formatINR(l.price)}${l.listingType === "RENT" ? "/month" : ""}, ${where}`,
+    base: absoluteUrl(`/shop/${encodeURIComponent(agentCode)}?for=all&only=`),
+  };
 }
 
 /**
@@ -150,33 +239,13 @@ export async function createAgentListing(
         selfListed: self,
         paymentStatus: self ? "PENDING" : null,
         slug: await uniqueListingSlug(title),
-        title,
-        description: input.description.trim(),
+        ...detailColumns(input),
         listingType: input.listingType,
         propertyType: input.propertyType,
-        bedrooms: input.bedrooms ?? null,
-        bathrooms: input.bathrooms ?? null,
-        areaSqft: input.areaSqft ?? null,
-        price: input.price,
-        exactAddress: input.exactAddress.trim(),
         amenities: input.amenities?.trim() || null,
         // Filled in a moment later by fillNearbyForAgentListing (the public map servers can take 10+ seconds).
         videoUrl: input.videoUrl?.trim() || null,
-        commercialSubtype: input.commercialSubtype ?? null,
-        pgGender: input.pgGender ?? null,
-        pgSharing: input.pgSharing ?? null,
-        foodIncluded: input.foodIncluded ?? false,
-        furnishing: input.furnishing ?? null,
-        floorNumber: input.floorNumber ?? null,
-        totalFloors: input.totalFloors ?? null,
-        carpetAreaSqft: input.carpetAreaSqft ?? null,
         superAreaSqft: input.superAreaSqft ?? null,
-        facingDirection: input.facingDirection ?? null,
-        maintenanceCharges: input.maintenanceCharges ?? null,
-        securityDeposit: input.securityDeposit ?? null,
-        bachelorFriendly: input.bachelorFriendly ?? true,
-        societyName: input.societyName ?? null,
-        typeDetails: input.typeDetails ?? undefined,
         listingPlan,
         listingFee: fee,
         listingAgentSplit: self ? 0 : agentSplit,

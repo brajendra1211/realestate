@@ -17,7 +17,6 @@ export async function GET() {
   });
   return NextResponse.json({
     requests: rows.map((r) => {
-      const d = parseOwnerDetails(r);
       return {
         id: r.id,
         status: r.status,
@@ -43,20 +42,8 @@ export async function GET() {
         listingSlug: r.agentListing?.slug ?? null,
         // How the listing made from this request is doing now.
         statusInfo: r.agentListing ? listingStatus(r.agentListing) : null,
-        details: d
-          ? {
-              title: d.title,
-              propertyType: d.propertyType,
-              bedrooms: d.bedrooms ?? null,
-              bathrooms: d.bathrooms ?? null,
-              areaSqft: d.areaSqft ?? null,
-              price: d.price,
-              securityDeposit: d.securityDeposit ?? null,
-              exactAddress: d.exactAddress,
-              description: d.description,
-              images: d.images,
-            }
-          : null,
+        // Everything that was saved: the edit form starts from it.
+        details: parseOwnerDetails(r),
       };
     }),
   });

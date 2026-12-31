@@ -95,7 +95,7 @@ export async function checkAndDelistExpiredListings() {
       listingExpiresAt: { lte: now },
     },
     include: {
-      agent: { include: { user: { select: { phone: true, email: true } } } },
+      agent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
 
@@ -143,7 +143,7 @@ export async function checkUpcomingListingExpiries() {
       },
     },
     include: {
-      agent: { include: { user: { select: { phone: true, email: true } } } },
+      agent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
 
@@ -215,7 +215,7 @@ export async function checkAgreementExpiryAlerts() {
       },
     },
     include: {
-      agent: { include: { user: { select: { phone: true, email: true } } } },
+      agent: { include: { user: { select: { id: true, phone: true, email: true } } } },
     },
   });
 

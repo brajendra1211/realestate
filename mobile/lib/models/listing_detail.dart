@@ -8,7 +8,8 @@ class NearbyPlace {
   final String emoji;
 }
 
-/// A partner shown under an unlocked property: the one who listed it, or one attached after accepting a buzzer.
+/// A partner shown under an unlocked property: the one who listed it, or one attached after accepting a buzzer. Only the
+/// property's first partner has a [phone]; the others are shown by name and code.
 class ListingPartner {
   const ListingPartner({required this.name, this.code, this.shopName, this.phone, required this.attached});
   final String name;
@@ -37,7 +38,7 @@ class BuzzState {
       );
 }
 
-/// The buyer's one partner, shown on every other property in place of the Buzzer button. [name] is null while the
+/// The buyer's one partner, shown on every property in place of the Buzzer button. [name] is null while the
 /// buyer's buzzer on [waitingFor] is still looking for a partner.
 class YourPartner {
   const YourPartner({this.name, this.code, this.phone, required this.waitingFor});
@@ -48,9 +49,12 @@ class YourPartner {
 }
 
 class SpecRow {
-  const SpecRow({required this.label, required this.value});
+  const SpecRow({required this.label, required this.value, this.section = 'Property details'});
   final String label;
   final String value;
+
+  /// Heading this row stands under. The server sends the rows already in order.
+  final String section;
 }
 
 /// The teaser/unlock-gated shape returned by `GET /api/listings/{slug}`.
@@ -74,6 +78,7 @@ class ListingDetail {
     this.buzz,
     this.canBuzz = false,
     this.yourPartner,
+    this.changingPartner = false,
     required this.price,
     this.amenities,
     this.videoUrl,
@@ -83,6 +88,7 @@ class ListingDetail {
     required this.unlocked,
     this.detailsLocked = false,
     this.isBooked = false,
+    this.propertyCode,
     this.unlockFee = 9,
     this.exactAddress,
     this.latitude,
@@ -117,6 +123,9 @@ class ListingDetail {
   final BuzzState? buzz;
   final bool canBuzz;
   final YourPartner? yourPartner;
+
+  /// The buyer left their partner and has not rung for a new one yet.
+  final bool changingPartner;
   final int price;
   final String? amenities;
   final String? videoUrl;
@@ -128,6 +137,7 @@ class ListingDetail {
   /// True until the visitor signs in (name + number + OTP): the server then sends only the top card.
   final bool detailsLocked;
   final bool isBooked;
+  final String? propertyCode;
   final int unlockFee;
   final String? exactAddress;
 
@@ -169,7 +179,11 @@ class ListingDetail {
       bathrooms: (json['bathrooms'] as num?)?.toInt(),
       areaSqft: (json['areaSqft'] as num?)?.toInt(),
       specs: (json['specs'] as List<dynamic>? ?? [])
-          .map((e) => SpecRow(label: (e as Map)['label'] as String, value: e['value'] as String))
+          .map((e) => SpecRow(
+                label: (e as Map)['label'] as String,
+                value: e['value'] as String,
+                section: e['section'] as String? ?? 'Property details',
+              ))
           .toList(),
       nearby: (json['nearby'] as List<dynamic>? ?? [])
           .map((e) => NearbyPlace(
@@ -190,6 +204,7 @@ class ListingDetail {
           .toList(),
       buzz: json['buzz'] is Map ? BuzzState.fromJson(Map<String, dynamic>.from(json['buzz'] as Map)) : null,
       canBuzz: json['canBuzz'] as bool? ?? false,
+      changingPartner: json['changing'] == true,
       yourPartner: switch (json['yourPartner']) {
         final Map y => YourPartner(
             name: y['name'] as String?,
@@ -210,6 +225,7 @@ class ListingDetail {
       unlocked: json['unlocked'] as bool? ?? false,
       detailsLocked: json['detailsLocked'] as bool? ?? false,
       isBooked: json['isBooked'] as bool? ?? false,
+      propertyCode: json['masterPropertyId'] as String?,
       unlockFee: (json['unlockFee'] as num?)?.toInt() ?? 9,
       exactAddress: json['exactAddress'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble(),

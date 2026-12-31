@@ -8,7 +8,8 @@ import { AgentListingImagesField } from "@/components/agent/AgentListingImagesFi
 import { submitOwnerListingAction } from "./actions";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
-import { PlaceInput } from "@/components/forms/PlaceInput";
+import { PropertyAddress } from "@/components/forms/PropertyAddress";
+import { joinAddress } from "@/lib/joinAddress";
 
 const input =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-ink outline-none transition placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100";
@@ -62,7 +63,7 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
         ...typeValuesToPayload(typeValues),
         price: Number(d.get("price")),
         locality: txt(d.get("locality")),
-        exactAddress: String(d.get("exactAddress") ?? ""),
+        exactAddress: joinAddress(d.get("address"), d.get("location")),
         amenities: txt(d.get("amenities")),
         latitude: coords.latitude,
         longitude: coords.longitude,
@@ -119,17 +120,8 @@ export function OwnerListingForm({ token, city }: { token: string; city: string 
         </label>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="block text-sm font-semibold text-slate-700">
-          Locality in {city}
-          <PlaceInput name="locality" near={city} className={input} />
-        </label>
-      </div>
-
-      <label className="block text-sm font-semibold text-slate-700">
-        Full address (kept private until a buyer unlocks it)
-        <PlaceInput name="exactAddress" whole near={city} required rows={2} className={input} />
-      </label>
+      <PropertyAddress near={city} labelClass="block text-sm font-semibold text-slate-700" inputClass={input} />
+      <p className="-mt-3 text-xs text-slate-500">The full address stays private until a buyer unlocks it.</p>
 
       <label className="block text-sm font-semibold text-slate-700">
         Description

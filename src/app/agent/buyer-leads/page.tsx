@@ -5,15 +5,16 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { visibleInterestsForAgent, shopLink } from "@/lib/buyerInterest";
 import { acceptedBuyersFor, type AcceptedBuyer } from "@/lib/buyerLeads";
-import { openedProperties, PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
+import { openedProperties } from "@/lib/partnerUnlock";
 import { meetingTime } from "@/lib/appointment";
 import { formatINR } from "@/lib/format";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { DetailRows } from "@/components/DetailRows";
+import { PropertyCode } from "@/components/PropertyCode";
 import { ShareShopButtons } from "./ShareShopButtons";
 
 /** Every partner's properties; the one the buyer likes is opened from its page. */
-const FIND = "/properties";
+const FIND = "/agent/find";
 
 export default async function BuyerLeadsPage() {
   const session = await auth();
@@ -58,7 +59,7 @@ export default async function BuyerLeadsPage() {
           <LockOpen className="h-5 w-5 text-brand-600" /> Your buyer likes another partner&apos;s property?
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Find that property and open it for ₹{PARTNER_UNLOCK_FEE}. You get its full address, and the name and number of the partner who has it. Pay once per property.
+          Search it and open it with 1 credit. You get its full address, and the name, code and number of the partner who has it. A property you opened stays open.
         </p>
         <Link href={FIND} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700">
           <Search className="h-4 w-4" /> Find the property
@@ -68,14 +69,15 @@ export default async function BuyerLeadsPage() {
             <h3 className="mt-5 text-sm font-bold text-ink">Properties you opened ({opened.length})</h3>
             <ul className="mt-2 divide-y divide-slate-100">
               {opened.map((p) => (
-                <li key={p.slug}>
-                  <Link href={`/listings/${p.slug}`} className="flex items-center justify-between gap-3 py-3 text-sm hover:text-brand-700">
+                <li key={p.slug} className="py-3">
+                  <Link href={`/listings/${p.slug}`} className="flex items-center justify-between gap-3 text-sm hover:text-brand-700">
                     <span className="min-w-0">
                       <span className="block font-bold text-ink">{p.title}</span>
                       <span className="block text-slate-500">{p.where}</span>
                     </span>
                     <span className="shrink-0 font-bold text-brand-700">{formatINR(p.price)}{p.rent && "/month"}</span>
                   </Link>
+                  <PropertyCode code={p.propertyCode} className="mt-1" />
                 </li>
               ))}
             </ul>
@@ -97,6 +99,7 @@ export default async function BuyerLeadsPage() {
               <p className="font-bold text-ink">
                 {w.requesterRole === "OWNER" ? "The owner is ringing" : w.primary ? "A buyer wants your listing" : "A buyer near you wants a property"}: {w.title}
               </p>
+              {w.changing && <p className="mt-1 text-sm font-semibold text-amber-700">This buyer is changing their channel partner.</p>}
               <ul className="mt-2 space-y-1 text-sm text-slate-600">
                 <li className="flex gap-2"><Home className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" /> <span className="first-letter:uppercase">{w.kind}</span></li>
                 <li className="flex gap-2">
@@ -176,10 +179,10 @@ function AskedProperty({ b }: { b: AcceptedBuyer }) {
         )}
       </span>
       <span className="min-w-0 text-sm">
-        <span className="block text-xs text-slate-500">{b.fromOwner ? "Their property" : "Asked about"}</span>
+        {b.interestId && <span className="block text-xs text-slate-500">{b.fromOwner ? "Their property" : "Asked about"}</span>}
         <span className="block font-bold text-ink">{b.propertyTitle}</span>
         <span className="block text-slate-600">{b.propertyKind}</span>
-        <span className="block font-bold text-brand-700">{formatINR(b.propertyPrice)}{b.propertyRent && "/month"}</span>
+        {b.propertyPrice != null && <span className="block font-bold text-brand-700">{formatINR(b.propertyPrice)}{b.propertyRent && "/month"}</span>}
         <span className="block text-xs text-slate-500">{[b.propertyWhere, b.listedByLabel].filter(Boolean).join(" · ")}</span>
       </span>
     </>

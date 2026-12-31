@@ -2,14 +2,15 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getListingBySlug } from "@/lib/listing";
 import { createUnlockOrder, verifyAndUnlockListing, UnlockServiceError } from "@/lib/unlock";
-import { createPartnerUnlockOrder, PartnerUnlockError, verifyPartnerUnlock } from "@/lib/partnerUnlock";
+import { createPartnerUnlockOrder, openWithCredit, PartnerUnlockError, verifyPartnerUnlock } from "@/lib/partnerUnlock";
 import { getRazorpayKeyId } from "@/lib/razorpay";
 
 // Two steps, both behind a real Razorpay payment:
 //   1. POST {}                         -> creates an order (returns order + keyId)
 //   2. POST {razorpay_* fields}        -> verifies the payment, then unlocks
 // There is no way to unlock without a verified payment.
-// A buyer pays once for every listing; a partner pays for this one property (another partner's).
+// A buyer pays once for every listing. A partner opens this one property (another partner's) with POST { useCredit: true };
+// older app versions still pay for it.
 export async function POST(request: Request, context: { params: Promise<{ slug: string }> }) {
   const session = await auth();
   if (!session || (session.user.role !== "BUYER" && session.user.role !== "AGENT")) {
@@ -26,6 +27,10 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   const body = await request.json().catch(() => ({}));
 
   try {
+    if (isPartner && body?.useCredit === true) {
+      await openWithCredit(session.user.id, listing.id);
+      return NextResponse.json({ ok: true }, { status: 201 });
+    }
     if (body?.razorpayOrderId && body?.razorpayPaymentId && body?.razorpaySignature) {
       if (isPartner) {
         await verifyPartnerUnlock(session.user.id, listing.id, {

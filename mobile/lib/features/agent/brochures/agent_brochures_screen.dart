@@ -13,6 +13,7 @@ import '../../../services/agent_work_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/info_card.dart';
 import '../../../core/utils/formatters.dart';
+import 'brochure_view_screen.dart';
 
 /// Brochure maker: one credit per brochure, 10 credits for Rs 100 (Razorpay).
 class AgentBrochuresScreen extends StatefulWidget {
@@ -47,15 +48,25 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
       _error = null;
     });
     try {
-      final b = await _service.createBrochure(_property.text.trim());
+      final made = await _service.createBrochure(_property.text.trim());
+      if (!mounted) return;
       _property.clear();
-      await launchUrl(Uri.parse(b.url), mode: LaunchMode.externalApplication);
-      await _reload();
+      _open(made.brochure, reused: made.reused);
     } catch (e) {
-      setState(() { _error = workError(e); });
+      if (mounted) setState(() { _error = workError(e); });
     } finally {
-      if (mounted) setState(() { _busy = false; });
+      // Also after an error: the brochure may have been made although the answer got lost on the way.
+      if (mounted) setState(() { _busy = false; _future = _service.brochures(); });
     }
+  }
+
+  void _open(Brochure b, {bool reused = false}) {
+    final poster = b.poster;
+    if (poster == null) {
+      launchUrl(Uri.parse(b.url), mode: LaunchMode.externalApplication);
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => BrochureViewScreen(brochure: b, poster: poster, reused: reused)));
   }
 
   Future<void> _recharge() async {
@@ -87,7 +98,8 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
         child: FutureBuilder<BrochuresData>(
           future: _future,
           builder: (context, snap) {
-            if (snap.connectionState != ConnectionState.done) return const BrandLoader();
+            // A reload keeps the list (and what is typed) on screen.
+            if (snap.connectionState != ConnectionState.done && !snap.hasData) return const BrandLoader();
             if (snap.hasError) {
               return ListView(children: [Padding(padding: const EdgeInsets.all(AppSpacing.lg), child: Text(workError(snap.error!), textAlign: TextAlign.center))]);
             }
@@ -96,18 +108,22 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
               padding: const EdgeInsets.all(AppSpacing.md),
               children: [
                 Container(
+                  width: double.infinity,
                   padding: const EdgeInsets.all(AppSpacing.md),
                   decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(AppRadius.md), boxShadow: AppColors.cardShadow),
-                  child: Row(
+                  // The button goes below when the phone's text is large.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: AppSpacing.md,
+                    runSpacing: AppSpacing.sm,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${d.credits} credits', style: Theme.of(context).textTheme.displayLarge),
-                            Text('₹${d.packPrice} for ${d.packCredits} brochures', style: t.bodySmall),
-                          ],
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${d.credits} credits', style: t.displayLarge),
+                          Text('₹${d.packPrice} for ${d.packCredits} credits. 1 credit = 1 brochure, or 1 partner property opened.', style: t.bodySmall),
+                        ],
                       ),
                       AppButton(label: 'Recharge ₹${d.packPrice}', icon: Icons.bolt, loading: _busy, onPressed: _busy ? null : _recharge),
                     ],
@@ -118,10 +134,12 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                   Padding(padding: const EdgeInsets.only(bottom: AppSpacing.sm), child: Text(_error!, style: const TextStyle(color: AppColors.error, fontWeight: FontWeight.w600))),
                 TextField(
                   controller: _property,
-                  decoration: const InputDecoration(labelText: 'Property link or code', hintText: 'Paste a listing link'),
+                  decoration: const InputDecoration(labelText: 'Property code or link', hintText: 'PROP-NOI-2026-1001'),
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 AppButton(label: 'Make brochure (1 credit)', icon: Icons.picture_as_pdf_outlined, expand: true, loading: _busy, onPressed: _busy ? null : _create),
+                const SizedBox(height: AppSpacing.xs),
+                Text('A credit is used only when a new brochure is made. Opening it again is free.', style: t.bodySmall),
                 const SizedBox(height: AppSpacing.lg),
                 Text('Your brochures', style: t.titleMedium),
                 const SizedBox(height: AppSpacing.sm),
@@ -136,9 +154,9 @@ class _AgentBrochuresScreenState extends State<AgentBrochuresScreen> {
                       actions: [
                         AppButton(
                           label: 'Open',
-                          icon: Icons.open_in_new,
+                          icon: Icons.visibility_outlined,
                           variant: AppButtonVariant.secondary,
-                          onPressed: () => launchUrl(Uri.parse(b.url), mode: LaunchMode.externalApplication),
+                          onPressed: () => _open(b),
                         ),
                         AppButton(
                           label: 'Copy link',

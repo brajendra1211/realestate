@@ -21,11 +21,15 @@ import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/menu_section.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/change_partner_dialog.dart';
+import '../../../core/widgets/journey.dart';
+import '../../../core/widgets/property_code.dart';
 import '../../../models/buyer_appointment.dart';
 import '../../../models/buyer_profile.dart';
 import '../../../models/property.dart';
 import '../../../providers/customer_auth_provider.dart';
 import '../../../services/buyer_service.dart';
+import '../../../services/public_listings_service.dart';
 import '../../../core/utils/input_formats.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -44,6 +48,7 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
   List<BuyerAppointment> _appointments = [];
   bool _loading = true;
   String? _loadError;
+  bool _changing = false;
 
   @override
   void initState() {
@@ -157,6 +162,23 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
     }
   }
 
+  Future<void> _changePartner() async {
+    final reason = await askChangePartnerReason(context, only: kBuyerChangeReasons);
+    if (reason == null || !mounted) return;
+    setState(() { _changing = true; });
+    String message;
+    try {
+      await PublicListingsService(ApiClient.instance.dio).changePartner(reason);
+      message = 'Done. Open a property and press the Buzzer to get a new channel partner.';
+    } on ApiException catch (e) {
+      message = e.code.contains(' ') ? e.code : errorMessageFor(e);
+    }
+    if (!mounted) return;
+    setState(() { _changing = false; });
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    await _load();
+  }
+
   Future<void> _openSwitchAgent(CurrentAgent agent) async {
     final result = await showAppBottomSheet<({String reason, bool isComplaint})>(
       context: context,
@@ -206,8 +228,8 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
             const SizedBox(height: AppSpacing.md),
             NightStats([
               (Icons.event_available_outlined, '${_appointments.length}', 'Visits'),
+              (Icons.home_work_outlined, '${me.properties.length}', 'Homes'),
               (Icons.favorite_border, '${me.savedProperties.length}', 'Saved'),
-              (Icons.forum_outlined, '${me.enquiries.length}', 'Enquiries'),
             ]),
           ],
         ],
@@ -219,15 +241,44 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
   }
 
   List<Widget> _sections(BuyerMe me) => [
+        if (me.hasJourney) ...[
+          const _SectionLabel('Your channel partner'),
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                JourneyPartnerBox(me.partner, call: true),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  me.partner != null
+                      ? 'Tell them which property you like. They will arrange the visit for every property.'
+                      : me.waitingFor != null
+                          ? 'Your buzzer for "${me.waitingFor}" is still open. The partner who accepts it will help you with every property.'
+                          : 'Open a property and press the Buzzer. The partner who accepts will help you with every property.',
+                  style: AppTextStyles.caption,
+                ),
+                if (me.partner != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  AppButton(label: 'Change channel partner', variant: AppButtonVariant.secondary, expand: true, loading: _changing, onPressed: _changing ? null : _changePartner),
+                ],
+              ],
+            ),
+          ),
+          _SectionLabel('Homes you asked about (${me.properties.length})'),
+          if (me.properties.isEmpty)
+            const EmptyState(message: 'Homes you open or ring the Buzzer for appear here.', icon: Icons.home_work_outlined)
+          else
+            for (final p in me.properties) Padding(padding: const EdgeInsets.only(bottom: AppSpacing.s12), child: _PropertyCard(p)),
+        ],
         const MenuSection(title: 'Quick actions', items: [
-          (Icons.notifications_active_outlined, 'Post a need', RoutePaths.buyerDispatch),
+          (Icons.notifications_active_outlined, 'Post my requirement', RoutePaths.buyerDispatch),
           (Icons.travel_explore_outlined, 'My requirements', RoutePaths.buyerMyRequirements),
           (Icons.payments_outlined, 'My payments', RoutePaths.buyerPayments),
           (Icons.home_work_outlined, 'My property', RoutePaths.ownerStatus),
         ]),
         const MyPlanCards(),
         if (me.currentAgent != null) ...[
-          const _SectionLabel('Your current channel partner'),
+          const _SectionLabel('Partner for the need you posted'),
           _CurrentAgentCard(agent: me.currentAgent!, switchGate: me.switchGate, onSwitch: () => _openSwitchAgent(me.currentAgent!)),
         ],
         const _SectionLabel('Scheduled visits'),
@@ -292,6 +343,48 @@ class _BuyerDashboardScreenState extends State<BuyerDashboardScreen> {
         const _SectionLabel('My details'),
         _ProfileCard(user: me.user, onSave: _saveProfile),
       ];
+}
+
+/// One home this buyer asked about: what it is, the partner on it and the steps so far.
+class _PropertyCard extends StatelessWidget {
+  const _PropertyCard(this.p);
+  final BuyerProperty p;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                JourneyPhoto(p.image),
+                const SizedBox(width: AppSpacing.s12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.title, style: AppTextStyles.h3),
+                      Text(p.statusLabel, style: AppTextStyles.bodyBold.copyWith(color: AppColors.primaryDark)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (p.code case final code?) ...[PropertyCode(code), const SizedBox(height: AppSpacing.sm)],
+            JourneyDetails(p.details),
+            const SizedBox(height: AppSpacing.s12),
+            JourneyPartnerBox(p.partner, call: true),
+            const SizedBox(height: AppSpacing.sm),
+            JourneySteps(p.steps),
+            if (p.slug case final slug?) ...[
+              const SizedBox(height: AppSpacing.sm),
+              AppButton(label: 'Open property', variant: AppButtonVariant.secondary, expand: true, onPressed: () => context.push(RoutePaths.listingDetailPath(slug))),
+            ],
+          ],
+        ),
+      );
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -421,7 +514,7 @@ class _CurrentAgentCard extends StatelessWidget {
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
-                  [agent.agentCode, agent.shopName].where((s) => s != null).join(' — '),
+                  [agent.name, agent.agentCode, agent.shopName, agent.phone].where((s) => s != null).join(' · '),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
               ),
@@ -527,16 +620,19 @@ class _AppointmentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  [appointment.agentCode, appointment.masterId]
-                      .where((s) => s != null)
-                      .join(' · '),
+                  appointment.propertyTitle ?? [appointment.agentCode, appointment.masterId].where((s) => s != null).join(' · '),
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
+                if (appointment.partnerName != null)
+                  Text(
+                    'With ${[appointment.partnerName, appointment.agentCode, appointment.partnerPhone].where((s) => s != null).join(' · ')}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 Text(
                   Formatters.dateTime(appointment.scheduledAt),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                Text(appointment.status, style: Theme.of(context).textTheme.bodySmall),
+                Text(const {'SCHEDULED': 'Visit fixed', 'COMPLETED': 'Visited', 'NO_SHOW': 'Partner did not come', 'CANCELLED': 'Cancelled'}[appointment.status] ?? appointment.status, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

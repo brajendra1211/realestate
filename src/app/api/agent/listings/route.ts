@@ -4,7 +4,10 @@ import { listingStatus } from "@/lib/statusReason";
 import { auth } from "@/auth";
 import { getAgentByUserId } from "@/lib/agent";
 import {
+  canEditListing,
   getListingsForAgent,
+  ownerMessage,
+  shareInfo,
   ListingServiceError,
   type CreateAgentListingInput,
 } from "@/lib/listing";
@@ -21,7 +24,7 @@ export async function GET() {
   if (!agent) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const listings = await getListingsForAgent(agent.id);
-  return NextResponse.json(listings.map((l) => ({ ...l, statusInfo: listingStatus(l), due: listingPaymentDue(l) })));
+  return NextResponse.json(listings.map((l) => ({ ...l, statusInfo: listingStatus(l), due: listingPaymentDue(l), canEdit: canEditListing(l), ownerMessage: ownerMessage(l), share: shareInfo(l, agent.agentCode) })));
 }
 
 export async function POST(request: Request) {

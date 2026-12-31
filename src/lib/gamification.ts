@@ -131,7 +131,7 @@ export async function getTodaysDealTicker(): Promise<TickerItem[]> {
 
   const [deals, profitDistributions, dispatches] = await Promise.all([
     prisma.deal.findMany({
-      where: { dealDate: { gte: startOfDay } },
+      where: { dealDate: { gte: startOfDay }, commissionDistributed: true },
       include: {
         buyerAgent: { select: { agentCode: true } },
         sellerAgent: { select: { agentCode: true } },

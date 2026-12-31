@@ -9,7 +9,7 @@ type OwnerPending = {
   distanceKm: number | null; mapUrl: string | null;
   property: { title: string; type: string; bedrooms: number | null; areaSqft: number | null; rent: number; photo: string | null; photos: number } | null;
 };
-type BuyerPending = { id: string; title: string; summary: string; primary: boolean; buzzCount: number; createdAt: string };
+type BuyerPending = { id: string; title: string; summary: string; primary: boolean; changing: boolean; buzzCount: number; createdAt: string };
 
 type DispatchPending = { id: string; summary: string; where: string; distanceKm: number | null };
 
@@ -114,6 +114,13 @@ export function OwnerRequestBuzzer() {
     };
   }, [ring]);
 
+  // Not closed by hand: it goes away by itself the next day.
+  useEffect(() => {
+    if (!message) return;
+    const timer = window.setTimeout(() => setMessage(null), 24 * 60 * 60 * 1000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
+
   async function accept(kind: "owner" | "buyer", id: string) {
     setBusyId(id);
     setMessage(null);
@@ -194,6 +201,7 @@ export function OwnerRequestBuzzer() {
                 {p.primary ? "A buyer wants to see your listing" : "A buyer near you wants a property"}
               </p>
               <p className="text-xs text-slate-500">{p.primary ? p.title : p.summary}</p>
+              {p.changing && <p className="mt-1 text-xs font-bold text-amber-700">This buyer is changing their channel partner.</p>}
               <button
                 onClick={() => accept("buyer", p.id)}
                 disabled={busyId === p.id}

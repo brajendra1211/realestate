@@ -58,6 +58,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   // A payment already made whose requirement was not saved yet (network dropped): submitting again must not charge twice.
   RazorpayResult? _paid;
   late String? _propertyType = propertyTypeChoice(widget.initialPropertyType);
+  late bool _rent = widget.rent;
   late int? _min = widget.initialMin;
   late int? _max = widget.initialMax;
   int? _bhk;
@@ -147,19 +148,19 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
       return;
     }
     if (_city.text.trim().isEmpty) {
-      setState(() => _error = 'Please tell us the city you want to ${widget.rent ? 'rent' : 'buy'} in.');
+      setState(() => _error = 'Please tell us the city you want to ${_rent ? 'rent' : 'buy'} in.');
       return;
     }
     final phone = needsPhone ? _phone.text.trim() : null;
     setState(() { _busy = true; _error = null; });
     try {
-      final form = widget.rent ? await _rentForm(phone) : _buyForm(phone);
-      _paid ??= await _service.payForRequirement(form, rent: widget.rent);
+      final form = _rent ? await _rentForm(phone) : _buyForm(phone);
+      _paid ??= await _service.payForRequirement(form, rent: _rent);
       if (_paid == null) {
         if (mounted) setState(() { _busy = false; _error = 'Payment was not completed.'; });
         return;
       }
-      await _service.saveRequirement(form, _paid!, rent: widget.rent);
+      await _service.saveRequirement(form, _paid!, rent: _rent);
       _paid = null;
       if (mounted) setState(() { _done = true; _busy = false; });
     } on ApiException catch (e) {
@@ -235,15 +236,15 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   }
 
   Widget _budgetField(String label, int? value, void Function(int?) set, bool Function(int) allowed) {
-    final options = budgetSteps(rent: widget.rent).where(allowed).toList();
+    final options = budgetSteps(rent: _rent).where(allowed).toList();
     return DropdownButtonFormField<int?>(
       key: ValueKey('$label-$value-${options.length}'),
       initialValue: options.contains(value) ? value : null,
       isExpanded: true,
-      decoration: InputDecoration(labelText: widget.rent ? '$label rent / month' : '$label budget'),
+      decoration: InputDecoration(labelText: _rent ? '$label rent / month' : '$label budget'),
       items: [
         DropdownMenuItem<int?>(value: null, child: Text(label == 'Min' ? 'No min' : 'No max')),
-        for (final o in options) DropdownMenuItem<int?>(value: o, child: Text(formatBudget(o, rent: widget.rent))),
+        for (final o in options) DropdownMenuItem<int?>(value: o, child: Text(formatBudget(o, rent: _rent))),
       ],
       onChanged: (v) => setState(() { set(v); }),
     );
@@ -253,7 +254,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: BackAppBar(
-        title: Text(widget.rent ? 'Rent requirement' : 'Buy requirement'),
+        title: const Text('Post my requirement'),
         actions: [
           if (context.watch<CustomerAuthProvider>().isBuyer)
             IconButton(icon: const Icon(Icons.receipt_long_outlined), tooltip: 'My requirements', onPressed: () => context.push(RoutePaths.buyerMyRequirements)),
@@ -275,7 +276,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             Text('Requirement registered', style: Theme.of(context).textTheme.headlineMedium, textAlign: TextAlign.center),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              widget.rent
+              _rent
                   ? 'Payment received. A verified partner near the area will call you.'
                   : 'Payment received. Our team will contact you within 24 to 48 hours with the best verified options.',
               textAlign: TextAlign.center,
@@ -323,16 +324,41 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
 
   Widget _form(BuildContext context) {
     // Rent asks BHK, size and furnishing through the type's own fields below.
-    final hasBhk = !widget.rent && propertyTypeHasBhk(_propertyType);
+    final hasBhk = !_rent && propertyTypeHasBhk(_propertyType);
     final auth = context.watch<CustomerAuthProvider>();
     return ListView(
       padding: const EdgeInsets.all(AppSpacing.screenH),
       children: [
         Text(
-          widget.rent
+          _rent
               ? 'Tell us what you want on rent. A verified partner near the area calls you. A small fee is paid for each requirement.'
               : 'Tell us what you want to buy. The more you share, the better the options we find. A small fee is paid for each requirement.',
           style: Theme.of(context).textTheme.bodyMedium,
+        ),
+        _gap(),
+        Row(
+          children: [
+            for (final (label, rent) in const [('Take on rent', true), ('Buy', false)]) ...[
+              if (!rent) const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: AppButton(
+                  label: label,
+                  expand: true,
+                  variant: _rent == rent ? AppButtonVariant.primary : AppButtonVariant.secondary,
+                  // A payment already made belongs to the kind it was made for.
+                  onPressed: _busy || _paid != null || _rent == rent
+                      ? (_rent == rent ? () {} : null)
+                      : () => setState(() {
+                            _rent = rent;
+                            // Budgets and dates are other lists for the other kind.
+                            _min = _max = null;
+                            _timeline = null;
+                            _error = null;
+                          }),
+                ),
+              ),
+            ],
+          ],
         ),
         _gap(),
         TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Your name *', prefixIcon: Icon(Icons.person_outline))),
@@ -378,7 +404,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        if (widget.rent) ...[
+        if (_rent) ...[
           if (_propertyType != null)
             TypeSpecificFields(
               values: _fields,
@@ -407,7 +433,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
             Expanded(child: _budgetField('Max', _max, (v) => _max = v, (o) => _min == null || o > _min!)),
           ],
         ),
-        if (widget.rent) ...[
+        if (_rent) ...[
           _gap(),
           _choice(
             'When do you want to move in',
@@ -465,7 +491,7 @@ class _BuyRequirementScreenState extends State<BuyRequirementScreen> {
         ),
         const SizedBox(height: AppSpacing.sm),
         Text(
-          widget.rent ? 'Every requirement is paid separately.' : 'Every requirement is paid separately. Our team contacts you within 24 to 48 hours.',
+          _rent ? 'Every requirement is paid separately.' : 'Every requirement is paid separately. Our team contacts you within 24 to 48 hours.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),

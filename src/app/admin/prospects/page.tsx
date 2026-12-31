@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CheckCircle2, CircleSlash, MessageCircle, PhoneCall, PhoneOutgoing, UserPlus } from "lucide-react";
+import { CheckCircle2, CircleSlash, Download, MessageCircle, PhoneCall, PhoneOutgoing, UserPlus } from "lucide-react";
 import { auth } from "@/auth";
 import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { AdminPage, EmptyState, Pill, StatCard, btnGhost, btnPrimary, inputCls } from "@/components/admin/ui";
+import { AdminPage, EmptyState, Pill, StatCard, btnGhost, btnPrimary, btnSuccess, inputCls } from "@/components/admin/ui";
 import {
   inviteText,
   isProspectKind,
-  isProspectState,
   prospectState,
   PROSPECT_KINDS,
   PROSPECT_KIND_LABEL,
@@ -17,6 +16,7 @@ import {
   PROSPECT_STATE_WHERE,
   type ProspectState,
 } from "@/lib/prospects";
+import { addedBetween, prospectWhere, readProspectFilters } from "@/lib/prospectFilter";
 import { getSiteSettings } from "@/lib/site-settings";
 import { updateProspectAction } from "./actions";
 
@@ -32,25 +32,18 @@ const PILL = { NEW: "amber", CONTACTED: "blue", JOINED: "green", CLOSED: "slate"
 
 const dt = (d: Date) => d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" });
 
-type SearchParams = Promise<{ kind?: string; s?: string; q?: string }>;
+type SearchParams = Promise<{ kind?: string; s?: string; q?: string; from?: string; to?: string }>;
 
 export default async function AdminProspectsPage({ searchParams }: { searchParams: SearchParams }) {
   const session = await auth();
   if (!session || (session.user.role !== "ADMIN" && session.user.role !== "SUBADMIN")) redirect("/login");
   const params = await searchParams;
-  const kind = isProspectKind(params.kind) ? params.kind : null;
-  const state = isProspectState(params.s) ? params.s : null;
-  const q = (params.q ?? "").trim().slice(0, 80);
-  const digits = q.replace(/\D/g, "");
+  const f = readProspectFilters(params);
+  const { kind, state, q, from, to } = f;
 
-  const inKind: Prisma.PartnerProspectWhereInput = kind ? { kind } : {};
-  const where: Prisma.PartnerProspectWhereInput = {
-    ...inKind,
-    ...(state ? PROSPECT_STATE_WHERE[state] : {}),
-    ...(q
-      ? { OR: [{ name: { contains: q } }, ...(digits.length >= 4 ? [{ phone: { contains: digits.slice(-10) } }] : []), { agent: { OR: [{ agentCode: { contains: q } }, { user: { name: { contains: q } } }] } }] }
-      : {}),
-  };
+  const added = addedBetween(f);
+  const inKind: Prisma.PartnerProspectWhereInput = { ...added, ...(kind ? { kind } : {}) };
+  const where = prospectWhere(f);
   const [rows, found, stateCounts, kindCounts, settings] = await Promise.all([
     prisma.partnerProspect.findMany({
       where,
@@ -60,13 +53,13 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
     }),
     prisma.partnerProspect.count({ where }),
     Promise.all(STATES.map((s) => prisma.partnerProspect.count({ where: { ...inKind, ...PROSPECT_STATE_WHERE[s] } }))),
-    prisma.partnerProspect.groupBy({ by: ["kind"], _count: true }),
+    prisma.partnerProspect.groupBy({ by: ["kind"], where: added, _count: true }),
     getSiteSettings(),
   ]);
 
-  const link = (next: { kind?: string | null; s?: string | null }) => {
+  const link = (next: { kind?: string | null; s?: string | null; q?: null; from?: null; to?: null }) => {
     const p = new URLSearchParams();
-    for (const [k, v] of Object.entries({ kind, s: state, q, ...next })) if (v) p.set(k, v);
+    for (const [k, v] of Object.entries({ kind, s: state, q, from, to, ...next })) if (v) p.set(k, v);
     return `/admin/prospects${p.size ? `?${p}` : ""}`;
   };
   const kindCount = (k: string | null) => kindCounts.filter((c) => !k || c.kind === k).reduce((n, c) => n + c._count, 0);
@@ -86,30 +79,45 @@ export default async function AdminProspectsPage({ searchParams }: { searchParam
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        {[null, ...PROSPECT_KINDS].map((k) => (
-          <Link
-            key={k ?? "ALL"}
-            href={link({ kind: k })}
-            className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              kind === k ? "bg-ink text-white shadow" : "border border-slate-200 bg-white text-slate-600 hover:border-brand-600"
-            }`}
-          >
-            {k ? PROSPECT_KIND_LABEL[k] : "All"} ({kindCount(k)})
+      {/* The key refills the boxes when a filter is cleared by a link. */}
+      <form key={`${kind}|${q}|${from}|${to}`} className="flex flex-wrap items-end gap-3">
+        {state && <input type="hidden" name="s" value={state} />}
+        <label className="block text-xs font-semibold text-slate-500">
+          Lead for
+          <select name="kind" defaultValue={kind ?? ""} className={`${inputCls} mt-1 !block sm:!w-64`}>
+            <option value="">All ({kindCount(null)})</option>
+            {PROSPECT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {PROSPECT_KIND_LABEL[k]} ({kindCount(k)})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-xs font-semibold text-slate-500">
+          From date
+          <input type="date" name="from" defaultValue={from} className={`${inputCls} mt-1`} />
+        </label>
+        <label className="block text-xs font-semibold text-slate-500">
+          To date
+          <input type="date" name="to" defaultValue={to} className={`${inputCls} mt-1`} />
+        </label>
+        <input name="q" type="search" defaultValue={q} aria-label="Search" placeholder="Name, number or partner" className={`${inputCls} sm:!w-64`} />
+        <button className={btnGhost}>Apply</button>
+        {(kind || q || from || to) && (
+          <Link href={link({ kind: null, q: null, from: null, to: null })} className={btnGhost}>
+            Clear
           </Link>
-        ))}
-        <form className="flex w-full gap-2 sm:w-auto sm:flex-1 sm:justify-end">
-          {kind && <input type="hidden" name="kind" value={kind} />}
-          {state && <input type="hidden" name="s" value={state} />}
-          <input name="q" type="search" defaultValue={q} aria-label="Search" placeholder="Name, number or partner" className={`${inputCls} sm:!w-64`} />
-          <button className={btnGhost}>Search</button>
-        </form>
-      </div>
+        )}
+        {/* Sends the boxes as they are, so nobody has to press Apply first. */}
+        <button formAction="/admin/prospects/export" className={btnSuccess}>
+          <Download className="h-4 w-4" /> Download Excel
+        </button>
+      </form>
 
       {found > SHOWN && <p className="text-sm text-slate-500">Showing the newest {SHOWN} of {found}. Search or filter to find older ones.</p>}
 
       {rows.length === 0 ? (
-        <EmptyState icon={UserPlus} title="Nobody here" text={found || q || state || kind ? "No one matches this filter." : "Names partners add under Leads & invites appear here."} />
+        <EmptyState icon={UserPlus} title="Nobody here" text={found || q || state || kind || from || to ? "No one matches this filter." : "Names partners add under Leads & invites appear here."} />
       ) : (
         <ul className="space-y-4">
           {rows.map((p) => {

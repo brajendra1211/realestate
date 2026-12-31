@@ -19,7 +19,10 @@ import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/info_card.dart';
 
 class AgentBroadcastListScreen extends StatefulWidget {
-  const AgentBroadcastListScreen({super.key});
+  const AgentBroadcastListScreen({super.key, this.nearby = false});
+
+  /// Opens on the requirements of other partners (a tap on their notification).
+  final bool nearby;
 
   @override
   State<AgentBroadcastListScreen> createState() => _AgentBroadcastListScreenState();
@@ -31,11 +34,12 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
   late final AgentBroadcastService _service;
   late Future<List<Broadcast>> _ownFuture;
   late Future<List<Broadcast>> _nearbyFuture;
+  String? _answering;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(length: 2, vsync: this, initialIndex: widget.nearby ? 1 : 0);
     _service = AgentBroadcastService(ApiClient.instance.dio);
     _ownFuture = _service.getOwn();
     _nearbyFuture = _service.getNearby();
@@ -47,18 +51,52 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
     super.dispose();
   }
 
-  Future<void> _respond(Broadcast broadcast) async {
+  void _reloadOwn() => setState(() { _ownFuture = _service.getOwn(); });
+  void _reloadNearby() => setState(() { _nearbyFuture = _service.getNearby(); });
+
+  void _say(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+  Future<void> _openChat(Broadcast b, String agentId, String? label) => Navigator.of(context).push<void>(
+        MaterialPageRoute(builder: (_) => BroadcastDetailChatScreen(broadcastId: b.id, otherAgentId: agentId, otherAgentLabel: label ?? 'Partner')),
+      );
+
+  /// Answers the requirement and opens the chat with the partner who posted it.
+  Future<void> _respond(Broadcast b) async {
+    if (_answering != null) return;
+    setState(() { _answering = b.id; });
     try {
-      await _service.respond(broadcast.id);
+      if (!b.responded) await _service.respond(b.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Response sent to the requesting channel partner')));
-      setState(() { _nearbyFuture = _service.getNearby(); });
+      await _openChat(b, b.agentId, b.agentCode);
     } on ApiException catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(errorMessageFor(e))));
+      if (mounted) _say(errorMessageFor(e));
+    } finally {
+      if (mounted) {
+        setState(() { _answering = null; });
+        _reloadNearby();
+      }
     }
+  }
+
+  Future<void> _close(Broadcast b) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Close this requirement?'),
+        content: const Text('Other partners will no longer see it. Your open chats stay.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Keep it')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Close it')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await _service.close(b.id);
+    } on ApiException catch (e) {
+      if (mounted) _say(errorMessageFor(e));
+    }
+    if (mounted) _reloadOwn();
   }
 
   @override
@@ -68,27 +106,30 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
         title: const Text('B2B Broadcasts'),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [Tab(text: 'Own'), Tab(text: 'Nearby')],
+          tabs: const [Tab(text: 'My requirements'), Tab(text: 'From partners')],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.textOnPrimary,
         onPressed: () async {
           final created = await Navigator.of(context).push<bool>(
             MaterialPageRoute(builder: (_) => const BroadcastCreateScreen()),
           );
-          if (created == true) {
-            setState(() { _ownFuture = _service.getOwn(); });
+          if (created == true && mounted) {
+            _tabController.animateTo(0);
+            _reloadOwn();
+            _say('Sent. Partners in that area are being told.');
           }
         },
-        child: const Icon(Icons.campaign_outlined),
+        icon: const Icon(Icons.campaign_outlined),
+        label: const Text('Post requirement'),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          _buildOwnTab(),
-          _buildNearbyTab(),
+          RefreshIndicator(onRefresh: () async => _reloadOwn(), child: _buildOwnTab()),
+          RefreshIndicator(onRefresh: () async => _reloadNearby(), child: _buildNearbyTab()),
         ],
       ),
     );
@@ -115,32 +156,29 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.all(AppSpacing.screenH),
+          physics: const AlwaysScrollableScrollPhysics(),
+          // Room at the end, so the button never covers the last card.
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, AppSpacing.screenH, AppSpacing.screenH, 96),
           itemCount: broadcasts.length,
           itemBuilder: (context, index) {
             final b = broadcasts[index];
             return InfoCard(
               icon: Icons.campaign_outlined,
-              title: '${b.flatSize} · ${b.txnType}',
+              title: b.title,
               trailing: b.status == 'OPEN'
                   ? IconButton(
                       icon: const Icon(Icons.close),
                       tooltip: 'Close',
-                      onPressed: () async {
-                        await _service.close(b.id);
-                        if (!mounted) return;
-                        setState(() { _ownFuture = _service.getOwn(); });
-                      },
+                      onPressed: () => _close(b),
                     )
                   : const StatusBadge(label: 'Closed', kind: BadgeKind.neutral),
               facts: [
                 (Icons.payments_outlined, '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)}'),
-                (Icons.forum_outlined, '${b.responses.length} responses'),
-                (Icons.info_outline, b.status == 'OPEN' ? 'Partners near this area can see it and reply.' : 'You closed it, so other partners no longer see it.'),
+                (Icons.location_on_outlined, [b.society, 'Radius: ${Broadcast.radiusLabel(b.radiusKm)}'].nonNulls.join(' · ')),
+                (Icons.forum_outlined, b.responses.isEmpty ? 'No answers yet' : b.responses.length == 1 ? '1 answer' : '${b.responses.length} answers'),
+                (Icons.info_outline, b.status == 'OPEN' ? 'Partners in this area can see it and reply.' : 'You closed it, so other partners no longer see it.'),
               ],
-              onTap: b.responses.isEmpty
-                  ? null
-                  : () => _pickResponderAndChat(b),
+              actions: [if (b.responses.isNotEmpty) AppButton(label: 'Open chat', onPressed: () => _pickResponderAndChat(b))],
             );
           },
         );
@@ -149,28 +187,21 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
   }
 
   Future<void> _pickResponderAndChat(Broadcast b) async {
-    final responder = await showDialog<BroadcastResponse>(
+    final responder = b.responses.length == 1 ? b.responses.single : await showDialog<BroadcastResponse>(
       context: context,
       builder: (context) => SimpleDialog(
         title: const Text('Chat with'),
         children: b.responses
             .map((r) => SimpleDialogOption(
                   onPressed: () => Navigator.of(context).pop(r),
-                  child: Text(r.agentCode ?? r.agentId),
+                  child: Text([r.agentName, r.agentCode].nonNulls.join(' · ')),
                 ))
             .toList(),
       ),
     );
     if (responder == null || !mounted) return;
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => BroadcastDetailChatScreen(
-          broadcastId: b.id,
-          otherAgentId: responder.agentId,
-          otherAgentLabel: responder.agentCode ?? responder.agentId,
-        ),
-      ),
-    );
+    await _openChat(b, responder.agentId, responder.agentCode);
+    if (mounted) _reloadOwn();
   }
 
   Widget _buildNearbyTab() {
@@ -181,40 +212,34 @@ class _AgentBroadcastListScreenState extends State<AgentBroadcastListScreen>
           return const BrandLoader();
         }
         if (snapshot.hasError) {
-          // The backend returns a generic "Unauthorized" here for a
-          // logged-in agent who isn't APPROVED+Prime yet (not just for a
-          // missing session) — the nearby-broadcast feed is Prime-gated.
-          final message = snapshot.error is ApiException &&
-                  (snapshot.error as ApiException).code == 'Unauthorized'
-              ? 'Nearby broadcasts require an approved Prime channel partner account.'
-              : snapshot.error is ApiException
-                  ? errorMessageFor(snapshot.error as ApiException)
-                  : 'Something went wrong.';
+          final message = snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.';
           return ErrorView(
               message: message, onRetry: () => setState(() { _nearbyFuture = _service.getNearby(); }));
         }
         final broadcasts = snapshot.data ?? [];
         if (broadcasts.isEmpty) {
           return const EmptyState(
-            message: 'No nearby B2B requirements right now. '
-                '(Requires your shop location to be set.)',
+            message: 'No requirements from other partners near you right now.',
             icon: Icons.campaign_outlined,
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.all(AppSpacing.screenH),
+          physics: const AlwaysScrollableScrollPhysics(),
+          // Room at the end, so the button never covers the last card.
+          padding: const EdgeInsets.fromLTRB(AppSpacing.screenH, AppSpacing.screenH, AppSpacing.screenH, 96),
           itemCount: broadcasts.length,
           itemBuilder: (context, index) {
             final b = broadcasts[index];
             return InfoCard(
               icon: Icons.campaign_outlined,
-              title: '${b.flatSize} · ${b.txnType}',
+              title: b.title,
               facts: [
                 (Icons.badge_outlined, b.agentCode),
                 (Icons.payments_outlined, '${Formatters.price(b.budgetMin)} - ${Formatters.price(b.budgetMax)}'),
-                (Icons.location_on_outlined, '${b.distanceKm?.toStringAsFixed(1) ?? "?"} km away'),
+                (Icons.location_on_outlined, [b.society, if (b.distanceKm != null) '${b.distanceKm!.toStringAsFixed(1)} km away'].nonNulls.join(' · ')),
+                (Icons.info_outline, b.status == 'OPEN' ? null : 'The partner has closed it. Your chat stays open.'),
               ],
-              actions: [AppButton(label: 'Respond', onPressed: () => _respond(b))],
+              actions: [AppButton(label: b.responded ? 'Open chat' : b.reply, loading: _answering == b.id, onPressed: () => _respond(b))],
             );
           },
         );

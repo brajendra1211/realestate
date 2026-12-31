@@ -21,6 +21,7 @@ import { LogoutButton } from "@/components/LogoutButton";
 import { LocationMenu } from "@/components/LocationMenu";
 import { BrandLogo } from "@/components/BrandLogo";
 import { NavbarStart } from "@/components/NavbarStart";
+import { NotificationBell } from "@/components/NotificationBell";
 
 type MenuItem = { href: string; title: string; desc: string; icon: React.ReactNode };
 
@@ -192,6 +193,7 @@ export async function Navbar({
             </Link>
           )}
 
+          {session && <NotificationBell href={role === "ADMIN" ? "/admin/notifications" : "/notifications"} className="text-white hover:bg-white/10" />}
           {session ? (
             <div className="group relative">
               <Link

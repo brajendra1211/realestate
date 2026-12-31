@@ -460,7 +460,7 @@ export async function approveProperty(formData: FormData) {
   const property = await prisma.property.update({
     where: { id },
     data: { approvalStatus: "APPROVED" },
-    include: { owner: { select: { phone: true, email: true } } },
+    include: { owner: { select: { id: true, phone: true, email: true } } },
   });
   const { siteName } = await getSiteSettings();
   await notifyUser(
@@ -792,7 +792,7 @@ export async function approveSubscriptionRequest(formData: FormData) {
 
   const subscription = await prisma.subscription.findUnique({
     where: { id },
-    include: { plan: true, user: { select: { phone: true, email: true } } },
+    include: { plan: true, user: { select: { id: true, phone: true, email: true } } },
   });
   if (!subscription || subscription.status !== "PENDING") redirect("/admin/users");
 

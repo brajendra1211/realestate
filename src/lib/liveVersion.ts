@@ -19,7 +19,7 @@ export function bumpModel(model: string) {
 
 // High-churn tables that carry no state anyone watches. Ignoring them keeps the
 // admin page from refreshing on every OTP or page view.
-const NOISY = new Set(["OtpCode", "PropertyRingLog", "AgentListingRingLog", "PropertyVisitLog", "PushToken", "LeadView"]);
+const NOISY = new Set(["OtpCode", "PropertyRingLog", "AgentListingRingLog", "PropertyVisitLog", "PushToken", "LeadView", "UserNotification"]);
 
 const AGENT = [
   "User", "AgentProfile", "AgentListing", "AgentListingImage", "SavedAgentListing", "Property", "Deal", "Subscription",

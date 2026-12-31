@@ -46,6 +46,9 @@ export async function GET() {
       amount: e.amount,
       note: e.note,
       refId: e.refId,
+      payer: e.payer,
+      property: e.property,
+      propertyCode: e.propertyCode,
       createdAt: e.createdAt.toISOString(),
     })),
     payouts: payouts.map((p) => ({

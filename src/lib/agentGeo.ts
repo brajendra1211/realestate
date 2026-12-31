@@ -42,6 +42,21 @@ export function agentPoint(a: PointSource): { latitude: number; longitude: numbe
   return null;
 }
 
+/** Every place a partner is matched from: the shop first, then where their phone last was. */
+export function agentPlaces(a: PointSource): { latitude: number; longitude: number }[] {
+  const places = [];
+  if (a.shopLatitude != null && a.shopLongitude != null) places.push({ latitude: a.shopLatitude, longitude: a.shopLongitude });
+  if (a.user?.liveLatitude != null && a.user.liveLongitude != null) places.push({ latitude: a.user.liveLatitude, longitude: a.user.liveLongitude });
+  return places;
+}
+
+/** The fields agentPoint and agentPlaces read. */
+export const PLACE_SELECT = {
+  shopLatitude: true,
+  shopLongitude: true,
+  user: { select: { liveLatitude: true, liveLongitude: true, liveLocationAt: true } },
+} as const;
+
 async function findNearbyAgentIdsViaMysql(
   latitude: number,
   longitude: number,

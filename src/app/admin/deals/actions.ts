@@ -3,9 +3,9 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
-import { recordDeal, DealServiceError } from "@/lib/deal";
+import { advanceDealStage, recordDeal, DealServiceError } from "@/lib/deal";
 import { distributeInvestorDealProfit, InvestorServiceError } from "@/lib/investor";
-import type { PaymentMode } from "@/generated/prisma";
+import type { DealStatus, PaymentMode } from "@/generated/prisma";
 
 async function requireAdmin() {
   const session = await auth();
@@ -35,6 +35,18 @@ export async function recordDealAction(formData: FormData) {
   // Action's redirect() (see src/app/login/LoginForm.tsx for the deeper
   // writeup) — revalidatePath + staying on the same route sidesteps it
   // entirely instead of redirecting back to where we already are.
+  revalidatePath("/admin/deals");
+}
+
+/** Our team confirms the registry (both wallets are paid), closes or cancels a deal between two partners. */
+export async function moveB2BDealAction(formData: FormData) {
+  await requireAdmin();
+  try {
+    await advanceDealStage(String(formData.get("id") ?? ""), String(formData.get("to") ?? "") as DealStatus, null);
+  } catch (error) {
+    if (!(error instanceof DealServiceError)) throw error;
+    redirect(`/admin/deals?tab=b2b&error=${error.message}`);
+  }
   revalidatePath("/admin/deals");
 }
 

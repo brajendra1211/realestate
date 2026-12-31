@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { formatPrice, PROPERTY_TYPE_LABELS } from "@/lib/format";
+import { PropertyCode } from "@/components/PropertyCode";
 
 type ListingItem = {
   id: string;
@@ -19,6 +20,7 @@ type ListingItem = {
   amenities: string | null;
   images: { id: string; url: string; order: number }[];
   masterProperty: {
+    masterId: string;
     city: string;
     locality: string | null;
   };
@@ -42,9 +44,11 @@ type ShopClientViewProps = {
   qrDataUrl: string;
   shopUrl: string;
   listings: ListingItem[];
+  /** The partner sent this customer a link with a few listings: nobody scanned a QR here. */
+  picked: boolean;
   isUnlocked: boolean;
-  /** Set for another partner: they open one property at a time for this amount instead of paying for the shop. */
-  partnerFee: number | null;
+  /** Another partner is looking: they open one property at a time with a credit instead of paying for the shop. */
+  forPartner: boolean;
   initialFilter: "ALL" | "RENT" | "SALE";
   siteName: string;
   unlockFee: number;
@@ -88,8 +92,9 @@ export function ShopClientView({
   qrDataUrl,
   shopUrl,
   listings,
+  picked,
   isUnlocked,
-  partnerFee,
+  forPartner,
   initialFilter,
   siteName,
   unlockFee,
@@ -106,7 +111,7 @@ export function ShopClientView({
   // the buyer a location-permission error — a QR opened straight in a
   // browser (rather than the app) should still ring nearby partners.
   useEffect(() => {
-    if (!navigator.geolocation) return;
+    if (picked || !navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(
       (position) => {
         fetch(`/api/agent/shop/${agentCode}/nearby-alert`, {
@@ -276,12 +281,12 @@ export function ShopClientView({
       )}
 
       {/* --- LOCKED STATE PAYWALL HERO BANNER (WHEN NOT UNLOCKED) --- */}
-      {!isUnlocked && partnerFee !== null && (
+      {!isUnlocked && forPartner && (
         <p className="rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
-          Does your buyer like one of these properties? Open its details and pay ₹{partnerFee} to see the full address and {name}&apos;s number.
+          Does your buyer like one of these properties? Open its details and use 1 credit to see the full address and {name}&apos;s number.
         </p>
       )}
-      {!isUnlocked && partnerFee === null && (
+      {!isUnlocked && !forPartner && (
         <section className="relative overflow-hidden rounded-3xl border-2 border-amber-300 bg-gradient-to-br from-amber-500/10 via-amber-100/30 to-amber-50 p-6 sm:p-8 shadow-md">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
@@ -292,7 +297,7 @@ export function ShopClientView({
                 Pay ₹{unlockFee} once to unlock {name}&apos;s properties
               </h2>
               <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                One ₹{unlockFee} payment opens the phone number, WhatsApp and exact address here, and in every other partner shop and property on {siteName}.
+                One ₹{unlockFee} payment opens the phone number, WhatsApp and exact address here, and in every other partner shop and property on {siteName}. {name} is then your channel partner, gets your number and helps you with every property.
               </p>
             </div>
 
@@ -452,7 +457,7 @@ export function ShopClientView({
                 WhatsApp Direct
               </a>
             </>
-          ) : partnerFee === null && (
+          ) : !forPartner && (
             <button
               type="button"
               onClick={handlePayUnlock}
@@ -486,7 +491,7 @@ export function ShopClientView({
             <p className="text-xs text-slate-500 mt-0.5">
               {isUnlocked
                 ? "All properties are fully unlocked with exact addresses and direct contact options."
-                : partnerFee !== null
+                : forPartner
                   ? "Open the property your buyer likes."
                   : `Browse available inventory. Complete ₹${unlockFee} payment to unlock exact location and direct deal.`}
             </p>
@@ -641,12 +646,13 @@ export function ShopClientView({
                           </span>
                         ) : null}
                       </div>
+                      <PropertyCode code={item.masterProperty.masterId} className="mt-3" />
                     </div>
 
                     {/* Action Footer */}
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                       <Link
-                        href={`/listings/${item.slug}`}
+                        href={`/listings/${item.slug}${!isUnlocked && !forPartner ? `?shop=${encodeURIComponent(agentCode)}` : ""}`}
                         className="flex-1 rounded-xl bg-slate-900 py-2.5 text-center text-xs font-bold text-white transition hover:bg-slate-800"
                       >
                         View Details
@@ -667,7 +673,7 @@ export function ShopClientView({
                           </svg>
                           WhatsApp
                         </a>
-                      ) : partnerFee === null && (
+                      ) : !forPartner && (
                         <button
                           type="button"
                           onClick={handlePayUnlock}

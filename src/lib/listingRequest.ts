@@ -45,10 +45,12 @@ export const REQUEST_STATUS_LABEL: Record<ListingRequestStatus, string> = {
 
 const token = () => randomBytes(18).toString("base64url");
 
-// Buzzer widens 5 km -> 10 km -> 15 km -> every partner, one step every STAGE_GAP_MS while nobody accepts.
+// The buzzer rings the partner whose QR code the owner scanned (if they did), then widens 5 km -> 10 km -> 15 km -> every
+// partner, one step every STAGE_GAP_MS while nobody accepts.
+export const SCANNED_KM = 1; // not a distance: marks the step of the scanned partner
 export const EVERYONE_KM = 9999;
-export const BUZZ_STAGES_KM = [5, 10, 15, EVERYONE_KM] as const;
-export const radiusLabel = (km: number) => (km >= EVERYONE_KM ? "all partners" : `${km} km`);
+export const BUZZ_STAGES_KM = [SCANNED_KM, 5, 10, 15, EVERYONE_KM] as const;
+export const radiusLabel = (km: number) => (km >= EVERYONE_KM ? "all partners" : km === SCANNED_KM ? "the partner whose QR was scanned" : `${km} km`);
 export const STAGE_GAP_MS = 60 * 1000;
 // "Ring everyone" is only for a search that started recently, never for an old one left over at 15 km.
 const LADDER_WINDOW_MS = 30 * 60 * 1000;
@@ -228,9 +230,9 @@ export async function publishPaidRequest(requestId: string) {
       ).catch(() => {});
     }
     if (review) {
-      const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { phone: true, email: true }, take: 5 });
+      const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, phone: true, email: true }, take: 5 });
       const text = `Property for sale from ${request.ownerName} (${request.ownerPhone}) is paid and waiting. Open Admin > Owner requests > Sell: to be listed.`;
-      await Promise.all(admins.map((a) => notifyUser(a, text, "Property waiting to be listed").catch(() => {})));
+      await Promise.all(admins.map((a) => notifyUser(a, text, "Property waiting to be listed", { href: "/admin/listing-requests" }).catch(() => {})));
     }
     return prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   } catch (error) {
@@ -241,17 +243,18 @@ export async function publishPaidRequest(requestId: string) {
 }
 
 async function notifyAdminsOfSellRequest(request: Pick<ListingRequest, "ownerName" | "ownerPhone" | "city" | "locality">) {
-  const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { phone: true, email: true }, take: 5 });
+  const admins = await prisma.user.findMany({ where: { role: "ADMIN" }, select: { id: true, phone: true, email: true }, take: 5 });
   const where = [request.locality, request.city].filter(Boolean).join(", ");
   const text = `New SELL request from ${request.ownerName} (${request.ownerPhone}) in ${where}. Open Admin > Owner requests > Sell desk.`;
-  await Promise.all(admins.map((a) => notifyUser(a, text, "New sell request").catch(() => {})));
+  await Promise.all(admins.map((a) => notifyUser(a, text, "New sell request", { href: "/admin/listing-requests" }).catch(() => {})));
 }
 
 /**
- * Buzzer: every Prime partner within `radiusKm` of the property (partners who timed out earlier are skipped).
+ * Buzzer: every Prime partner within `radiusKm` of the property (partners who timed out earlier are skipped). The first
+ * step (SCANNED_KM) rings only the partner whose QR code the owner scanned; without one it goes straight to the next step.
  * The last step (EVERYONE_KM) rings every Prime partner, so a request never stays silent because nobody is nearby.
  */
-export async function alertAgents(requestId: string, opts: { radiusKm?: number } = {}) {
+export async function alertAgents(requestId: string, opts: { radiusKm?: number } = {}): Promise<number> {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   if (request.status !== "SEARCHING") return 0;
 
@@ -264,7 +267,16 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
   const radiusKm = opts.radiusKm ?? (request.buzzRadiusKm || BUZZ_STAGES_KM[0]);
   const skipped = idList(request.skippedAgentIds);
   let ids: string[] = [];
-  if (radiusKm >= EVERYONE_KM) {
+  if (radiusKm === SCANNED_KM) {
+    const scanned = request.referredByAgentCode
+      ? await prisma.agentProfile.findFirst({
+          where: { agentCode: request.referredByAgentCode, status: "APPROVED", primeStatus: true, buzzerAlerts: true, id: { notIn: skipped } },
+          select: { id: true },
+        })
+      : null;
+    if (!scanned) return alertAgents(requestId, { radiusKm: BUZZ_STAGES_KM[1] });
+    ids = [scanned.id];
+  } else if (radiusKm >= EVERYONE_KM) {
     const everyone = await prisma.agentProfile.findMany({
       where: { status: "APPROVED", primeStatus: true, buzzerAlerts: true, id: skipped.length ? { notIn: skipped } : undefined },
       select: { id: true },
@@ -296,7 +308,7 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
     include: { user: { select: { id: true, phone: true, email: true } } },
   });
   const where = [request.locality, request.city].filter(Boolean).join(", ");
-  const text = `New owner in ${where} needs their property verified. Open Owner Requests in your partner panel and accept it first.`;
+  const text = `${radiusKm === SCANNED_KM ? `An owner in ${where} scanned your QR code and` : `New owner in ${where}`} needs their property verified. Open Owner Requests in your partner panel and accept it first.`;
   // Partners already alerted at a smaller radius see the card already; on a manual re-buzz everyone in range is pushed again.
   const manual = opts.radiusKm == null;
   await Promise.all(
@@ -311,7 +323,7 @@ export async function alertAgents(requestId: string, opts: { radiusKm?: number }
   return agents.length;
 }
 
-/** (Re)start the 5 -> 10 -> 15 km cycle from scratch, optionally skipping the partner who did not verify in time. */
+/** (Re)start the cycle (scanned partner, then 5 -> 10 -> 15 km) from scratch, optionally skipping the partner who did not verify in time. */
 export async function restartSearch(requestId: string, skipAgentId?: string | null) {
   const request = await prisma.listingRequest.findUniqueOrThrow({ where: { id: requestId } });
   const skipped = [...new Set([...idList(request.skippedAgentIds), ...(skipAgentId ? [skipAgentId] : [])])];
@@ -574,8 +586,9 @@ export async function verifyAndPublish(requestId: string, agentProfileId: string
   if (request.userId) {
     const owner = await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } });
     if (owner) {
-      await sendPushToUser(owner.id, { title: "Property verified", body: "Your partner verified the property. Pay the listing fee in the app to go live." }, { type: "listing-request", requestId: request.id }).catch(() => {});
-      await notifyUser(owner, "Your partner verified your property. Open the app and pay the listing fee to take it live.", "Property verified").catch(() => {});
+      const text = "Your partner verified your property. Open the app and pay the listing fee to take it live.";
+      await sendPushToUser(owner.id, { title: "Property verified", body: text }, { type: "listing-request", requestId: request.id }).catch(() => {});
+      await notifyUser(owner, text, "Property verified").catch(() => {});
     }
   }
   return prisma.listingRequest.findUniqueOrThrow({ where: { id: request.id } });
@@ -761,6 +774,6 @@ export async function onOwnerListingApproved(agentListingId: string) {
     data: { listingExpiresAt: new Date(now.getTime() + days * 86_400_000), isDelisted: false, delistedAt: null },
   });
   void matchListingToWatches(agentListingId).catch(() => {});
-  const owner = request.userId ? await prisma.user.findUnique({ where: { id: request.userId }, select: { phone: true, email: true } }) : null;
+  const owner = request.userId ? await prisma.user.findUnique({ where: { id: request.userId }, select: { id: true, phone: true, email: true } }) : null;
   if (owner) await notifyUser(owner, `Good news: your property "${listing.title}" is now listed.`, "Your property is listed").catch(() => {});
 }

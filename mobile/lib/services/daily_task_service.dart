@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../models/client_need.dart';
 
 /// One Rent customer on a partner's Daily Task list.
 class DailyTask {
@@ -8,11 +9,9 @@ class DailyTask {
   final Map<String, dynamic> json;
   String get id => json['id'] as String;
   bool get accepted => json['accepted'] == true;
-  String? get propertyType => json['propertyType'] as String?;
-  String get where => (json['where'] as String?) ?? '';
+  late final ClientNeed need = ClientNeed(json);
   String? get clientName => json['clientName'] as String?;
   String? get clientPhone => json['clientPhone'] as String?;
-  List<(String, String)> get rows => [for (final r in (json['rows'] as List? ?? const [])) ('${(r as List)[0]}', '${r[1]}')];
 }
 
 class DailyTaskService {

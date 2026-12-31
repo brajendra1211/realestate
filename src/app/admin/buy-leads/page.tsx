@@ -66,7 +66,7 @@ export default async function AdminBuyLeadsPage({ searchParams }: { searchParams
   return (
     <AdminPage
       title="Buy leads desk"
-      description="Every BUY requirement lands here, never with partners. ₹1 Cr+ leads are flagged High Priority. Call the customer and log the outcome."
+      description="Every BUY requirement lands here and on the board of partners in that area. ₹1 Cr+ leads are flagged High Priority. Call the customer and log the outcome."
     >
       <AutoRefresh seconds={20} />
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">

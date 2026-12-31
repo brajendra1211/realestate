@@ -99,10 +99,10 @@ export function appointmentReason(a: Pick<VisitAppointment, "status" | "schedule
 const DEAL_REASON: Record<Deal["status"], string> = {
   ACTIVE: "The price is being discussed. Next: the buyer pays the token.",
   TOKEN_RECEIVED: "The token is paid. Next: sign the agreement.",
-  AGREEMENT_DONE: "The agreement is signed. Next: the registry.",
-  REGISTRY_COMPLETED: "The registry is done. Next: close the deal so the commission is shared.",
+  AGREEMENT_DONE: "The agreement is signed. Our team confirms the registry, then the commission goes to both wallets.",
+  REGISTRY_COMPLETED: "The registry is confirmed and the commission is shared.",
   CLOSED: "The deal is complete. Nothing is left to do.",
-  CANCELLED: "This deal was cancelled. Ask our team for the reason from Support.",
+  CANCELLED: "This deal was cancelled.",
 };
 export const dealReason = (d: Pick<Deal, "status">): string => DEAL_REASON[d.status];
 

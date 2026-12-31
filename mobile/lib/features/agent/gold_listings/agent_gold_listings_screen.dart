@@ -15,6 +15,7 @@ import '../../../models/gold_listing.dart';
 import '../../../services/agent_gold_listings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/widgets/info_card.dart';
+import '../../../core/widgets/property_code.dart';
 
 class AgentGoldListingsScreen extends StatefulWidget {
   const AgentGoldListingsScreen({super.key});
@@ -89,6 +90,7 @@ class _AgentGoldListingsScreenState extends State<AgentGoldListingsScreen> {
                     (Icons.payments_outlined, Formatters.price(listing.price)),
                     (Icons.location_on_outlined, '${listing.distanceKm.toStringAsFixed(1)} km away'),
                   ],
+                  body: listing.propertyCode == null ? null : PropertyCode(listing.propertyCode!),
                 );
               },
             );

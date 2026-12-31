@@ -22,26 +22,18 @@ class AgentDealsService {
 
   Future<Deal> createDeal({
     required int dealValue,
-    int? totalCommission,
-    String? buyerAgentId,
-    String? sellerAgentId,
-    String? broadcastId,
+    required String otherAgentId,
+    required String broadcastId,
     String? propertyTitle,
-    String? note,
-    String paymentMode = 'BANK_TRANSFER',
   }) async {
     try {
       final res = await _dio.post(
         Endpoints.agentDeals,
         data: {
           'dealValue': dealValue,
-          'totalCommission': ?totalCommission,
-          'buyerAgentId': ?buyerAgentId,
-          'sellerAgentId': ?sellerAgentId,
-          'broadcastId': ?broadcastId,
+          'otherAgentId': otherAgentId,
+          'broadcastId': broadcastId,
           'propertyTitle': ?propertyTitle,
-          'note': ?note,
-          'paymentMode': paymentMode,
         },
       );
       return Deal.fromJson(res.data as Map<String, dynamic>);
@@ -54,7 +46,6 @@ class AgentDealsService {
     String id,
     String status, {
     int? tokenAmount,
-    String? note,
   }) async {
     try {
       final res = await _dio.patch(
@@ -62,7 +53,6 @@ class AgentDealsService {
         data: {
           'status': status,
           'tokenAmount': ?tokenAmount,
-          'note': ?note,
         },
       );
       return Deal.fromJson(res.data as Map<String, dynamic>);

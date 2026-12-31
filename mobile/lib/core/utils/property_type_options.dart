@@ -9,11 +9,11 @@ const kResidentialTypeOptions = <(String, String)>[
   ('Penthouse', 'PENTHOUSE'),
   ('Duplex', 'DUPLEX'),
   ('PG', 'PG'),
-  ('Land / Commercial Land', 'LAND'),
 ];
 
 const kCommercialTypeOptions = <(String, String)>[
   ('Plot / Commercial Plot', 'PLOT'),
+  ('Land / Commercial Land', 'LAND'),
   ('Commercial Properties', 'BUSINESS_SETUP'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),
@@ -27,6 +27,11 @@ const kPropertyTypeSections = <(String, List<(String, String)>)>[
   ('Residential', kResidentialTypeOptions),
   ('Commercial', kCommercialTypeOptions),
 ];
+
+/// The type in a word or two, for tiles and chips.
+String propertyTypeShortLabel(String type) =>
+    const {'APARTMENT': 'Apartment', 'PLOT': 'Plot', 'LAND': 'Land', 'BUSINESS_SETUP': 'Commercial'}[type] ??
+    kPropertyTypeOptions.firstWhere((t) => t.$2 == type, orElse: () => (type, type)).$1;
 
 /// Older listings and requests saved as COMMERCIAL_PLOT belong to the merged plot choice.
 String? propertyTypeChoice(String? type) => type == 'COMMERCIAL_PLOT' ? 'PLOT' : type;

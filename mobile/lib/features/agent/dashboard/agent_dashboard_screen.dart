@@ -40,7 +40,16 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
     super.initState();
     _service = AgentService(ApiClient.instance.dio);
     _future = _service.me();
+    planChanged.addListener(_reload);
   }
+
+  @override
+  void dispose() {
+    planChanged.removeListener(_reload);
+    super.dispose();
+  }
+
+  void _reload() => setState(() { _future = _service.me(); });
 
   BadgeKind _statusKind(String status) => switch (status) {
         'APPROVED' => BadgeKind.success,
@@ -58,7 +67,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
         final profile = snapshot.data;
         return BrandPage(
           onRefresh: () async {
-            setState(() { _future = _service.me(); });
+            planChanged.value++; // reloads this screen and the plan card on it
             try {
               await _future;
             } catch (_) {} // shown below
@@ -101,7 +110,7 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
                   ? const BrandLoader()
                   : ErrorView(
                       message: snapshot.error is ApiException ? errorMessageFor(snapshot.error as ApiException) : 'Something went wrong.',
-                      onRetry: () => setState(() { _future = _service.me(); }),
+                      onRetry: _reload,
                     )
             else ...[
               const MyPlanCards(),
@@ -123,6 +132,8 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.s12),
               const MenuSection(title: "Today's work", items: [
+                (Icons.search, 'Search properties', RoutePaths.agentFind),
+                (Icons.receipt_long_outlined, 'Requirement board', RoutePaths.agentRequirementBoard),
                 (Icons.flag_outlined, 'Daily task', RoutePaths.agentTasks),
                 (Icons.add_home_work_outlined, 'Sell or rent out myself', RoutePaths.agentSelfListings),
                 (Icons.apartment_outlined, 'My listings', RoutePaths.agentListings),

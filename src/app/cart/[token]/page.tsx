@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSharedCart } from "@/lib/cart";
+import { PropertyCode } from "@/components/PropertyCode";
 
 type Params = Promise<{ token: string }>;
 
@@ -24,6 +25,7 @@ export default async function SharedCartPage({ params }: { params: Params }) {
               <p className="text-sm text-slate-500">
                 {l.city ?? ""} · ₹{l.price.toLocaleString("en-IN")}
               </p>
+              <PropertyCode code={l.propertyCode} className="mt-1" />
             </div>
           </li>
         ))}

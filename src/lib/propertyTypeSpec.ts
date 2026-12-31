@@ -620,7 +620,6 @@ export const TYPE_SPECS: Record<PropertyTypeKey, TypeSpec> = {
       num("monthlyIncome", "Monthly income / yield (₹)"),
       sel("propertyStatus", "Property status", OPT_PROP_STATUS),
       sel("position", "Position & visibility", OPT_POS_CAFE),
-      sel("locationType", "Location type", OPT_LOCTYPE),
       sel("customerParking", "Parking", OPT_CUSTOMER_PARKING),
       sel("titleStatus", "Bank loan / title", OPT_TITLE),
       yesNo("bankLoan", "Bank loan available"),
@@ -787,16 +786,18 @@ export function normalizeForType<T extends StdValues>(type: string, input: T): T
   return out as T & { typeDetails: Record<string, string | number | boolean> | null };
 }
 
+export type SpecRow = { key: string; label: string; value: string };
+
 /** A readable list of the type-specific details for the listing page. */
-export function describeTypeDetails(type: string, details: unknown, commercialSubtype?: string | null): { label: string; value: string }[] {
+export function describeTypeDetails(type: string, details: unknown, commercialSubtype?: string | null): SpecRow[] {
   const spec = specFor(type, commercialSubtype);
   const clean = cleanTypeDetails(spec, details);
   if (!clean) return [];
-  const rows: { label: string; value: string }[] = [];
+  const rows: SpecRow[] = [];
   const convSqft = sqftOfArea(clean.areaValue, clean.areaUnit);
   // Rent Out homes that can also run as a PG or an Airbnb: one line, shown only when ticked.
   const alsoUsable = [clean.usableAsPg === true ? "PG" : "", clean.usableAsAirbnb === true ? "Airbnb / short stay" : ""].filter(Boolean);
-  if (alsoUsable.length) rows.push({ label: "Can also be used as", value: alsoUsable.join(" · ") });
+  if (alsoUsable.length) rows.push({ key: "usableAsPg", label: "Can also be used as", value: alsoUsable.join(" · ") });
   for (const f of spec.extras) {
     const v = clean[f.key];
     if (v === undefined) continue;
@@ -808,14 +809,14 @@ export function describeTypeDetails(type: string, details: unknown, commercialSu
       const unit = String(clean.areaUnit);
       const label = AREA_UNIT_OPTIONS.find((o) => o.value === unit)?.label ?? unit;
       const others = ["SQFT", "GAJ", "ACRE", "BIGHA_UP"].filter((u) => u !== unit).map((u) => `${formatArea(areaInUnit(convSqft, u))} ${AREA_UNIT_SHORT[u]}`);
-      rows.push({ label: "Area", value: `${formatArea(Number(v))} ${label} = ${others.join(" · ")}` });
+      rows.push({ key: f.key, label: "Area", value: `${formatArea(Number(v))} ${label} = ${others.join(" · ")}` });
       continue;
     }
     let value: string;
     if (f.kind === "bool") value = v ? "Yes" : "No";
     else if (f.kind === "select") value = f.options?.find((o) => o.value === v)?.label ?? String(v);
     else value = f.unit ? `${v} ${f.unit}` : String(v);
-    rows.push({ label: f.label, value });
+    rows.push({ key: f.key, label: f.label, value });
   }
   return rows;
 }
@@ -872,11 +873,11 @@ const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 /**
  * Every detail worth showing for a saved listing, already labelled and formatted for its property type
  * (a plot lists its dimensions and road width, a PG its sharing and meals, ...). The website and the mobile app
- * show these rows as they are.
+ * show them through sectionedSpecRows.
  */
-export function buildSpecRows(type: string, row: StdValues & Record<string, unknown>): { label: string; value: string }[] {
+export function buildSpecRows(type: string, row: StdValues & Record<string, unknown>): SpecRow[] {
   const spec = specFor(type, row.commercialSubtype);
-  const rows: { label: string; value: string }[] = [];
+  const rows: SpecRow[] = [];
   const optionLabel = (options: Option[] | undefined, v: unknown) => options?.find((o) => o.value === v)?.label ?? String(v);
 
   for (const f of spec.fields) {
@@ -920,11 +921,42 @@ export function buildSpecRows(type: string, row: StdValues & Record<string, unkn
       default:
         value = String(v);
     }
-    rows.push({ label, value });
+    rows.push({ key: f, label, value });
   }
   // Sale listings saved earlier may still carry rental-only details: do not show them.
   rows.push(...describeTypeDetails(type, row.typeDetails, row.commercialSubtype).filter((r) => !(row.listingType === "SALE" && (r.label === "Lease tenure" || (r.label === "Transaction type" && type !== "PLOT")))));
   return rows;
+}
+
+export const SPEC_SECTIONS = { basic: "Basic specs", details: "Property details", amenities: "Infrastructure & amenities" } as const;
+
+// The client's order for the listing page. A detail named nowhere here goes to the end of "Property details".
+const SECTION_KEYS: [string, string[]][] = [
+  [SPEC_SECTIONS.basic, [
+    "societyName", "bedrooms", "bathrooms", "carpetAreaSqft",
+    "commercialSubtype", "pgSharing", "pgGender", "areaSqft", "areaValue", "areaGaj", "landAreaSqft", "landBigha", "landAcre",
+  ]],
+  [SPEC_SECTIONS.details, [
+    "floorLevel", "floorNumber", "totalFloors", "numberOfFloors", "furnishing", "facingDirection", "securityDeposit", "position", "pinCode",
+    "balconies", "studyRoom", "topFloor", "gasPipeline",
+  ]],
+  [SPEC_SECTIONS.amenities, [
+    "bankLoan", "titleStatus", "fireNoc", "openParking", "parkingType", "customerParking", "parkingSpaces", "officeCabin", "cabins", "managerCabins",
+    "directorCabins", "pantry", "pantryType", "waterConnection", "waterSupply", "tubewell", "commercialElectricity", "electricity", "powerBackup",
+    "generator", "security24x7", "securityGuard", "cctv",
+    "gatedCommunity", "liftAvailable", "gym", "swimmingPool", "clubhouse", "park", "kidsPlayZone", "greenLawn", "jacuzzi", "ac", "geyser", "wifi",
+    "roWater", "washingMachine", "washroom", "washroomType", "facilities",
+  ]],
+];
+
+/** The rows of buildSpecRows for the listing page: each under its section, in the client's order. */
+export function sectionedSpecRows(type: string, row: StdValues & Record<string, unknown>): (SpecRow & { section: string })[] {
+  const rows = buildSpecRows(type, row);
+  const named = new Set(SECTION_KEYS.flatMap(([, keys]) => keys));
+  return SECTION_KEYS.flatMap(([section, keys]) => [
+    ...keys.flatMap((key) => rows.filter((r) => r.key === key)),
+    ...(section === SPEC_SECTIONS.details ? rows.filter((r) => !named.has(r.key)) : []),
+  ].map((r) => ({ ...r, section })));
 }
 
 /** Types whose size is also entered / shown in gaj (1 gaj = 9 sq ft). */

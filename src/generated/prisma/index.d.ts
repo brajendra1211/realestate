@@ -19,6 +19,11 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model UserNotification
+ * Everything a person was told, for the bell in their panel. Written by src/lib/notifications.ts.
+ */
+export type UserNotification = $Result.DefaultSelection<Prisma.$UserNotificationPayload>
+/**
  * Model UserIdentity
  * 
  */
@@ -965,6 +970,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userNotification`: Exposes CRUD operations for the **UserNotification** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserNotifications
+    * const userNotifications = await prisma.userNotification.findMany()
+    * ```
+    */
+  get userNotification(): Prisma.UserNotificationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.userIdentity`: Exposes CRUD operations for the **UserIdentity** model.
@@ -2123,6 +2138,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    UserNotification: 'UserNotification',
     UserIdentity: 'UserIdentity',
     Plan: 'Plan',
     Subscription: 'Subscription',
@@ -2209,7 +2225,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "userIdentity" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "partnerListingUnlock" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
+      modelProps: "user" | "userNotification" | "userIdentity" | "plan" | "subscription" | "leadView" | "developer" | "project" | "projectImage" | "country" | "state" | "city" | "locality" | "property" | "propertyImage" | "enquiry" | "otpCode" | "savedProperty" | "propertyRingLog" | "amenity" | "siteSettings" | "agentProfile" | "areaAgentAssignment" | "agentDocument" | "investorProfile" | "commissionLedgerEntry" | "masterProperty" | "agentListing" | "savedAgentListing" | "agentListingRingLog" | "agentListingImage" | "propertyUnlock" | "goldListingPurchase" | "deal" | "profitDistribution" | "investorLedgerEntry" | "payoutRequest" | "dispatchRequest" | "dispatchNotification" | "broadcast" | "broadcastResponse" | "agentChatMessage" | "propertyVisitLog" | "agentRating" | "agentWarning" | "customerAgentBlock" | "partnerChange" | "agentSwitchLog" | "documentVaultItem" | "customerInvestorAgreement" | "visitAppointment" | "directPropertyVisit" | "platformAntiBypassAgreement" | "agentShopUnlock" | "pushToken" | "listingRequest" | "buyerInterest" | "partnerListingUnlock" | "agentListingAttachedAgent" | "buyerInterestAcceptance" | "supportTicket" | "brochure" | "brochureRecharge" | "agentOfficeVisit" | "officeVisitor" | "cartItem" | "cartShare" | "watchRequirement" | "propertyBooking" | "partnerProspect" | "prospectMessage" | "prospectScheduleStep" | "buzzLog"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2276,6 +2292,72 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      UserNotification: {
+        payload: Prisma.$UserNotificationPayload<ExtArgs>
+        fields: Prisma.UserNotificationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserNotificationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserNotificationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          findFirst: {
+            args: Prisma.UserNotificationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserNotificationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          findMany: {
+            args: Prisma.UserNotificationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>[]
+          }
+          create: {
+            args: Prisma.UserNotificationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          createMany: {
+            args: Prisma.UserNotificationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          delete: {
+            args: Prisma.UserNotificationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          update: {
+            args: Prisma.UserNotificationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserNotificationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserNotificationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          upsert: {
+            args: Prisma.UserNotificationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserNotificationPayload>
+          }
+          aggregate: {
+            args: Prisma.UserNotificationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserNotification>
+          }
+          groupBy: {
+            args: Prisma.UserNotificationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserNotificationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserNotificationCountArgs<ExtArgs>
+            result: $Utils.Optional<UserNotificationCountAggregateOutputType> | number
           }
         }
       }
@@ -7089,6 +7171,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    userNotification?: UserNotificationOmit
     userIdentity?: UserIdentityOmit
     plan?: PlanOmit
     subscription?: SubscriptionOmit
@@ -7256,6 +7339,7 @@ export namespace Prisma {
     propertyRings: number
     savedAgentListings: number
     agentListingRings: number
+    notifications: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7275,6 +7359,7 @@ export namespace Prisma {
     propertyRings?: boolean | UserCountOutputTypeCountPropertyRingsArgs
     savedAgentListings?: boolean | UserCountOutputTypeCountSavedAgentListingsArgs
     agentListingRings?: boolean | UserCountOutputTypeCountAgentListingRingsArgs
+    notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
   }
 
   // Custom InputTypes
@@ -7398,6 +7483,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountAgentListingRingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AgentListingRingLogWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserNotificationWhereInput
   }
 
 
@@ -8929,6 +9021,7 @@ export namespace Prisma {
     propertyRings?: boolean | User$propertyRingsArgs<ExtArgs>
     savedAgentListings?: boolean | User$savedAgentListingsArgs<ExtArgs>
     agentListingRings?: boolean | User$agentListingRingsArgs<ExtArgs>
+    notifications?: boolean | User$notificationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -8996,6 +9089,7 @@ export namespace Prisma {
     propertyRings?: boolean | User$propertyRingsArgs<ExtArgs>
     savedAgentListings?: boolean | User$savedAgentListingsArgs<ExtArgs>
     agentListingRings?: boolean | User$agentListingRingsArgs<ExtArgs>
+    notifications?: boolean | User$notificationsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
 
@@ -9021,6 +9115,7 @@ export namespace Prisma {
       propertyRings: Prisma.$PropertyRingLogPayload<ExtArgs>[]
       savedAgentListings: Prisma.$SavedAgentListingPayload<ExtArgs>[]
       agentListingRings: Prisma.$AgentListingRingLogPayload<ExtArgs>[]
+      notifications: Prisma.$UserNotificationPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9420,6 +9515,7 @@ export namespace Prisma {
     propertyRings<T extends User$propertyRingsArgs<ExtArgs> = {}>(args?: Subset<T, User$propertyRingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyRingLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     savedAgentListings<T extends User$savedAgentListingsArgs<ExtArgs> = {}>(args?: Subset<T, User$savedAgentListingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SavedAgentListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     agentListingRings<T extends User$agentListingRingsArgs<ExtArgs> = {}>(args?: Subset<T, User$agentListingRingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AgentListingRingLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -10276,6 +10372,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.notifications
+   */
+  export type User$notificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    where?: UserNotificationWhereInput
+    orderBy?: UserNotificationOrderByWithRelationInput | UserNotificationOrderByWithRelationInput[]
+    cursor?: UserNotificationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserNotificationScalarFieldEnum | UserNotificationScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10291,6 +10411,961 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model UserNotification
+   */
+
+  export type AggregateUserNotification = {
+    _count: UserNotificationCountAggregateOutputType | null
+    _min: UserNotificationMinAggregateOutputType | null
+    _max: UserNotificationMaxAggregateOutputType | null
+  }
+
+  export type UserNotificationMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    title: string | null
+    body: string | null
+    readAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type UserNotificationMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    title: string | null
+    body: string | null
+    readAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type UserNotificationCountAggregateOutputType = {
+    id: number
+    userId: number
+    title: number
+    body: number
+    data: number
+    readAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type UserNotificationMinAggregateInputType = {
+    id?: true
+    userId?: true
+    title?: true
+    body?: true
+    readAt?: true
+    createdAt?: true
+  }
+
+  export type UserNotificationMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    title?: true
+    body?: true
+    readAt?: true
+    createdAt?: true
+  }
+
+  export type UserNotificationCountAggregateInputType = {
+    id?: true
+    userId?: true
+    title?: true
+    body?: true
+    data?: true
+    readAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type UserNotificationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserNotification to aggregate.
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserNotifications to fetch.
+     */
+    orderBy?: UserNotificationOrderByWithRelationInput | UserNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserNotifications
+    **/
+    _count?: true | UserNotificationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserNotificationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserNotificationMaxAggregateInputType
+  }
+
+  export type GetUserNotificationAggregateType<T extends UserNotificationAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserNotification]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserNotification[P]>
+      : GetScalarType<T[P], AggregateUserNotification[P]>
+  }
+
+
+
+
+  export type UserNotificationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserNotificationWhereInput
+    orderBy?: UserNotificationOrderByWithAggregationInput | UserNotificationOrderByWithAggregationInput[]
+    by: UserNotificationScalarFieldEnum[] | UserNotificationScalarFieldEnum
+    having?: UserNotificationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserNotificationCountAggregateInputType | true
+    _min?: UserNotificationMinAggregateInputType
+    _max?: UserNotificationMaxAggregateInputType
+  }
+
+  export type UserNotificationGroupByOutputType = {
+    id: string
+    userId: string
+    title: string
+    body: string
+    data: JsonValue | null
+    readAt: Date | null
+    createdAt: Date
+    _count: UserNotificationCountAggregateOutputType | null
+    _min: UserNotificationMinAggregateOutputType | null
+    _max: UserNotificationMaxAggregateOutputType | null
+  }
+
+  type GetUserNotificationGroupByPayload<T extends UserNotificationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserNotificationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserNotificationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserNotificationGroupByOutputType[P]>
+            : GetScalarType<T[P], UserNotificationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserNotificationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    title?: boolean
+    body?: boolean
+    data?: boolean
+    readAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userNotification"]>
+
+
+
+  export type UserNotificationSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    title?: boolean
+    body?: boolean
+    data?: boolean
+    readAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type UserNotificationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "title" | "body" | "data" | "readAt" | "createdAt", ExtArgs["result"]["userNotification"]>
+  export type UserNotificationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserNotificationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserNotification"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      title: string
+      body: string
+      /**
+       * What went with the push (type and ids) or the page to open.
+       */
+      data: Prisma.JsonValue | null
+      readAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["userNotification"]>
+    composites: {}
+  }
+
+  type UserNotificationGetPayload<S extends boolean | null | undefined | UserNotificationDefaultArgs> = $Result.GetResult<Prisma.$UserNotificationPayload, S>
+
+  type UserNotificationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserNotificationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserNotificationCountAggregateInputType | true
+    }
+
+  export interface UserNotificationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserNotification'], meta: { name: 'UserNotification' } }
+    /**
+     * Find zero or one UserNotification that matches the filter.
+     * @param {UserNotificationFindUniqueArgs} args - Arguments to find a UserNotification
+     * @example
+     * // Get one UserNotification
+     * const userNotification = await prisma.userNotification.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserNotificationFindUniqueArgs>(args: SelectSubset<T, UserNotificationFindUniqueArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserNotification that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserNotificationFindUniqueOrThrowArgs} args - Arguments to find a UserNotification
+     * @example
+     * // Get one UserNotification
+     * const userNotification = await prisma.userNotification.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserNotificationFindUniqueOrThrowArgs>(args: SelectSubset<T, UserNotificationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserNotification that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationFindFirstArgs} args - Arguments to find a UserNotification
+     * @example
+     * // Get one UserNotification
+     * const userNotification = await prisma.userNotification.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserNotificationFindFirstArgs>(args?: SelectSubset<T, UserNotificationFindFirstArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserNotification that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationFindFirstOrThrowArgs} args - Arguments to find a UserNotification
+     * @example
+     * // Get one UserNotification
+     * const userNotification = await prisma.userNotification.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserNotificationFindFirstOrThrowArgs>(args?: SelectSubset<T, UserNotificationFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserNotifications that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserNotifications
+     * const userNotifications = await prisma.userNotification.findMany()
+     * 
+     * // Get first 10 UserNotifications
+     * const userNotifications = await prisma.userNotification.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userNotificationWithIdOnly = await prisma.userNotification.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserNotificationFindManyArgs>(args?: SelectSubset<T, UserNotificationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserNotification.
+     * @param {UserNotificationCreateArgs} args - Arguments to create a UserNotification.
+     * @example
+     * // Create one UserNotification
+     * const UserNotification = await prisma.userNotification.create({
+     *   data: {
+     *     // ... data to create a UserNotification
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserNotificationCreateArgs>(args: SelectSubset<T, UserNotificationCreateArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserNotifications.
+     * @param {UserNotificationCreateManyArgs} args - Arguments to create many UserNotifications.
+     * @example
+     * // Create many UserNotifications
+     * const userNotification = await prisma.userNotification.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserNotificationCreateManyArgs>(args?: SelectSubset<T, UserNotificationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Delete a UserNotification.
+     * @param {UserNotificationDeleteArgs} args - Arguments to delete one UserNotification.
+     * @example
+     * // Delete one UserNotification
+     * const UserNotification = await prisma.userNotification.delete({
+     *   where: {
+     *     // ... filter to delete one UserNotification
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserNotificationDeleteArgs>(args: SelectSubset<T, UserNotificationDeleteArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserNotification.
+     * @param {UserNotificationUpdateArgs} args - Arguments to update one UserNotification.
+     * @example
+     * // Update one UserNotification
+     * const userNotification = await prisma.userNotification.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserNotificationUpdateArgs>(args: SelectSubset<T, UserNotificationUpdateArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserNotifications.
+     * @param {UserNotificationDeleteManyArgs} args - Arguments to filter UserNotifications to delete.
+     * @example
+     * // Delete a few UserNotifications
+     * const { count } = await prisma.userNotification.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserNotificationDeleteManyArgs>(args?: SelectSubset<T, UserNotificationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserNotifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserNotifications
+     * const userNotification = await prisma.userNotification.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserNotificationUpdateManyArgs>(args: SelectSubset<T, UserNotificationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create or update one UserNotification.
+     * @param {UserNotificationUpsertArgs} args - Arguments to update or create a UserNotification.
+     * @example
+     * // Update or create a UserNotification
+     * const userNotification = await prisma.userNotification.upsert({
+     *   create: {
+     *     // ... data to create a UserNotification
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserNotification we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserNotificationUpsertArgs>(args: SelectSubset<T, UserNotificationUpsertArgs<ExtArgs>>): Prisma__UserNotificationClient<$Result.GetResult<Prisma.$UserNotificationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserNotifications.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationCountArgs} args - Arguments to filter UserNotifications to count.
+     * @example
+     * // Count the number of UserNotifications
+     * const count = await prisma.userNotification.count({
+     *   where: {
+     *     // ... the filter for the UserNotifications we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserNotificationCountArgs>(
+      args?: Subset<T, UserNotificationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserNotificationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserNotification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserNotificationAggregateArgs>(args: Subset<T, UserNotificationAggregateArgs>): Prisma.PrismaPromise<GetUserNotificationAggregateType<T>>
+
+    /**
+     * Group by UserNotification.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserNotificationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserNotificationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserNotificationGroupByArgs['orderBy'] }
+        : { orderBy?: UserNotificationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserNotificationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserNotificationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserNotification model
+   */
+  readonly fields: UserNotificationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserNotification.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserNotificationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserNotification model
+   */
+  interface UserNotificationFieldRefs {
+    readonly id: FieldRef<"UserNotification", 'String'>
+    readonly userId: FieldRef<"UserNotification", 'String'>
+    readonly title: FieldRef<"UserNotification", 'String'>
+    readonly body: FieldRef<"UserNotification", 'String'>
+    readonly data: FieldRef<"UserNotification", 'Json'>
+    readonly readAt: FieldRef<"UserNotification", 'DateTime'>
+    readonly createdAt: FieldRef<"UserNotification", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserNotification findUnique
+   */
+  export type UserNotificationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserNotification to fetch.
+     */
+    where: UserNotificationWhereUniqueInput
+  }
+
+  /**
+   * UserNotification findUniqueOrThrow
+   */
+  export type UserNotificationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserNotification to fetch.
+     */
+    where: UserNotificationWhereUniqueInput
+  }
+
+  /**
+   * UserNotification findFirst
+   */
+  export type UserNotificationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserNotification to fetch.
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserNotifications to fetch.
+     */
+    orderBy?: UserNotificationOrderByWithRelationInput | UserNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserNotifications.
+     */
+    cursor?: UserNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserNotifications.
+     */
+    distinct?: UserNotificationScalarFieldEnum | UserNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * UserNotification findFirstOrThrow
+   */
+  export type UserNotificationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserNotification to fetch.
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserNotifications to fetch.
+     */
+    orderBy?: UserNotificationOrderByWithRelationInput | UserNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserNotifications.
+     */
+    cursor?: UserNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserNotifications.
+     */
+    distinct?: UserNotificationScalarFieldEnum | UserNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * UserNotification findMany
+   */
+  export type UserNotificationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserNotifications to fetch.
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserNotifications to fetch.
+     */
+    orderBy?: UserNotificationOrderByWithRelationInput | UserNotificationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserNotifications.
+     */
+    cursor?: UserNotificationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserNotifications from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserNotifications.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserNotifications.
+     */
+    distinct?: UserNotificationScalarFieldEnum | UserNotificationScalarFieldEnum[]
+  }
+
+  /**
+   * UserNotification create
+   */
+  export type UserNotificationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserNotification.
+     */
+    data: XOR<UserNotificationCreateInput, UserNotificationUncheckedCreateInput>
+  }
+
+  /**
+   * UserNotification createMany
+   */
+  export type UserNotificationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserNotifications.
+     */
+    data: UserNotificationCreateManyInput | UserNotificationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserNotification update
+   */
+  export type UserNotificationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserNotification.
+     */
+    data: XOR<UserNotificationUpdateInput, UserNotificationUncheckedUpdateInput>
+    /**
+     * Choose, which UserNotification to update.
+     */
+    where: UserNotificationWhereUniqueInput
+  }
+
+  /**
+   * UserNotification updateMany
+   */
+  export type UserNotificationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserNotifications.
+     */
+    data: XOR<UserNotificationUpdateManyMutationInput, UserNotificationUncheckedUpdateManyInput>
+    /**
+     * Filter which UserNotifications to update
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * Limit how many UserNotifications to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserNotification upsert
+   */
+  export type UserNotificationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserNotification to update in case it exists.
+     */
+    where: UserNotificationWhereUniqueInput
+    /**
+     * In case the UserNotification found by the `where` argument doesn't exist, create a new UserNotification with this data.
+     */
+    create: XOR<UserNotificationCreateInput, UserNotificationUncheckedCreateInput>
+    /**
+     * In case the UserNotification was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserNotificationUpdateInput, UserNotificationUncheckedUpdateInput>
+  }
+
+  /**
+   * UserNotification delete
+   */
+  export type UserNotificationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
+    /**
+     * Filter which UserNotification to delete.
+     */
+    where: UserNotificationWhereUniqueInput
+  }
+
+  /**
+   * UserNotification deleteMany
+   */
+  export type UserNotificationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserNotifications to delete
+     */
+    where?: UserNotificationWhereInput
+    /**
+     * Limit how many UserNotifications to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserNotification without action
+   */
+  export type UserNotificationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserNotification
+     */
+    select?: UserNotificationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserNotification
+     */
+    omit?: UserNotificationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserNotificationInclude<ExtArgs> | null
   }
 
 
@@ -69303,6 +70378,7 @@ export namespace Prisma {
     requesterRole: string | null
     agentListingId: string | null
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string | null
@@ -69332,6 +70408,7 @@ export namespace Prisma {
     requesterRole: string | null
     agentListingId: string | null
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string | null
@@ -69361,6 +70438,7 @@ export namespace Prisma {
     requesterRole: number
     agentListingId: number
     primaryAgentId: number
+    leftAgentId: number
     latitude: number
     longitude: number
     listingTitle: number
@@ -69412,6 +70490,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69441,6 +70520,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69470,6 +70550,7 @@ export namespace Prisma {
     requesterRole?: true
     agentListingId?: true
     primaryAgentId?: true
+    leftAgentId?: true
     latitude?: true
     longitude?: true
     listingTitle?: true
@@ -69586,6 +70667,7 @@ export namespace Prisma {
     requesterRole: string
     agentListingId: string
     primaryAgentId: string | null
+    leftAgentId: string | null
     latitude: number | null
     longitude: number | null
     listingTitle: string
@@ -69634,6 +70716,7 @@ export namespace Prisma {
     requesterRole?: boolean
     agentListingId?: boolean
     primaryAgentId?: boolean
+    leftAgentId?: boolean
     latitude?: boolean
     longitude?: boolean
     listingTitle?: boolean
@@ -69669,6 +70752,7 @@ export namespace Prisma {
     requesterRole?: boolean
     agentListingId?: boolean
     primaryAgentId?: boolean
+    leftAgentId?: boolean
     latitude?: boolean
     longitude?: boolean
     listingTitle?: boolean
@@ -69691,7 +70775,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type BuyerInterestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "unlockId" | "buyerId" | "requesterRole" | "agentListingId" | "primaryAgentId" | "latitude" | "longitude" | "listingTitle" | "listingCity" | "listingLocality" | "listingType" | "propertyType" | "listingPrice" | "bedrooms" | "status" | "acceptedByAgentId" | "acceptedAt" | "notifiedAgentIds" | "buzzCount" | "cycleStartedAt" | "phaseRun" | "rebuzzCount" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["buyerInterest"]>
+  export type BuyerInterestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "unlockId" | "buyerId" | "requesterRole" | "agentListingId" | "primaryAgentId" | "leftAgentId" | "latitude" | "longitude" | "listingTitle" | "listingCity" | "listingLocality" | "listingType" | "propertyType" | "listingPrice" | "bedrooms" | "status" | "acceptedByAgentId" | "acceptedAt" | "notifiedAgentIds" | "buzzCount" | "cycleStartedAt" | "phaseRun" | "rebuzzCount" | "adminNote" | "createdAt" | "updatedAt", ExtArgs["result"]["buyerInterest"]>
   export type BuyerInterestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     unlock?: boolean | BuyerInterest$unlockArgs<ExtArgs>
     acceptedAgent?: boolean | BuyerInterest$acceptedAgentArgs<ExtArgs>
@@ -69713,6 +70797,7 @@ export namespace Prisma {
       requesterRole: string
       agentListingId: string
       primaryAgentId: string | null
+      leftAgentId: string | null
       latitude: number | null
       longitude: number | null
       listingTitle: string
@@ -70111,6 +71196,7 @@ export namespace Prisma {
     readonly requesterRole: FieldRef<"BuyerInterest", 'String'>
     readonly agentListingId: FieldRef<"BuyerInterest", 'String'>
     readonly primaryAgentId: FieldRef<"BuyerInterest", 'String'>
+    readonly leftAgentId: FieldRef<"BuyerInterest", 'String'>
     readonly latitude: FieldRef<"BuyerInterest", 'Float'>
     readonly longitude: FieldRef<"BuyerInterest", 'Float'>
     readonly listingTitle: FieldRef<"BuyerInterest", 'String'>
@@ -86565,6 +87651,19 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const UserNotificationScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    title: 'title',
+    body: 'body',
+    data: 'data',
+    readAt: 'readAt',
+    createdAt: 'createdAt'
+  };
+
+  export type UserNotificationScalarFieldEnum = (typeof UserNotificationScalarFieldEnum)[keyof typeof UserNotificationScalarFieldEnum]
+
+
   export const UserIdentityScalarFieldEnum: {
     id: 'id',
     userId: 'userId',
@@ -87597,6 +88696,7 @@ export namespace Prisma {
     requesterRole: 'requesterRole',
     agentListingId: 'agentListingId',
     primaryAgentId: 'primaryAgentId',
+    leftAgentId: 'leftAgentId',
     latitude: 'latitude',
     longitude: 'longitude',
     listingTitle: 'listingTitle',
@@ -87941,6 +89041,33 @@ export namespace Prisma {
   export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+  export const QueryMode: {
+    default: 'default',
+    insensitive: 'insensitive'
+  };
+
+  export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+  export const UserNotificationOrderByRelevanceFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    title: 'title',
+    body: 'body'
+  };
+
+  export type UserNotificationOrderByRelevanceFieldEnum = (typeof UserNotificationOrderByRelevanceFieldEnum)[keyof typeof UserNotificationOrderByRelevanceFieldEnum]
+
+
   export const UserIdentityOrderByRelevanceFieldEnum: {
     id: 'id',
     userId: 'userId',
@@ -88088,23 +89215,6 @@ export namespace Prisma {
   };
 
   export type LocalityOrderByRelevanceFieldEnum = (typeof LocalityOrderByRelevanceFieldEnum)[keyof typeof LocalityOrderByRelevanceFieldEnum]
-
-
-  export const JsonNullValueFilter: {
-    DbNull: typeof DbNull,
-    JsonNull: typeof JsonNull,
-    AnyNull: typeof AnyNull
-  };
-
-  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-  export const QueryMode: {
-    default: 'default',
-    insensitive: 'insensitive'
-  };
-
-  export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
   export const PropertyOrderByRelevanceFieldEnum: {
@@ -88658,6 +89768,7 @@ export namespace Prisma {
     requesterRole: 'requesterRole',
     agentListingId: 'agentListingId',
     primaryAgentId: 'primaryAgentId',
+    leftAgentId: 'leftAgentId',
     listingTitle: 'listingTitle',
     listingCity: 'listingCity',
     listingLocality: 'listingLocality',
@@ -88924,6 +90035,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+  /**
    * Reference to a field of type 'PlanRole'
    */
   export type EnumPlanRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanRole'>
@@ -88976,20 +90101,6 @@ export namespace Prisma {
    * Reference to a field of type 'ApprovalStatus'
    */
   export type EnumApprovalStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ApprovalStatus'>
-    
-
-
-  /**
-   * Reference to a field of type 'Json'
-   */
-  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-  /**
-   * Reference to a field of type 'QueryMode'
-   */
-  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -89211,6 +90322,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogListRelationFilter
     savedAgentListings?: SavedAgentListingListRelationFilter
     agentListingRings?: AgentListingRingLogListRelationFilter
+    notifications?: UserNotificationListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -89271,6 +90383,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogOrderByRelationAggregateInput
     savedAgentListings?: SavedAgentListingOrderByRelationAggregateInput
     agentListingRings?: AgentListingRingLogOrderByRelationAggregateInput
+    notifications?: UserNotificationOrderByRelationAggregateInput
     _relevance?: UserOrderByRelevanceInput
   }
 
@@ -89335,6 +90448,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogListRelationFilter
     savedAgentListings?: SavedAgentListingListRelationFilter
     agentListingRings?: AgentListingRingLogListRelationFilter
+    notifications?: UserNotificationListRelationFilter
   }, "id" | "email" | "slug">
 
   export type UserOrderByWithAggregationInput = {
@@ -89425,6 +90539,72 @@ export namespace Prisma {
     bankName?: StringNullableWithAggregatesFilter<"User"> | string | null
     bankBranch?: StringNullableWithAggregatesFilter<"User"> | string | null
     cancelledChequeUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
+  }
+
+  export type UserNotificationWhereInput = {
+    AND?: UserNotificationWhereInput | UserNotificationWhereInput[]
+    OR?: UserNotificationWhereInput[]
+    NOT?: UserNotificationWhereInput | UserNotificationWhereInput[]
+    id?: StringFilter<"UserNotification"> | string
+    userId?: StringFilter<"UserNotification"> | string
+    title?: StringFilter<"UserNotification"> | string
+    body?: StringFilter<"UserNotification"> | string
+    data?: JsonNullableFilter<"UserNotification">
+    readAt?: DateTimeNullableFilter<"UserNotification"> | Date | string | null
+    createdAt?: DateTimeFilter<"UserNotification"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserNotificationOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    data?: SortOrderInput | SortOrder
+    readAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    _relevance?: UserNotificationOrderByRelevanceInput
+  }
+
+  export type UserNotificationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: UserNotificationWhereInput | UserNotificationWhereInput[]
+    OR?: UserNotificationWhereInput[]
+    NOT?: UserNotificationWhereInput | UserNotificationWhereInput[]
+    userId?: StringFilter<"UserNotification"> | string
+    title?: StringFilter<"UserNotification"> | string
+    body?: StringFilter<"UserNotification"> | string
+    data?: JsonNullableFilter<"UserNotification">
+    readAt?: DateTimeNullableFilter<"UserNotification"> | Date | string | null
+    createdAt?: DateTimeFilter<"UserNotification"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id">
+
+  export type UserNotificationOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    data?: SortOrderInput | SortOrder
+    readAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: UserNotificationCountOrderByAggregateInput
+    _max?: UserNotificationMaxOrderByAggregateInput
+    _min?: UserNotificationMinOrderByAggregateInput
+  }
+
+  export type UserNotificationScalarWhereWithAggregatesInput = {
+    AND?: UserNotificationScalarWhereWithAggregatesInput | UserNotificationScalarWhereWithAggregatesInput[]
+    OR?: UserNotificationScalarWhereWithAggregatesInput[]
+    NOT?: UserNotificationScalarWhereWithAggregatesInput | UserNotificationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UserNotification"> | string
+    userId?: StringWithAggregatesFilter<"UserNotification"> | string
+    title?: StringWithAggregatesFilter<"UserNotification"> | string
+    body?: StringWithAggregatesFilter<"UserNotification"> | string
+    data?: JsonNullableWithAggregatesFilter<"UserNotification">
+    readAt?: DateTimeNullableWithAggregatesFilter<"UserNotification"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"UserNotification"> | Date | string
   }
 
   export type UserIdentityWhereInput = {
@@ -94975,6 +96155,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -95007,6 +96188,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrderInput | SortOrder
+    leftAgentId?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     listingTitle?: SortOrder
@@ -95043,6 +96225,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -95075,6 +96258,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrderInput | SortOrder
+    leftAgentId?: SortOrderInput | SortOrder
     latitude?: SortOrderInput | SortOrder
     longitude?: SortOrderInput | SortOrder
     listingTitle?: SortOrder
@@ -95112,6 +96296,7 @@ export namespace Prisma {
     requesterRole?: StringWithAggregatesFilter<"BuyerInterest"> | string
     agentListingId?: StringWithAggregatesFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableWithAggregatesFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableWithAggregatesFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableWithAggregatesFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableWithAggregatesFilter<"BuyerInterest"> | number | null
     listingTitle?: StringWithAggregatesFilter<"BuyerInterest"> | string
@@ -96525,6 +97710,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -96585,6 +97771,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -96645,6 +97832,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -96705,6 +97893,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -96828,6 +98017,75 @@ export namespace Prisma {
     bankName?: NullableStringFieldUpdateOperationsInput | string | null
     bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
     cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type UserNotificationCreateInput = {
+    id?: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutNotificationsInput
+  }
+
+  export type UserNotificationUncheckedCreateInput = {
+    id?: string
+    userId: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type UserNotificationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutNotificationsNestedInput
+  }
+
+  export type UserNotificationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserNotificationCreateManyInput = {
+    id?: string
+    userId: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type UserNotificationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserNotificationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserIdentityCreateInput = {
@@ -103083,6 +104341,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103114,6 +104373,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103143,6 +104403,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103174,6 +104435,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103204,6 +104466,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -103232,6 +104495,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -103260,6 +104524,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -104958,6 +106223,12 @@ export namespace Prisma {
     none?: AgentListingRingLogWhereInput
   }
 
+  export type UserNotificationListRelationFilter = {
+    every?: UserNotificationWhereInput
+    some?: UserNotificationWhereInput
+    none?: UserNotificationWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -105024,6 +106295,10 @@ export namespace Prisma {
   }
 
   export type AgentListingRingLogOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type UserNotificationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -105281,10 +106556,93 @@ export namespace Prisma {
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
+  }
+
+  export type UserNotificationOrderByRelevanceInput = {
+    fields: UserNotificationOrderByRelevanceFieldEnum | UserNotificationOrderByRelevanceFieldEnum[]
+    sort: SortOrder
+    search: string
+  }
+
+  export type UserNotificationCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    data?: SortOrder
+    readAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserNotificationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    readAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type UserNotificationMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    readAt?: SortOrder
+    createdAt?: SortOrder
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type UserIdentityOrderByRelevanceInput = {
@@ -106101,29 +107459,6 @@ export namespace Prisma {
     notIn?: $Enums.ApprovalStatus[]
     not?: NestedEnumApprovalStatusFilter<$PrismaModel> | $Enums.ApprovalStatus
   }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue
-    lte?: InputJsonValue
-    gt?: InputJsonValue
-    gte?: InputJsonValue
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type ProjectNullableScalarRelationFilter = {
     is?: ProjectWhereInput | null
@@ -106387,32 +107722,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumApprovalStatusFilter<$PrismaModel>
     _max?: NestedEnumApprovalStatusFilter<$PrismaModel>
-  }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue
-    lte?: InputJsonValue
-    gt?: InputJsonValue
-    gte?: InputJsonValue
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type EnumPropertyImageCategoryFilter<$PrismaModel = never> = {
@@ -109820,6 +111129,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -109859,6 +111169,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -109888,6 +111199,7 @@ export namespace Prisma {
     requesterRole?: SortOrder
     agentListingId?: SortOrder
     primaryAgentId?: SortOrder
+    leftAgentId?: SortOrder
     latitude?: SortOrder
     longitude?: SortOrder
     listingTitle?: SortOrder
@@ -110974,6 +112286,13 @@ export namespace Prisma {
     connect?: AgentListingRingLogWhereUniqueInput | AgentListingRingLogWhereUniqueInput[]
   }
 
+  export type UserNotificationCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput> | UserNotificationCreateWithoutUserInput[] | UserNotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserNotificationCreateOrConnectWithoutUserInput | UserNotificationCreateOrConnectWithoutUserInput[]
+    createMany?: UserNotificationCreateManyUserInputEnvelope
+    connect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+  }
+
   export type PropertyUncheckedCreateNestedManyWithoutOwnerInput = {
     create?: XOR<PropertyCreateWithoutOwnerInput, PropertyUncheckedCreateWithoutOwnerInput> | PropertyCreateWithoutOwnerInput[] | PropertyUncheckedCreateWithoutOwnerInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutOwnerInput | PropertyCreateOrConnectWithoutOwnerInput[]
@@ -111102,6 +112421,13 @@ export namespace Prisma {
     connectOrCreate?: AgentListingRingLogCreateOrConnectWithoutBuyerInput | AgentListingRingLogCreateOrConnectWithoutBuyerInput[]
     createMany?: AgentListingRingLogCreateManyBuyerInputEnvelope
     connect?: AgentListingRingLogWhereUniqueInput | AgentListingRingLogWhereUniqueInput[]
+  }
+
+  export type UserNotificationUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput> | UserNotificationCreateWithoutUserInput[] | UserNotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserNotificationCreateOrConnectWithoutUserInput | UserNotificationCreateOrConnectWithoutUserInput[]
+    createMany?: UserNotificationCreateManyUserInputEnvelope
+    connect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -111398,6 +112724,20 @@ export namespace Prisma {
     deleteMany?: AgentListingRingLogScalarWhereInput | AgentListingRingLogScalarWhereInput[]
   }
 
+  export type UserNotificationUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput> | UserNotificationCreateWithoutUserInput[] | UserNotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserNotificationCreateOrConnectWithoutUserInput | UserNotificationCreateOrConnectWithoutUserInput[]
+    upsert?: UserNotificationUpsertWithWhereUniqueWithoutUserInput | UserNotificationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserNotificationCreateManyUserInputEnvelope
+    set?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    disconnect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    delete?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    connect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    update?: UserNotificationUpdateWithWhereUniqueWithoutUserInput | UserNotificationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserNotificationUpdateManyWithWhereWithoutUserInput | UserNotificationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserNotificationScalarWhereInput | UserNotificationScalarWhereInput[]
+  }
+
   export type PropertyUncheckedUpdateManyWithoutOwnerNestedInput = {
     create?: XOR<PropertyCreateWithoutOwnerInput, PropertyUncheckedCreateWithoutOwnerInput> | PropertyCreateWithoutOwnerInput[] | PropertyUncheckedCreateWithoutOwnerInput[]
     connectOrCreate?: PropertyCreateOrConnectWithoutOwnerInput | PropertyCreateOrConnectWithoutOwnerInput[]
@@ -111650,6 +112990,34 @@ export namespace Prisma {
     update?: AgentListingRingLogUpdateWithWhereUniqueWithoutBuyerInput | AgentListingRingLogUpdateWithWhereUniqueWithoutBuyerInput[]
     updateMany?: AgentListingRingLogUpdateManyWithWhereWithoutBuyerInput | AgentListingRingLogUpdateManyWithWhereWithoutBuyerInput[]
     deleteMany?: AgentListingRingLogScalarWhereInput | AgentListingRingLogScalarWhereInput[]
+  }
+
+  export type UserNotificationUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput> | UserNotificationCreateWithoutUserInput[] | UserNotificationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: UserNotificationCreateOrConnectWithoutUserInput | UserNotificationCreateOrConnectWithoutUserInput[]
+    upsert?: UserNotificationUpsertWithWhereUniqueWithoutUserInput | UserNotificationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: UserNotificationCreateManyUserInputEnvelope
+    set?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    disconnect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    delete?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    connect?: UserNotificationWhereUniqueInput | UserNotificationWhereUniqueInput[]
+    update?: UserNotificationUpdateWithWhereUniqueWithoutUserInput | UserNotificationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: UserNotificationUpdateManyWithWhereWithoutUserInput | UserNotificationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: UserNotificationScalarWhereInput | UserNotificationScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutNotificationsInput = {
+    create?: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotificationsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
+    create?: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutNotificationsInput
+    upsert?: UserUpsertWithoutNotificationsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutNotificationsInput, UserUpdateWithoutNotificationsInput>, UserUncheckedUpdateWithoutNotificationsInput>
   }
 
   export type UserCreateNestedOneWithoutIdentityInput = {
@@ -116424,6 +117792,29 @@ export namespace Prisma {
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue
+    lte?: InputJsonValue
+    gt?: InputJsonValue
+    gte?: InputJsonValue
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedEnumPlanRoleFilter<$PrismaModel = never> = {
     equals?: $Enums.PlanRole | EnumPlanRoleFieldRefInput<$PrismaModel>
@@ -116586,29 +117977,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumApprovalStatusFilter<$PrismaModel>
     _max?: NestedEnumApprovalStatusFilter<$PrismaModel>
-  }
-  export type NestedJsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue
-    lte?: InputJsonValue
-    gt?: InputJsonValue
-    gte?: InputJsonValue
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type NestedEnumPropertyImageCategoryFilter<$PrismaModel = never> = {
@@ -117921,6 +119289,34 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserNotificationCreateWithoutUserInput = {
+    id?: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type UserNotificationUncheckedCreateWithoutUserInput = {
+    id?: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type UserNotificationCreateOrConnectWithoutUserInput = {
+    where: UserNotificationWhereUniqueInput
+    create: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserNotificationCreateManyUserInputEnvelope = {
+    data: UserNotificationCreateManyUserInput | UserNotificationCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PropertyUpsertWithWhereUniqueWithoutOwnerInput = {
     where: PropertyWhereUniqueInput
     update: XOR<PropertyUpdateWithoutOwnerInput, PropertyUncheckedUpdateWithoutOwnerInput>
@@ -118761,6 +120157,291 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"AgentListingRingLog"> | Date | string
   }
 
+  export type UserNotificationUpsertWithWhereUniqueWithoutUserInput = {
+    where: UserNotificationWhereUniqueInput
+    update: XOR<UserNotificationUpdateWithoutUserInput, UserNotificationUncheckedUpdateWithoutUserInput>
+    create: XOR<UserNotificationCreateWithoutUserInput, UserNotificationUncheckedCreateWithoutUserInput>
+  }
+
+  export type UserNotificationUpdateWithWhereUniqueWithoutUserInput = {
+    where: UserNotificationWhereUniqueInput
+    data: XOR<UserNotificationUpdateWithoutUserInput, UserNotificationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserNotificationUpdateManyWithWhereWithoutUserInput = {
+    where: UserNotificationScalarWhereInput
+    data: XOR<UserNotificationUpdateManyMutationInput, UserNotificationUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type UserNotificationScalarWhereInput = {
+    AND?: UserNotificationScalarWhereInput | UserNotificationScalarWhereInput[]
+    OR?: UserNotificationScalarWhereInput[]
+    NOT?: UserNotificationScalarWhereInput | UserNotificationScalarWhereInput[]
+    id?: StringFilter<"UserNotification"> | string
+    userId?: StringFilter<"UserNotification"> | string
+    title?: StringFilter<"UserNotification"> | string
+    body?: StringFilter<"UserNotification"> | string
+    data?: JsonNullableFilter<"UserNotification">
+    readAt?: DateTimeNullableFilter<"UserNotification"> | Date | string | null
+    createdAt?: DateTimeFilter<"UserNotification"> | Date | string
+  }
+
+  export type UserCreateWithoutNotificationsInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    company?: string | null
+    slug?: string | null
+    about?: string | null
+    logoUrl?: string | null
+    licenseNumber?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    termsAcceptedAt?: Date | string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    passwordHash?: string | null
+    role?: $Enums.Role
+    verified?: boolean
+    liveLatitude?: number | null
+    liveLongitude?: number | null
+    liveLocationAt?: Date | string | null
+    createdAt?: Date | string
+    referredByAgentId?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    properties?: PropertyCreateNestedManyWithoutOwnerInput
+    subscriptions?: SubscriptionCreateNestedManyWithoutUserInput
+    leadViews?: LeadViewCreateNestedManyWithoutUserInput
+    savedProperties?: SavedPropertyCreateNestedManyWithoutUserInput
+    enquiries?: EnquiryCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityCreateNestedOneWithoutUserInput
+    agentProfile?: AgentProfileCreateNestedOneWithoutUserInput
+    investorProfile?: InvestorProfileCreateNestedOneWithoutUserInput
+    propertyUnlocks?: PropertyUnlockCreateNestedManyWithoutBuyerInput
+    dispatchRequests?: DispatchRequestCreateNestedManyWithoutBuyerInput
+    goldListingPurchases?: GoldListingPurchaseCreateNestedManyWithoutBuyerInput
+    visitAppointments?: VisitAppointmentCreateNestedManyWithoutBuyerInput
+    directVisits?: DirectPropertyVisitCreateNestedManyWithoutBuyerInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementCreateNestedManyWithoutBuyerInput
+    agentShopUnlocks?: AgentShopUnlockCreateNestedManyWithoutBuyerInput
+    pushTokens?: PushTokenCreateNestedManyWithoutUserInput
+    propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
+    savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
+    agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+  }
+
+  export type UserUncheckedCreateWithoutNotificationsInput = {
+    id?: string
+    name: string
+    email?: string | null
+    phone?: string | null
+    company?: string | null
+    slug?: string | null
+    about?: string | null
+    logoUrl?: string | null
+    licenseNumber?: string | null
+    address?: string | null
+    website?: string | null
+    metaChannelUrl?: string | null
+    termsAcceptedAt?: Date | string | null
+    instagramUrl?: string | null
+    facebookUrl?: string | null
+    passwordHash?: string | null
+    role?: $Enums.Role
+    verified?: boolean
+    liveLatitude?: number | null
+    liveLongitude?: number | null
+    liveLocationAt?: Date | string | null
+    createdAt?: Date | string
+    referredByAgentId?: string | null
+    secondaryPhone?: string | null
+    whatsappNumber?: string | null
+    age?: number | null
+    dateOfBirth?: Date | string | null
+    panNumber?: string | null
+    panCardUrl?: string | null
+    aadhaarNumber?: string | null
+    aadhaarFrontUrl?: string | null
+    aadhaarBackUrl?: string | null
+    bankAccountName?: string | null
+    bankAccountNumber?: string | null
+    bankIfsc?: string | null
+    bankName?: string | null
+    bankBranch?: string | null
+    cancelledChequeUrl?: string | null
+    properties?: PropertyUncheckedCreateNestedManyWithoutOwnerInput
+    subscriptions?: SubscriptionUncheckedCreateNestedManyWithoutUserInput
+    leadViews?: LeadViewUncheckedCreateNestedManyWithoutUserInput
+    savedProperties?: SavedPropertyUncheckedCreateNestedManyWithoutUserInput
+    enquiries?: EnquiryUncheckedCreateNestedManyWithoutBuyerInput
+    identity?: UserIdentityUncheckedCreateNestedOneWithoutUserInput
+    agentProfile?: AgentProfileUncheckedCreateNestedOneWithoutUserInput
+    investorProfile?: InvestorProfileUncheckedCreateNestedOneWithoutUserInput
+    propertyUnlocks?: PropertyUnlockUncheckedCreateNestedManyWithoutBuyerInput
+    dispatchRequests?: DispatchRequestUncheckedCreateNestedManyWithoutBuyerInput
+    goldListingPurchases?: GoldListingPurchaseUncheckedCreateNestedManyWithoutBuyerInput
+    visitAppointments?: VisitAppointmentUncheckedCreateNestedManyWithoutBuyerInput
+    directVisits?: DirectPropertyVisitUncheckedCreateNestedManyWithoutBuyerInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedCreateNestedManyWithoutBuyerInput
+    agentShopUnlocks?: AgentShopUnlockUncheckedCreateNestedManyWithoutBuyerInput
+    pushTokens?: PushTokenUncheckedCreateNestedManyWithoutUserInput
+    propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
+    agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+  }
+
+  export type UserCreateOrConnectWithoutNotificationsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+  }
+
+  export type UserUpsertWithoutNotificationsInput = {
+    update: XOR<UserUpdateWithoutNotificationsInput, UserUncheckedUpdateWithoutNotificationsInput>
+    create: XOR<UserCreateWithoutNotificationsInput, UserUncheckedCreateWithoutNotificationsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutNotificationsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutNotificationsInput, UserUncheckedUpdateWithoutNotificationsInput>
+  }
+
+  export type UserUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    termsAcceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    liveLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLocationAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referredByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    properties?: PropertyUpdateManyWithoutOwnerNestedInput
+    subscriptions?: SubscriptionUpdateManyWithoutUserNestedInput
+    leadViews?: LeadViewUpdateManyWithoutUserNestedInput
+    savedProperties?: SavedPropertyUpdateManyWithoutUserNestedInput
+    enquiries?: EnquiryUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUpdateOneWithoutUserNestedInput
+    agentProfile?: AgentProfileUpdateOneWithoutUserNestedInput
+    investorProfile?: InvestorProfileUpdateOneWithoutUserNestedInput
+    propertyUnlocks?: PropertyUnlockUpdateManyWithoutBuyerNestedInput
+    dispatchRequests?: DispatchRequestUpdateManyWithoutBuyerNestedInput
+    goldListingPurchases?: GoldListingPurchaseUpdateManyWithoutBuyerNestedInput
+    visitAppointments?: VisitAppointmentUpdateManyWithoutBuyerNestedInput
+    directVisits?: DirectPropertyVisitUpdateManyWithoutBuyerNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUpdateManyWithoutBuyerNestedInput
+    agentShopUnlocks?: AgentShopUnlockUpdateManyWithoutBuyerNestedInput
+    pushTokens?: PushTokenUpdateManyWithoutUserNestedInput
+    propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
+    savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
+    agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutNotificationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    company?: NullableStringFieldUpdateOperationsInput | string | null
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    about?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    licenseNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    metaChannelUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    termsAcceptedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    instagramUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    facebookUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    verified?: BoolFieldUpdateOperationsInput | boolean
+    liveLatitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLongitude?: NullableFloatFieldUpdateOperationsInput | number | null
+    liveLocationAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    referredByAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    secondaryPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    whatsappNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    age?: NullableIntFieldUpdateOperationsInput | number | null
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    panNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    panCardUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarFrontUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    aadhaarBackUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankAccountNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    bankIfsc?: NullableStringFieldUpdateOperationsInput | string | null
+    bankName?: NullableStringFieldUpdateOperationsInput | string | null
+    bankBranch?: NullableStringFieldUpdateOperationsInput | string | null
+    cancelledChequeUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    properties?: PropertyUncheckedUpdateManyWithoutOwnerNestedInput
+    subscriptions?: SubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    leadViews?: LeadViewUncheckedUpdateManyWithoutUserNestedInput
+    savedProperties?: SavedPropertyUncheckedUpdateManyWithoutUserNestedInput
+    enquiries?: EnquiryUncheckedUpdateManyWithoutBuyerNestedInput
+    identity?: UserIdentityUncheckedUpdateOneWithoutUserNestedInput
+    agentProfile?: AgentProfileUncheckedUpdateOneWithoutUserNestedInput
+    investorProfile?: InvestorProfileUncheckedUpdateOneWithoutUserNestedInput
+    propertyUnlocks?: PropertyUnlockUncheckedUpdateManyWithoutBuyerNestedInput
+    dispatchRequests?: DispatchRequestUncheckedUpdateManyWithoutBuyerNestedInput
+    goldListingPurchases?: GoldListingPurchaseUncheckedUpdateManyWithoutBuyerNestedInput
+    visitAppointments?: VisitAppointmentUncheckedUpdateManyWithoutBuyerNestedInput
+    directVisits?: DirectPropertyVisitUncheckedUpdateManyWithoutBuyerNestedInput
+    antiBypassAgreements?: PlatformAntiBypassAgreementUncheckedUpdateManyWithoutBuyerNestedInput
+    agentShopUnlocks?: AgentShopUnlockUncheckedUpdateManyWithoutBuyerNestedInput
+    pushTokens?: PushTokenUncheckedUpdateManyWithoutUserNestedInput
+    propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
+    agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+  }
+
   export type UserCreateWithoutIdentityInput = {
     id?: string
     name: string
@@ -118818,6 +120499,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutIdentityInput = {
@@ -118877,6 +120559,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutIdentityInput = {
@@ -118952,6 +120635,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutIdentityInput = {
@@ -119011,6 +120695,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SubscriptionCreateWithoutPlanInput = {
@@ -119118,6 +120803,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSubscriptionsInput = {
@@ -119177,6 +120863,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSubscriptionsInput = {
@@ -119283,6 +120970,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSubscriptionsInput = {
@@ -119342,6 +121030,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlanUpsertWithoutSubscriptionsInput = {
@@ -119438,6 +121127,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutLeadViewsInput = {
@@ -119497,6 +121187,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutLeadViewsInput = {
@@ -119599,6 +121290,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutLeadViewsInput = {
@@ -119658,6 +121350,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type EnquiryUpsertWithoutLeadViewsInput = {
@@ -120603,6 +122296,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPropertiesInput = {
@@ -120662,6 +122356,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPropertiesInput = {
@@ -121059,6 +122754,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPropertiesInput = {
@@ -121118,6 +122814,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProjectUpsertWithoutUnitsInput = {
@@ -121855,6 +123552,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEnquiriesInput = {
@@ -121914,6 +123612,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEnquiriesInput = {
@@ -122138,6 +123837,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEnquiriesInput = {
@@ -122197,6 +123897,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type LeadViewUpsertWithWhereUniqueWithoutEnquiryInput = {
@@ -122272,6 +123973,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSavedPropertiesInput = {
@@ -122331,6 +124033,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSavedPropertiesInput = {
@@ -122527,6 +124230,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSavedPropertiesInput = {
@@ -122586,6 +124290,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PropertyUpsertWithoutSavedByInput = {
@@ -122772,6 +124477,7 @@ export namespace Prisma {
     pushTokens?: PushTokenCreateNestedManyWithoutUserInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPropertyRingsInput = {
@@ -122831,6 +124537,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedCreateNestedManyWithoutUserInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPropertyRingsInput = {
@@ -123027,6 +124734,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUpdateManyWithoutUserNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPropertyRingsInput = {
@@ -123086,6 +124794,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedUpdateManyWithoutUserNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PropertyUpsertWithoutRingLogsInput = {
@@ -123338,6 +125047,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAgentProfileInput = {
@@ -123397,6 +125107,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAgentProfileInput = {
@@ -124171,6 +125882,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -124201,6 +125913,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -125271,6 +126984,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAgentProfileInput = {
@@ -125330,6 +127044,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type BrochureUpsertWithWhereUniqueWithoutAgentInput = {
@@ -125902,6 +127617,7 @@ export namespace Prisma {
     requesterRole?: StringFilter<"BuyerInterest"> | string
     agentListingId?: StringFilter<"BuyerInterest"> | string
     primaryAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
+    leftAgentId?: StringNullableFilter<"BuyerInterest"> | string | null
     latitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     longitude?: FloatNullableFilter<"BuyerInterest"> | number | null
     listingTitle?: StringFilter<"BuyerInterest"> | string
@@ -127312,6 +129028,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutInvestorProfileInput = {
@@ -127371,6 +129088,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutInvestorProfileInput = {
@@ -127757,6 +129475,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutInvestorProfileInput = {
@@ -127816,6 +129535,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileUpsertWithoutInvestorsInput = {
@@ -129967,6 +131687,7 @@ export namespace Prisma {
     pushTokens?: PushTokenCreateNestedManyWithoutUserInput
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSavedAgentListingsInput = {
@@ -130026,6 +131747,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedCreateNestedManyWithoutUserInput
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSavedAgentListingsInput = {
@@ -130246,6 +131968,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUpdateManyWithoutUserNestedInput
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSavedAgentListingsInput = {
@@ -130305,6 +132028,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedUpdateManyWithoutUserNestedInput
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentListingUpsertWithoutSavedByInput = {
@@ -130515,6 +132239,7 @@ export namespace Prisma {
     pushTokens?: PushTokenCreateNestedManyWithoutUserInput
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAgentListingRingsInput = {
@@ -130574,6 +132299,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedCreateNestedManyWithoutUserInput
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAgentListingRingsInput = {
@@ -130794,6 +132520,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUpdateManyWithoutUserNestedInput
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAgentListingRingsInput = {
@@ -130853,6 +132580,7 @@ export namespace Prisma {
     pushTokens?: PushTokenUncheckedUpdateManyWithoutUserNestedInput
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentListingUpsertWithoutRingLogsInput = {
@@ -131504,6 +133232,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPropertyUnlocksInput = {
@@ -131563,6 +133292,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPropertyUnlocksInput = {
@@ -131749,6 +133479,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -131778,6 +133509,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -132025,6 +133757,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPropertyUnlocksInput = {
@@ -132084,6 +133817,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileUpsertWithoutAssignedUnlocksInput = {
@@ -132282,6 +134016,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -132311,6 +134046,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -132536,6 +134272,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutGoldListingPurchasesInput = {
@@ -132595,6 +134332,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutGoldListingPurchasesInput = {
@@ -132821,6 +134559,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutGoldListingPurchasesInput = {
@@ -132880,6 +134619,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type BroadcastCreateWithoutDealsInput = {
@@ -134599,6 +136339,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutDispatchRequestsInput = {
@@ -134658,6 +136399,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutDispatchRequestsInput = {
@@ -134930,6 +136672,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDispatchRequestsInput = {
@@ -134989,6 +136732,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileUpsertWithoutDispatchesAcceptedInput = {
@@ -139543,6 +141287,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutVisitAppointmentsInput = {
@@ -139602,6 +141347,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutVisitAppointmentsInput = {
@@ -139881,6 +141627,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVisitAppointmentsInput = {
@@ -139940,6 +141687,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileUpsertWithoutVisitAppointmentsInput = {
@@ -140360,6 +142108,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutDirectVisitsInput = {
@@ -140419,6 +142168,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutDirectVisitsInput = {
@@ -140695,6 +142445,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutDirectVisitsInput = {
@@ -140754,6 +142505,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type PlatformAntiBypassAgreementUpsertWithWhereUniqueWithoutDirectVisitInput = {
@@ -141009,6 +142761,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAntiBypassAgreementsInput = {
@@ -141068,6 +142821,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAntiBypassAgreementsInput = {
@@ -141335,6 +143089,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAntiBypassAgreementsInput = {
@@ -141394,6 +143149,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileCreateWithoutShopUnlocksInput = {
@@ -141626,6 +143382,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutAgentShopUnlocksInput = {
@@ -141685,6 +143442,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutAgentShopUnlocksInput = {
@@ -141939,6 +143697,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutAgentShopUnlocksInput = {
@@ -141998,6 +143757,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutPushTokensInput = {
@@ -142057,6 +143817,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPushTokensInput = {
@@ -142116,6 +143877,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedCreateNestedManyWithoutBuyerInput
     savedAgentListings?: SavedAgentListingUncheckedCreateNestedManyWithoutUserInput
     agentListingRings?: AgentListingRingLogUncheckedCreateNestedManyWithoutBuyerInput
+    notifications?: UserNotificationUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPushTokensInput = {
@@ -142191,6 +143953,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPushTokensInput = {
@@ -142250,6 +144013,7 @@ export namespace Prisma {
     propertyRings?: PropertyRingLogUncheckedUpdateManyWithoutBuyerNestedInput
     savedAgentListings?: SavedAgentListingUncheckedUpdateManyWithoutUserNestedInput
     agentListingRings?: AgentListingRingLogUncheckedUpdateManyWithoutBuyerNestedInput
+    notifications?: UserNotificationUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type AgentProfileCreateWithoutAcceptedListingRequestsInput = {
@@ -144668,6 +146432,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -144698,6 +146463,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -144915,6 +146681,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -144945,6 +146712,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -147361,6 +149129,15 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type UserNotificationCreateManyUserInput = {
+    id?: string
+    title: string
+    body: string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
   export type PropertyUpdateWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -148049,6 +149826,33 @@ export namespace Prisma {
   export type AgentListingRingLogUncheckedUpdateManyWithoutBuyerInput = {
     id?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserNotificationUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserNotificationUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserNotificationUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    data?: NullableJsonNullValueInput | InputJsonValue
+    readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -148962,6 +150766,7 @@ export namespace Prisma {
     requesterRole?: string
     agentListingId: string
     primaryAgentId?: string | null
+    leftAgentId?: string | null
     latitude?: number | null
     longitude?: number | null
     listingTitle: string
@@ -150117,6 +151922,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -150147,6 +151953,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string
@@ -150176,6 +151983,7 @@ export namespace Prisma {
     requesterRole?: StringFieldUpdateOperationsInput | string
     agentListingId?: StringFieldUpdateOperationsInput | string
     primaryAgentId?: NullableStringFieldUpdateOperationsInput | string | null
+    leftAgentId?: NullableStringFieldUpdateOperationsInput | string | null
     latitude?: NullableFloatFieldUpdateOperationsInput | number | null
     longitude?: NullableFloatFieldUpdateOperationsInput | number | null
     listingTitle?: StringFieldUpdateOperationsInput | string

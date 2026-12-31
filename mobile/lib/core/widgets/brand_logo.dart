@@ -41,7 +41,7 @@ class BrandLogo extends StatelessWidget {
   }
 }
 
-/// The short mark for tight places: the logo's roof over its N.
+/// The short mark for tight places: the logo's roof over the P of Pronesto.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 28, this.onLight = false});
 
@@ -262,11 +262,12 @@ class _MarkPainter extends CustomPainter {
     ..moveTo(8, 48)
     ..lineTo(50, 19)
     ..lineTo(92, 48);
-  static final Path _n = Path()
-    ..moveTo(34, 85)
-    ..lineTo(34, 55)
-    ..lineTo(66, 85)
-    ..lineTo(66, 55);
+  static final Path _p = Path()
+    ..moveTo(38, 85)
+    ..lineTo(38, 49)
+    ..lineTo(52, 49)
+    ..arcToPoint(const Offset(52, 71), radius: const Radius.circular(11))
+    ..lineTo(38, 71);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -279,7 +280,7 @@ class _MarkPainter extends CustomPainter {
       ..shader = _vertical(y1, y2, c);
     canvas
       ..drawPath(_drawn(_roof, progress), p(10.5, 12, 54, onLight ? _blueLight : _roofInner, StrokeJoin.miter))
-      ..drawPath(_drawn(_n, progress), p(9.5, 50, 90, onLight ? _blueLight : _nestInner, StrokeJoin.round));
+      ..drawPath(_drawn(_p, progress), p(9.5, 44, 90, onLight ? _blueLight : _nestInner, StrokeJoin.round));
   }
 
   @override

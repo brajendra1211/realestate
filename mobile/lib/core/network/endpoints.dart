@@ -18,6 +18,7 @@ class Endpoints {
   static String buyerAppointmentNoShow(String id) =>
       '/api/buyer/appointments/$id/no-show';
   static const buyerSwitchAgent = '/api/buyer/switch-agent';
+  static const buyerChangePartner = '/api/buyer/change-partner';
   static String buyerPropertyRing(String propertyId) =>
       '/api/buyer/properties/$propertyId/ring';
 

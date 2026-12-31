@@ -10,6 +10,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/back_app_bar.dart';
+import '../../../core/widgets/property_code.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../services/agent_work_service.dart' show workError;
 import '../../../services/self_listing_service.dart';
@@ -135,6 +136,7 @@ class _AgentSelfListingScreenState extends State<AgentSelfListingScreen> {
                           const SizedBox(height: AppSpacing.xs),
                           Text(l.status!.reason, style: AppTextStyles.caption),
                         ],
+                        if (l.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
                         const SizedBox(height: AppSpacing.sm),
                         if (l.canPay)
                           AppButton(

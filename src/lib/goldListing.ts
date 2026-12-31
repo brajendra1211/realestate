@@ -202,7 +202,7 @@ async function createGoldListingRecord(rawInput: CreateGoldListingInput, razorpa
   if (referringAgentId && (await canAutoCredit("GOLD_SPLIT", referringAgentId))) {
     const agent = await prisma.agentProfile.findUniqueOrThrow({
       where: { id: referringAgentId },
-      include: { user: { select: { phone: true, email: true } } },
+      include: { user: { select: { id: true, phone: true, email: true } } },
     });
 
     await prisma.$transaction([

@@ -115,6 +115,10 @@ class AccountScreen extends StatelessWidget {
               ],
             ),
       children: [
+        if (signedIn)
+          _Rows(title: 'Updates', rows: [
+            _Row(Icons.notifications_active_outlined, 'Notifications', 'Everything new, saved in one place', () => context.push(RoutePaths.notifications)),
+          ]),
         if (agentAuth.isLoggedIn)
           for (final (title, items) in _partnerMenu) MenuSection(title: title, items: items)
         else if (customerAuth.isOwner)
@@ -164,7 +168,7 @@ const _buyerMenu = <MenuItem>[
   (Icons.shopping_cart_outlined, 'My cart', RoutePaths.buyerCart),
   (Icons.payments_outlined, 'Payments', RoutePaths.buyerPayments),
   (Icons.travel_explore_outlined, 'My requirements', RoutePaths.buyerMyRequirements),
-  (Icons.notifications_active_outlined, 'Post a need', RoutePaths.buyerDispatch),
+  (Icons.notifications_active_outlined, 'Post my requirement', RoutePaths.buyerDispatch),
   (Icons.qr_code_scanner_rounded, 'Scan partner QR', RoutePaths.qrScanner),
   (Icons.emoji_events_outlined, 'Partner ranking', RoutePaths.leaderboard),
 ];
@@ -184,6 +188,7 @@ const _partnerMenu = <(String, List<MenuItem>)>[
   ('Leads and visits', [
     (Icons.notifications_active_outlined, 'Owner requests', RoutePaths.agentOwnerRequests),
     (Icons.person_search_outlined, 'Buyer leads', RoutePaths.agentBuyerLeads),
+    (Icons.search, 'Search properties', RoutePaths.agentFind),
     (Icons.event_available_outlined, 'Appointments', RoutePaths.agentAppointments),
     (Icons.qr_code_scanner_outlined, 'Visits', RoutePaths.agentVisits),
     (Icons.receipt_long_outlined, 'Requirement board', RoutePaths.agentRequirementBoard),

@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { isQuietHours } from "@/lib/quietHours";
+import { saveNotification } from "@/lib/notifications";
 
 // Lazily-initialized singleton, same pattern as src/lib/redis.ts — avoids
 // crashing module load when Firebase env vars aren't set yet (dev, or before
@@ -47,6 +48,7 @@ export async function sendPushToUser(
   notification: { title: string; body: string },
   data?: Record<string, string>
 ) {
+  await saveNotification(userId, notification.title, notification.body, data);
   const fcm = await getMessaging();
   if (!fcm) return { reason: "not-configured" as const };
 

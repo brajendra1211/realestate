@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { getCart } from "@/lib/cart";
+import { PropertyCode } from "@/components/PropertyCode";
 import { listWatchForBuyer } from "@/lib/watchlist";
 import { cancelWatchAction, removeCartItemAction, sendCartToAgentAction, shareCartAction } from "./actions";
 
@@ -53,6 +54,7 @@ export default async function BuyerCartPage({ searchParams }: { searchParams: Se
                   <p className="text-sm text-slate-500">
                     {l.city ?? ""} · ₹{l.price.toLocaleString("en-IN")}
                   </p>
+                  <PropertyCode code={l.propertyCode} className="mt-1" />
                 </div>
                 <form action={removeCartItemAction}>
                   <input type="hidden" name="id" value={l.id} />

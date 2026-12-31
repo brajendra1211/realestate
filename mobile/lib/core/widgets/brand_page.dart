@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../notifications/notification_bell.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
 import '../theme/app_text_styles.dart';
@@ -24,7 +25,7 @@ class BrandBar extends StatelessWidget {
       leading: canPop ? IconButton(icon: const BackArrowIcon(), tooltip: 'Back', onPressed: () => goOneStepBack(context)) : null,
       titleSpacing: canPop ? 0 : AppSpacing.screenPadding(MediaQuery.sizeOf(context).width),
       title: const BrandLogo(height: 32),
-      actions: [...actions, const SizedBox(width: AppSpacing.sm)],
+      actions: [...actions, const NotificationBell(), const SizedBox(width: AppSpacing.sm)],
     );
   }
 }

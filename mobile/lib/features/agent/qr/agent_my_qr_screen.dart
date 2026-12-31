@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/error_messages.dart';
 import '../../../core/widgets/error_view.dart';
+import '../../../core/widgets/share_link_sheet.dart';
 import '../../../models/agent_profile.dart';
 import '../../../services/agent_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
@@ -47,19 +48,19 @@ class _AgentMyQrScreenState extends State<AgentMyQrScreen> {
     );
   }
 
-  void _shareOnWhatsApp(AgentProfile profile) {
+  Future<void> _shareOnWhatsApp(AgentProfile profile) {
     final code = profile.agentCode ?? '';
     final shopUrl = '${ApiClient.baseUrl}/shop/$code';
+    final phone = profile.alternatePhone ?? '';
     final message = '''*REAL ESTATE CONSULTANT*
 *${profile.shopName ?? 'Authorized Agency'}*
 Channel Partner Code: *$code*
-📍 ${profile.shopAddress ?? profile.city ?? 'Ghaziabad / NCR'}
-📞 Contact: ${profile.alternatePhone ?? ''}
+📍 ${profile.shopAddress ?? profile.city ?? 'Ghaziabad / NCR'}${phone.isEmpty ? '' : '\n📞 Contact: $phone'}
 
 Scan QR or click below to view all my available verified properties:
 🔗 $shopUrl''';
 
-    _copyToClipboard(message, 'Shop brochure & link');
+    return shareOnWhatsApp(context, message);
   }
 
   @override

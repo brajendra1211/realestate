@@ -51,3 +51,6 @@ bayaestate-release.apk
 
 # local logs
 *.log
+
+# files moved out of the website by scripts/reset-everything-keep-admin.ts (may hold KYC documents)
+/removed-uploads-*

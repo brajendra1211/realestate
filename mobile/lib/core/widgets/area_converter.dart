@@ -9,12 +9,15 @@ import '../utils/area_units.dart';
 /// The area of a plot, commercial plot, land or warehouse, typed in any Indian unit (Sq ft, Gaj, Acre, Bigha UP or
 /// WB, Guntha, Cent, Kanal, Marla …). Below it the same area is shown in every other unit.
 class AreaConverter extends StatefulWidget {
-  const AreaConverter({super.key, this.label = 'Total area', this.initialValue = '', this.initialUnit = 'SQFT', this.validator, required this.onChanged});
+  const AreaConverter({super.key, this.label = 'Total area', this.initialValue = '', this.initialUnit = 'SQFT', this.validator, this.pricePerSqft = 0, required this.onChanged});
 
   final String label;
   final String initialValue;
   final String initialUnit;
   final FormFieldValidator<String>? validator;
+
+  /// Above 0, every unit in the results also shows its price.
+  final double pricePerSqft;
 
   /// Called with the typed quantity, its unit, and the area in square feet (null when empty).
   final void Function(String value, String unit, double? sqft) onChanged;
@@ -41,6 +44,12 @@ class _AreaConverterState extends State<AreaConverter> {
     widget.onChanged(_qty.text, _unit, sqftOfArea(_qty.text, _unit));
   }
 
+  /// "₹2,778 per sq ft". Under ₹100 the paise are kept: a cheap rate must not read ₹0.
+  String _price(String unit) {
+    final p = widget.pricePerSqft * areaUnitSqft[unit]!;
+    return '₹${formatArea(p < 100 ? (p * 100).roundToDouble() / 100 : p.roundToDouble())} per ${areaUnitShort[unit]}';
+  }
+
   /// Minimise / expand the results box.
   Widget _toggle() => IconButton(
     tooltip: _minimised ? 'Show all units' : 'Minimise',
@@ -59,6 +68,7 @@ class _AreaConverterState extends State<AreaConverter> {
   Widget build(BuildContext context) {
     final sqft = sqftOfArea(_qty.text, _unit);
     final others = areaUnitOptions.where((o) => o.value != 'SQFT' && o.value != 'GAJ' && o.value != _unit).toList();
+    final priced = widget.pricePerSqft > 0;
     const onBlue = TextStyle(color: AppColors.textOnPrimary);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,6 +153,7 @@ class _AreaConverterState extends State<AreaConverter> {
                               children: [
                                 Text('Square Feet (Sq. Ft.)', style: AppTextStyles.caption.copyWith(color: AppColors.primaryLight)),
                                 Text(formatArea(areaInUnit(sqft, 'SQFT')), style: AppTextStyles.h2.merge(onBlue)),
+                                if (priced) Text(_price('SQFT'), style: AppTextStyles.caption.merge(onBlue)),
                               ],
                             ),
                           ),
@@ -152,6 +163,7 @@ class _AreaConverterState extends State<AreaConverter> {
                               children: [
                                 Text('Gaj (Square Yards)', style: AppTextStyles.caption.copyWith(color: AppColors.primaryLight)),
                                 Text(formatArea(areaInUnit(sqft, 'GAJ')), style: AppTextStyles.h2.copyWith(color: const Color(0xFF6EE7B7))),
+                                if (priced) Text(_price('GAJ'), style: AppTextStyles.caption.merge(onBlue)),
                               ],
                             ),
                           ),
@@ -164,21 +176,19 @@ class _AreaConverterState extends State<AreaConverter> {
                         runSpacing: AppSpacing.xs,
                         children: [
                           for (final o in others)
-                            Text.rich(
-                              TextSpan(
+                            if (priced)
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  TextSpan(
-                                    text: formatArea(areaInUnit(sqft, o.value)),
-                                    style: const TextStyle(fontWeight: FontWeight.w700),
-                                  ),
-                                  TextSpan(
-                                    text: ' ${areaUnitShort[o.value]}',
-                                    style: const TextStyle(color: AppColors.primaryLight),
+                                  Expanded(child: _area(sqft, o.value)),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Text(_price(o.value), textAlign: TextAlign.end, style: AppTextStyles.bodyBold.merge(onBlue)),
                                   ),
                                 ],
-                              ),
-                              style: AppTextStyles.body.merge(onBlue),
-                            ),
+                              )
+                            else
+                              _area(sqft, o.value),
                         ],
                       ),
                     ],
@@ -188,4 +198,21 @@ class _AreaConverterState extends State<AreaConverter> {
       ],
     );
   }
+
+  /// "0.1033 acre", the figure in bold.
+  Widget _area(double sqft, String unit) => Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: formatArea(areaInUnit(sqft, unit)),
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        TextSpan(
+          text: ' ${areaUnitShort[unit]}',
+          style: const TextStyle(color: AppColors.primaryLight),
+        ),
+      ],
+    ),
+    style: AppTextStyles.body.copyWith(color: AppColors.textOnPrimary),
+  );
 }

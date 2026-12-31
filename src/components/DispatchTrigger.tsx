@@ -21,10 +21,8 @@ function loadCheckoutScript(): Promise<void> {
   });
 }
 
-type Purpose = "RENT" | "BUY" | "SELL" | "LETOUT";
+type Purpose = "SELL" | "LETOUT";
 const PURPOSES: { key: Purpose; label: string }[] = [
-  { key: "RENT", label: "Rent" },
-  { key: "BUY", label: "Buy" },
   { key: "SELL", label: "Sell" },
   { key: "LETOUT", label: "Let out" },
 ];
@@ -55,28 +53,27 @@ const Label = ({ children }: { children: string }) => (
   <label className="block text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">{children}</label>
 );
 
-// Customer requirement form — pure dropdowns, no typing. Captures location,
-// then pays the same fee as the buyer plan, then hands off to the live radar
-// (RENT / SELL / LETOUT) or the company desk confirmation (BUY).
+// Sell / let out: pure dropdowns, no typing. Captures location, takes the same fee as the buyer plan, then hands off to
+// the live radar. Buying and renting go through RequirementForm.
 export function DispatchTrigger({ fee }: { fee: number }) {
   const router = useRouter();
   const [status, setStatus] = useState<"idle" | "locating" | "paying">("idle");
   const [error, setError] = useState<string | null>(null);
-  const [purpose, setPurpose] = useState<Purpose>("RENT");
+  const [purpose, setPurpose] = useState<Purpose>("SELL");
   const [radiusKm, setRadiusKm] = useState(3);
   const [society, setSociety] = useState("");
   const [bhk, setBhk] = useState("2");
-  const [budgetIdx, setBudgetIdx] = useState(1);
+  const [budgetIdx, setBudgetIdx] = useState(2);
   const [societies, setSocieties] = useState<string[]>([]);
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(null);
 
-  const rentLike = purpose === "RENT" || purpose === "LETOUT";
+  const rentLike = purpose === "LETOUT";
   const budgets = rentLike ? RENT_BUDGETS : SALE_BUDGETS;
   const budget = budgets[Math.min(budgetIdx, budgets.length - 1)];
 
   function choosePurpose(next: Purpose) {
     setPurpose(next);
-    setBudgetIdx(next === "RENT" || next === "LETOUT" ? 1 : 2);
+    setBudgetIdx(next === "LETOUT" ? 1 : 2);
   }
 
   useEffect(() => {
@@ -166,7 +163,7 @@ export function DispatchTrigger({ fee }: { fee: number }) {
     <div className="w-full space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6 text-left shadow-soft">
       <div>
         <Label>I want to</Label>
-        <div className="mt-1.5 grid grid-cols-4 gap-2">
+        <div className="mt-1.5 grid grid-cols-2 gap-2">
           {PURPOSES.map((p) => (
             <button
               key={p.key}
@@ -222,11 +219,6 @@ export function DispatchTrigger({ fee }: { fee: number }) {
           </select>
         </div>
       </div>
-      {purpose === "BUY" && (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-          BUY requirements are handled directly by our Headquarters Deal Team, who will call you with verified options.
-        </p>
-      )}
       <button
         type="button"
         onClick={handleClick}

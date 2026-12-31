@@ -35,7 +35,7 @@ Map<String, String>? _parseRingPayload(String? raw) {
   if (raw == null || raw.isEmpty) return null;
   try {
     final decoded = jsonDecode(raw) as Map<String, dynamic>;
-    if (!const ['property-ring', 'task', 'broadcast', 'broadcast-chat', 'deal'].contains(decoded['type'])) return null;
+    if (!const ['property-ring', 'task', 'requirement', 'broadcast', 'broadcast-chat', 'deal'].contains(decoded['type'])) return null;
     return decoded.map((key, value) => MapEntry(key, value.toString()));
   } catch (_) {
     return null;
@@ -49,6 +49,8 @@ String incomingRingLocation(Map<String, String> data) {
   switch (data['type']) {
     case 'task':
       return '/agent/tasks';
+    case 'requirement':
+      return '/agent/requirement-board';
     case 'broadcast':
       return '/agent/broadcast?tab=nearby';
     case 'broadcast-chat':

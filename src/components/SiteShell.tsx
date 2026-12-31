@@ -23,6 +23,9 @@ export function SiteShell({
   // Signed-in work portals drop the marketing footer and floating site widgets, so they feel like an app, not a web page.
   const isPortal = isAdmin || /^\/(agent|dashboard|investor|account|activity)(\/|$)/.test(pathname);
 
+  // A brochure link sent to a customer shows the brochure and nothing else.
+  if (/^\/brochure\//.test(pathname)) return <main className="flex-1">{children}</main>;
+
   return (
     <>
       {!isAdmin && navbar}

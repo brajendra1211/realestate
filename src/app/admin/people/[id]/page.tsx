@@ -18,7 +18,8 @@ import {
 } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { radiusLabel } from "@/lib/listingRequest";
+import { buyerJourney, ownerProperties } from "@/lib/journey";
+import { BuyerPropertyCard, OwnerPropertyCard } from "@/components/JourneyCard";
 import { formatINR, PAYMENT_MODE_LABELS } from "@/lib/format";
 import { verifyUser, unverifyUser } from "../../actions";
 import { AdminPage, StatCard, Pill, EmptyState, btnGhost, btnSuccess, btnDanger } from "@/components/admin/ui";
@@ -138,7 +139,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
         })
       : [],
     isBuyer
-      ? prisma.dispatchRequest.findMany({ where: { buyerId: user.id }, orderBy: { createdAt: "desc" }, take: 20, include: { acceptedAgent: { select: { agentCode: true } } } })
+      ? prisma.dispatchRequest.findMany({ where: { buyerId: user.id }, orderBy: { createdAt: "desc" }, take: 20, include: { acceptedAgent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } } } })
       : [],
     user.agentProfile
       ? prisma.commissionLedgerEntry.findMany({ where: { agentId: user.agentProfile.id }, orderBy: { createdAt: "desc" }, take: 15 })
@@ -167,8 +168,8 @@ export default async function AdminPersonPage({ params, searchParams }: { params
       })
     : [];
 
-  // More of what this person did / has: partner shop unlocks and site visits (buyer), listing requests with the partner handling each (owner).
-  const [shopUnlocks, directVisits, listingRequests] = await Promise.all([
+  // More of what this person did / has: partner shop unlocks and site visits (buyer), and where each of their properties stands.
+  const [shopUnlocks, directVisits, listed, journey] = await Promise.all([
     isBuyer
       ? prisma.agentShopUnlock.findMany({
           where: { buyerId: user.id },
@@ -185,28 +186,9 @@ export default async function AdminPersonPage({ params, searchParams }: { params
           include: { agentListing: { select: { title: true, slug: true } } },
         })
       : [],
-    user.role === "OWNER"
-      ? prisma.listingRequest.findMany({
-          where: { userId: user.id },
-          orderBy: { createdAt: "desc" },
-          take: 20,
-          include: {
-            acceptedAgent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } },
-            agentListing: {
-              select: {
-                title: true,
-                slug: true,
-                price: true,
-                exactAddress: true,
-                listingExpiresAt: true,
-                isDelisted: true,
-                approvalStatus: true,
-                agent: { select: { agentCode: true, user: { select: { name: true, phone: true } } } },
-              },
-            },
-          },
-        })
-      : [],
+    // Someone who first signed in as a buyer can have listed a property too.
+    user.role === "OWNER" || isBuyer ? ownerProperties(user.id) : [],
+    isBuyer ? buyerJourney(user.id) : null,
   ]);
 
   // Every payment this person has made (or still owes), across all payment types.
@@ -364,6 +346,39 @@ export default async function AdminPersonPage({ params, searchParams }: { params
         </div>
 
         <div className="space-y-6 lg:col-span-2">
+          {journey && (
+            <Card title="Homes this buyer asked about" icon={Unlock} count={journey.properties.length}>
+              <p className="mb-4 text-sm text-slate-600">
+                {journey.current?.partner ? (
+                  <>
+                    Current channel partner: <b className="text-ink">{journey.current.partner.name} ({journey.current.partner.code})</b> · {journey.current.partner.phone ?? "no number"} · since {dateTime(journey.current.partner.since)}
+                  </>
+                ) : journey.current ? (
+                  <>No partner yet. The buzzer for <b className="text-ink">{journey.current.waitingFor}</b> is still open.</>
+                ) : (
+                  "No channel partner right now."
+                )}
+              </p>
+              <div className="space-y-4">
+                {journey.properties.map((p) => (
+                  <BuyerPropertyCard key={p.id} p={p} />
+                ))}
+              </div>
+            </Card>
+          )}
+          {(user.role === "OWNER" || listed.length > 0) && (
+            <Card title="Properties this person listed" icon={Building2} count={listed.length}>
+              {listed.length === 0 ? (
+                <p className="text-sm text-slate-500">No property requests.</p>
+              ) : (
+                <div className="space-y-4">
+                  {listed.map((p) => (
+                    <OwnerPropertyCard key={p.request.id} p={p} admin />
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
           {isBuyer && (
             <>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -515,7 +530,7 @@ export default async function AdminPersonPage({ params, searchParams }: { params
                     {dispatches.map((d) => (
                       <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                         <span>
-                          {formatINR(d.amount)} · {d.acceptedAgent ? `accepted by ${d.acceptedAgent.agentCode}` : "no agent yet"}
+                          {formatINR(d.amount)} · {d.acceptedAgent ? `accepted by ${d.acceptedAgent.user.name} (${d.acceptedAgent.agentCode})${d.acceptedAgent.user.phone ? ` · ${d.acceptedAgent.user.phone}` : ""}` : "no partner yet"}
                         </span>
                         <span className="flex items-center gap-2">
                           <Pill tone={d.status === "MATCHED" ? "green" : "amber"}>{d.status}</Pill>
@@ -532,55 +547,12 @@ export default async function AdminPersonPage({ params, searchParams }: { params
           {isLister && (
             <>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                <StatCard label="Listings" value={user._count.properties} icon={Building2} />
-                <StatCard label="Live" value={properties.filter((p) => p.approvalStatus === "APPROVED").length} icon={Building2} tone="green" />
-                <StatCard label="Waiting review" value={properties.filter((p) => p.approvalStatus === "PENDING").length} icon={Building2} tone="amber" />
+                <StatCard label="Listings" value={user._count.properties + listed.length} icon={Building2} />
+                <StatCard label="Live" value={properties.filter((p) => p.approvalStatus === "APPROVED").length + listed.filter((p) => p.payment.state === "ACTIVE").length} icon={Building2} tone="green" />
+                <StatCard label="Waiting review" value={properties.filter((p) => p.approvalStatus === "PENDING").length + listed.filter((p) => p.request.agentListing?.approvalStatus === "PENDING").length} icon={Building2} tone="amber" />
               </div>
 
-              {user.role === "OWNER" && (
-                <Card title="Property requests & verification" icon={Building2} count={listingRequests.length}>
-                  {listingRequests.length === 0 ? (
-                    <p className="text-sm text-slate-500">No property requests.</p>
-                  ) : (
-                    <ul className="divide-y divide-slate-100 text-sm">
-                      {listingRequests.map((r) => {
-                        const l = r.agentListing;
-                        const handler = r.acceptedAgent ?? l?.agent ?? null;
-                        return (
-                          <li key={r.id} className="space-y-1 py-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="font-semibold text-ink">
-                                {l ? <Link href={`/listings/${l.slug}`} className="text-brand-600 hover:underline">{l.title}</Link> : (r.detailsAt ? "Details submitted — waiting for on-site verification" : "Owner has not added property details yet")}
-                              </span>
-                              <span className="flex items-center gap-2">
-                                <Pill tone={r.status === "SUBMITTED" ? "green" : r.status === "CANCELLED" ? "red" : "amber"}>{r.status.replace(/_/g, " ")}</Pill>
-                                <Pill tone={r.paidAt ? "green" : "red"}>{r.paidAt ? `Paid ${formatINR(r.amount)}` : "Not paid"}</Pill>
-                              </span>
-                            </div>
-                            <p className="text-xs text-slate-500">
-                              {r.purpose === "SELL" ? "Sell" : "Rent"} · {[r.locality, r.city].filter(Boolean).join(", ")}
-                              {l ? ` · ${formatINR(l.price)}` : ""} · requested {dateTime(r.createdAt)}
-                            </p>
-                            {l && <p className="text-xs text-slate-500">Address: {l.exactAddress}</p>}
-                            <p className="text-xs text-slate-500">
-                              {handler
-                                ? <>Verifying / assigned partner: <b>{handler.user.name}{"agentCode" in handler && handler.agentCode ? ` (${handler.agentCode})` : ""}</b>{handler.user.phone ? ` · ${handler.user.phone}` : ""}</>
-                                : r.purpose === "SELL" ? "Handled by the admin team." : `No partner yet · buzzed ${r.buzzCount}× (reached ${radiusLabel(r.buzzRadiusKm)})`}
-                            </p>
-                            {l && (
-                              <p className="text-xs text-slate-500">
-                                {l.isDelisted ? "Delisted" : l.listingExpiresAt ? `Live until ${date(l.listingExpiresAt)}` : "Live"} · {l.approvalStatus}
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  )}
-                </Card>
-              )}
-
-              <Card title="Listings" icon={Building2} count={user._count.properties}>
+              <Card title="Older listings (added without a partner)" icon={Building2} count={user._count.properties}>
                 {properties.length === 0 ? (
                   <p className="text-sm text-slate-500">No listings yet.</p>
                 ) : (

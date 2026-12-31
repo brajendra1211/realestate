@@ -171,13 +171,13 @@ export const PROPERTY_TYPE_SECTIONS: { label: string; types: [string, string][] 
       ["PENTHOUSE", "Penthouse"],
       ["DUPLEX", "Duplex"],
       ["PG", "PG / Co-Living"],
-      ["LAND", "Land / Commercial Land"],
     ],
   },
   {
     label: "Commercial",
     types: [
       ["PLOT", "Plot / Commercial Plot"],
+      ["LAND", "Land / Commercial Land"],
       ["BUSINESS_SETUP", "Commercial Properties"],
       ["OFFICE", "Office"],
       ["SHOP", "Shop"],

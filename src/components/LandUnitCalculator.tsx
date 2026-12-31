@@ -4,9 +4,10 @@ import { useState } from "react";
 import { Check, Copy, Printer, RotateCcw, Ruler } from "lucide-react";
 import { amountInWords, shortInr } from "@/lib/amountInWords";
 import { DonutChart } from "@/components/ui/DonutChart";
-import { AREA_UNIT_OPTIONS, AREA_UNIT_SHORT, areaInUnit, formatArea, sqftOfArea } from "@/lib/propertyTypeSpec";
+import { AREA_UNIT_OPTIONS, AREA_UNIT_SHORT, AREA_UNIT_SQFT, areaInUnit, formatArea, sqftOfArea } from "@/lib/propertyTypeSpec";
 
-const inr = (n: number) => "₹" + Math.round(n).toLocaleString("en-IN");
+// Under ₹100 the paise are kept: a cheap rate per sq ft must not read ₹0.
+const inr = (n: number) => "₹" + (n < 100 ? Math.round(n * 100) / 100 : Math.round(n)).toLocaleString("en-IN");
 
 /** The amount in words under a figure: "Fifty Lakh Rupees". */
 function Words({ n, className = "" }: { n: number; className?: string }) {
@@ -35,7 +36,7 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
   // A rough buying cost for the ring: Uttar Pradesh's usual 7% stamp duty + 1% registration (the Stamp Duty tab has every state).
   const estDuty = total * 0.07;
   const estReg = total * 0.01;
-  const rows = AREA_UNIT_OPTIONS.filter((o) => o.value !== unit).map((o) => ({ label: o.label, value: sqft === null ? null : areaInUnit(sqft, o.value), short: AREA_UNIT_SHORT[o.value] }));
+  const rows = AREA_UNIT_OPTIONS.filter((o) => o.value !== unit).map((o) => ({ label: o.label, value: sqft === null ? null : areaInUnit(sqft, o.value), short: AREA_UNIT_SHORT[o.value], price: perSqft * AREA_UNIT_SQFT[o.value] }));
 
   const reset = () => {
     setQty("500");
@@ -44,10 +45,10 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
   };
 
   const summary = [
-    "Land Unit Conversion",
+    "Property Value Calculator",
     `Area: ${qty || 0} ${unitLabel(unit)}`,
     ...(total ? [`Rate: ${inr(rateNum)} per ${AREA_UNIT_SHORT[unit]}`, `Total value: ${inr(total)}`, `Rate per sq ft: ${inr(perSqft)}`, `Rate per gaj: ${inr(perGaj)}`] : []),
-    ...rows.map((r) => `${r.label}: ${r.value === null ? "—" : formatArea(r.value)}`),
+    ...rows.map((r) => `${r.label}: ${r.value === null ? "—" : formatArea(r.value)}${r.price ? ` (${inr(r.price)} per ${r.short})` : ""}`),
   ].join("\n");
 
   const copy = async () => {
@@ -64,10 +65,10 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
     const w = window.open("", "_blank", "width=700,height=900");
     if (!w) return;
     const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    w.document.write(`<!DOCTYPE html><html><head><title>Land Unit Conversion</title><style>
+    w.document.write(`<!DOCTYPE html><html><head><title>Property Value Calculator</title><style>
       body{font-family:system-ui,sans-serif;padding:32px;color:#0f172a}h1{font-size:22px;margin:0 0 16px}
       pre{font:14px/1.7 system-ui,sans-serif;white-space:pre-wrap}</style></head><body>
-      <h1>Land Unit Conversion</h1><pre>${esc(summary)}</pre></body></html>`);
+      <h1>Property Value Calculator</h1><pre>${esc(summary)}</pre></body></html>`);
     w.document.close();
     w.focus();
     w.print();
@@ -118,12 +119,15 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
               </div>
             </div>
 
-            <h4 className="mt-8 text-sm font-bold uppercase tracking-wider text-slate-400">Converted area</h4>
+            <h4 className="mt-8 text-sm font-bold uppercase tracking-wider text-slate-400">Converted area and price</h4>
             <dl className="mt-3 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
               {rows.map((r) => (
                 <div key={r.label} className="flex justify-between gap-3 border-b border-slate-100 py-2 text-sm">
                   <dt className="text-slate-500">{r.label}</dt>
-                  <dd className="font-bold text-ink">{r.value === null ? "—" : formatArea(r.value)}</dd>
+                  <dd className="text-right font-bold text-ink">
+                    {r.value === null ? "—" : formatArea(r.value)}
+                    {r.price > 0 && <span className="block text-xs font-semibold text-brand-700">{inr(r.price)} per {r.short}</span>}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -213,7 +217,7 @@ export function LandUnitCalculator({ bare = false }: { bare?: boolean } = {}) {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-100 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-700">
             <Ruler className="h-3.5 w-3.5" /> Land tools
           </span>
-          <h2 className="font-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">Indian Land Unit Converter</h2>
+          <h2 className="font-display mt-3 text-3xl font-semibold text-ink sm:text-4xl">Property Value Calculator</h2>
           <p className="mt-2 text-sm text-slate-500">
             Convert Gaj, Bigha, Guntha, Kanal, Marla, Acre and more, and work out the total land price from the rate.
           </p>

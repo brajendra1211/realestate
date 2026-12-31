@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { PUBLIC_LISTER_FILTER, notExpiredFilter } from "@/lib/propertyVisibility";
+import { sectionedSpecRows } from "@/lib/propertyTypeSpec";
 import type { Prisma } from "@/generated/prisma/client";
 
 // The website's own `Property` listings (owner/dealer posted) live in a
@@ -83,6 +84,7 @@ export async function getWebsiteListingDetail(slug: string) {
     bedrooms: property.bedrooms,
     bathrooms: property.bathrooms,
     areaSqft: property.areaSqft,
+    specs: sectionedSpecRows(property.propertyType, property),
     price: property.price,
     amenities: property.amenities,
     videoUrl: property.youtubeUrl,

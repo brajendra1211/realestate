@@ -17,6 +17,7 @@ import '../../../core/utils/error_messages.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/call_whatsapp_row.dart';
 import '../../../core/widgets/change_partner_dialog.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../core/widgets/property_code.dart';
@@ -28,6 +29,7 @@ import '../../../providers/customer_auth_provider.dart';
 import '../search/widgets/listing_card.dart';
 import 'booking_sheet.dart';
 import 'listing_verify_card.dart';
+import '../../../services/agent_work_service.dart';
 import '../../../services/cart_watch_service.dart';
 import '../../../services/public_listings_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
@@ -154,7 +156,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
 
     setState(() { _unlocking = true; });
     try {
-      await _service.unlockListing(widget.slug, shopCode: context.read<CustomerAuthProvider>().isBuyer ? widget.shop : null);
+      final buyer = context.read<CustomerAuthProvider>().isBuyer;
+      if (!buyer && context.read<AgentAuthProvider>().isLoggedIn) {
+        await AgentWorkService(ApiClient.instance.dio).openProperty(widget.slug);
+      } else {
+        await _service.unlockListing(widget.slug, shopCode: buyer ? widget.shop : null);
+      }
       if (!mounted) return;
       setState(() { _future = _service.getListingDetail(widget.slug); });
       ScaffoldMessenger.of(context).showSnackBar(
@@ -337,8 +344,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             ),
                           ),
                           const SizedBox(height: AppSpacing.xs),
-                          Text(listing.title, style: AppTextStyles.h2),
-                          const SizedBox(height: AppSpacing.xs),
                           Row(
                             children: [
                               const Icon(Icons.place_outlined,
@@ -354,7 +359,10 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                               ),
                             ],
                           ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(listing.title, style: AppTextStyles.h2),
                           if (listing.propertyCode case final code?) ...[const SizedBox(height: AppSpacing.sm), PropertyCode(code)],
+                          if (!listing.specs.any((r) => r.section == 'Basic specs')) ...[
                           const SizedBox(height: AppSpacing.md),
                           Wrap(
                             runSpacing: AppSpacing.xs,
@@ -373,6 +381,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                     label: '${listing.areaSqft} sqft'),
                             ],
                           ),
+                          ],
                         ],
                       ),
                     ),
@@ -383,27 +392,12 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                         ListingVerifyCard(onVerified: _afterVerified),
                       ],
                     ] else ...[
-                    if (listing.specs.isNotEmpty) ...[
+                    for (final section in {...listing.specs.map((r) => r.section), if (listing.amenityList.isNotEmpty) _amenitiesTitle}) ...[
                       const SizedBox(height: AppSpacing.md),
-                      _DetailCard(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Property details', style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: AppSpacing.sm),
-                            for (final row in listing.specs)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 4),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(flex: 5, child: Text(row.label, style: AppTextStyles.caption)),
-                                    Expanded(flex: 6, child: Text(row.value, style: AppTextStyles.bodyBold)),
-                                  ],
-                                ),
-                              ),
-                          ],
-                        ),
+                      _SpecSection(
+                        title: section,
+                        rows: listing.specs.where((r) => r.section == section).toList(),
+                        chips: section == _amenitiesTitle ? listing.amenityList : const [],
                       ),
                     ],
                     const SizedBox(height: AppSpacing.md),
@@ -414,27 +408,6 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                           Text('Description', style: Theme.of(context).textTheme.titleMedium),
                           const SizedBox(height: AppSpacing.xs),
                           Text(listing.description, style: Theme.of(context).textTheme.bodyMedium),
-                          if (listing.amenityList.isNotEmpty) ...[
-                            const Divider(height: AppSpacing.xl),
-                            Text('Amenities', style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: AppSpacing.sm),
-                            Wrap(
-                              spacing: AppSpacing.sm,
-                              runSpacing: AppSpacing.sm,
-                              children: listing.amenityList
-                                  .map((a) => Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primaryLight,
-                                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                                        ),
-                                        child: Text(a,
-                                            style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w500)),
-                                      ))
-                                  .toList(),
-                            ),
-                          ],
                         ],
                       ),
                     ),
@@ -507,7 +480,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                 Expanded(
                                   child: Text(
                                     partner
-                                        ? 'Does your buyer like this property? Open it for ₹${listing.unlockFee} to see the full address, and the name and number of the partner who has it.'
+                                        ? 'Does your buyer like this property? Open it with 1 credit to see the full address, and the name, code and number of the partner who has it.'
                                         : 'Full address and channel partner contact unlock after a ₹${listing.unlockFee} payment.',
                                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                                           color: AppColors.textSecondary,
@@ -518,7 +491,7 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                             ),
                             const SizedBox(height: AppSpacing.md),
                             AppButton(
-                              label: _unlocking ? 'Unlocking…' : 'Unlock for ₹${listing.unlockFee}',
+                              label: _unlocking ? 'Unlocking…' : partner ? 'Open with 1 credit' : 'Unlock for ₹${listing.unlockFee}',
                               expand: true,
                               loading: _unlocking,
                               onPressed: _handleUnlock,
@@ -588,7 +561,11 @@ class _ListingDetailScreenState extends State<ListingDetailScreen> with WidgetsB
                                   _ContactRow(icon: Icons.storefront_outlined, label: 'Shop', value: p.shopName!),
                                 if (p.phone != null)
                                   _ContactRow(icon: Icons.call_outlined, label: 'Phone', value: p.phone!),
-                                if (partner && p.phone != null) _PartnerButtons(phone: p.phone!, title: listing.title),
+                                if (partner && p.phone != null)
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                                    child: CallWhatsAppRow(phone: p.phone!, text: 'Hello, I am also a channel partner. I have a buyer for your property "${listing.title}".'),
+                                  ),
                               ]
                             else ...[
                               if (listing.agentName != null)
@@ -802,40 +779,6 @@ class _BuzzStatus extends StatelessWidget {
   }
 }
 
-/// Call or message the partner who has the property (shown to another partner who opened it for a buyer).
-class _PartnerButtons extends StatelessWidget {
-  const _PartnerButtons({required this.phone, required this.title});
-  final String phone;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    final text = 'Hello, I am also a channel partner. I have a buyer for your property "$title".';
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
-      child: Row(
-        children: [
-          Expanded(child: AppButton(label: 'Call', icon: Icons.call, expand: true, onPressed: () => launchUrl(Uri(scheme: 'tel', path: phone)))),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: AppButton(
-              label: 'WhatsApp',
-              icon: Icons.chat,
-              expand: true,
-              variant: AppButtonVariant.secondary,
-              onPressed: () => launchUrl(
-                Uri.parse('https://wa.me/${digits.length == 10 ? '91$digits' : digits}?text=${Uri.encodeComponent(text)}'),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// Stands where the Buzzer would be: a buyer has one partner, who helps with every property, until they change them.
 class _YourPartnerCard extends StatelessWidget {
   const _YourPartnerCard(this.p, {required this.changing, required this.onChange});
@@ -876,6 +819,54 @@ class _YourPartnerCard extends StatelessWidget {
                   ),
                 ],
               ),
+      );
+}
+
+const _amenitiesTitle = 'Infrastructure & amenities';
+
+/// One titled group of the listing's details; the last one also carries the amenities the partner typed.
+class _SpecSection extends StatelessWidget {
+  const _SpecSection({required this.title, required this.rows, required this.chips});
+  final String title;
+  final List<SpecRow> rows;
+  final List<String> chips;
+
+  @override
+  Widget build(BuildContext context) => _DetailCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            for (final row in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(flex: 5, child: Text(row.label, style: AppTextStyles.caption)),
+                    Expanded(flex: 6, child: Text(row.value, style: AppTextStyles.bodyBold)),
+                  ],
+                ),
+              ),
+            if (chips.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(top: rows.isEmpty ? 0 : AppSpacing.sm),
+                child: Wrap(
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.sm,
+                  children: [
+                    for (final a in chips)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s12, vertical: AppSpacing.sm),
+                        decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                        child: Text(a, style: AppTextStyles.caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w500)),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
       );
 }
 

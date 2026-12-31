@@ -36,19 +36,26 @@ class DonutChart extends StatelessWidget {
             child: Center(
               child: Padding(
                 padding: EdgeInsets.all(size * 0.2),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(title.toUpperCase(), style: AppTextStyles.small.copyWith(color: AppColors.textMuted, letterSpacing: 0.8, fontSize: 10)),
-                    FittedBox(
-                      child: Text(big, style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w900)),
+                // Shrinks only when large phone text makes it taller than the ring.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: SizedBox(
+                    width: size * 0.6,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(title.toUpperCase(), style: AppTextStyles.small.copyWith(color: AppColors.textMuted, letterSpacing: 0.8, fontSize: 10)),
+                        FittedBox(
+                          child: Text(big, style: AppTextStyles.h2.copyWith(fontWeight: FontWeight.w900)),
+                        ),
+                        Text(
+                          note,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.small.copyWith(color: AppColors.textMuted, fontSize: 10),
+                        ),
+                      ],
                     ),
-                    Text(
-                      note,
-                      textAlign: TextAlign.center,
-                      style: AppTextStyles.small.copyWith(color: AppColors.textMuted, fontSize: 10),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -7,8 +7,10 @@ import { PropertyCode } from "@/components/PropertyCode";
 import { canSwitchAgent } from "@/lib/agentSwitch";
 import { getAppointmentsForBuyer } from "@/lib/appointment";
 import { getRingsRemainingToday } from "@/lib/propertyRing";
-import { buzzerFor, partnerOfBuyer } from "@/lib/buyerInterest";
+import { buzzerFor } from "@/lib/buyerInterest";
+import { buyerJourney, ownerProperties } from "@/lib/journey";
 import { YourPartnerCard } from "@/components/YourPartnerCard";
+import { BuyerPropertyCard, OwnerPropertyCard } from "@/components/JourneyCard";
 import {
   updateBuyerProfile,
   toggleSavedProperty,
@@ -68,7 +70,6 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
     currentDispatch,
     switchGate,
     appointments,
-    unlockedProperties,
     verifiedVisits,
     shopUnlocks,
   ] = await Promise.all([
@@ -104,7 +105,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
     }),
     prisma.dispatchRequest.findFirst({
       where: { buyerId: session.user.id, status: "MATCHED" },
-      include: { acceptedAgent: { select: { id: true, agentCode: true, shopName: true } } },
+      include: { acceptedAgent: { select: { id: true, agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } } },
       orderBy: { acceptedAt: "desc" },
     }),
     (async () => {
@@ -112,14 +113,6 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
       return buyer?.phone ? canSwitchAgent(buyer.phone) : null;
     })(),
     getAppointmentsForBuyer(session.user.id),
-    prisma.propertyUnlock.findMany({
-      where: { buyerId: session.user.id },
-      include: {
-        agentListing: { select: { id: true, slug: true, title: true, exactAddress: true, price: true, masterProperty: { select: { masterId: true } } } },
-        assignedAgent: { include: { user: { select: { name: true, phone: true } } } },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
     prisma.directPropertyVisit.findMany({
       where: { buyerId: session.user.id },
       include: {
@@ -138,7 +131,7 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
   ]);
 
   // The buyer's one partner (or the buzz still looking for one), whichever property it came from.
-  const myBuzz = await partnerOfBuyer(session.user.id);
+  const [{ current: myBuzz, properties: myProperties }, listed] = await Promise.all([buyerJourney(session.user.id), ownerProperties(session.user.id)]);
 
   // Property (website self-listing) saves and AgentListing (channel-partner
   // marketplace) saves live in two separate tables (see /properties's merge
@@ -189,15 +182,61 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-2xl text-ink sm:text-3xl">My activity</h1>
-      <p className="mt-1 text-sm text-slate-500">Your visits, unlocked homes, saved homes and enquiries.</p>
+      <p className="mt-1 text-sm text-slate-500">Your channel partner, the homes you asked about and what happens next.</p>
+
+      <section className="mt-6">
+        <h2 className="text-lg font-semibold text-slate-900">Your channel partner</h2>
+        {myBuzz ? (
+          <YourPartnerCard buzz={myBuzz} className="mt-3 max-w-md" />
+        ) : (
+          <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
+            No partner yet.{" "}
+            <Link href="/properties" className="font-semibold text-blue-600 hover:underline">
+              Open a property
+            </Link>{" "}
+            and press Buzzer: the partner who accepts will help you with every property.
+          </p>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold text-slate-900">Homes you asked about ({myProperties.length})</h2>
+        {myProperties.length === 0 ? (
+          <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-sm text-slate-600">
+            None yet. Pay ₹{unlockPassAmount} once and every property and partner shop opens for you.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-4">
+            {myProperties.map((p) => (
+              <BuyerPropertyCard key={p.id} p={p} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {listed.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold text-slate-900">Your own property ({listed.length})</h2>
+          <div className="mt-3 space-y-4">
+            {listed.map((p) => (
+              <OwnerPropertyCard key={p.request.id} p={p} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {currentDispatch?.acceptedAgent && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
-          <h2 className="font-semibold text-slate-900">Your current channel partner</h2>
+          <h2 className="font-semibold text-slate-900">Partner for the need you posted</h2>
           <p className="mt-1 text-sm text-slate-600">
-            {currentDispatch.acceptedAgent.agentCode}
-            {currentDispatch.acceptedAgent.shopName && ` — ${currentDispatch.acceptedAgent.shopName}`}
+            {currentDispatch.acceptedAgent.user.name} ({currentDispatch.acceptedAgent.agentCode})
+            {currentDispatch.acceptedAgent.shopName && `, ${currentDispatch.acceptedAgent.shopName}`}
           </p>
+          {currentDispatch.acceptedAgent.user.phone && (
+            <a href={`tel:${currentDispatch.acceptedAgent.user.phone}`} className="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-blue-600 underline">
+              Call {currentDispatch.acceptedAgent.user.phone}
+            </a>
+          )}
 
           {switchSaved === "1" && (
             <p className="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
@@ -266,8 +305,12 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
               <div key={appt.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
                 <div>
                   <p className="font-semibold text-slate-900">
-                    {appt.agent.agentCode}
-                    {appt.masterProperty && ` · ${appt.masterProperty.masterId}`}
+                    {appt.propertyTitle ?? "Visit with your partner"}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    With {appt.agent.user.name} ({appt.agent.agentCode})
+                    {appt.agent.user.phone && <>, <a href={`tel:${appt.agent.user.phone}`} className="font-semibold text-blue-600 underline">{appt.agent.user.phone}</a></>}
+                    {appt.masterProperty && `, ${appt.masterProperty.masterId}`}
                   </p>
                   <p className="text-xs text-slate-500">
                     {appt.scheduledAt.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} ·{" "}
@@ -287,64 +330,6 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
           </div>
         </div>
       )}
-
-      {/* Unlocked Properties with 24-hour protection & 1-time switch */}
-      <div className="mt-10 scroll-mt-20">
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Unlocked Properties ({unlockedProperties.length})
-          </h2>
-          <p className="text-xs text-slate-500">
-            Pay ₹{unlockPassAmount} once and every property and partner shop opens for you.
-          </p>
-        </div>
-
-        {unlockedProperties.length === 0 ? (
-          <p className="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">
-            No properties unlocked yet. Pay ₹{unlockPassAmount} once on any property to open them all.
-          </p>
-        ) : (
-          <div className="mt-3 space-y-3">
-            {unlockedProperties.map((u) => (
-              <div key={u.id} className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      href={`/listings/${u.agentListing.slug}`}
-                      className="font-bold text-blue-600 hover:underline"
-                    >
-                      {u.agentListing.title}
-                    </Link>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Exact Address: <span className="font-medium text-slate-900">{u.agentListing.exactAddress}</span>
-                    </p>
-                    {u.assignedAgent && (
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Assigned Agent: {u.assignedAgent.user.name} ({u.assignedAgent.agentCode}) · Phone:{" "}
-                        {u.assignedAgent.user.phone || "In App"}
-                      </p>
-                    )}
-                    <PropertyCode code={u.agentListing.masterProperty.masterId} className="mt-2" />
-                  </div>
-                    <div className="text-xs sm:text-right">
-                      <span className="rounded-full bg-green-50 px-2.5 py-0.5 text-xs font-semibold text-green-700">
-                        ✓ Unlocked
-                      </span>
-                      <p className="mt-1 text-[11px] text-slate-400">
-                        {u.createdAt.toLocaleDateString("en-IN")}
-                      </p>
-                      {u.switchedAgent ? (
-                        <p className="mt-0.5 text-[11px] text-slate-400">1-Time Free Switch Used</p>
-                      ) : (
-                        <p className="mt-0.5 text-[11px] text-blue-600">1-Time Free Switch Available</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
 
         {/* QR Shop Unlocks Payment History */}
         {shopUnlocks.length > 0 && (
@@ -441,7 +426,6 @@ export default async function BuyerDashboardPage({ searchParams }: { searchParam
             {RING_ERROR_MESSAGES[ringError] ?? (ringError.includes(" ") ? ringError : "Something went wrong. Try again.")}
           </p>
         )}
-        {myBuzz && <YourPartnerCard buzz={myBuzz} className="mt-3 max-w-md" />}
         {savedCards.length === 0 ? (
           <p className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
             Nothing saved yet —{" "}

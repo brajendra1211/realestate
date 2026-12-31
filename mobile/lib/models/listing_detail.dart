@@ -49,9 +49,12 @@ class YourPartner {
 }
 
 class SpecRow {
-  const SpecRow({required this.label, required this.value});
+  const SpecRow({required this.label, required this.value, this.section = 'Property details'});
   final String label;
   final String value;
+
+  /// Heading this row stands under. The server sends the rows already in order.
+  final String section;
 }
 
 /// The teaser/unlock-gated shape returned by `GET /api/listings/{slug}`.
@@ -176,7 +179,11 @@ class ListingDetail {
       bathrooms: (json['bathrooms'] as num?)?.toInt(),
       areaSqft: (json['areaSqft'] as num?)?.toInt(),
       specs: (json['specs'] as List<dynamic>? ?? [])
-          .map((e) => SpecRow(label: (e as Map)['label'] as String, value: e['value'] as String))
+          .map((e) => SpecRow(
+                label: (e as Map)['label'] as String,
+                value: e['value'] as String,
+                section: e['section'] as String? ?? 'Property details',
+              ))
           .toList(),
       nearby: (json['nearby'] as List<dynamic>? ?? [])
           .map((e) => NearbyPlace(

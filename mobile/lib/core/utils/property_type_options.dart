@@ -9,11 +9,11 @@ const kResidentialTypeOptions = <(String, String)>[
   ('Penthouse', 'PENTHOUSE'),
   ('Duplex', 'DUPLEX'),
   ('PG', 'PG'),
-  ('Land / Commercial Land', 'LAND'),
 ];
 
 const kCommercialTypeOptions = <(String, String)>[
   ('Plot / Commercial Plot', 'PLOT'),
+  ('Land / Commercial Land', 'LAND'),
   ('Commercial Properties', 'BUSINESS_SETUP'),
   ('Office', 'OFFICE'),
   ('Shop', 'SHOP'),

@@ -99,10 +99,10 @@ class _AgentBuyerLeadsScreenState extends State<AgentBuyerLeadsScreen> {
                   icon: Icons.search,
                   title: 'Your buyer likes another partner\'s property?',
                   body: Text(
-                    'Find that property and open it for ₹${d.openFee}. You get its full address, and the name and number of the partner who has it. Pay once per property.',
+                    'Search it and open it with 1 credit. You get its full address, and the name, code and number of the partner who has it.',
                     style: t.bodySmall,
                   ),
-                  actions: [AppButton(label: 'Find the property', icon: Icons.search, onPressed: () => context.push(RoutePaths.search))],
+                  actions: [AppButton(label: 'Find the property', icon: Icons.search, onPressed: () => context.push(RoutePaths.agentFind))],
                 ),
                 if (d.opened.isNotEmpty) ...[
                   Text('Properties you opened (${d.opened.length})', style: t.titleMedium),

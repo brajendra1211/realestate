@@ -119,9 +119,9 @@ void main() {
     expect(find.text('Buzzer – ring partners'), findsOneWidget);
   });
 
-  testWidgets('a partner is offered the property for ₹1', (tester) async {
+  testWidgets('a partner opens the property with a credit', (tester) async {
     await show(tester, {..._home, 'unlockFee': 1}, partner: true);
-    expect(find.text('Unlock for ₹1'), findsOneWidget);
+    expect(find.text('Open with 1 credit'), findsOneWidget);
     expect(find.textContaining('Does your buyer like this property?'), findsOneWidget);
   });
 

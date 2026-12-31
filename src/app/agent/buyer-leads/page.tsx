@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { visibleInterestsForAgent, shopLink } from "@/lib/buyerInterest";
 import { acceptedBuyersFor, type AcceptedBuyer } from "@/lib/buyerLeads";
-import { openedProperties, PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
+import { openedProperties } from "@/lib/partnerUnlock";
 import { meetingTime } from "@/lib/appointment";
 import { formatINR } from "@/lib/format";
 import { AutoRefresh } from "@/components/AutoRefresh";
@@ -14,7 +14,7 @@ import { PropertyCode } from "@/components/PropertyCode";
 import { ShareShopButtons } from "./ShareShopButtons";
 
 /** Every partner's properties; the one the buyer likes is opened from its page. */
-const FIND = "/properties";
+const FIND = "/agent/find";
 
 export default async function BuyerLeadsPage() {
   const session = await auth();
@@ -59,7 +59,7 @@ export default async function BuyerLeadsPage() {
           <LockOpen className="h-5 w-5 text-brand-600" /> Your buyer likes another partner&apos;s property?
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Find that property and open it for ₹{PARTNER_UNLOCK_FEE}. You get its full address, and the name and number of the partner who has it. Pay once per property.
+          Search it and open it with 1 credit. You get its full address, and the name, code and number of the partner who has it. A property you opened stays open.
         </p>
         <Link href={FIND} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-brand-600 px-5 py-3 text-sm font-bold text-white hover:bg-brand-700">
           <Search className="h-4 w-4" /> Find the property

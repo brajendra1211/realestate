@@ -122,8 +122,9 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
       orderBy: { createdAt: "desc" },
       take: LIMIT,
     }),
+    // Opened with a credit = amount 0: that money is already listed as a credit recharge.
     prisma.partnerListingUnlock.findMany({
-      where: uid ? { agent: { userId: uid } } : {},
+      where: { amount: { gt: 0 }, ...(uid ? { agent: { userId: uid } } : {}) },
       include: { agent: { select: { user: userSel } }, agentListing: { select: { title: true, agent: { select: { agentCode: true } } } } },
       orderBy: { createdAt: "desc" },
       take: LIMIT,
@@ -227,7 +228,9 @@ export async function getPaymentTracker(opts: { userId?: string } = {}): Promise
 
   // --- owner requests (list-property page) ---
   for (const r of requests) {
-    const paid = r.status !== "PENDING_PAYMENT";
+    const paid = r.paidAt != null || r.status === "SUBMITTED";
+    // Nothing is owed until a partner has verified the property.
+    if (!paid && r.status !== "PENDING_PAYMENT" && r.status !== "AWAITING_PAYMENT") continue;
     out.requests.push({
       id: r.id,
       at: r.paidAt ?? r.createdAt,

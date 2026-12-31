@@ -385,7 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
           top: 0,
           left: 0,
           right: 0,
-          height: 220 * textScale,
+          height: 176 * textScale,
           child: const ClipRRect(
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.xl)),
             child: BlueprintBackground(flat: true, child: SizedBox.expand()),
@@ -410,13 +410,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   'Your Dream? Already Listed.',
                   style: AppTextStyles.h3.copyWith(color: AppColors.primaryNeon),
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Entrance(
-                child: Text(
-                  'Rent, buy, sell or rent out with a verified partner near you.',
-                  style: AppTextStyles.body.copyWith(color: AppColors.onNightMuted),
                 ),
               ),
               const SizedBox(height: AppSpacing.s20),

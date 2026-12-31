@@ -3,7 +3,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { REQUEST_STATUS_LABEL } from "@/lib/listingRequest";
+import { ownerProperties } from "@/lib/journey";
+import { OwnerPropertyCard } from "@/components/JourneyCard";
 import { formatPrice } from "@/lib/format";
 import { getListingUsage, getActiveSubscription } from "@/lib/listing-quota";
 import { getSiteSettings } from "@/lib/site-settings";
@@ -69,13 +70,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
     getSiteSettings(),
   ]);
 
-  const listingRequests = isLister
-    ? await prisma.listingRequest.findMany({
-        where: { userId: session.user.id, status: { not: "PENDING_PAYMENT" } },
-        orderBy: { createdAt: "desc" },
-        take: 5,
-      })
-    : [];
+  // Someone who first signed in as a buyer can have listed a property too.
+  const mine = await ownerProperties(session.user.id);
+  // The old plan box only matters to people who listed the old way; a request is paid on its own card.
+  const oldPlan = properties.length > 0 || activeSubscription || pendingSubscription;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -83,7 +81,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         <div>
           <h1 className="text-2xl font-bold text-slate-900">My listings</h1>
           <p className="mt-1 text-sm text-slate-500">
-            New and edited listings are reviewed by an admin before going live.
+            {isLister ? "Every property you listed, the channel partner on it, and what happens next." : "New and edited listings are reviewed by an admin before going live."}
           </p>
         </div>
         <Link
@@ -94,24 +92,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </Link>
       </div>
 
-      {listingRequests.length > 0 && (
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-400">My listing requests</p>
-          <ul className="mt-2 divide-y divide-slate-100 text-sm">
-            {listingRequests.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="font-semibold text-slate-800">
-                  {[r.locality, r.city].filter(Boolean).join(", ")} 
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">{REQUEST_STATUS_LABEL[r.status]}</span>
-                  <Link href={`/list-property/request/${r.id}?k=${r.statusToken}`} className="text-xs font-bold text-blue-600 hover:underline">
-                    Track
-                  </Link>
-                </span>
-              </li>
-            ))}
-          </ul>
+      {mine.length > 0 && (
+        <div className="mt-6 space-y-4">
+          {mine.map((p) => (
+            <OwnerPropertyCard key={p.request.id} p={p} />
+          ))}
         </div>
       )}
 
@@ -136,7 +121,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </p>
       )}
 
-      {usage && (
+      {usage && oldPlan && (
         <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -267,7 +252,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
         </div>
       )}
 
-      {properties.length === 0 ? (
+      {properties.length === 0 ? mine.length === 0 && (
         <p className="mt-8 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
           You haven&apos;t listed any properties yet.
         </p>

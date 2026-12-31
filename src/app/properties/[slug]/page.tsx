@@ -9,10 +9,8 @@ import {
   parseVideoUrls,
   getVideoEmbed,
   PROPERTY_TYPE_LABELS,
-  COMMERCIAL_SUBTYPE_LABELS,
-  PG_SHARING_LABELS,
-  FURNISHING_LABELS,
 } from "@/lib/format";
+import { SPEC_SECTIONS, sectionedSpecRows } from "@/lib/propertyTypeSpec";
 import { absoluteUrl } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { PropertyGallery } from "@/components/PropertyGallery";
@@ -24,8 +22,6 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { Reveal, Stagger, StaggerItem } from "@/components/ui/Motion";
 import {
   BadgeCheck,
-  BedDouble,
-  Building2,
   Check,
   ChevronRight,
   FileText,
@@ -36,12 +32,9 @@ import {
   Video,
   Landmark,
   MapPin,
-  Maximize2,
   MessageCircle,
   Phone,
   ShieldCheck,
-  Sofa,
-  Users,
 } from "lucide-react";
 
 type Params = Promise<{ slug: string }>;
@@ -104,6 +97,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     },
   };
 }
+
+const SectionTitle = ({ icon, tone, children }: { icon: React.ReactNode; tone: string; children: React.ReactNode }) => (
+  <h2 className="flex items-center gap-3 font-display text-2xl font-semibold">
+    <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md ${tone}`}>{icon}</span>
+    {children}
+  </h2>
+);
 
 export default async function PropertyDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
@@ -178,74 +178,42 @@ export default async function PropertyDetailPage({ params }: { params: Params })
     .map((a) => a.trim())
     .filter(Boolean);
 
-  const floorText =
-    property.floorNumber != null
-      ? property.floorNumber === 0
-        ? property.totalFloors
-          ? `Ground of ${property.totalFloors} floors`
-          : "Ground floor"
-        : property.totalFloors
-          ? `Floor ${property.floorNumber} of ${property.totalFloors}`
-          : `Floor ${property.floorNumber}`
-      : null;
-
-  // Only real data is shown — rows without a value are simply omitted.
-  const keyFacts: { icon: React.ReactNode; label: string; value: string }[] = (
-    [
-      {
-        icon: <BedDouble className="h-5 w-5" />,
-        label: "Configuration",
-        value: property.bedrooms
-          ? `${property.bedrooms} Bed${property.bedrooms > 1 ? "s" : ""}${property.bathrooms ? `, ${property.bathrooms} Bath${property.bathrooms > 1 ? "s" : ""}` : ""}`
-          : (PROPERTY_TYPE_LABELS[property.propertyType] ?? ""),
-      },
-      {
-        icon: <Maximize2 className="h-5 w-5" />,
-        label: property.superAreaSqft ? "Super area" : "Area",
-        value: effectiveArea ? `${effectiveArea.toLocaleString("en-IN")} sqft` : "",
-      },
-      {
-        icon: <Sofa className="h-5 w-5" />,
-        label: "Furnishing",
-        value: property.furnishing ? (FURNISHING_LABELS[property.furnishing] ?? property.furnishing) : "",
-      },
-      { icon: <Building2 className="h-5 w-5" />, label: "Floor", value: floorText ?? "" },
-      {
-        icon: <Users className="h-5 w-5" />,
-        label: "Suitable for",
-        value: isRent ? (property.bachelorFriendly ? "Family & bachelors" : "Family") : "",
-      },
-    ] as { icon: React.ReactNode; label: string; value: string }[]
-  ).filter((f) => f.value);
-
-  const detailRows: [string, string][] = (
-    [
-      [isRent ? "Monthly rent" : "Price", formatPrice(property.price, property.listingType) + (property.maintenanceCharges ? `  ·  ₹${property.maintenanceCharges.toLocaleString("en-IN")} maintenance` : "")],
-      ["Security deposit", property.securityDeposit ? `₹${property.securityDeposit.toLocaleString("en-IN")}` : ""],
-      ["Price per sq.ft", pricePerSqft ? `₹${pricePerSqft.toLocaleString("en-IN")}` : ""],
-      ["Possession", property.possessionStatus ? property.possessionStatus.replace(/_/g, " ").toLowerCase() : ""],
-      ["Society / project", property.societyName ?? property.project?.name ?? ""],
-      ["RERA number", property.reraNumber ?? property.project?.reraNumber ?? ""],
-      ["PG sharing", property.propertyType === "PG" && property.pgSharing ? (PG_SHARING_LABELS[property.pgSharing] ?? property.pgSharing) : ""],
-      ["PG for", property.propertyType === "PG" && property.pgGender ? (property.pgGender === "MALE" ? "Boys" : property.pgGender === "FEMALE" ? "Girls" : "Co-living") : ""],
-      ["Meals", property.propertyType === "PG" ? (property.foodIncluded ? "Included" : "Not included") : ""],
-      [
-        "Commercial type",
-        property.commercialSubtype ? (COMMERCIAL_SUBTYPE_LABELS[property.commercialSubtype] ?? property.commercialSubtype) : "",
-      ],
-      ["Address", [property.societyName, property.locality, property.city].filter(Boolean).join(", ")],
-    ] as [string, string][]
-  ).filter(([, v]) => v);
+  const specRows = sectionedSpecRows(property.propertyType, property);
+  const rowsOf = (section: string): [string, string][] => specRows.filter((r) => r.section === section).map((r) => [r.label, r.value]);
+  const filled = (rows: [string, string][]) => rows.filter(([, v]) => v);
+  const society = !property.societyName && property.project ? property.project.name : "";
+  const basicRows = filled([
+    ["Society / project", society],
+    ...rowsOf(SPEC_SECTIONS.basic),
+    ["Super area", property.superAreaSqft && property.superAreaSqft !== property.areaSqft ? `${property.superAreaSqft} sqft` : ""],
+    ["Property type", PROPERTY_TYPE_LABELS[property.propertyType] ?? property.propertyType],
+  ]);
+  const detailRows = filled([
+    ...rowsOf(SPEC_SECTIONS.details),
+    ["Price per sq.ft", pricePerSqft ? `₹${pricePerSqft.toLocaleString("en-IN")}` : ""],
+    ["Possession", property.possessionStatus && !specRows.some((r) => r.key === "propertyStatus") ? property.possessionStatus.replace(/_/g, " ").toLowerCase() : ""],
+    ["RERA number", property.reraNumber ?? property.project?.reraNumber ?? ""],
+    ["Suitable for", isRent ? (property.bachelorFriendly ? "Family & bachelors" : "Family") : ""],
+  ]);
+  const amenityRows = rowsOf(SPEC_SECTIONS.amenities);
 
   const rowCls = "grid grid-cols-1 gap-1 py-3.5 sm:grid-cols-12 sm:gap-4";
 
+  const rowList = (rows: [string, string][]) =>
+    rows.map(([k, v], i) => (
+      <div key={k} className={`${rowCls} ${i % 2 === 0 ? "" : "bg-slate-50/60"} -mx-3 rounded-lg px-3`}>
+        <dt className="font-medium text-slate-500 sm:col-span-4">{k}</dt>
+        <dd className="font-semibold first-letter:uppercase sm:col-span-8">{v}</dd>
+      </div>
+    ));
+
   const FACT_TONES = [
-    { tile: "bg-sky-50 border-sky-100", icon: "bg-sky-500" },
-    { tile: "bg-amber-50 border-amber-100", icon: "bg-amber-500" },
-    { tile: "bg-emerald-50 border-emerald-100", icon: "bg-emerald-500" },
-    { tile: "bg-violet-50 border-violet-100", icon: "bg-violet-500" },
-    { tile: "bg-rose-50 border-rose-100", icon: "bg-rose-500" },
-    { tile: "bg-cyan-50 border-cyan-100", icon: "bg-cyan-500" },
+    "bg-sky-50 border-sky-100",
+    "bg-amber-50 border-amber-100",
+    "bg-emerald-50 border-emerald-100",
+    "bg-violet-50 border-violet-100",
+    "bg-rose-50 border-rose-100",
+    "bg-cyan-50 border-cyan-100",
   ];
   const CHIP_TONES = [
     "bg-sky-50 text-sky-800 border-sky-100",
@@ -256,12 +224,6 @@ export default async function PropertyDetailPage({ params }: { params: Params })
     "bg-cyan-50 text-cyan-800 border-cyan-100",
   ];
   const sectionCls = "overflow-hidden rounded-[24px] border border-slate-200/80 bg-white shadow-soft";
-  const SectionTitle = ({ icon, tone, children }: { icon: React.ReactNode; tone: string; children: React.ReactNode }) => (
-    <h2 className="flex items-center gap-3 font-display text-2xl font-semibold">
-      <span className={`flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-md ${tone}`}>{icon}</span>
-      {children}
-    </h2>
-  );
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-brand-50/60 via-slate-50 to-white pb-24 text-ink">
@@ -309,10 +271,6 @@ export default async function PropertyDetailPage({ params }: { params: Params })
               )}
             </div>
             <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">{property.title}</h1>
-            <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
-              <MapPin className="h-4 w-4 shrink-0 text-brand-600" />
-              {[property.societyName, property.locality, property.city].filter(Boolean).join(", ")}
-            </p>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -367,22 +325,62 @@ export default async function PropertyDetailPage({ params }: { params: Params })
               <PropertyGallery images={property.images} title={property.title} />
             </Reveal>
 
-            {keyFacts.length > 0 && (
-              <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3" gap={0.05}>
-                {keyFacts.map((f, i) => (
-                  <StaggerItem key={f.label}>
-                    <div className={`flex h-full items-center gap-3 rounded-2xl border p-4 shadow-soft ${FACT_TONES[i % FACT_TONES.length].tile}`}>
-                      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white shadow-md ${FACT_TONES[i % FACT_TONES.length].icon}`}>
-                        {f.icon}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{f.label}</div>
-                        <div className="truncate text-sm font-bold capitalize">{f.value}</div>
-                      </div>
-                    </div>
-                  </StaggerItem>
-                ))}
-              </Stagger>
+            <Reveal>
+              <div className="font-display text-3xl font-semibold text-brand-700 sm:text-4xl">{formatPrice(property.price, property.listingType)}</div>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-slate-500">
+                <MapPin className="h-4 w-4 shrink-0 text-brand-600" />
+                {[property.societyName, property.locality, property.city].filter(Boolean).join(", ")}
+              </p>
+            </Reveal>
+
+            <h2 className="font-display text-2xl font-semibold">{SPEC_SECTIONS.basic}</h2>
+            <Stagger className="grid grid-cols-2 gap-3 sm:grid-cols-3" gap={0.05}>
+              {basicRows.map(([label, value], i) => (
+                <StaggerItem key={label}>
+                  <div className={`h-full rounded-2xl border p-4 shadow-soft ${FACT_TONES[i % FACT_TONES.length]}`}>
+                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{label}</div>
+                    <div className="break-words text-sm font-bold">{value}</div>
+                  </div>
+                </StaggerItem>
+              ))}
+            </Stagger>
+
+            {/* Details */}
+            {detailRows.length > 0 && (
+            <Reveal>
+              <section id="more-details" className={sectionCls}>
+                <div className="h-1.5 bg-gradient-to-r from-neon-500 to-neon-300" />
+                <div className="p-6 sm:p-8">
+                  <SectionTitle icon={<ListChecks className="h-5 w-5" />} tone="bg-neon-500">{SPEC_SECTIONS.details}</SectionTitle>
+                  <dl className="mt-3 divide-y divide-slate-100 text-sm">
+                    {rowList(detailRows)}
+                  </dl>
+                </div>
+              </section>
+            </Reveal>
+            )}
+
+            {/* Amenities */}
+            {amenityRows.length + amenityList.length > 0 && (
+              <Reveal>
+                <section id="amenities" className={sectionCls}>
+                  <div className="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400" />
+                  <div className="p-6 sm:p-8">
+                    <SectionTitle icon={<Sparkles className="h-5 w-5" />} tone="bg-emerald-500">{SPEC_SECTIONS.amenities}</SectionTitle>
+                    <dl className="mt-3 divide-y divide-slate-100 text-sm">{rowList(amenityRows)}</dl>
+                    {amenityList.length > 0 && (
+                    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                      {amenityList.map((a, i) => (
+                        <li key={a} className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold ${CHIP_TONES[i % CHIP_TONES.length]}`}>
+                          <Check className="h-4 w-4 shrink-0" />
+                          {a}
+                        </li>
+                      ))}
+                    </ul>
+                    )}
+                  </div>
+                </section>
+              </Reveal>
             )}
 
             {videoEmbeds.length > 0 && (
@@ -434,45 +432,6 @@ export default async function PropertyDetailPage({ params }: { params: Params })
                 </div>
               </section>
             </Reveal>
-
-            {/* Details */}
-            <Reveal>
-              <section id="more-details" className={sectionCls}>
-                <div className="h-1.5 bg-gradient-to-r from-neon-500 to-neon-300" />
-                <div className="p-6 sm:p-8">
-                  <SectionTitle icon={<ListChecks className="h-5 w-5" />} tone="bg-neon-500">Property details</SectionTitle>
-                  <dl className="mt-3 divide-y divide-slate-100 text-sm">
-                    {detailRows.map(([k, v], i) => (
-                      <div key={k} className={`${rowCls} ${i % 2 === 0 ? "" : "bg-slate-50/60"} -mx-3 rounded-lg px-3`}>
-                        <dt className="font-medium text-slate-500 sm:col-span-4">{k}</dt>
-                        <dd className="font-semibold capitalize sm:col-span-8">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </div>
-              </section>
-            </Reveal>
-
-            {/* Amenities */}
-            {amenityList.length > 0 && (
-              <Reveal>
-                <section id="amenities" className={sectionCls}>
-                  <div className="h-1.5 bg-gradient-to-r from-emerald-500 to-teal-400" />
-                  <div className="p-6 sm:p-8">
-                    <SectionTitle icon={<Sparkles className="h-5 w-5" />} tone="bg-emerald-500">Amenities</SectionTitle>
-                    <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                      {amenityList.map((a, i) => (
-                        <li key={a} className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm font-semibold ${CHIP_TONES[i % CHIP_TONES.length]}`}>
-                          <Check className="h-4 w-4 shrink-0" />
-                          {a}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </section>
-              </Reveal>
-            )}
-
           </div>
 
           {/* RIGHT — sticky contact */}

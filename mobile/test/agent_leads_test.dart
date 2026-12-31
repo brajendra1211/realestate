@@ -11,6 +11,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:bayaestate_app/core/network/api_client.dart';
 import 'package:bayaestate_app/core/theme/app_theme.dart';
 import 'package:bayaestate_app/features/agent/buyer_leads/agent_buyer_leads_screen.dart';
+import 'package:bayaestate_app/features/agent/find/agent_find_screen.dart';
+import 'package:bayaestate_app/features/agent/requirements/requirement_board_screen.dart';
 import 'package:bayaestate_app/features/agent/prospects/agent_prospects_screen.dart';
 import 'package:bayaestate_app/features/agent/self_listing/agent_self_listing_screen.dart';
 
@@ -23,7 +25,6 @@ final _fake = <String, Object>{
     'waiting': [
       {'id': 'w1', 'title': '3 BHK with park view', 'summary': 's', 'where': 'Sector 150, Noida', 'price': 9800000, 'kind': '3 BHK apartment for sale', 'listedByLabel': 'Your own listing', 'distanceKm': 4.2, 'primary': true, 'requesterRole': 'OWNER', 'createdAt': _now.toIso8601String()},
     ],
-    'openFee': 1,
     'opened': [
       {'slug': 'o1', 'title': '4 BHK independent house with a long title that wraps to a second line', 'where': 'Sector 27, Sonipat', 'price': 21000000, 'rent': false},
     ],
@@ -58,6 +59,17 @@ final _fake = <String, Object>{
       {'id': 'l3', 'slug': 's3', 'title': 'Office floor near the metro', 'listingType': 'RENT', 'propertyType': 'OFFICE', 'price': 90000, 'listingPlan': 'BASIC', 'listingFee': 249, 'paid': true, 'expired': false, 'due': null, 'liveUntil': null, 'city': 'Noida', 'locality': 'Sector 62', 'imageUrl': null, 'statusInfo': {'label': 'Rejected', 'tone': 'bad', 'reason': 'Our team did not approve it, so buyers cannot see it. Reason: Photos do not match the address.'}},
     ],
   },
+  '/api/agent/requirement-board': {
+    'items': [{'id': 'r1', 'title': '3 BHK Flat to buy', 'where': 'Supertech Capetown, Sector 74, Noida', 'rows': [['Budget', '₹80 Lac - ₹1 Cr'], ['Size wanted', '1200 sq ft'], ['Buying for', 'Self use'], ['Wants to buy', 'Within 1 month'], ['Home loan', 'Yes'], ['Best time to call', 'Evening'], ['Other needs', 'East facing, near a school']], 'createdAt': '2026-12-30T08:00:00.000Z', 'distanceKm': 4.2, 'highPriority': true}],
+    'taken': [{'id': 't1', 'title': '3 BHK Flat to buy', 'where': 'Supertech Capetown, Sector 74, Noida', 'rows': [['Budget', '₹80 Lac - ₹1 Cr'], ['Size wanted', '1200 sq ft'], ['Buying for', 'Self use'], ['Wants to buy', 'Within 1 month'], ['Home loan', 'Yes'], ['Best time to call', 'Evening'], ['Other needs', 'East facing, near a school']], 'takenAt': '2026-12-30T08:00:00.000Z', 'clientName': 'Ravi Kumar', 'clientPhone': '9000000188'}],
+  },
+  '/api/agent/property-search': {
+    'credits': 7, 'packPrice': 100, 'packCredits': 10,
+    'items': [
+      {'id': '1', 'slug': 's1', 'title': '3 BHK with park view near the metro station', 'price': 9500000, 'rent': false, 'kind': '3 BHK Flat', 'where': 'Sector 74, Noida', 'propertyCode': 'PROP-NOI-2026-1001', 'partner': {'name': 'Suresh Verma', 'code': 'PRO-NOI-0007', 'phone': '9000000166', 'shop': 'Sector 62 Homes'}, 'address': 'Flat 1203, Tower B, Supertech Capetown, Sector 74, Noida'},
+      {'id': '2', 'slug': 's2', 'title': 'Office floor on the main road', 'price': 65000, 'rent': true, 'kind': 'Office Space', 'where': 'Sector 62, Noida', 'propertyCode': 'PROP-NOI-2026-1002'},
+    ],
+  },
 };
 
 void main() {
@@ -81,6 +93,8 @@ void main() {
     'prospects': () => const AgentProspectsScreen(),
     'self_listing': () => const AgentSelfListingScreen(),
     'buyer_leads': () => const AgentBuyerLeadsScreen(),
+    'board': () => const RequirementBoardScreen(),
+    'find': () => const AgentFindScreen(),
   };
   const sizes = {'phone': Size(360, 740), 'tablet': Size(800, 1280)};
 
@@ -119,6 +133,10 @@ void main() {
             }
             expect(find.text('Liked another property'), findsNothing); // a buyer card has only Call and Message
             await tester.pump(const Duration(seconds: 1)); // the last cards finish lifting into place
+            expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
+          } else if (s.key == 'board' || s.key == 'find') {
+            await tester.scrollUntilVisible(find.text(s.key == 'board' ? 'Take this client' : 'Open with 1 credit'), 200, scrollable: find.byType(Scrollable).first);
+            await tester.pump(const Duration(seconds: 1));
             expect(errors, isEmpty, reason: errors.map((e) => e.exceptionAsString()).join('\n'));
           } else {
             expect(find.text('Pay to go live'), findsOneWidget);

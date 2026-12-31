@@ -11,6 +11,7 @@ import { getSiteSettings } from "@/lib/site-settings";
 import { buildSpecRows, isPropertyType, stdFieldsFromJson } from "@/lib/propertyTypeSpec";
 import { assertBuyRequirement, createBuyRequirement, DispatchServiceError, type BuyRequirementInput } from "@/lib/dispatch";
 import { chosenPoint } from "@/lib/places";
+import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 
 /**
  * "Post my Rent requirement": the customer fills the whole form and pays once (the fee is the company's).
@@ -235,6 +236,7 @@ export async function rentTasksFor(agentProfileId: string) {
       createdAt: r.createdAt,
       accepted: mine,
       propertyType: r.propertyType,
+      title: `${r.propertyType ? (PROPERTY_TYPE_LABELS[r.propertyType] ?? r.propertyType) : "Any property"} on rent`,
       where: [d.society, d.locality, d.city].filter(Boolean).join(", "),
       rows: [...(d.rows ?? []), ...(d.notes ? [["Other needs", d.notes] as [string, string]] : [])],
       clientName: mine ? d.name || r.buyer.name : null,

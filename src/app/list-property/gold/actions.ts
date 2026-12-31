@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
-import { geocodeLocation } from "@/lib/geocode";
+import { geocodeWithFallback } from "@/lib/geocode";
 import { chosenPoint } from "@/lib/places";
 import {
   createGoldListingOrder,
@@ -34,7 +34,7 @@ async function requireBuyer() {
 export async function submitGoldListingAction(form: GoldListingFormInput) {
   const session = await requireBuyer();
 
-  const coords = chosenPoint(form.placePoint) ?? (await geocodeLocation(`${form.address}, ${form.city}`));
+  const coords = chosenPoint(form.placePoint) ?? (await geocodeWithFallback([form.address, form.locality, form.city]));
   if (!coords) {
     throw new Error("Couldn't locate that address. Check it and try again.");
   }

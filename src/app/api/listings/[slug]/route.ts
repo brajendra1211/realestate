@@ -5,7 +5,7 @@ import { getWebsiteListingDetail } from "@/lib/websiteListings";
 import { canSeeFullListing, canViewListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
-import { buildSpecRows } from "@/lib/propertyTypeSpec";
+import { sectionedSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { buzzerFor, partnersOfListing } from "@/lib/buyerInterest";
 import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
@@ -40,7 +40,7 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     bathrooms: listing.bathrooms,
     areaSqft: listing.areaSqft,
     // Labelled, type-specific details (a plot's dimensions, a PG's sharing and meals, ...), ready to display.
-    specs: buildSpecRows(listing.propertyType, listing),
+    specs: sectionedSpecRows(listing.propertyType, listing),
     price: listing.price,
     amenities: listing.amenities,
     // Nearby mall, school, college, hospital, metro, ... found from map data: [{ category, name, distanceKm, emoji }]

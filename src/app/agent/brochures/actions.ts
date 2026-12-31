@@ -23,7 +23,7 @@ export async function generateBrochureAction(formData: FormData) {
   const ref = String(formData.get("property") ?? "");
   let id: string;
   try {
-    id = (await createBrochure(agent.id, ref)).id;
+    id = (await createBrochure(agent.id, ref)).brochure.id;
   } catch (e) {
     const msg = e instanceof BrochureError ? e.message : "Brochure nahi ban paya. Dobara try kijiye.";
     redirect(`/agent/brochures?err=${encodeURIComponent(msg)}`);

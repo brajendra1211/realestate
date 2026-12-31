@@ -16,13 +16,9 @@ import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/form_error_banner.dart';
 import '../../../core/widgets/form_section.dart';
-import '../../../core/widgets/location_picker_field.dart';
-import '../../../core/widgets/place_field.dart';
-import '../../../models/geo_option.dart';
+import '../../../core/widgets/property_address_fields.dart';
 import '../../../services/agent_service.dart';
-import '../../../services/geo_service.dart';
 import '../../../services/gold_listing_submission_service.dart';
-import '../../../services/places_service.dart';
 import '../../../core/widgets/back_app_bar.dart';
 import '../../../core/theme/app_text_styles.dart';
 
@@ -38,7 +34,6 @@ class GoldListingScreen extends StatefulWidget {
 }
 
 class _GoldListingScreenState extends State<GoldListingScreen> {
-  late final GeoService _geoService;
   late final AgentService _agentService;
   late final GoldListingSubmissionService _service;
   String? _referralStatus;
@@ -46,11 +41,8 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
   final _addressFormKey = GlobalKey<FormState>();
   final _detailsFormKey = GlobalKey<FormState>();
 
-  GeoOption? _selectedCity;
-  GeoOption? _selectedLocality;
-  final _addressController = TextEditingController();
-  final _place = PlacePick();
-  bool _cityPicked = false; // by hand: only then the address is searched in that city
+  final _address = PropertyAddress();
+
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -74,7 +66,6 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
   @override
   void initState() {
     super.initState();
-    _geoService = GeoService(ApiClient.instance.dio);
     _agentService = AgentService(ApiClient.instance.dio);
     _service = GoldListingSubmissionService(ApiClient.instance.dio);
   }
@@ -95,7 +86,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
 
   @override
   void dispose() {
-    _addressController.dispose();
+    _address.dispose();
     _titleController.dispose();
     _descriptionController.dispose();
     _priceController.dispose();
@@ -105,17 +96,6 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
       c.dispose();
     }
     super.dispose();
-  }
-
-  /// The city must be one of ours, so a city we do not have is still picked by hand.
-  void _useAddress(Place place) {
-    setState(() {
-      if (place.cityId != null) {
-        _selectedCity = GeoOption(id: place.cityId!, name: place.city);
-        _selectedLocality = place.area.isEmpty ? null : GeoOption(id: '', name: place.area);
-        _cityPicked = false;
-      }
-    });
   }
 
   void _continueToDetails() {
@@ -146,10 +126,10 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
 
       final referral = _referralController.text.trim();
       final slug = await _service.submit(
-        address: _addressController.text.trim(),
-        placePoint: _place.point,
-        city: _selectedCity!.name,
-        locality: _selectedLocality?.name,
+        address: _address.full,
+        placePoint: _address.point,
+        city: _address.city,
+        locality: _address.locality.isEmpty ? null : _address.locality,
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         listingType: _listingType,
@@ -224,34 +204,7 @@ class _GoldListingScreenState extends State<GoldListingScreen> {
             subtitle: '₹249 for 30 days, reviewed by our team before it goes live.',
             stepNumber: 1,
             children: [
-              PlaceField(
-                controller: _addressController,
-                pick: _place,
-                whole: true,
-                near: _cityPicked ? _selectedCity?.name : null,
-                onPlace: _useAddress,
-                decoration: const InputDecoration(labelText: 'Exact address'),
-                validator: (v) => Validators.required(v, label: 'Address'),
-              ),
-              CityPickerField(
-                key: ValueKey('city ${_selectedCity?.id}'),
-                geoService: _geoService,
-                initialValue: _selectedCity,
-                onChanged: (city) => setState(() {
-                  _selectedCity = city;
-                  _selectedLocality = null;
-                  _cityPicked = true;
-                  _place.clear();
-                }),
-                validator: (v) => v == null ? 'City is required' : null,
-              ),
-              LocalityPickerField(
-                key: ValueKey('${_selectedCity?.id} ${_selectedLocality?.name}'),
-                geoService: _geoService,
-                cityId: _selectedCity?.id,
-                initialValue: _selectedLocality,
-                onChanged: (locality) => setState(() { _selectedLocality = locality; }),
-              ),
+              PropertyAddressFields(value: _address),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),

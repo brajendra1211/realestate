@@ -39,6 +39,7 @@ class PlaceField extends StatefulWidget {
     required this.pick,
     required this.decoration,
     this.whole = false,
+    this.foundText = 'Location found. Add the flat, house or shop number if it is missing.',
     this.city,
     this.area,
     this.near,
@@ -51,6 +52,9 @@ class PlaceField extends StatefulWidget {
   final PlacePick pick;
   final InputDecoration decoration;
   final bool whole;
+
+  /// Shown under a [whole] box once a place is chosen.
+  final String foundText;
   final TextEditingController? city;
   final TextEditingController? area;
 
@@ -114,11 +118,11 @@ class _PlaceFieldState extends State<PlaceField> {
     fill(widget.area, place.area, pick._area);
     pick
       .._city = place.city
-      .._area = place.area;
+      .._area = place.area
+      .._point = place.point;
     if (widget.whole && place.pincode.isNotEmpty && !box.text.contains(place.pincode)) {
       box.value = box.value.copyWith(text: '${box.text} ${place.pincode}');
     }
-    pick._point = place.point;
     widget.onPlace?.call(place);
     setState(() {});
   }
@@ -141,7 +145,7 @@ class _PlaceFieldState extends State<PlaceField> {
         // Scrolls the box up far enough for the list to fit between it and the keyboard.
         scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 300),
         decoration: found
-            ? widget.decoration.copyWith(helperText: 'Location found. Add the flat, house or shop number if it is missing.', helperMaxLines: 2)
+            ? widget.decoration.copyWith(helperText: widget.foundText, helperMaxLines: 2)
             : widget.decoration,
         validator: widget.validator,
       ),

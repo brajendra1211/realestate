@@ -9,7 +9,7 @@ export async function tellPartner(
   /** Page to open on the website. */
   href: string,
   /** What the app opens on a tap. */
-  data: { type: "broadcast" } | { type: "deal" } | { type: "broadcast-chat"; broadcastId: string; agentId: string; label: string },
+  data: { type: "requirement" } | { type: "broadcast" } | { type: "deal" } | { type: "broadcast-chat"; broadcastId: string; agentId: string; label: string },
 ) {
   emitToAgent(partner.id, "b2b:notice", { title, body, href });
   await sendPushToUser(partner.userId, { title, body }, data).catch((e) => console.error("b2b push failed", e));

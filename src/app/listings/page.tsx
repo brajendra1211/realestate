@@ -8,7 +8,6 @@ import { formatINR } from "@/lib/format";
 import { PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { getSiteSettings } from "@/lib/site-settings";
 import { auth } from "@/auth";
-import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 
 type SearchParams = Promise<{ city?: string; listingType?: string; agentCode?: string }>;
 
@@ -32,7 +31,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
         title="Channel Partner Listings"
         subtitle={
           isPartner
-            ? `Pick the property your buyer likes. ₹${PARTNER_UNLOCK_FEE} opens its full address and the number of the partner who has it.`
+            ? "Pick the property your buyer likes. 1 credit opens its full address and the number of the partner who has it."
             : `Free to browse. Pay ₹${unlockPassAmount} once to open the exact address and agent contact of every listing.`
         }
       >
@@ -83,7 +82,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
                   <div className="flex h-full items-center justify-center text-sm text-slate-400">No photo</div>
                 )}
                 <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
-                  🔒 Unlock for ₹{isPartner ? PARTNER_UNLOCK_FEE : unlockPassAmount}
+                  🔒 {isPartner ? "Open with 1 credit" : `Unlock for ₹${unlockPassAmount}`}
                 </span>
                 {(() => {
                   const urgency = getAgreementUrgency(listing.agreementExpiryDate, listing.agreementStartDate);

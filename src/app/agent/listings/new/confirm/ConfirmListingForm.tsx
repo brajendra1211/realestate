@@ -126,16 +126,11 @@ export function ConfirmListingForm({
       )}
 
       <div>
-        <label className="text-sm font-medium text-slate-700">
-          Exact address <span className="font-normal text-slate-400">(hidden from customers until unlocked)</span>
-        </label>
-        <textarea
-          name="exactAddress"
-          required
-          rows={2}
-          defaultValue={address}
-          className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-        />
+        <input type="hidden" name="exactAddress" value={address} />
+        <p className="text-sm font-medium text-slate-700">
+          Full address <span className="font-normal text-slate-400">(hidden from customers until unlocked)</span>
+        </p>
+        <p className="mt-1 break-words text-sm text-slate-600">{address}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

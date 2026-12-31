@@ -8,7 +8,8 @@ import { submitGoldListingAction, verifyGoldListingPaymentAction, type GoldListi
 import type { CreateGoldListingInput } from "@/lib/goldListing";
 import { ListingTypeFields, typeValuesToPayload, type TypeFieldValues } from "@/components/listing/ListingTypeFields";
 import { PropertyTypeOptions } from "@/components/listing/PropertyTypeOptions";
-import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
+import { PropertyAddress } from "@/components/forms/PropertyAddress";
+import { joinAddress } from "@/lib/joinAddress";
 
 declare global {
   interface Window {
@@ -81,7 +82,7 @@ export function GoldListingForm({ fee, partnerShare }: { fee: number; partnerSha
       price: Number(data.get("price")),
       city: String(data.get("city") ?? ""),
       locality: String(data.get("locality") ?? ""),
-      address: String(data.get("address") ?? ""),
+      address: joinAddress(data.get("address"), data.get("location")),
       placePoint: String(data.get("placePoint") ?? ""),
       amenities: String(data.get("amenities") ?? ""),
       videoUrl: joinedVideos || null,
@@ -166,21 +167,7 @@ export function GoldListingForm({ fee, partnerShare }: { fee: number; partnerSha
         <label className="text-sm font-medium text-slate-700">Price expectation (₹)</label>
         <MoneyInput type="number" name="price" min={1} required className={inputClass} />
       </div>
-      <div>
-        <label className="text-sm font-medium text-slate-700">Full address</label>
-        <PlaceInput name="address" whole required rows={2} className={inputClass} placeholder="Start typing the society, area or landmark" />
-        <PlacePoint />
-      </div>
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label className="text-sm font-medium text-slate-700">Locality (optional)</label>
-          <PlaceInput name="locality" className={inputClass} />
-        </div>
-        <div>
-          <label className="text-sm font-medium text-slate-700">City</label>
-          <input type="text" name="city" required className={inputClass} />
-        </div>
-      </div>
+      <PropertyAddress labelClass="block text-sm font-medium text-slate-700" inputClass={inputClass} />
       <div>
         <label className="text-sm font-medium text-slate-700">Amenities (comma-separated, optional)</label>
         <input type="text" name="amenities" className={inputClass} />

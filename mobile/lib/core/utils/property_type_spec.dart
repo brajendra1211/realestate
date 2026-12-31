@@ -558,7 +558,6 @@ final Map<String, TypeSpec> typeSpecs = {
       _num('monthlyIncome', 'Monthly income / yield (₹)'),
       _sel('propertyStatus', 'Property status', _optPropStatus),
       _sel('position', 'Position & visibility', _optPosCafe),
-      _sel('locationType', 'Location type', _optLoctype),
       _sel('customerParking', 'Parking', _optCustomerParking),
       _sel('titleStatus', 'Bank loan / title', _optTitle),
       _bool('bankLoan', 'Bank loan available'),

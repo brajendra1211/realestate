@@ -7,10 +7,10 @@ type Params = Record<string, string | string[] | undefined>;
 const KEYS = ["q", "from", "to", "visited", "purpose", "relation", "interest", "guests", "city", "metWith", "staff", "sort"] as const;
 export type VisitFilters = Record<(typeof KEYS)[number], string>;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Midnight in India at the start of a yyyy-mm-dd day, or null when it is not a date. */
-function dayStart(day: string) {
+export function dayStart(day: string) {
   const d = /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T00:00:00+05:30`) : null;
   return d && !isNaN(d.getTime()) ? d : null;
 }

@@ -7,7 +7,6 @@ import { partnerOfBuyer } from "@/lib/buyerInterest";
 import { buyerPaidOnQr } from "@/lib/partnerChange";
 import { buyerHasPaidAccess } from "@/lib/access";
 import type { getAgentByCode } from "@/lib/agent";
-import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
 import { getSiteSettings } from "@/lib/site-settings";
 import {
   createRazorpayOrder,
@@ -130,7 +129,7 @@ export async function createAgentShopUnlockOrder(
   const fee = await getAgentShopUnlockFee();
   const alreadyUnlocked = await isAgentShopUnlocked(agent.id, viewer, customerPhone);
   if (!alreadyUnlocked && viewer?.role === "AGENT") {
-    throw new AgentShopUnlockError(`Partners do not pay for a whole shop. Open the property your buyer likes for ₹${PARTNER_UNLOCK_FEE}.`);
+    throw new AgentShopUnlockError("Partners do not pay for a whole shop. Open the property your buyer likes with 1 credit.");
   }
   if (alreadyUnlocked) {
     return {

@@ -132,6 +132,8 @@ class _AgentDashboardScreenState extends State<AgentDashboardScreen> {
               ),
               const SizedBox(height: AppSpacing.s12),
               const MenuSection(title: "Today's work", items: [
+                (Icons.search, 'Search properties', RoutePaths.agentFind),
+                (Icons.receipt_long_outlined, 'Requirement board', RoutePaths.agentRequirementBoard),
                 (Icons.flag_outlined, 'Daily task', RoutePaths.agentTasks),
                 (Icons.add_home_work_outlined, 'Sell or rent out myself', RoutePaths.agentSelfListings),
                 (Icons.apartment_outlined, 'My listings', RoutePaths.agentListings),

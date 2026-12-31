@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
 import '../../../core/widgets/brand_logo.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
-import '../../../core/theme/app_text_styles.dart';
 import '../../../core/utils/error_messages.dart';
-import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/back_app_bar.dart';
-import '../../../core/widgets/detail_rows.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_view.dart';
 import '../../../services/daily_task_service.dart';
-import '../../../core/widgets/app_card.dart';
+import '../requirements/client_need_card.dart';
 
 /// Rent customers sent to this partner. No buzzer: an ordinary alert, then the details wait here.
 /// The first to accept gets the customer's number.
@@ -63,14 +58,14 @@ class _DailyTaskScreenState extends State<DailyTaskScreen> {
             return ListView(
               padding: const EdgeInsets.all(AppSpacing.screenH),
               children: [
-                if (items.isEmpty) const EmptyState(message: 'No task right now. New rent customers in your area show up here.', icon: Icons.event_available_outlined),
+                if (items.isEmpty) const EmptyState(message: 'No client right now. New rent customers in your area show up here.', icon: Icons.event_available_outlined),
                 if (fresh.isNotEmpty) ...[
-                  Text('New tasks (${fresh.length})', style: Theme.of(context).textTheme.titleMedium),
+                  Text('New clients (${fresh.length})', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.sm),
                   for (final t in fresh) _card(t),
                 ],
                 if (mine.isNotEmpty) ...[
-                  Text('Accepted by you', style: Theme.of(context).textTheme.titleMedium),
+                  Text('Clients you took (${mine.length})', style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: AppSpacing.sm),
                   for (final t in mine) _card(t),
                 ],
@@ -82,31 +77,12 @@ class _DailyTaskScreenState extends State<DailyTaskScreen> {
     );
   }
 
-  Widget _card(DailyTask t) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-      child: AppCard(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('${t.propertyType?.replaceAll('_', ' ') ?? 'Any property'} on rent', style: AppTextStyles.bodyBold),
-            const SizedBox(height: 2),
-            Text(t.where, style: Theme.of(context).textTheme.bodyMedium),
-            const SizedBox(height: AppSpacing.sm),
-            DetailRows(t.rows),
-            const SizedBox(height: AppSpacing.md),
-            if (t.accepted) ...[
-              Text([t.clientName, t.clientPhone].whereType<String>().join(' · '), style: AppTextStyles.body.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
-              if (t.clientPhone != null) ...[
-                const SizedBox(height: AppSpacing.sm),
-                AppButton(label: 'Call customer', icon: Icons.call_outlined, expand: true, onPressed: () => launchUrl(Uri(scheme: 'tel', path: t.clientPhone))),
-              ],
-            ] else
-              AppButton(label: 'Accept task', expand: true, loading: _busyId == t.id, onPressed: _busyId == null ? () => _accept(t) : null),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _card(DailyTask t) => ClientNeedCard(
+        need: t.need,
+        taken: t.accepted,
+        clientName: t.clientName,
+        clientPhone: t.clientPhone,
+        busy: _busyId == t.id,
+        onTake: _busyId == null ? () => _accept(t) : null,
+      );
 }

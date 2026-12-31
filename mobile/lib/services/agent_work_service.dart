@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../core/network/endpoints.dart';
 import '../models/listing_status.dart';
 import 'owner_service.dart';
 
@@ -224,14 +225,13 @@ class OpenedProperty {
 }
 
 class BuyerLeadsData {
-  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted, this.opened = const [], this.openFee = 1});
+  BuyerLeadsData({required this.shopLink, required this.waiting, required this.accepted, this.opened = const []});
   final String? shopLink;
   final List<BuyerBuzz> waiting;
   final List<BuyerLead> accepted;
   final List<OpenedProperty> opened;
 
   /// What opening one property of another partner costs, in rupees.
-  final int openFee;
 }
 
 class Brochure {
@@ -239,11 +239,58 @@ class Brochure {
       : id = j['id'] as String,
         title = j['title'] as String? ?? '',
         url = j['url'] as String? ?? '',
-        createdAt = j['createdAt'] as String? ?? '';
+        createdAt = j['createdAt'] as String? ?? '',
+        poster = j['poster'] is Map ? BrochurePosterData(Map<String, dynamic>.from(j['poster'] as Map)) : null;
   final String id;
   final String title;
+
+  /// Opens the brochure in any browser, without signing in.
   final String url;
   final String createdAt;
+
+  /// Null from a server that is not updated yet.
+  final BrochurePosterData? poster;
+}
+
+/// What the brochure prints: posterOf in src/components/agent/BrochureView.tsx.
+class BrochurePosterData {
+  BrochurePosterData(Map<String, dynamic> j)
+      : top = _texts(j['top']),
+        side = _texts(j['side']),
+        end = j['end'] as String? ?? '',
+        headline = _texts(j['headline']),
+        underline = j['underline'] as String? ?? '',
+        offer = j['offer'] as String? ?? '',
+        suitsFor = j['suitsFor'] as String?,
+        near = j['near'] as String? ?? '',
+        locality = _texts(j['locality']),
+        boxes = _pairs(j['boxes'], 'label', 'value'),
+        tiles = _pairs(j['tiles'], 'top', 'name'),
+        images = _texts(j['images']),
+        exterior = j['exterior'] as String?,
+        phone = j['phone'] as String?,
+        partner = j['partner'] as String? ?? '',
+        footer = j['footer'] as String? ?? '';
+
+  static List<String> _texts(Object? v) => ((v as List?) ?? []).cast<String>();
+  static List<(String, String)> _pairs(Object? v, String a, String b) => [for (final e in (v as List?) ?? []) ((e as Map)[a] as String, e[b] as String)];
+
+  final List<String> top;
+  final List<String> side;
+  final String end;
+  final List<String> headline;
+  final String underline;
+  final String offer;
+  final String? suitsFor;
+  final String near;
+  final List<String> locality;
+  final List<(String, String)> boxes; // label, value
+  final List<(String, String)> tiles; // value (may be empty), name
+  final List<String> images;
+  final String? exterior;
+  final String? phone;
+  final String partner;
+  final String footer;
 }
 
 class BrochuresData {
@@ -252,6 +299,45 @@ class BrochuresData {
   final int packPrice;
   final int packCredits;
   final List<Brochure> brochures;
+}
+
+class PartnerSearch {
+  PartnerSearch({required this.credits, required this.packPrice, required this.packCredits, required this.items});
+  final int credits;
+  final int packPrice;
+  final int packCredits;
+  final List<PartnerProperty> items;
+}
+
+/// Another partner's property in the partner's own search; [partner] and [address] are null until it is opened.
+class PartnerProperty {
+  PartnerProperty(Map<String, dynamic> json)
+      : id = json['id'] as String,
+        slug = json['slug'] as String,
+        title = json['title'] as String,
+        price = json['price'] as num,
+        rent = json['rent'] == true,
+        kind = (json['kind'] as String?) ?? '',
+        where = (json['where'] as String?) ?? '',
+        propertyCode = json['propertyCode'] as String?,
+        photo = json['photo'] as String?,
+        address = json['address'] as String?,
+        partner = switch (json['partner']) {
+          final Map p => (name: (p['name'] as String?) ?? 'Channel partner', code: p['code'] as String?, phone: p['phone'] as String?, shop: p['shop'] as String?),
+          _ => null,
+        };
+
+  final String id;
+  final String slug;
+  final String title;
+  final num price;
+  final bool rent;
+  final String kind;
+  final String where;
+  final String? propertyCode;
+  final String? photo;
+  final String? address;
+  final ({String name, String? code, String? phone, String? shop})? partner;
 }
 
 class PaymentOrder {
@@ -320,9 +406,23 @@ class AgentWorkService {
           waiting: ((d['waiting'] as List?) ?? []).map((e) => BuyerBuzz(Map<String, dynamic>.from(e as Map))).toList(),
           accepted: ((d['accepted'] as List?) ?? []).map((e) => BuyerLead(Map<String, dynamic>.from(e as Map))).toList(),
           opened: ((d['opened'] as List?) ?? []).map((e) => OpenedProperty(Map<String, dynamic>.from(e as Map))).toList(),
-          openFee: (d['openFee'] as num?)?.toInt() ?? 1,
         );
       });
+
+  /// Other partners' properties. The partner and the address come only with an opened one.
+  Future<PartnerSearch> searchProperties({String q = '', String? listingType}) => _call(() async {
+        final res = await _dio.get('/api/agent/property-search', queryParameters: {'q': q, 'listingType': ?listingType});
+        final d = res.data as Map;
+        return PartnerSearch(
+          credits: (d['credits'] as num).toInt(),
+          packPrice: (d['packPrice'] as num).toInt(),
+          packCredits: (d['packCredits'] as num).toInt(),
+          items: [for (final e in d['items'] as List) PartnerProperty(Map<String, dynamic>.from(e as Map))],
+        );
+      });
+
+  /// Spends one credit on another partner's property. Free when it is already open.
+  Future<void> openProperty(String slug) => _call(() => _dio.post(Endpoints.listingUnlock(slug), data: {'useCredit': true}));
 
   Future<BrochuresData> brochures() => _call(() async {
         final res = await _dio.get('/api/agent/brochures');
@@ -335,9 +435,11 @@ class AgentWorkService {
         );
       });
 
-  Future<Brochure> createBrochure(String property) => _call(() async {
+  /// `reused`: the partner already had this same brochure, so no credit was used.
+  Future<({Brochure brochure, bool reused})> createBrochure(String property) => _call(() async {
         final res = await _dio.post('/api/agent/brochures', data: {'property': property});
-        return Brochure({...Map<String, dynamic>.from(res.data as Map), 'createdAt': ''});
+        final d = Map<String, dynamic>.from(res.data as Map);
+        return (brochure: Brochure(d), reused: d['reused'] == true);
       });
 
   Future<PaymentOrder> brochureRechargeOrder() => _call(() async {

@@ -91,7 +91,6 @@ export default async function AgentShopPage({ params, searchParams }: Props) {
   const { siteName, unlockPassAmount } = await getSiteSettings();
 
   const { isAgentShopUnlocked, maskPhone, shopListing } = await import("@/lib/agentShopUnlock");
-  const { PARTNER_UNLOCK_FEE } = await import("@/lib/partnerUnlock");
   const isUnlocked = await isAgentShopUnlocked(agent.id, session?.user);
 
   return (
@@ -144,7 +143,7 @@ export default async function AgentShopPage({ params, searchParams }: Props) {
           shopUrl={shopUrl}
           listings={agent.listings.map((l) => shopListing(l, isUnlocked))}
           isUnlocked={isUnlocked}
-          partnerFee={session?.user.role === "AGENT" ? PARTNER_UNLOCK_FEE : null}
+          forPartner={session?.user.role === "AGENT"}
           initialFilter={choice === "buy" ? "SALE" : choice === "rent" ? "RENT" : "ALL"}
           siteName={siteName}
           unlockFee={unlockPassAmount}

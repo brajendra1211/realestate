@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { NOT_UNPAID } from "@/lib/listing";
 import { buildSpecRows, PG_GENDER } from "@/lib/propertyTypeSpec";
@@ -137,24 +138,22 @@ export async function resolvePropertyForBrochure(input: string): Promise<Omit<Br
   throw new BrochureError("Ye property nahi mili. Sahi property code ya listing link daaliye.");
 }
 
-/** Spends one credit and stores the brochure. Credit is only taken if the property resolves. */
+/**
+ * Spends one credit and stores the brochure. No credit is taken when the property cannot be used, or when the partner
+ * already has this same brochure (a second tap, or a retry after the answer got lost): they get that one back.
+ */
 export async function createBrochure(agentId: string, input: string) {
   const [agent, resolved] = await Promise.all([
     prisma.agentProfile.findUnique({
       where: { id: agentId },
-      select: { agentCode: true, shopName: true, brochureCredits: true, user: { select: { name: true, phone: true } } },
+      select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } },
     }),
     resolvePropertyForBrochure(input),
   ]);
   if (!agent) throw new BrochureError("Agent nahi mila.");
-  if (agent.brochureCredits < 1) {
-    throw new BrochureError(
-      `Credits khatam. ₹${BROCHURE_PACK_PRICE} recharge karke ${BROCHURE_PACK_CREDITS} aur brochure banaiye.`
-    );
-  }
 
   const { sourceType, sourceRef, ...rest } = resolved;
-  const data: BrochureData = {
+  const data = JSON.stringify({
     ...rest,
     agent: {
       name: agent.user.name ?? "Channel Partner",
@@ -162,18 +161,34 @@ export async function createBrochure(agentId: string, input: string) {
       phone: agent.user.phone,
       shop: agent.shopName,
     },
-  };
+  } satisfies BrochureData);
 
   return prisma.$transaction(async (tx) => {
+    // Two taps at once wait here for each other, so the second one finds the first one's brochure.
+    await tx.$queryRaw`SELECT id FROM AgentProfile WHERE id = ${agentId} FOR UPDATE`;
+    const last = await tx.brochure.findFirst({ where: { agentId, sourceType, sourceRef }, orderBy: { createdAt: "desc" } });
+    if (last?.data === data) return { brochure: last, reused: true };
     const spent = await tx.agentProfile.updateMany({
       where: { id: agentId, brochureCredits: { gte: 1 } },
       data: { brochureCredits: { decrement: 1 } },
     });
-    if (spent.count !== 1) throw new BrochureError("Credits khatam. Recharge kijiye.");
-    return tx.brochure.create({
-      data: { agentId, sourceType, sourceRef, title: data.title, data: JSON.stringify(data) },
-    });
+    if (spent.count !== 1) {
+      throw new BrochureError(`Credits khatam. ₹${BROCHURE_PACK_PRICE} recharge karke ${BROCHURE_PACK_CREDITS} aur brochure banaiye.`);
+    }
+    return { brochure: await tx.brochure.create({ data: { agentId, sourceType, sourceRef, title: resolved.title, data } }), reused: false };
   });
+}
+
+const linkKey = (id: string) =>
+  createHmac("sha256", process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "dev-secret").update(`brochure:${id}`).digest("base64url").slice(0, 22);
+
+/** A link that opens the brochure without signing in: the partner's phone browser has no session, nor does a customer. */
+export const brochurePath = (id: string) => `/brochure/${id}?k=${linkKey(id)}`;
+
+export function isBrochureKey(id: string, key: string | undefined) {
+  const a = Buffer.from(key ?? "");
+  const b = Buffer.from(linkKey(id));
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 export async function createBrochureRechargeOrder(agentId: string) {

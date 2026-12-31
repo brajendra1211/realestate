@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/account/account_screen.dart';
 import '../../features/account/activity_screen.dart';
+import '../../features/agent/find/agent_find_screen.dart';
 import '../../features/agent/tasks/daily_task_screen.dart';
 import '../../features/agent/prospects/agent_prospects_screen.dart';
 import '../../features/agent/self_listing/agent_self_listing_screen.dart';
@@ -88,6 +89,7 @@ const _agentAuthRequiredPrefixes = [
   RoutePaths.agentBroadcast,
   RoutePaths.agentRequirementBoard,
   RoutePaths.agentTasks,
+  RoutePaths.agentFind,
   RoutePaths.agentVisits,
   RoutePaths.agentSettings,
   RoutePaths.agentPayouts,
@@ -341,6 +343,7 @@ GoRouter buildAppRouter(AgentAuthProvider agentAuth, CustomerAuthProvider custom
             builder: (context, state) => const AgentAppointmentsScreen(),
           ),
           GoRoute(path: RoutePaths.agentTasks, builder: (context, state) => const DailyTaskScreen()),
+          GoRoute(path: RoutePaths.agentFind, builder: (context, state) => const AgentFindScreen()),
           GoRoute(
             path: RoutePaths.agentRequirementBoard,
             builder: (context, state) => const RequirementBoardScreen(),

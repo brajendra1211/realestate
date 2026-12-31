@@ -1,47 +1,17 @@
 import 'package:dio/dio.dart';
 
 import '../core/network/api_exception.dart';
+import '../models/client_need.dart';
 
 /// One open requirement on the partners' board.
 class BoardItem {
-  BoardItem(this.json);
-  final Map<String, dynamic> json;
-  String get id => json['id'] as String;
-  String get city => (json['city'] as String?) ?? '';
-  String get locality => (json['locality'] as String?) ?? '';
-  String get society => (json['society'] as String?) ?? '';
-  String? get propertyType => json['propertyType'] as String?;
-  int? get bhk => (json['bhk'] as num?)?.toInt();
-  String get budget => (json['budget'] as String?) ?? '';
-  String get size => (json['size'] as String?) ?? '';
-  String get notes => (json['notes'] as String?) ?? '';
-  bool get highPriority => json['highPriority'] == true;
-  bool get byCompany => json['source'] == 'COMPANY';
-  double? get distanceKm => (json['distanceKm'] as num?)?.toDouble();
-  String get buyingFor => (json['buyingFor'] as String?) ?? '';
-  String get timeline => (json['timeline'] as String?) ?? '';
-  String get loan => (json['loan'] as String?) ?? '';
-  String get furnishing => (json['furnishing'] as String?) ?? '';
-  String get parking => (json['parking'] as String?) ?? '';
-
-  /// Label / value pairs for the card (empty answers left out).
-  List<(String, String)> get rows {
-    const buying = {'SELF_USE': 'Self use', 'INVESTMENT': 'Investment'};
-    const when = {'IMMEDIATE': 'Immediately', '1_MONTH': 'Within 1 month', '3_MONTHS': '1 to 3 months', '6_MONTHS': '3 to 6 months', 'EXPLORING': 'Just exploring'};
-    const yes = {'YES': 'Yes', 'NO': 'No'};
-    const furn = {'ANY': 'Any', 'FURNISHED': 'Furnished', 'SEMI_FURNISHED': 'Semi-furnished', 'UNFURNISHED': 'Unfurnished'};
-    final all = <(String, String)>[
-      ('Budget', budget),
-      ('Size', size),
-      ('Buying for', buying[buyingFor] ?? ''),
-      ('Wants to buy', when[timeline] ?? ''),
-      ('Home loan', yes[loan] ?? ''),
-      ('Furnishing', furn[furnishing] ?? ''),
-      ('Parking', parking == 'YES' ? 'Needed' : (parking == 'NO' ? 'Not needed' : '')),
-      ('Other needs', notes),
-    ];
-    return all.where((e) => e.$2.isNotEmpty).toList();
-  }
+  BoardItem(Map<String, dynamic> json)
+      : id = json['id'] as String,
+        need = ClientNeed(json),
+        highPriority = json['highPriority'] == true;
+  final String id;
+  final ClientNeed need;
+  final bool highPriority;
 }
 
 /// A client this partner took from the board.
@@ -49,21 +19,10 @@ class TakenClient {
   TakenClient(Map<String, dynamic> json)
       : name = (json['clientName'] as String?) ?? 'Client',
         phone = json['clientPhone'] as String?,
-        about = [
-          if (json['bhk'] != null) '${json['bhk']} BHK',
-          if (json['propertyType'] != null) '${json['propertyType']}'.replaceAll('_', ' '),
-          json['where'],
-          json['budget'],
-        ].where((e) => e != null && '$e'.isNotEmpty).join(' · ');
+        need = ClientNeed(json, at: 'takenAt');
   final String name;
   final String? phone;
-  final String about;
-}
-
-class FulfilResult {
-  FulfilResult({required this.clientName, this.clientPhone});
-  final String clientName;
-  final String? clientPhone;
+  final ClientNeed need;
 }
 
 class RequirementBoardService {
@@ -84,11 +43,10 @@ class RequirementBoardService {
     }
   }
 
-  Future<FulfilResult> fulfil(String id) async {
+  /// The client then comes back in the board's `taken` list, with the number.
+  Future<void> fulfil(String id) async {
     try {
-      final res = await _dio.post('/api/agent/requirement-board/$id/fulfil');
-      final d = res.data as Map;
-      return FulfilResult(clientName: (d['clientName'] as String?) ?? 'Client', clientPhone: d['clientPhone'] as String?);
+      await _dio.post('/api/agent/requirement-board/$id/fulfil');
     } on DioException catch (e) {
       throw ApiException.fromDioError(e);
     }

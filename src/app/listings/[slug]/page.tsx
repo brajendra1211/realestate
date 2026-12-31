@@ -1,12 +1,14 @@
 import { AutoRefresh } from "@/components/AutoRefresh";
 import Link from "next/link";
 import {
+  Bath,
   BedDouble,
   BellRing,
   Building2,
   Check,
   Flame,
   Heart,
+  House,
   Lock,
   LockOpen,
   MapPin,
@@ -26,10 +28,10 @@ import { canSeeFullListing } from "@/lib/access";
 import { getSiteSettings } from "@/lib/site-settings";
 import { recordListingView } from "@/lib/listingViews";
 import { buzzerFor, partnersOfListing } from "@/lib/buyerInterest";
-import { PARTNER_UNLOCK_FEE } from "@/lib/partnerUnlock";
+import { OpenWithCreditButton } from "@/components/agent/OpenWithCreditButton";
 import { PartnerContacts } from "@/components/PartnerContacts";
 import { YourPartnerCard } from "@/components/YourPartnerCard";
-import { buildSpecRows } from "@/lib/propertyTypeSpec";
+import { SPEC_SECTIONS, sectionedSpecRows } from "@/lib/propertyTypeSpec";
 import { fillNearbyForAgentListing, parseNearbyNote } from "@/lib/amenityLookup";
 import { formatINR, parseVideoUrls, getVideoEmbed, PROPERTY_TYPE_LABELS } from "@/lib/format";
 import { PropertyCode } from "@/components/PropertyCode";
@@ -90,7 +92,7 @@ export default async function ListingDetailPage({
     });
   }
 
-  const specRows = buildSpecRows(listing.propertyType, listing);
+  const specRows = sectionedSpecRows(listing.propertyType, listing);
   const nearbyRows = parseNearbyNote(listing.nearbyAmenities);
   // Older listings (or a lookup that failed earlier) get their nearby places the first time somebody opens them.
   if (!listing.nearbyAmenities) void fillNearbyForAgentListing(listing.id, listing.masterProperty.latitude, listing.masterProperty.longitude);
@@ -113,11 +115,11 @@ export default async function ListingDetailPage({
   // Fetch site settings for dynamic unlock pass pricing and fallback company info
   const siteSettings = await getSiteSettings();
 
+  const factIcons: Record<string, typeof Ruler> = { societyName: Building2, bedrooms: BedDouble, bathrooms: Bath };
   const facts = [
-    { icon: Building2, label: "Type", value: PROPERTY_TYPE_LABELS[listing.propertyType] ?? listing.propertyType },
-    listing.bedrooms != null && { icon: BedDouble, label: "Bedrooms", value: String(listing.bedrooms) },
-    listing.areaSqft != null && { icon: Ruler, label: "Area", value: `${listing.areaSqft} sqft` },
-  ].filter((f) => f !== false);
+    ...specRows.filter((r) => r.section === SPEC_SECTIONS.basic).map((r) => ({ icon: factIcons[r.key] ?? Ruler, label: r.label, value: r.value })),
+    { icon: House, label: "Type", value: PROPERTY_TYPE_LABELS[listing.propertyType] ?? listing.propertyType },
+  ];
   const card = "rounded-3xl border border-slate-200/80 bg-white p-5 shadow-soft sm:p-6";
   const cardTitle = "font-display text-lg text-ink";
   const roundButton =
@@ -154,11 +156,11 @@ export default async function ListingDetailPage({
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="font-display text-3xl text-brand-700">{formatINR(listing.price)}</p>
-              <h1 className="mt-1 text-xl font-bold leading-snug text-ink sm:text-2xl">{listing.title}</h1>
               <p className="mt-1.5 flex items-center gap-1.5 text-sm text-slate-500">
                 <MapPin className="h-4 w-4 shrink-0 text-brand-600" />
                 {listing.masterProperty.locality ?? listing.masterProperty.city}, {listing.masterProperty.city}
               </p>
+              <h1 className="mt-1.5 text-xl font-bold leading-snug text-ink sm:text-2xl">{listing.title}</h1>
               <PropertyCode code={listing.masterProperty.masterId} className="mt-2" />
             </div>
             <div className="flex shrink-0 gap-2">
@@ -208,7 +210,8 @@ export default async function ListingDetailPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <h2 className={cardTitle}>{SPEC_SECTIONS.basic}</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
             {facts.map(({ icon: Icon, label, value }) => (
               <div key={label} className="rounded-2xl border border-slate-200/80 bg-white p-3 shadow-soft sm:p-4">
                 <Icon className="h-5 w-5 text-brand-600" />
@@ -296,7 +299,7 @@ export default async function ListingDetailPage({
                   </p>
                   <p className="mt-2 text-sm leading-relaxed text-slate-600">
                     {isPartner
-                      ? `Does your buyer like this property? Open it for ₹${PARTNER_UNLOCK_FEE} to see the full address, and the name and number of the partner who has it.`
+                      ? "Does your buyer like this property? Open it with 1 credit to see the full address, and the name, code and number of the partner who has it."
                       : `Exact address, agent name, phone, and shop location are hidden. Unlock this listing for ₹${siteSettings.unlockPassAmount} to reveal them instantly.`}
                   </p>
                   {openBuzz && !openBuzz.closed && (
@@ -305,11 +308,13 @@ export default async function ListingDetailPage({
                     </p>
                   )}
                   <div className="mt-3">
-                    {session?.user ? (
+                    {isPartner ? (
+                      <OpenWithCreditButton agentListingId={listing.id} />
+                    ) : session?.user ? (
                       <UnlockButton
                         agentListingId={listing.id}
                         slug={listing.slug}
-                        amount={isPartner ? PARTNER_UNLOCK_FEE : siteSettings.unlockPassAmount}
+                        amount={siteSettings.unlockPassAmount}
                         shopCode={isBuyer ? shop : undefined}
                       />
                     ) : (
@@ -343,33 +348,40 @@ export default async function ListingDetailPage({
         </aside>
 
         <div className="space-y-4 lg:col-span-8">
+          {[SPEC_SECTIONS.details, SPEC_SECTIONS.amenities].map((title) => {
+            const rows = specRows.filter((r) => r.section === title);
+            const chips = title === SPEC_SECTIONS.amenities ? amenities : [];
+            if (rows.length + chips.length === 0) return null;
+            return (
+              <section key={title} className={card}>
+                <h2 className={cardTitle}>{title}</h2>
+                {rows.length > 0 && (
+                  <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
+                    {rows.map((row) => (
+                      <div key={row.key}>
+                        <dt className="text-xs text-slate-400">{row.label}</dt>
+                        <dd className="text-sm font-semibold text-ink">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {chips.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {chips.map((amenity) => (
+                      <span key={amenity} className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">
+                        {amenity}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </section>
+            );
+          })}
+
           <section className={card}>
             <h2 className={cardTitle}>About this property</h2>
             <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-slate-600">{listing.description}</p>
-            {amenities.length > 0 && (
-              <div className="mt-4 flex flex-wrap gap-2">
-                {amenities.map((amenity) => (
-                  <span key={amenity} className="rounded-full bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700">
-                    {amenity}
-                  </span>
-                ))}
-              </div>
-            )}
           </section>
-
-          {specRows.length > 0 && (
-            <section className={card}>
-              <h2 className={cardTitle}>Property details</h2>
-              <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
-                {specRows.map((row) => (
-                  <div key={row.label}>
-                    <dt className="text-xs text-slate-400">{row.label}</dt>
-                    <dd className="text-sm font-semibold text-ink">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
 
           {nearbyRows.length > 0 && (
             <section className={card}>

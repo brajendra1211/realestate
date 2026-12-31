@@ -8,8 +8,7 @@ import { useActionState, useEffect, useState, type ChangeEvent } from "react";
 import { IMAGE_CATEGORIES, IMAGE_CATEGORY_LABELS, parseVideoUrls } from "@/lib/format";
 import { parseAmenitiesString } from "@/lib/amenities";
 import { amenityIcon } from "@/lib/amenityIcons";
-import { LocationFields } from "@/components/LocationFields";
-import { PlaceInput, PlacePoint } from "@/components/forms/PlaceInput";
+import { PropertyAddress } from "@/components/forms/PropertyAddress";
 import { SmartInput } from "@/components/forms/FormKit";
 
 type PropertyFormActionResult = { redirectTo?: string } | void;
@@ -38,10 +37,7 @@ type PropertyFormValues = {
   images: ImageItem[];
   brochureUrl?: string | null;
   youtubeUrl?: string | null;
-  countryId?: string | null;
-  stateId?: string | null;
   cityId?: string | null;
-  localityId?: string | null;
   projectId?: string | null;
   commercialSubtype?: string | null;
   pgGender?: string | null;
@@ -91,13 +87,47 @@ const IS_PRONESTO = process.env.NEXT_PUBLIC_SITE_URL?.includes("pronesto.in") ??
 // storage/display is unaffected either way.
 const OTHER_ROOMS = ["Study Room", "Servant Room"];
 
+/** The registered projects of the chosen city; nothing is shown when it has none. */
+function ProjectSelect({ cityId, defaultProjectId }: { cityId: string; defaultProjectId?: string | null }) {
+  const [projectId, setProjectId] = useState(defaultProjectId ?? "");
+  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    if (!cityId) return;
+    fetch(`/api/geo/location-listings?${new URLSearchParams({ cityId })}`)
+      .then((res) => res.json())
+      .then((data: { projects?: { id: string; name: string }[] }) => setProjects(data.projects ?? []))
+      .catch(() => {}); // the saved project stays as it is
+  }, [cityId]);
+  return (
+    <>
+      <input type="hidden" name="projectId" value={projectId} />
+      {projects.length > 0 && (
+        <label className="block text-sm font-medium text-slate-700">
+          Part of a project?
+          <select
+            value={projectId}
+            onChange={(event) => setProjectId(event.target.value)}
+            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+          >
+            <option value="">This is an independent property (no project)</option>
+            {projects.map((project) => (
+              <option key={project.id} value={project.id}>
+                {project.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </>
+  );
+}
+
 export function PropertyForm({
   action,
   defaultValues,
   submitLabel,
   amenityOptions,
   listAsOptions,
-  allowManualCoordinates,
   isAdmin,
 }: {
   action: (formData: FormData) => PropertyFormActionResult | Promise<PropertyFormActionResult>;
@@ -105,7 +135,6 @@ export function PropertyForm({
   submitLabel: string;
   amenityOptions: { id: string; name: string }[];
   listAsOptions?: { id: string; label: string }[];
-  allowManualCoordinates?: boolean;
   isAdmin?: boolean;
 }) {
   // Server Action redirect() isn't reliably processed by this Next.js
@@ -123,6 +152,7 @@ export function PropertyForm({
     }
   }, [actionState]);
 
+  const [cityId, setCityId] = useState(defaultValues?.cityId ?? "");
   const [images, setImages] = useState<ImageItem[]>(defaultValues?.images ?? []);
   const selectedAmenities = parseAmenitiesString(defaultValues?.amenities ?? null);
 
@@ -327,9 +357,10 @@ export function PropertyForm({
           >
             {listingType === "RENT" ? (
               <>
-                <PropertyTypeOptions only={(v) => ["APARTMENT", "PG", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE", "LAND"].includes(v)} />
+                <PropertyTypeOptions only={(v) => ["APARTMENT", "PG", "VILLA", "INDEPENDENT_HOUSE", "BUILDER_FLOOR", "FARM_HOUSE"].includes(v)} />
                 <optgroup label="Commercial">
                   <option value={selectedPropertyType === "COMMERCIAL_PLOT" ? "COMMERCIAL_PLOT" : "PLOT"}>Plot / Commercial Plot</option>
+                  <option value="LAND">Land / Commercial Land</option>
                   <option value="BUSINESS_SETUP">Commercial Properties</option>
                   <option value="COMMERCIAL">Commercial (Office, Shop, Warehouse)</option>
                   <option value="CAFE_RESTAURANT">Cafe / Restaurant</option>
@@ -440,27 +471,18 @@ export function PropertyForm({
 
         )}
 
-        <LocationFields
-          defaultCountryId={defaultValues?.countryId ?? undefined}
-          defaultStateId={defaultValues?.stateId ?? undefined}
-          defaultCityId={defaultValues?.cityId ?? undefined}
-          defaultCityName={defaultValues?.city}
-          defaultLocalityId={defaultValues?.localityId ?? undefined}
-          defaultLocalityName={defaultValues?.locality ?? undefined}
-          defaultProjectId={defaultValues?.projectId ?? undefined}
-          excludePropertyId={defaultValues?.id}
-          allowManualCoordinates={allowManualCoordinates}
-        />
-
-        <div className="sm:col-span-2">
-          <label className="text-sm font-medium text-slate-700">Address</label>
-          <PlaceInput
-            name="address"
-            whole
-            defaultValue={defaultValues?.address ?? undefined}
-            className="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+        <div className="space-y-4 sm:col-span-2">
+          <PropertyAddress
+            defaultCity={defaultValues?.city}
+            defaultLocality={defaultValues?.locality ?? undefined}
+            defaultAddress={defaultValues?.address ?? undefined}
+            addressRequired={!defaultValues}
+            onPlace={(place) => setCityId(place?.cityId ?? "")}
+            labelClass="block text-sm font-medium text-slate-700"
+            inputClass="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
           />
-          <PlacePoint />
+          <input type="hidden" name="cityId" value={cityId} />
+          <ProjectSelect key={cityId} cityId={cityId} defaultProjectId={cityId === defaultValues?.cityId ? defaultValues?.projectId : null} />
         </div>
 
         <div className="sm:col-span-2">

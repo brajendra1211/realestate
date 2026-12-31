@@ -172,11 +172,19 @@ export async function markNoShow(appointmentId: string, buyerId: string) {
 export async function getAppointmentsForBuyer(buyerId: string) {
   const appointments = await prisma.visitAppointment.findMany({
     where: { buyerId },
-    include: { agent: { select: { agentCode: true, shopName: true } }, masterProperty: { select: { masterId: true } } },
+    include: {
+      agent: { select: { agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } },
+      masterProperty: { select: { masterId: true, city: true, locality: true, listings: { orderBy: { createdAt: "asc" }, select: { agentId: true, title: true } } } },
+    },
     orderBy: { scheduledAt: "desc" },
   });
   const now = Date.now();
-  return appointments.map((appt) => ({ ...appt, isDue: appt.scheduledAt.getTime() <= now }));
+  return appointments.map(({ masterProperty, ...appt }) => {
+    const { listings = [], ...place } = masterProperty ?? { masterId: "", city: "", locality: null };
+    // Several partners can list the same home: the title is the one of the partner who is coming.
+    const listing = listings.find((l) => l.agentId === appt.agentId) ?? listings[0];
+    return { ...appt, masterProperty: masterProperty && place, propertyTitle: listing?.title ?? null, isDue: appt.scheduledAt.getTime() <= now };
+  });
 }
 
 export async function getAppointmentsForAgent(agentProfileId: string) {

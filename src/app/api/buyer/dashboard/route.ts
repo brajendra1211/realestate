@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { canSwitchAgent } from "@/lib/agentSwitch";
 import { getRingsRemainingToday } from "@/lib/propertyRing";
+import { buyerJourney, stepsJson } from "@/lib/journey";
 
 // Mirrors src/app/buyer/dashboard/page.tsx's data-fetching in a single
 // mobile-friendly response, since the Flutter app can't call Next.js
@@ -13,7 +14,7 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const [user, savedProperties, enquiries, currentDispatch] = await Promise.all([
+  const [user, savedProperties, enquiries, currentDispatch, journey] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: session.user.id } }),
     prisma.savedProperty.findMany({
       where: { userId: session.user.id },
@@ -34,9 +35,10 @@ export async function GET() {
     }),
     prisma.dispatchRequest.findFirst({
       where: { buyerId: session.user.id, status: "MATCHED" },
-      include: { acceptedAgent: { select: { id: true, agentCode: true, shopName: true } } },
+      include: { acceptedAgent: { select: { id: true, agentCode: true, shopName: true, user: { select: { name: true, phone: true } } } } },
       orderBy: { acceptedAt: "desc" },
     }),
+    buyerJourney(session.user.id),
   ]);
 
   const switchGate = user.phone ? await canSwitchAgent(user.phone) : null;
@@ -57,6 +59,8 @@ export async function GET() {
 
   return NextResponse.json({
     user: { id: user.id, name: user.name, email: user.email, phone: user.phone },
+    yourPartner: journey.current && { ...journey.current.partner, waitingFor: journey.current.waitingFor },
+    properties: journey.properties.map((p) => ({ ...p, steps: stepsJson(p.steps) })),
     savedProperties: savedPropertiesWithRing,
     enquiries,
     currentAgent: currentDispatch?.acceptedAgent
